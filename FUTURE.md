@@ -12,6 +12,7 @@ Target courses (SCU undergrad track):
 4. Physics of Electricity and Magnetism
 5. C Programming I
 6. Linux Command Line
+7. Calculus I, II & Multivariable Calculus (single page)
 Note: courseware/policy check before adding any professor-provided
 materials; own notes and self-authored quizzes only.
 
