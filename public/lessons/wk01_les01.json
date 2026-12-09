@@ -1,0 +1,332 @@
+{
+  "course": "hardware_security_guided",
+  "lesson": {
+    "id": "wk01_les01",
+    "title": "First Contact: Reading a SPI Flash Chip's Identity",
+    "version": 3,
+    "version_notes": "v3 changes: (1) WP/HOLD now wired HIGH to BP5 IO2/IO3 pins instead of left floating. (2) 'CS is always active-low' claim softened. (3) References point to docs.buspirate.com. (4) Lesson restructured into ~3 sessions with a sessionPlan. (5) Added content blocks (videos), expanded readings, and homework section per curriculum review.",
+    "estimated_sessions": 3,
+    "total_active_minutes": 150,
+    "unlock_requires": [],
+    "objectives": [
+      "Identify the six SPI signal pins on a W25Q128 flash module and explain what each does",
+      "Verify power rails with a multimeter BEFORE connecting a victim chip — a standing bench habit",
+      "Wire a Bus Pirate 5 to a SPI flash chip correctly on the first attempt, with WP and HOLD held HIGH",
+      "Send the JEDEC ID command (0x9F) and interpret the 3-byte response",
+      "Explain why CS lines are conventionally active-low, and what happens if one floats",
+      "Decode JEDEC manufacturer/device IDs for multiple vendors (Winbond, Macronix, Micron)"
+    ],
+    "session_plan": [
+      {
+        "session": 1,
+        "title": "Theory: SPI fundamentals",
+        "activities": ["Video lectures", "Assigned reading"],
+        "estimated_minutes": 75
+      },
+      {
+        "session": 2,
+        "title": "Bench lab: wire the chip and read the JEDEC ID",
+        "activities": ["Multimeter rail checks", "Wiring", "0x9F interrogation"],
+        "estimated_minutes": 90
+      },
+      {
+        "session": 3,
+        "title": "Assessment and consolidation",
+        "activities": ["Quiz (pass >= 80%)", "Homework assignments (self-paced)"],
+        "estimated_minutes": 15
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "title": "Why this lesson exists",
+        "body": "Nearly every embedded device - router, camera, car ECU, smart doorbell - stores its bootloader and firmware in a SPI NOR flash chip like the W25Q128. Firmware extraction (reading this chip) is the FIRST step in almost every real-world hardware security assessment. Get the firmware off the hardware and into a disassembler, and you are back in the software domain. Today you take that first step: you will interrogate a flash chip and make it announce its manufacturer, type, and capacity."
+      },
+      {
+        "type": "video",
+        "title": "SPI protocol fundamentals",
+        "provider": "youtube",
+        "video_id": "MCi7dCBhVpQ",
+        "embed_domain": "www.youtube-nocookie.com",
+        "note": "VERIFY: video ID carried over from curriculum review session - confirm it resolves before relying on it"
+      },
+      {
+        "type": "video",
+        "title": "Extracting Firmware from SPI NOR Flash (practical walkthrough)",
+        "provider": "youtube",
+        "video_id": "nruUuDalNR0",
+        "embed_domain": "www.youtube-nocookie.com",
+        "note": "VERIFY: video ID carried over from curriculum review session - confirm it resolves before relying on it"
+      },
+      {
+        "type": "text",
+        "title": "Safety framing before the bench",
+        "body": "Legality: these techniques are for devices you own or are explicitly authorized to test. Voltage discipline: a 5V programmer on a 1.8V flash chip can kill the chip permanently - always confirm the victim's operating voltage from its datasheet BEFORE wiring. Your W25Q128 is a 3.3V part."
+      }
+    ],
+    "equipment": [
+      "Bus Pirate 5 (with its USB-C cable)",
+      "NOYITO W25Q128 SPI flash module (any one of the five)",
+      "Female-female and female-male jumper wires",
+      "Digital multimeter (for rail verification)"
+    ],
+    "equipment_not_needed_today": [
+      "Analog Discovery Studio (Lesson 4 - SPI sniffing)",
+      "CH341A + SOIC8 clip (Lesson 2/9 - in-circuit dumping)",
+      "Tigard (Lesson 2 - full dump via flashrom)",
+      "Bench power supply (this lab is powered by the Bus Pirate's own 3.3V rail)",
+      "ChipWhisperer Husky (deferred to power-analysis unit - it has no SPI flash coverage)"
+    ],
+    "readings": [
+      {
+        "source": "W25Q128JV datasheet (Winbond)",
+        "sections": "Pin descriptions table, 'JEDEC Manufacturer ID and Device ID' command table",
+        "note": "VERIFY: download from winbond.com or use mouser.com datasheet link - do not trust a random mirror"
+      },
+      {
+        "source": "Bus Pirate 5 documentation",
+        "url": "https://docs.buspirate.com",
+        "sections": "SPI mode setup, pinout, syntax reference",
+        "note": "Primary reference for BP5 commands; the old firmware site is unmaintained"
+      },
+      {
+        "source": "HackTricks - SPI (Hardware Hacking)",
+        "sections": "Two-read technique, hash comparison of dumps, voltage/pinout verification",
+        "note": "Read alongside the Exploit Society article below; note the advice to read a chip twice and compare hashes to catch unreliable reads"
+      },
+      {
+        "source": "Exploit Society - IoT firmware extraction",
+        "sections": "Voltage discipline, in-circuit dumping pitfalls",
+        "note": "Pays special attention to why a 5V programmer on a 1.8V flash kills the chip"
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "type": "read",
+        "title": "Session 1 check-in: what you are about to do and why",
+        "duration_minutes": 10,
+        "instruction": "Watch both videos above, then read the four assigned readings. Pay special attention to: the four SPI signals and what each does; how CS is used; and what the datasheet says about the WP and HOLD pins. The readings total roughly 45 minutes alongside 30 minutes of video - this is Session 1.",
+        "expected_outcome": "You can answer aloud: 'Which six signals make up SPI and which one selects the chip?' and 'Where do WP and HOLD sit when the chip is idle, and what pulls them there?'",
+        "checkpoint": {
+          "question": "What signal tells the flash chip that the data on the bus is meant for it?",
+          "answer": "CS (Chip Select), also called NSS - the chip's own select line; conventionally driven LOW to activate the chip"
+        },
+        "hints": [
+          "It is not the clock; multiple chips can share one clock.",
+          "The name has 'select' in it."
+        ],
+        "solution": "CS (Chip Select). By widespread convention CS is active-low: the chip ignores the bus while CS is HIGH and listens when driven LOW, so each chip on a shared bus gets its own select line. (Nuance: 'active-low' is a convention of the SPI ecosystem and most devices - the datasheet defines polarity for the part in your hand, and the datasheet is always the authority.)"
+      },
+      {
+        "id": "s2",
+        "type": "setup",
+        "title": "Open a serial terminal to the Bus Pirate 5",
+        "duration_minutes": 10,
+        "instruction": "Plug the Bus Pirate 5 into your System76 laptop with USB-C. On Pop!_OS it should enumerate as a serial device, typically /dev/ttyACM0. Verify: run 'ls /dev/ttyACM*' before and after plugging in. Then open a terminal with: tio /dev/ttyACM0  (install tio first if needed: sudo apt install tio). Press Enter once connected.",
+        "expected_outcome": "You see the Bus Pirate 5 terminal banner/prompt after pressing Enter.",
+        "checkpoint": {
+          "question": "What device path did your Bus Pirate 5 appear on?",
+          "answer_type": "free_text",
+          "answer": "/dev/ttyACM0 (or ACM1 if another device was first)"
+        },
+        "hints": [
+          "If nothing appears, run 'dmesg | tail -20' right after plugging in - look for a CDC-ACM attach message.",
+          "If tio is not available, 'screen /dev/ttyACM0 115200' also works; exit screen with Ctrl-A then k."
+        ],
+        "solution": "Confirm with 'ls /dev/ttyACM*'. If the port exists but the terminal is silent, press Enter once - the BP5 terminal only prints on input. If dmesg shows no CDC device, try a different USB-C cable (some are charge-only)."
+      },
+      {
+        "id": "s3",
+        "type": "setup",
+        "title": "Configure the BP5 for 3.3V SPI and verify the rail with your multimeter",
+        "duration_minutes": 10,
+        "instruction": "In the BP5 terminal: type 'm' and press Enter to open the mode menu, choose SPI, accept the default speed, and set the IO voltage/pull-ups to 3.3V. This is critical: the W25Q128 is a 3.3V part. Do NOT proceed at 5V. THEN take your multimeter: black probe on the BP5 GND pin, red probe on the BP5 3.3V output pin. You should read approximately 3.3V (3.2-3.4V acceptable). This 'measure before you wire' check is now a permanent rule of your bench: EVERY future lab, before any victim chip gets power, the rail gets measured first.",
+        "expected_outcome": "Terminal confirms SPI mode active at 3.3V, and multimeter reads ~3.3V on the BP5 rail.",
+        "checkpoint": {
+          "question": "Enter the voltage your multimeter read on the Bus Pirate's 3.3V rail:",
+          "answer_type": "free_text",
+          "answer": "Approximately 3.2-3.4V DC (acceptable band)"
+        },
+        "hints": [
+          "Black probe always goes to ground first - establish your reference before touching anything else.",
+          "If the meter reads 0.00V, check that the BP5's PSU/onboard-supply feature is actually enabled in the terminal menu (the rail is switched, not always-on)."
+        ],
+        "solution": "Expect 3.2-3.4V. Reading 0V usually means the BP5's onboard power supply is switched off in the terminal - re-enter the mode menu and enable it. Reading 5V means you probed the wrong pin (or the wrong mode): STOP and recheck before wiring anything. The habit being trained: never trust a silkscreen label; trust the meter."
+      },
+      {
+        "id": "s4",
+        "type": "hands_on",
+        "title": "Wire the W25Q128 to the Bus Pirate 5 (including WP and HOLD)",
+        "duration_minutes": 15,
+        "instruction": "Find the pin labels printed on the NOYITO module (typically: VCC, GND, HOLD, CLK, MOSI, MISO, CS, WP). Connect on the BP5 side - BP5 pin names are printed on the board silk-screen: MOSI->MOSI, MISO->MISO, CLK->CLK, CS->CS, VCC(3.3V)->VCC, GND->GND. NEW FOR THIS LESSON VERSION: also wire WP and HOLD. Connect module WP to the BP5 WP pin (labeled IO3/WP on the BP5) and module HOLD to the BP5 HOLD pin (labeled IO2). Held HIGH, these pins stay inactive - WP held HIGH permits write/erase commands in later lessons, HOLD held HIGH prevents the chip pausing mid-transfer. VERIFY pinout against the silk-screen before applying power. After wiring, BEFORE sending commands, one more multimeter check: probe the module's VCC pin relative to GND and confirm ~3.3V reached the victim chip through your jumpers.",
+        "expected_outcome": "Eight jumper wires connected, pin-for-pin verified twice, and module VCC confirmed live with the multimeter.",
+        "checkpoint": {
+          "question": "Enter your pin connections and your module VCC reading.",
+          "answer_type": "free_text_confirmation"
+        },
+        "hints": [
+          "Count your wires: you need eight this time.",
+          "MOSI on the master connects to... check the label on the MODULE, not your memory."
+        ],
+        "solution": "MOSI->MOSI, MISO->MISO, CLK->CLK, CS->CS, 3.3V->VCC, GND->GND, WP->BP5 IO3/WP, HOLD->BP5 IO2. WP and HOLD are active-LOW; wiring them to pins the BP5 holds HIGH parks them inactive instead of trusting the breakout's on-board pull-ups. Later, when you deliberately explore write-protect behavior, driving WP LOW will be your lever. The post-wire VCC probe catches jumper fails and socket misalignment before they waste your debugging time."
+      },
+      {
+        "id": "s5",
+        "type": "hands_on",
+        "title": "Interrogate the chip: JEDEC ID (0x9F)",
+        "duration_minutes": 15,
+        "instruction": "In the BP5 SPI terminal, assert chip select and send the JEDEC READ ID command followed by three reads, then release CS. Bus Pirate 5 syntax (per docs.buspirate.com - confirm against YOUR firmware version): [ 0x9F r:3 ]  - where '[' drives CS low, '0x9F' is the command byte, 'r:3' reads three bytes, and ']' releases CS.",
+        "expected_outcome": "Three bytes returned. For a W25Q128JV you should see: EF 40 18. Manufacturer 0xEF = Winbond, memory type 0x40 = 3V SPI, capacity 0x18 = 128 Megabits (16 Megabytes). VERIFY your exact variant against the datasheet's JEDEC table - some revisions differ.",
+        "checkpoint": {
+          "question": "Enter the three ID bytes your chip returned:",
+          "answer_type": "free_text",
+          "answer": "EF 40 18 (expected for W25Q128JV)"
+        },
+        "hints": [
+          "If you get FF FF FF: CS is not reaching the chip, or MISO/MOSI are swapped.",
+          "If you get 00 00 00: power or GND missing - recheck with the multimeter, that is what it is for.",
+          "If the syntax errors: run 'help' in the BP5 terminal; SPI syntax changed between firmware versions - VERIFY the 'r' command in YOUR firmware at docs.buspirate.com."
+        ],
+        "solution": "Working sequence: '[ 0x9F r:3 ]'. If all-0xFF, single-step it: '[' then '0x9F' then 'r:3' then ']' as separate lines. Check your CS wire sits on the CS pin, not WP. All-zeros means no supply. Random garbage means CLK/MOSI confusion. EF 40 18 means the chip is alive and telling you exactly what it is - this is the moment hardware hacking becomes real."
+      },
+      {
+        "id": "s6",
+        "type": "hands_on",
+        "title": "Prove reliability: read it twice and compare",
+        "duration_minutes": 10,
+        "instruction": "Repeat the 0x9F read. Compare your two three-byte responses. This mirrors the professional dump-verification habit from your HackTricks reading: any memory read is untrusted until repeated and compared - flaky wiring, marginal voltage, or a dying chip produce intermittent garbage that a single read would never reveal. In Lesson 2 you will do the same thing with 16MB dumps using cryptographic hashes.",
+        "expected_outcome": "Two identical ID reads.",
+        "checkpoint": {
+          "question": "Did both reads match? Enter both results if they differed.",
+          "answer_type": "free_text"
+        },
+        "hints": [
+          "If they differ, your wiring is marginal - reseat the jumpers before blaming the chip.",
+          "Intermittent mismatches on a 3-byte read predict disasters on a 16MB dump."
+        ],
+        "solution": "Stable ID reads mean wiring you can trust for the full dump in Lesson 2. The 'read twice, compare' discipline catches unreliable reads caused by loose jumpers, insufficient supply current, or a damaged chip - cheap insurance before you burn an hour dumping 16MB of noise."
+      },
+      {
+        "id": "s7",
+        "type": "read",
+        "title": "Decode what the chip just told you",
+        "duration_minutes": 10,
+        "instruction": "Open the W25Q128JV datasheet's JEDEC ID table. Decode your three bytes: 0xEF (manufacturer ID, assigned by JEDEC - Winbond), 0x40 (memory type - 3.0V SPI family), 0x18 (capacity code - 128 Megabits = 16 Megabytes). Then compute: how many 4KB sectors does this chip have? (Hint: 16 MB / 4 KB.)",
+        "expected_outcome": "You can state the chip's maker, family, size in Mbits AND MBytes, and sector count (16 MB / 4 KB = 4096 sectors).",
+        "checkpoint": {
+          "question": "How many bytes is this chip, and how many 4KB erase sectors does it contain?",
+          "answer": "16,777,216 bytes (16 MB); 4096 sectors"
+        },
+        "hints": [
+          "Megabits vs Megabytes - divide by 8.",
+          "Divide total bytes by 4096."
+        ],
+        "solution": "128 Mbit / 8 = 16 MB = 16,777,216 bytes. 16,777,216 / 4,096 = 4,096 sectors. The sector size matters tomorrow when you erase-and-rewrite: flash must be erased in blocks before writing - a property that shapes every firmware-update exploit you will ever study."
+      }
+    ],
+    "homework": [
+      {
+        "id": "hw1",
+        "title": "Datasheet hunt: the competition",
+        "instructions": "Download the Macronix MX25L12835F (or MX25L12873F) datasheet. Create a comparison table vs the W25Q128JV: operating voltage, supported SPI modes (0/1/2/3), max clock speed, JEDEC ID bytes, erase sector sizes, and any security features. Goal: internalize that reading the RIGHT datasheet for the part in hand is non-negotiable - vendors differ in surprising places.",
+        "est_minutes": 60
+      },
+      {
+        "id": "hw2",
+        "title": "Decode unfamiliar JEDEC IDs",
+        "instructions": "Using JEDEC manufacturer ID references, decode: C2 20 18, 20 BA 18, EF 60 18. For each: manufacturer, likely memory family, and capacity in bytes. (C2 = Macronix, 20 = Micron/ST family - VERIFY each against a JEDEC ID list, e.g. the one in flashrom's source or a public JEDEC JEP106 table.)",
+        "est_minutes": 30
+      },
+      {
+        "id": "hw3",
+        "title": "Case study: Tapo C200 teardown write-up",
+        "instructions": "Read Circuit Cellar's Tapo C200 teardown (or equivalent published smart-camera teardown). Note specifically the technique of holding the SoC in reset during an in-circuit flash read (and why: the SoC would otherwise fight you for control of the bus). Write 3-5 sentences on when in-circuit dumping beats desoldering.",
+        "est_minutes": 45
+      },
+      {
+        "id": "hw4",
+        "title": "Repeat the lab on a second module",
+        "instructions": "Run steps s4-s7 on a different NOYITO module from your pack of five. Time yourself. Goal is procedural fluency: wiring, rail check, ID read, decode - all without consulting hints. Sub-15-minutes is professional pace.",
+        "est_minutes": 20
+      }
+    ],
+    "quiz": [
+      {
+        "q": "What does SPI stand for, and how many signal lines does it need (excluding power)?",
+        "options": ["Serial Peripheral Interface; 4 (MOSI, MISO, CLK, CS)", "Serial Parallel Interface; 3", "Standard Protocol Interconnect; 2", "Serial Peripheral Interface; 6"],
+        "answer_index": 0,
+        "explanation": "Four signals: two data lines, one clock, one chip select. Power (VCC/GND) is on top of that."
+      },
+      {
+        "q": "SPI chip-select lines are conventionally active-LOW. Why is that fail-safe design?",
+        "options": ["It is an arbitrary 1970s convention with no benefit", "An idle or broken line held HIGH by a pull-up leaves the chip safely OFF the bus, and pulls toward inactive on wiring faults", "TTL logic cannot drive high", "To save power during reads"],
+        "answer_index": 1,
+        "explanation": "Fail-safe direction: pull-up resistors hold an idle/floating CS HIGH (inactive), so a broken trace or unwired pin defaults to 'not listening' rather than silently enabling the chip. Active-low is a convention of the SPI ecosystem - a given part's datasheet is the final word on its polarity."
+      },
+      {
+        "q": "Which command byte queries the manufacturer and device ID on most SPI NOR flash?",
+        "options": ["0x06", "0x9F", "0x03", "0xFF"],
+        "answer_index": 1,
+        "explanation": "0x9F is the JEDEC READ JEDEC ID command. 0x06 is WRITE ENABLE, 0x03 is slow READ DATA - you will use both soon."
+      },
+      {
+        "q": "While reading data FROM the flash chip, what should the master place on MOSI during the dummy/response clock cycles?",
+        "options": ["0x00 - zeros clear the bus", "0xFF - all-ones is the conventional dummy byte; the chip ignores MOSI during reads", "Nothing - MOSI must be disconnected to read", "The same byte you want back"],
+        "answer_index": 1,
+        "explanation": "Reads conventionally clock 0xFF (or any dummy value) on MOSI while MISO carries the chip's response - SPI is full-duplex, so SOMETHING goes out on every clock even during a pure read. You will send explicit dummy bytes when reading the contents in Lesson 2."
+      },
+      {
+        "q": "Why does professional practice demand reading a flash dump TWICE and comparing hashes?",
+        "options": ["It halves the risk of writing instead of reading", "Single reads can silently drop or corrupt bytes - flaky wiring, marginal power, or a failing chip - and only a comparison exposes unreliable reads", "It doubles the dump size for redundancy", "Hashes are required by law for evidence"],
+        "answer_index": 1,
+        "explanation": "An unreliable read often LOOKS fine - garbage bytes scattered in valid-looking data. Read twice, hash both, compare: mismatch means your rig is lying to you. Cheap insurance before you spend hours reverse-engineering noise."
+      },
+      {
+        "q": "Your BP5 returns FF FF FF to the 0x9F command. Most likely cause?",
+        "options": ["The chip is dead", "CS never asserted, or MISO not returning data (wiring fault)", "Wrong baud rate on the USB serial port", "The chip needs 5V"],
+        "answer_index": 1,
+        "explanation": "All-ones means the data line floats HIGH - classic symptom of CS/MISO wiring faults. Note the diagnostic logic: you deduced a wiring fault from a data pattern, which is exactly the professional triage method."
+      },
+      {
+        "q": "0xEF as a manufacturer ID byte identifies which company?",
+        "options": ["STMicroelectronics", "Macronix", "Winbond", "Micron"],
+        "answer_index": 2,
+        "explanation": "0xEF = Winbond. These IDs are standardized by JEDEC, which is why the 0x9F trick works across vendors - a rare moment of standardization in embedded hardware. See homework hw2 for decoding other vendors' IDs."
+      },
+      {
+        "q": "Why must a flash sector be ERASED before it can be rewritten?",
+        "options": ["It is an arbitrary convention", "NOR flash cells can only flip bits from 1 to 0 when writing; erasing resets them all to 1", "Erasing clears a security lock", "USB latency"],
+        "answer_index": 1,
+        "explanation": "Programming can only change 1-bits to 0. Erase floods the sector back to all-ones (0xFF) so new patterns can be written. This asymmetry explains overwriting attacks and file carving on flash images."
+      },
+      {
+        "q": "In this lesson we WIRED WP and HOLD to BP5 pins rather than leaving them floating. What state do those pins need, and why?",
+        "options": ["Driven LOW - both pins require constant clocking", "Held HIGH (both are active-LOW); HIGH parks them inactive so writes are permitted and transfers never pause", "Left floating at all times", "Connected to the clock line"],
+        "answer_index": 1,
+        "explanation": "WP (write protect) and HOLD (pause serial) are active-LOW. Holding them HIGH keeps the chip fully writable and prevents mid-transfer pauses. Wiring them to BP5 pins - instead of trusting the breakout board's pull-ups - makes their state deliberate and gives you a lever to experiment with write-protect behavior in Lesson 5."
+      },
+      {
+        "q": "A W25Q128 holds 128 Megabits. How many Megabytes is that?",
+        "options": ["128", "64", "16", "32"],
+        "answer_index": 2,
+        "explanation": "8 bits per byte: 128/8 = 16 MB. Vendors advertise in bits to sound 8x bigger - always read flash marketing in megabits."
+      },
+      {
+        "q": "You measure the BP5 3.3V rail with your multimeter and read 0.00V. Best next move?",
+        "options": ["Assume the meter is broken", "Check whether the BP5's onboard power supply is enabled in its terminal menu - the rail is switched, not always-on", "Increase the mode voltage setting to 5V", "Rewire the chip first and try the command anyway"],
+        "answer_index": 1,
+        "explanation": "Triage order: meter is almost certainly fine; the BP5 rail is software-switched. Diagnosing from cheapest to most invasive check is standard debug discipline - and this is exactly why the measure-before-wire habit catches problems early."
+      },
+      {
+        "q": "In a real engagement, why is reading the boot flash chip usually the FIRST thing an attacker/hardware auditor does?",
+        "options": ["It is the easiest screw to reach", "Bootloader and firmware extracted from flash can be reverse-engineered in software (Ghidra) - turning a hardware problem into your home turf", "It disables device encryption", "Flash contains the admin password in plaintext"],
+        "answer_index": 1,
+        "explanation": "Get firmware off the hardware and into a disassembler, and you are back in the comfortable software domain you are already learning. That is the core playbook: hardware access -> firmware extraction -> static analysis. Tomorrow you execute the full pipeline with flashrom."
+      }
+    ],
+    "pass_threshold": 0.8,
+    "completion_badge": "first_contact_flash",
+    "next_lesson_id": "wk01_les02_full_dump_flashrom"
+  }
+}

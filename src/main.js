@@ -1,0 +1,205 @@
+
+
+import { supabase, loadProgress, saveProgress } from './api.js'
+import {
+  esc, lessonHeader, contentBlock, readingsCard,
+  stepCard, hwCard, quizCard
+} from './render.js'
+import { showLogin } from './login.js'
+import { gradeQuiz } from './quiz.js'
+import { getRoute, goHome, startRouter } from './router.js'
+import { loadSiteData } from './views/data.js'
+import { renderHome } from './views/home.js'
+import { renderUnit } from './views/unit.js'
+
+const app = document.querySelector('#app')
+const navigation = document.querySelector('#navigation')
+
+let lesson = null
+let signedIn = false
+let routeVersion = 0
+
+const titles = {
+  appendix: 'Appendix',
+  hardware: 'Hardware',
+  glossary: 'Glossary',
+  datasheets: 'Datasheets',
+  resources: 'Resources',
+  career: 'Career',
+  logbook: 'Logbook',
+  verify: 'Verify',
+  cheatsheet: 'Cheatsheet',
+  dashboard: 'Dashboard',
+}
+
+function showNavigation() {
+  navigation.innerHTML = `
+    <a href="#/home">Home</a>
+    <a href="#/unit/1">Units</a>
+    <a href="#/appendix">Appendix</a>
+    <a href="#/hardware">Hardware</a>
+    <a href="#/glossary">Glossary</a>
+    <a href="#/resources">Resources</a>
+    <details>
+      <summary>More</summary>
+      <div class="more-links">
+        <a href="#/datasheets">Datasheets</a>
+        <a href="#/career">Career</a>
+        <a href="#/logbook">Logbook</a>
+        <a href="#/verify">Verify</a>
+        <a href="#/cheatsheet">Cheatsheet</a>
+        <a href="#/dashboard">Dashboard</a>
+      </div>
+    </details>`
+}
+
+function afterLogin() {
+  signedIn = true
+  if (window.location.hash === '#/home') {
+    renderRoute(getRoute())
+  } else {
+    goHome()
+  }
+}
+
+async function start() {
+  const { data: { session } } = await supabase.auth.getSession()
+  signedIn = Boolean(session)
+
+  startRouter(renderRoute)
+
+  if (!signedIn) {
+    navigation.innerHTML = ''
+    showLogin(app, afterLogin)
+  }
+}
+
+function renderRoute(route) {
+  if (!signedIn || !route) return
+
+  const version = ++routeVersion
+  lesson = null
+  showNavigation()
+
+  if (route.name === 'lesson') {
+    app.innerHTML = '<p>Loading lesson…</p>'
+    showLesson(route.id, version).catch(err => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = `<div class="card">
+        <p>Error: ${esc(err.message)}</p>
+        <a href="#/home">Back to Home</a>
+      </div>`
+    })
+    return
+  }
+
+  if (route.name === 'home' || route.name === 'unit') {
+    app.innerHTML = '<p>Loading units and progress…</p>'
+    loadSiteData().then(data => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = route.name === 'home'
+        ? renderHome(data)
+        : renderUnit(data, route.id)
+    }).catch(err => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = `<div class="card">
+        <p>Could not load units or progress: ${esc(err.message)}</p>
+        <p><a href="#/home">Back to Home</a></p>
+      </div>`
+    })
+    return
+  }
+
+  app.innerHTML = `<h1>${esc(titles[route.name])}</h1>
+    <p>Coming in a later phase.</p>`
+}
+
+async function showLesson(id, version) {
+  const res = await fetch(`/lessons/${id}.json`)
+  if (!res.ok) throw new Error(`Lesson file not found (${res.status})`)
+
+  const loadedLesson = (await res.json()).lesson
+  const p = await loadProgress(loadedLesson.id)
+
+  if (!signedIn || version !== routeVersion) return
+
+  lesson = loadedLesson
+  const picked = JSON.parse(p.quiz?.answer || '[]')
+
+  app.innerHTML = `<button id="out">Sign out</button>
+    <h1>${esc(lesson.title)}</h1>
+    ${lessonHeader(lesson)}
+    <h2>Learn</h2>
+    ${(lesson.content || []).map(b => contentBlock(b)).join('')}
+    ${readingsCard(lesson.readings)}
+    <h2>Steps</h2>
+    ${lesson.steps.map(s => stepCard(s, p[s.id])).join('')}
+    <h2>Homework</h2>
+    ${(lesson.homework || []).map(h => hwCard(h, p[h.id])).join('')}
+    <h2>Quiz</h2>
+    ${lesson.quiz.map((q, i) => quizCard(q, i, picked[i])).join('')}
+    <button id="grade">Check quiz</button> <span id="score"></span>`
+}
+
+for (const ev of ['input', 'change']) {
+  app.addEventListener(ev, e => {
+    const card = e.target.closest('[data-step]')
+    if (card) card.dataset.dirty = '1'
+  })
+}
+
+app.addEventListener('click', async e => {
+  const t = e.target
+
+  if (t.id === 'out') {
+    await supabase.auth.signOut()
+    signedIn = false
+    lesson = null
+    routeVersion++
+    navigation.innerHTML = ''
+    showLogin(app, afterLogin)
+    return
+  }
+
+  if (t.id === 'grade') return gradeQuiz(app, lesson)
+  if (!t.classList.contains('save')) return
+
+  const card = t.closest('.card')
+  const done = card.querySelector('input[type=checkbox]').checked
+
+  try {
+    await saveProgress(
+      lesson.id,
+      card.dataset.step,
+      card.querySelector('textarea').value,
+      done
+    )
+    card.classList.toggle('done', done)
+    delete card.dataset.dirty
+    card.querySelector('.status').textContent = 'Saved ✓'
+  } catch (err) {
+    card.querySelector('.status').textContent = 'Error: ' + err.message
+  }
+})
+
+document.addEventListener('visibilitychange', () => {
+  const route = getRoute()
+  if (
+    !document.hidden &&
+    signedIn &&
+    lesson &&
+    route?.name === 'lesson' &&
+    !app.querySelector('[data-dirty]')
+  ) {
+    showLesson(route.id, ++routeVersion)
+  }
+})
+
+window.addEventListener('unhandledrejection', e => {
+  app.innerHTML = `<div class="card">
+    <p>Error: ${esc(e.reason?.message || String(e.reason))}</p>
+    <button id="out">Sign out</button>
+  </div>`
+})
+
+start()

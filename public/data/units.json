@@ -1,0 +1,32 @@
+{
+  "units": [
+    {
+      "id": 1,
+      "title": "Unit 1: SPI & Firmware Extraction",
+      "description": "From first contact with a flash chip to full firmware dumps, forensic analysis, bus sniffing, and erase/write cycles. Built on the Bus Pirate 5, Tigard, CH341A, and the W25Q128 module pack.",
+      "lessons": ["wk01_les01", "wk01_les02_full_dump_flashrom", "wk01_les03", "wk01_les04", "wk01_les05"],
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "title": "Unit 2: Debug Interfaces",
+      "description": "ROADMAP - not yet authored. UART, I2C/EEPROM, JTAG/SWD, and in-circuit dumping. Content written just-in-time as Unit 1 completes.",
+      "lessons": [],
+      "status": "planned"
+    },
+    {
+      "id": 3,
+      "title": "Unit 3: Attack Fundamentals",
+      "description": "ROADMAP - not yet authored. EM emissions with the H-field probe, power analysis intro, fault injection with FaultyCat.",
+      "lessons": [],
+      "status": "planned"
+    },
+    {
+      "id": 4,
+      "title": "Unit 4: ChipWhisperer Deep Dive",
+      "description": "ROADMAP - not yet authored. CPA on AES, glitch campaigns, target hardening, using the Husky and ~/venvs/cw.",
+      "lessons": [],
+      "status": "planned"
+    }
+  ]
+}
