@@ -1,35 +1,17 @@
 import { supabase } from '../api.js'
-import { loadLesson } from './data.js'
-
-const validId = id => /^[A-Za-z0-9_-]+$/.test(String(id))
-
-async function lessonIds() {
-  const response = await fetch('/lessons/lessons.json')
-  const type = response.headers.get('content-type') || ''
-
-  if (response.status === 404 || (response.ok && type.includes('text/html'))) {
-    return ['wk01_les01']
-  }
-  if (!response.ok) {
-    throw new Error(`Lesson index: HTTP ${response.status}`)
-  }
-
-  const data = await response.json()
-  const entries = Array.isArray(data) ? data : data.lessons
-  if (!Array.isArray(entries)) {
-    throw new Error('Unsupported lessons.json format')
-  }
-
-  const ids = entries.map(item => typeof item === 'string' ? item : item.id)
-  if (!ids.every(validId)) throw new Error('Invalid lesson ID in index')
-  return [...new Set(ids)]
-}
+import { loadLesson, loadLessonIndex } from './data.js'
 
 export async function loadCatalog() {
-  const ids = await lessonIds()
+  const index = await loadLessonIndex()
+
   const results = await Promise.all(
-    ids.map(async id => ({ id, lesson: await loadLesson(id) }))
+    [...index.keys()].map(async id => ({
+      id,
+      lesson: await loadLesson(id),
+    }))
   )
+
+  // Indexed files that haven't been authored yet aren't counted.
   return results.filter(item => item.lesson)
 }
 

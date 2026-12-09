@@ -6,7 +6,7 @@ import {
 import { showLogin } from './login.js'
 import { gradeQuiz } from './quiz.js'
 import { getRoute, goHome, startRouter } from './router.js'
-import { loadSiteData } from './views/data.js'
+import { loadSiteData, loadLesson } from './views/data.js'
 import { renderHome } from './views/home.js'
 import { renderUnit } from './views/unit.js'
 import { glossaryView } from './views/glossary.js'
@@ -134,10 +134,19 @@ function renderRoute(route) {
 }
 
 async function showLesson(id, version) {
-  const res = await fetch(`/lessons/${id}.json`)
-  if (!res.ok) throw new Error(`Lesson file not found (${res.status})`)
+  const loadedLesson = await loadLesson(id)
 
-  const loadedLesson = (await res.json()).lesson
+  if (!signedIn || version !== routeVersion) return
+
+  if (!loadedLesson) {
+    app.innerHTML = `<div class="card">
+      <h1>Lesson not yet released</h1>
+      <p>This lesson is not available yet.</p>
+      <a href="#/home">Back to Home</a>
+    </div>`
+    return
+  }
+
   const p = await loadProgress(loadedLesson.id)
 
   if (!signedIn || version !== routeVersion) return

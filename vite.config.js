@@ -6,7 +6,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'HW Security Tracker',
+        name: 'HW Security Academy',
         short_name: 'HWSec',
         theme_color: '#1e3a5f',
         background_color: '#111111',

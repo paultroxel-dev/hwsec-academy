@@ -1,5 +1,6 @@
 import { esc } from '../render.js'
 import { loadCatalog } from './catalog.js'
+import { loadLessonIndex } from './data.js'
 
 function findFlags(value, lessonId, results) {
   if (typeof value === 'string') {
@@ -36,13 +37,14 @@ function isResolved(key) {
 }
 
 export async function verifyView() {
-  const catalog = await loadCatalog()
+  const [catalog, index] = await Promise.all([
+    loadCatalog(),
+    loadLessonIndex(),
+  ])
   const results = []
 
   for (const item of catalog) {
-    const response = await fetch(
-      `/lessons/${encodeURIComponent(item.id)}.json`
-    )
+    const response = await fetch(index.get(item.id))
     if (!response.ok) {
       throw new Error(`Could not scan lesson ${item.id}`)
     }

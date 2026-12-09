@@ -10,6 +10,7 @@ export async function glossaryView() {
 
   const data = await response.json()
   if (!Array.isArray(data.terms)) throw new Error('Invalid glossary terms')
+  data.terms.sort((a, b) => a.term.localeCompare(b.term))
 
   function cards(query) {
     const search = query.trim().toLowerCase()

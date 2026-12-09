@@ -1,9 +1,25 @@
 import { supabase } from '../api.js'
 
 let unitsPromise
+let indexPromise
 const lessonCache = new Map()
 
-const validId = id => /^[A-Za-z0-9_-]+$/.test(String(id))
+const validId = id =>
+  typeof id === 'string' && /^[A-Za-z0-9_-]+$/.test(id)
+
+function validLessonFile(file) {
+  if (typeof file !== 'string') return false
+
+  const segments = file.split('/')
+  if (segments[0] !== '' || segments[1] !== 'lessons') return false
+  if (segments.length < 3) return false
+
+  const path = segments.slice(2)
+  if (path.some(part => !part || part === '.' || part === '..')) return false
+  if (!path.every(part => /^[A-Za-z0-9_.-]+$/.test(part))) return false
+
+  return path[path.length - 1].endsWith('.json')
+}
 
 export async function loadUnits() {
   if (!unitsPromise) {
@@ -19,11 +35,11 @@ export async function loadUnits() {
       }
 
       for (const unit of data.units) {
-        if (!validId(unit.id) || !Array.isArray(unit.lessons)) {
-          throw new Error('Invalid unit ID or lessons array')
+        if (!/^[A-Za-z0-9_-]+$/.test(String(unit.id))) {
+          throw new Error('Invalid unit ID')
         }
-        if (!unit.lessons.every(validId)) {
-          throw new Error('Invalid lesson ID in units.json')
+        if (!Array.isArray(unit.lessons) || !unit.lessons.every(validId)) {
+          throw new Error('Invalid lessons array in units.json')
         }
       }
 
@@ -33,30 +49,74 @@ export async function loadUnits() {
       throw error
     })
   }
+
   return unitsPromise
+}
+
+export async function loadLessonIndex() {
+  if (!indexPromise) {
+    indexPromise = (async () => {
+      const response = await fetch('/data/lessons.json')
+      if (!response.ok) {
+        throw new Error(`Could not load lessons.json (${response.status})`)
+      }
+
+      const data = await response.json()
+      if (!Array.isArray(data.lessons)) {
+        throw new Error('lessons.json must contain a lessons array')
+      }
+
+      const index = new Map()
+
+      for (const entry of data.lessons) {
+        if (!entry || !validId(entry.id) || !validLessonFile(entry.file)) {
+          throw new Error('Invalid lesson ID or file in lessons.json')
+        }
+        if (index.has(entry.id)) {
+          throw new Error(`Duplicate lesson ID: ${entry.id}`)
+        }
+        index.set(entry.id, entry.file)
+      }
+
+      return index
+    })().catch(error => {
+      indexPromise = null
+      throw error
+    })
+  }
+
+  return indexPromise
 }
 
 export async function loadLesson(id) {
   if (!validId(id)) throw new Error('Invalid lesson ID')
+
+  const index = await loadLessonIndex()
+  const file = index.get(id)
+  if (!file) return null
   if (lessonCache.has(id)) return lessonCache.get(id)
 
   const request = (async () => {
-    const response = await fetch(`/lessons/${encodeURIComponent(id)}.json`)
+    const response = await fetch(file)
 
     if (response.status === 404) return null
     if (!response.ok) {
       throw new Error(`Could not load lesson ${id} (${response.status})`)
     }
 
-    // Vite may return the HTML app shell for a missing file.
-    if ((response.headers.get('content-type') || '').includes('text/html')) {
-      return null
-    }
+    // Vite or a host may return the HTML app shell for a missing file.
+    const type = response.headers.get('content-type') || ''
+    if (type.includes('text/html')) return null
 
     const data = await response.json()
-    if (!data.lesson || !Array.isArray(data.lesson.steps)) {
+    if (
+      !data.lesson ||
+      data.lesson.id !== id ||
+      !Array.isArray(data.lesson.steps)
+    ) {
       throw new Error(`Invalid lesson file: ${id}`)
     }
+
     return data.lesson
   })()
 
@@ -143,7 +203,6 @@ export function currentStreak(rows) {
   const day = new Date()
   day.setHours(12, 0, 0, 0)
 
-  // Yesterday can still be the most recent day in a current streak.
   if (!days.has(localDay(day))) day.setDate(day.getDate() - 1)
 
   let count = 0
@@ -153,4 +212,3 @@ export function currentStreak(rows) {
   }
   return count
 }
-
