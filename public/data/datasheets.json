@@ -1,11 +1,11 @@
 {
   "parts": [
     { "part": "W25Q128JV", "vendor": "Winbond", "type": "SPI NOR flash, 128 Mbit (16 MB)",
-      "official_url": null,
-      "note": "VERIFY revision suffix on the chip marking (JV vs other variants) - get the PDF from winbond.com or Mouser, not a random mirror." },
+      "official_url": "https://www.alldatasheet.com/datasheet-pdf/pdf/1243792/WINBOND/W25Q128JV.html",
+      "note": "VERIFIED 2026-12-09 via search. Vendor-first alternative: winbond.com product search. VERIFY revision suffix on your chip marking (JV vs other variants) against the datasheet's ordering-info table." },
     { "part": "W25Q32JV / W25Q64JV", "vendor": "Winbond", "type": "SPI NOR flash, smaller siblings",
       "official_url": null,
-      "note": "Smaller members of the same module family - useful for homework comparison drills." },
+      "note": "Same family - use DDG search; homework comparison drills only." },
     { "part": "MX25L12835F (or MX25L12873F)", "vendor": "Macronix", "type": "SPI NOR flash, 128 Mbit competitor",
       "official_url": null,
       "note": "Homework hw1 comparison target - the 'read the right datasheet' drill." },

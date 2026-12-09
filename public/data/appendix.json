@@ -1,39 +1,113 @@
 {
-  "_placeholder": true,
-  "note": "Placeholder content; the author will replace it.",
   "entries": [
-    {
-      "id": "apx01",
-      "type": "drill",
-      "title": "Sample drill: repeat a skill",
+    { "id": "apx_d01", "type": "drill",
+      "title": "Double-dump discipline",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "Dump the SAME NOYITO W25Q128 twice with the CH341A into dump1.bin and dump2.bin. Then: sha256sum dump1.bin dump2.bin (hashes must match), and cmp dump1.bin dump2.bin (byte-exact compare, silent output = identical). If hashes differ, do NOT proceed - your rig is unreliable. Recheck wiring, rail voltage, and the clip seating; repeat until two consecutive dumps agree. This is the professional gate before any analysis.",
+      "equipment": ["CH341A + SOIC8 clip (or wired NOYITO module)", "multimeter", "Pop!_OS laptop with flashrom"],
+      "est_minutes": 90,
+      "hints": [
+        "flashrom needs the programmer name: flashrom -p ch341a_spi (VERIFY exact programmer name with: flashrom --help | grep -i ch341)",
+        "Read is -r, i.e.: sudo flashrom -p ch341a_spi -r dump1.bin",
+        "Dumps differing by a few bytes usually mean marginal contact, not a dying chip - reseat and retry."
+      ],
+      "resources": [] },
+    { "id": "apx_d02", "type": "drill",
+      "title": "Wiring sprint: from memory, against the clock",
       "skills_reinforced": ["wk01_les01"],
-      "instructions": "Sample instructions for a drill.",
-      "equipment": ["Sample equipment"],
+      "instructions": "Take a SECOND NOYITO module (keep your first wired as reference, but don't look). From memory: multimeter rail check first, then wire all 8 signals (MOSI, MISO, CLK, CS, VCC, GND, WP, HOLD) to the CH341A or programmer of choice. Rail-check the module VCC, then probe the chip and read the JEDEC ID via flashrom's detection output. Target: under 15 minutes, zero hints, no reordering wires.",
+      "equipment": ["Second NOYITO W25Q128 module", "programmer", "multimeter", "jumper wires"],
+      "est_minutes": 20,
+      "hints": [
+        "The rail check comes BEFORE any data wiring - always.",
+        "WP and HOLD go HIGH (inactive), not floating and not LOW."
+      ],
+      "resources": [] },
+    { "id": "apx_d03", "type": "drill",
+      "title": "Hexdump orienteering",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "With a verified dump in hand: hexdump -C dump1.bin | head -40 - study the first 640 bytes. Find: (1) runs of FF (erased regions), (2) any region that looks like ASCII (hexdump shows printable characters on the right), (3) the offset where organized data begins, if the chip isn't blank. Record your observations in the logbook - you are training the pattern recognition that firmware analysts use daily.",
+      "equipment": ["Verified flash dump from apx_d01", "laptop"],
       "est_minutes": 30,
-      "hints": ["Sample first hint.", "Sample second hint."],
-      "resources": []
-    },
-    {
-      "id": "apx02",
-      "type": "challenge",
-      "title": "Sample challenge: solve a new problem",
+      "hints": [
+        "The right-hand ASCII column exists precisely so humans can spot strings.",
+        "A brand-new chip reads all FF everywhere - if that's all you see, your chip is blank, which is itself a finding."
+      ],
+      "resources": [] },
+    { "id": "apx_d04", "type": "drill",
+      "title": "Strings scavenger hunt",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "strings -n 8 dump1.bin | head -100 - page through the output. For each recognizable artifact (version strings, build paths, filenames, URLs), note it in the logbook with an interpretation guess. Then pick one string and trace its exact byte offset back: strings -t x dump1.bin | grep <fragment>, then hexdump -C dump1.bin | grep -A2 -B2 <offset-ish region>. Knowing WHERE something lives in a 16MB image is the skill; recognizing it is just the start.",
+      "equipment": ["Verified flash dump", "laptop"],
+      "est_minutes": 30,
+      "hints": [
+        "-n 8 filters noise: strings of 8+ printable chars are usually meaningful.",
+        "strings -t x prints hex offsets - that's your map coordinate."
+      ],
+      "resources": [] },
+    { "id": "apx_c01", "type": "challenge",
+      "title": "Plant the flag",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "Write a marker into flash and recover it. Steps: (1) create a 16MB image file; (2) plant the ASCII string PAULWASHERE plus today's date at a byte offset of your choosing (research: dd, printf, and redirection can do this); (3) erase the chip (flashrom -E), write your image (flashrom -w), read it back to a different filename, and (4) verify with strings and/or hexdump that your marker survived at the exact offset you planted it, and sha256 that the round-trip image matches what you wrote. Success = write, read, verify cycle understood end-to-end.",
+      "equipment": ["NOYITO W25Q128 (sacrificial - writing is safe on these but understand you are modifying contents)", "CH341A", "laptop"],
+      "est_minutes": 60,
+      "hints": [
+        "Create a blank 16MB file: truncate -s 16777216 image.bin (it starts as all zeros - note that's NOT the same as erased!).",
+        "Plant at offset 0x100000 (1MB): printf 'PAULWASHERE-2026-12-09' | dd of=image.bin bs=1 seek=$((0x100000)) conv=notrunc",
+        "All-zero written regions still read back as... what? Check the datasheet: programming 1->0 means writing 0x00 over erased 0xFF gives 0x00. But an UNprogrammed byte you skipped reads 0xFF - observe the mix and explain it in your logbook."
+      ],
+      "resources": [] },
+    { "id": "apx_c02", "type": "challenge",
+      "title": "Triage a phantom fault (symptom-pattern training)",
       "skills_reinforced": ["wk01_les01"],
-      "instructions": "Sample instructions for a challenge.",
-      "equipment": ["Sample equipment"],
+      "instructions": "Deliberately introduce ONE safe fault at a time and record the symptom, building your personal fault-to-symptom lookup table. Fault 1: with power OFF, disconnect ONLY the CS wire, then probe - record what the read returns. Fault 2: reconnect CS, disconnect MISO - probe, record. Fault 3: disconnect VCC entirely - probe, record. Three columns in your logbook: fault, observed bytes, diagnosis rule. NEVER experiment with supply faults - wiring VCC to the wrong rail kills chips; that experiment stays theoretical.",
+      "equipment": ["Wired NOYITO module + programmer", "logbook"],
+      "est_minutes": 30,
+      "hints": [
+        "Disconnected inputs float HIGH on most pull-up-equipped boards - predict before you probe, then verify.",
+        "Your table will eventually read: all-FF = CS or MISO path broken; all-00 = no supply; garbage = clock/data confusion."
+      ],
+      "resources": [] },
+    { "id": "apx_c03", "type": "challenge",
+      "title": "The erased-chip experiment",
+      "skills_reinforced": ["wk01_les03"],
+      "instructions": "Erase the chip fully (flashrom -E), then dump it and verify: hexdump a few regions - EVERY byte should be FF. Compute what fraction of a 16MB dump you'd need to sample to confidently declare 'fully erased' - is spot-checking enough, or must you hash the whole thing? Write your reasoning in the logbook; this is the thinking that separates careful auditors from lucky ones.",
+      "equipment": ["NOYITO W25Q128", "CH341A", "laptop"],
+      "est_minutes": 30,
+      "hints": [
+        "sha256sum of a fully-erased 16MB chip equals the hash of any other fully-erased 16MB chip - ponder why that's a beautiful verification shortcut.",
+        "Partly-FF regions in a supposedly-erased dump = either a failed erase or an unreliable read - the double-dump drill tells you which."
+      ],
+      "resources": [] },
+    { "id": "apx_s01", "type": "case_study",
+      "title": "Tapo C200 teardown: the SoC-in-reset trick",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "Read Circuit Cellar's Tapo C200 teardown write-up (search 'Circuit Cellar Tapo C200 teardown'). Focus on the technique of holding the SoC in RESET while reading its boot flash in-circuit. Write 3-5 sentences answering: why does a running processor interfere with an external flash read (hint: it OWNS the bus), and when does in-circuit dumping beat desoldering? This technique becomes yours in Lesson 9.",
+      "equipment": ["reading material only"],
       "est_minutes": 45,
-      "hints": ["Sample challenge hint."],
-      "resources": []
-    },
-    {
-      "id": "apx03",
-      "type": "case_study",
-      "title": "Sample case study: read and summarize",
+      "hints": [
+        "Two masters, one bus - what does the flash chip see when CPU and programmer both drive CS?",
+        "Holding reset parks the CPU with its pins tri-stated or held inactive - the bus is free."
+      ],
+      "resources": [ { "label": "VERIFY: search for the Circuit Cellar Tapo C200 article", "url": "https://duckduckgo.com/?q=Circuit+Cellar+Tapo+C200+teardown" } ] },
+    { "id": "apx_s02", "type": "case_study",
+      "title": "Hacking the Xbox: the founding document",
+      "skills_reinforced": ["wk01_les02_full_dump_flashrom"],
+      "instructions": "Andrew 'bunnie' Huang's 'Hacking the Xbox' is available free online from the author (search 'bunnie hacking the xbox pdf'). Read the chapters on dumping the Xbox firmware. This is the origin story of modern hardware security: one grad student, one flash chip, one bus analyser. Write 3-5 sentences on what of his 2003 toolkit you ALREADY own equivalents of.",
+      "equipment": ["reading material only"],
+      "est_minutes": 60,
+      "hints": [
+        "His 'flash chipEPROM reader' is your CH341A. His bus analyzer is your Analog Discovery Studio.",
+        "Note what he did WITHOUT vendor documentation - the mindset is the lesson."
+      ],
+      "resources": [ { "label": "VERIFY: author's free copy - search for it", "url": "https://duckduckgo.com/?q=bunnie+hacking+the+xbox+pdf+free" } ] },
+    { "id": "apx_s03", "type": "case_study",
+      "title": "The Cuckoo's Egg: method meets hardware",
       "skills_reinforced": ["wk01_les01"],
-      "instructions": "Sample instructions for a case study.",
-      "equipment": ["Sample equipment"],
-      "est_minutes": 30,
-      "hints": ["Sample case-study hint."],
-      "resources": []
-    }
+      "instructions": "You already own Clifford Stoll's 'The Cuckoo's Egg' - you are reading it. As you read, keep a margin list: every time Stoll documents an anomaly, verifies a hypothesis, or refuses to accept a convenient explanation, jot the page. Write a short reflection connecting his 75-cent accounting discrepancy discipline to your double-dump hash-verification discipline. Different era, identical methodology: measurements over assumptions.",
+      "equipment": ["The Cuckoo's Egg (owned)", "logbook"],
+      "est_minutes": 45,
+      "hints": [],
+      "resources": [] }
   ]
 }

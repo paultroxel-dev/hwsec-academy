@@ -1,0 +1,32 @@
+{
+  "note": "VERIFY-ALL: click every link once before trusting it. Handles and domains move; anything dead should be corrected in this file, never in code.",
+  "sections": [
+    { "name": "YouTube channels",
+      "items": [
+        { "label": "EEVblog (Dave Jones) - electronics fundamentals, teardowns, test gear", "url": "https://www.youtube.com/@EEVblog", "note": "VERIFY handle" },
+        { "label": "Ben Eater - the best breadboard-level digital logic and computer architecture series anywhere", "url": "https://www.youtube.com/@BenEater", "note": "VERIFY handle" },
+        { "label": "LiveOverflow - binary exploitation and hardware-adjacent security, the channel that made hacking visual", "url": "https://www.youtube.com/@LiveOverflow", "note": "VERIFY handle" },
+        { "label": "Joe Grand - hardware hacking, teardowns, and the famous 'fixing dead devices' series", "url": "https://www.youtube.com/@JoeGrand", "note": "VERIFY handle" },
+        { "label": "Big Clive - reverse-engineering consumer electronics, mains safety awareness", "url": "https://www.youtube.com/@bigclivedotcom", "note": "VERIFY handle" }
+      ] },
+    { "name": "Podcasts",
+      "items": [
+        { "label": "Darknet Diaries (Jack Rhysider) - true stories of security breaches; many hardware/firmware episodes", "url": "https://darknetdiaries.com/", "note": "" },
+        { "label": "Risky Business (Patrick Grey) - weekly security news, sober and no hype", "url": "https://risky.biz/", "note": "" },
+        { "label": "Security Now (Steve Gibson) - deep technical weekly, historic archive of crypto/systems explainers", "url": "https://www.grc.com/securitynow.htm", "note": "VERIFY page URL" }
+      ] },
+    { "name": "News and community",
+      "items": [
+        { "label": "Hackaday - daily hardware hacks and teardown culture", "url": "https://hackaday.com/", "note": "" },
+        { "label": "The Register - IT/security news with attitude", "url": "https://www.theregister.com/", "note": "" },
+        { "label": "EEVblog forum - where actual engineers argue about scopes and probes", "url": "https://www.eevblog.com/forum/", "note": "VERIFY board URL" }
+      ] },
+    { "name": "Reference sites",
+      "items": [
+        { "label": "HackTricks - pentesting methodology including hardware/spi pages (your Lesson 1 reading)", "url": "https://book.hacktricks.xyz/", "note": "VERIFY hardware-hacking section path" },
+        { "label": "Bus Pirate 5 documentation", "url": "https://docs.buspirate.com/", "note": "" },
+        { "label": "SparkFun tutorials - beginner-friendly electronics explainers", "url": "https://www.sparkfun.com/", "note": "tutorial section moved around historically - VERIFY" },
+        { "label": "All About Circuits - textbook-quality articles and worksheets, ideal for Circuit Analysis prep", "url": "https://www.allaboutcircuits.com/", "note": "" }
+      ] }
+  ]
+}

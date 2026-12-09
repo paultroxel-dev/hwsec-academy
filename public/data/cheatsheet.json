@@ -1,0 +1,46 @@
+{
+  "sections": [
+    { "name": "Serial terminal",
+      "commands": [
+        { "cmd": "tio /dev/ttyACM0", "comment": "open a serial session (install: sudo apt install tio)" },
+        { "cmd": "[Ctrl-T] then [Q]", "comment": "exit tio (VERIFY: recent tio versions use Ctrl-T Q)" },
+        { "cmd": "sudo screen /dev/ttyACM0 115200", "comment": "alternative terminal; exit with [Ctrl-A] then [K], confirm y" }
+      ] },
+    { "name": "Device triage (Linux)",
+      "commands": [
+        { "cmd": "ls /dev/ttyACM*", "comment": "what serial devices exist? run before/after plugging in" },
+        { "cmd": "dmesg | tail -20", "comment": "did the kernel notice the USB device? look for CDC-ACM attach" },
+        { "cmd": "lsusb", "comment": "is the device enumerated on the USB bus at all?" },
+        { "cmd": "groups | grep -o dialout", "comment": "permission to open serial ports; missing = add yourself: sudo usermod -aG dialout $USER (then re-login)" }
+      ] },
+    { "name": "flashrom (CH341A)",
+      "commands": [
+        { "cmd": "flashrom --help | grep -i ch341", "comment": "VERIFY the exact programmer name your flashrom build expects" },
+        { "cmd": "sudo flashrom -p ch341a_spi", "comment": "detect only - flashrom performs the JEDEC ID read and identifies the chip" },
+        { "cmd": "sudo flashrom -p ch341a_spi -r dump1.bin", "comment": "read the full chip into a file" },
+        { "cmd": "sudo flashrom -p ch341a_spi -w image.bin", "comment": "write image to chip (erase as needed - VERIFY -w auto-erases on this chip class)" },
+        { "cmd": "sudo flashrom -p ch341a_spi -E", "comment": "erase the chip" },
+        { "cmd": "sudo flashrom -p ch341a_spi -v image.bin", "comment": "verify chip contents against a file - use after every write" }
+      ] },
+    { "name": "Verify and compare",
+      "commands": [
+        { "cmd": "sha256sum dump1.bin dump2.bin", "comment": "two dumps of the same chip MUST hash identically - the reliability gate" },
+        { "cmd": "cmp dump1.bin dump2.bin", "comment": "byte-exact diff; silence = identical; first differing offset if not" }
+      ] },
+    { "name": "Binary reconnaissance",
+      "commands": [
+        { "cmd": "file dump1.bin", "comment": "magic-byte identification - is it anything known?" },
+        { "cmd": "strings -n 8 dump1.bin | head -100", "comment": "printable strings 8+ chars, most interesting first page" },
+        { "cmd": "strings -t x dump1.bin | grep -i version", "comment": "strings with hex offsets - find WHERE something lives" },
+        { "cmd": "hexdump -C dump1.bin | head -40", "comment": "canonical hex view - train your eyes here" },
+        { "cmd": "binwalk dump1.bin", "comment": "scan for embedded filesystems/compressed images (installed in your tool suite)" }
+      ] },
+    { "name": "Git bench discipline",
+      "commands": [
+        { "cmd": "pwd && git rev-parse --show-toplevel 2>/dev/null || echo 'NOT A REPO'", "comment": "the pre-flight check that prevents every git mistake we have made so far" },
+        { "cmd": "git status", "comment": "before any add - KNOW what you are about to stage" },
+        { "cmd": "git add -A && git commit -m 'message' && git push", "comment": "the commit ritual" },
+        { "cmd": "git log --oneline -5", "comment": "recent history sanity check" }
+      ] }
+  ]
+}
