@@ -1,0 +1,34 @@
+{
+  "_placeholder": true,
+  "note": "Placeholder content; the author will replace it.",
+  "owned": [
+    {
+      "name": "Sample: Bus Pirate 5",
+      "category": "Interface tool",
+      "used_in_units": [1],
+      "datasheet_url": null,
+      "notes": "Sample entry; replace with your own notes."
+    },
+    {
+      "name": "Sample: Multimeter",
+      "category": "Measurement",
+      "used_in_units": [1],
+      "datasheet_url": null,
+      "notes": "Sample entry; replace with your own notes."
+    }
+  ],
+  "suggested": [
+    {
+      "name": "Sample: Equipment A",
+      "category": "Measurement",
+      "fills_gap": "Sample capability.",
+      "priority": "nice_to_have"
+    },
+    {
+      "name": "Sample: Equipment B",
+      "category": "Interface",
+      "fills_gap": "Another sample capability.",
+      "priority": "someday"
+    }
+  ]
+}

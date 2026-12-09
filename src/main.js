@@ -1,5 +1,3 @@
-
-
 import { supabase, loadProgress, saveProgress } from './api.js'
 import {
   esc, lessonHeader, contentBlock, readingsCard,
@@ -11,6 +9,9 @@ import { getRoute, goHome, startRouter } from './router.js'
 import { loadSiteData } from './views/data.js'
 import { renderHome } from './views/home.js'
 import { renderUnit } from './views/unit.js'
+import { glossaryView } from './views/glossary.js'
+import { hardwareView } from './views/hardware.js'
+import { datasheetsView } from './views/datasheets.js'
 
 const app = document.querySelector('#app')
 const navigation = document.querySelector('#navigation')
@@ -21,15 +22,18 @@ let routeVersion = 0
 
 const titles = {
   appendix: 'Appendix',
-  hardware: 'Hardware',
-  glossary: 'Glossary',
-  datasheets: 'Datasheets',
   resources: 'Resources',
   career: 'Career',
   logbook: 'Logbook',
   verify: 'Verify',
   cheatsheet: 'Cheatsheet',
   dashboard: 'Dashboard',
+}
+
+const contentViews = {
+  glossary: glossaryView,
+  hardware: hardwareView,
+  datasheets: datasheetsView,
 }
 
 function showNavigation() {
@@ -65,7 +69,6 @@ function afterLogin() {
 async function start() {
   const { data: { session } } = await supabase.auth.getSession()
   signedIn = Boolean(session)
-
   startRouter(renderRoute)
 
   if (!signedIn) {
@@ -104,6 +107,22 @@ function renderRoute(route) {
       if (version !== routeVersion || !signedIn) return
       app.innerHTML = `<div class="card">
         <p>Could not load units or progress: ${esc(err.message)}</p>
+        <p><a href="#/home">Back to Home</a></p>
+      </div>`
+    })
+    return
+  }
+
+  if (contentViews[route.name]) {
+    app.innerHTML = '<p>Loading content…</p>'
+    contentViews[route.name]().then(view => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = view.html
+      if (view.mount) view.mount(app)
+    }).catch(err => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = `<div class="card">
+        <p>Could not load content: ${esc(err.message)}</p>
         <p><a href="#/home">Back to Home</a></p>
       </div>`
     })

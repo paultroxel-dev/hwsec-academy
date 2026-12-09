@@ -1,0 +1,21 @@
+{
+  "_placeholder": true,
+  "note": "Placeholder content; the author will replace it.",
+  "parts": [
+    {
+      "part": "Sample W25Q128",
+      "vendor": "Sample vendor",
+      "type": "SPI flash",
+      "official_url": null,
+      "note": "VERIFY official link"
+    },
+    {
+      "part": "Sample part B",
+      "vendor": "Sample vendor",
+      "type": "Sample type",
+      "official_url": null,
+      "note": "VERIFY official link"
+    }
+  ]
+}
+

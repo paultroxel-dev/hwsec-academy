@@ -1,0 +1,18 @@
+{
+  "_placeholder": true,
+  "note": "Placeholder content; the author will replace it.",
+  "terms": [
+    {
+      "term": "Sample: SPI",
+      "definition": "Sample definition for the SPI interface.",
+      "related_lessons": ["wk01_les01"],
+      "first_introduced": "wk01_les01"
+    },
+    {
+      "term": "Sample: Chip select",
+      "definition": "Sample definition for a peripheral selection signal.",
+      "related_lessons": ["wk01_les01"],
+      "first_introduced": "wk01_les01"
+    }
+  ]
+}
