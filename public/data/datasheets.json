@@ -1,21 +1,37 @@
 {
-  "_placeholder": true,
-  "note": "Placeholder content; the author will replace it.",
   "parts": [
-    {
-      "part": "Sample W25Q128",
-      "vendor": "Sample vendor",
-      "type": "SPI flash",
+    { "part": "W25Q128JV", "vendor": "Winbond", "type": "SPI NOR flash, 128 Mbit (16 MB)",
       "official_url": null,
-      "note": "VERIFY official link"
-    },
-    {
-      "part": "Sample part B",
-      "vendor": "Sample vendor",
-      "type": "Sample type",
+      "note": "VERIFY revision suffix on the chip marking (JV vs other variants) - get the PDF from winbond.com or Mouser, not a random mirror." },
+    { "part": "W25Q32JV / W25Q64JV", "vendor": "Winbond", "type": "SPI NOR flash, smaller siblings",
       "official_url": null,
-      "note": "VERIFY official link"
-    }
+      "note": "Smaller members of the same module family - useful for homework comparison drills." },
+    { "part": "MX25L12835F (or MX25L12873F)", "vendor": "Macronix", "type": "SPI NOR flash, 128 Mbit competitor",
+      "official_url": null,
+      "note": "Homework hw1 comparison target - the 'read the right datasheet' drill." },
+    { "part": "CH341A", "vendor": "WCH", "type": "USB-ISP programmer IC",
+      "official_url": null,
+      "note": "Datasheet covers the IC, not your board. Board VCC behavior varies - the multimeter is the real datasheet here. VERIFY your unit's output voltage before any 3.3V part." },
+    { "part": "Bus Pirate 5", "vendor": "Bus Pirate", "type": "interface multitool",
+      "official_url": null,
+      "note": "Hardware guide lives at docs.buspirate.com - the old firmware site is unmaintained." },
+    { "part": "Tigard", "vendor": "Tigard project", "type": "USB multi-protocol interface",
+      "official_url": null,
+      "note": "VERIFY current documentation location (project GitHub) - do not trust mirrored pinouts." },
+    { "part": "STM32F446RET6", "vendor": "STMicroelectronics", "type": "MCU (Cortex-M4) on NUCLEO-F446RE",
+      "official_url": null,
+      "note": "Datasheet from st.com; also fetch the NUCLEO board user manual from ST - VERIFY the exact UM document number on ST's site rather than trusting memory." },
+    { "part": "ESP32-S3", "vendor": "Espressif", "type": "SoC / target",
+      "official_url": null, "note": "Datasheet + technical reference from espressif.com." },
+    { "part": "RP2040", "vendor": "Raspberry Pi", "type": "MCU",
+      "official_url": null, "note": "Datasheet + C SDK docs from raspberrypi.com." },
+    { "part": "nRF52840", "vendor": "Nordic Semiconductor", "type": "BLE SoC",
+      "official_url": null, "note": "Product spec from nordicsemi.com." },
+    { "part": "Gowin FPGA on Tang Nano 20K", "vendor": "Gowin / Sipeed", "type": "FPGA",
+      "official_url": null,
+      "note": "VERIFY the exact FPGA part number on the Sipeed wiki before ordering documentation." },
+    { "part": "ChipWhisperer Husky", "vendor": "NewAE Technology", "type": "side-channel capture board",
+      "official_url": null,
+      "note": "Documentation via chipwhisperer.readthedocs.io / newae.com - VERIFY current link when Unit 4 begins." }
   ]
 }
-

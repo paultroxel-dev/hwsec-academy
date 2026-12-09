@@ -12,6 +12,9 @@ import { renderUnit } from './views/unit.js'
 import { glossaryView } from './views/glossary.js'
 import { hardwareView } from './views/hardware.js'
 import { datasheetsView } from './views/datasheets.js'
+import { appendixView } from './views/appendix.js'
+import { resourcesView } from './views/resources.js'
+import { careerView } from './views/career.js'
 
 const app = document.querySelector('#app')
 const navigation = document.querySelector('#navigation')
@@ -21,9 +24,6 @@ let signedIn = false
 let routeVersion = 0
 
 const titles = {
-  appendix: 'Appendix',
-  resources: 'Resources',
-  career: 'Career',
   logbook: 'Logbook',
   verify: 'Verify',
   cheatsheet: 'Cheatsheet',
@@ -34,6 +34,9 @@ const contentViews = {
   glossary: glossaryView,
   hardware: hardwareView,
   datasheets: datasheetsView,
+  appendix: appendixView,
+  resources: resourcesView,
+  career: careerView,
 }
 
 function showNavigation() {

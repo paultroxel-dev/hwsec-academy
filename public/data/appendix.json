@@ -1,0 +1,39 @@
+{
+  "_placeholder": true,
+  "note": "Placeholder content; the author will replace it.",
+  "entries": [
+    {
+      "id": "apx01",
+      "type": "drill",
+      "title": "Sample drill: repeat a skill",
+      "skills_reinforced": ["wk01_les01"],
+      "instructions": "Sample instructions for a drill.",
+      "equipment": ["Sample equipment"],
+      "est_minutes": 30,
+      "hints": ["Sample first hint.", "Sample second hint."],
+      "resources": []
+    },
+    {
+      "id": "apx02",
+      "type": "challenge",
+      "title": "Sample challenge: solve a new problem",
+      "skills_reinforced": ["wk01_les01"],
+      "instructions": "Sample instructions for a challenge.",
+      "equipment": ["Sample equipment"],
+      "est_minutes": 45,
+      "hints": ["Sample challenge hint."],
+      "resources": []
+    },
+    {
+      "id": "apx03",
+      "type": "case_study",
+      "title": "Sample case study: read and summarize",
+      "skills_reinforced": ["wk01_les01"],
+      "instructions": "Sample instructions for a case study.",
+      "equipment": ["Sample equipment"],
+      "est_minutes": 30,
+      "hints": ["Sample case-study hint."],
+      "resources": []
+    }
+  ]
+}
