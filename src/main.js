@@ -15,6 +15,10 @@ import { datasheetsView } from './views/datasheets.js'
 import { appendixView } from './views/appendix.js'
 import { resourcesView } from './views/resources.js'
 import { careerView } from './views/career.js'
+import { logbookView } from './views/logbook.js'
+import { verifyView } from './views/verify.js'
+import { cheatsheetView } from './views/cheatsheet.js'
+import { dashboardView } from './views/dashboard.js'
 
 const app = document.querySelector('#app')
 const navigation = document.querySelector('#navigation')
@@ -23,13 +27,6 @@ let lesson = null
 let signedIn = false
 let routeVersion = 0
 
-const titles = {
-  logbook: 'Logbook',
-  verify: 'Verify',
-  cheatsheet: 'Cheatsheet',
-  dashboard: 'Dashboard',
-}
-
 const contentViews = {
   glossary: glossaryView,
   hardware: hardwareView,
@@ -37,6 +34,10 @@ const contentViews = {
   appendix: appendixView,
   resources: resourcesView,
   career: careerView,
+  logbook: logbookView,
+  verify: verifyView,
+  cheatsheet: cheatsheetView,
+  dashboard: dashboardView,
 }
 
 function showNavigation() {
@@ -129,11 +130,7 @@ function renderRoute(route) {
         <p><a href="#/home">Back to Home</a></p>
       </div>`
     })
-    return
   }
-
-  app.innerHTML = `<h1>${esc(titles[route.name])}</h1>
-    <p>Coming in a later phase.</p>`
 }
 
 async function showLesson(id, version) {
