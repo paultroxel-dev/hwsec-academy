@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "siteTitle": "Paul's Engineering Academy",
+  "courses": [
+    {
+      "id": "hardware-security",
+      "title": "Hardware Security",
+      "subtitle": "Side channels, glitching, firmware extraction, and embedded exploitation",
+      "status": "in-progress",
+      "order": 1
+    },
+    {
+      "id": "logic-design",
+      "title": "Logic Design",
+      "subtitle": "Boolean algebra, combinational and sequential circuits, HDL, and FPGAs",
+      "status": "building",
+      "order": 2
+    },
+    {
+      "id": "circuit-analysis",
+      "title": "Circuit Analysis I",
+      "subtitle": "Ohm's law, nodal and mesh analysis, RC/RL transients, and op amps",
+      "status": "building",
+      "order": 3
+    },
+    {
+      "id": "calculus",
+      "title": "Calculus I–III",
+      "subtitle": "Limits and derivatives, integrals and series, through multivariable calculus",
+      "status": "building",
+      "order": 4
+    },
+    {
+      "id": "differential-equations",
+      "title": "Differential Equations",
+      "subtitle": "First and second-order ODEs, Laplace transforms, and systems",
+      "status": "building",
+      "order": 5
+    },
+    {
+      "id": "ai-for-engineers",
+      "title": "AI Power Tools for Engineers",
+      "subtitle": "Prompt engineering, AI agents, and AI-assisted engineering workflows",
+      "status": "building",
+      "order": 6
+    },
+    {
+      "id": "c-programming",
+      "title": "C Programming I",
+      "subtitle": "Pointers, memory, and embedded-grade C",
+      "status": "planned",
+      "order": 7
+    },
+    {
+      "id": "physics-em",
+      "title": "Physics: Electricity & Magnetism",
+      "subtitle": "Fields, potential, Gauss's law, and the bridge to circuits",
+      "status": "planned",
+      "order": 8
+    }
+  ]
+}
