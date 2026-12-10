@@ -1,0 +1,147 @@
+{
+  "lesson": {
+    "id": "logic-design-les01",
+    "title": "The Digital Abstraction",
+    "estimated_minutes": 75,
+    "pass_threshold": 0.7,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Reading: Why 1 and 0 Are Ranges, Not Voltages",
+        "duration_minutes": 25,
+        "instruction": "PART 1 - THE PROBLEM WITH PHYSICS. Every wire in every computer is really an analog device carrying a messy, noisy, temperature-dependent voltage. Yet software behaves as if bits were perfect. The trick that makes this possible is the DIGITAL ABSTRACTION, and it is the single most load-bearing idea in this entire course.\n\nPART 2 - LOGIC LEVELS. Instead of demanding exact voltages, we define four numbers per device (see the datasheet's DC Characteristics table):\n- VOL: the highest voltage a driver is ever allowed to output when sending a 0.\n- VOH: the lowest voltage a driver is ever allowed to output when sending a 1.\n- VIL: the highest voltage a receiver will still interpret as a 0.\n- VIH: the lowest voltage a receiver will still interpret as a 1.\nThe zone between VIL and VIH is the FORBIDDEN ZONE: no designer may deliberately put a signal there, and behavior there is undefined.\n\nPART 3 - NOISE MARGINS. The gaps are the insurance policy:\n- NM-low = VIL minus VOL: how much upward noise a 0 survives.\n- NM-high = VOH minus VIH: how much downward noise a 1 survives.\nSay that sentence out loud twice - outputs promise MORE than inputs require, and the difference is margin. Everything above this layer (gates, HDL, CPUs, your GrapheneOS phone) is allowed to completely ignore physics BECAUSE the margins hold.\n\nPART 4 - RESTORATION. This is why digital scales. A CMOS gate output does not pass its input voltage along - it regenerates it: the output snaps to near 0 V or near VDD. So noise does not accumulate gate to gate; each stage wipes it out. Analog systems have no such reset, which is why your 30-year-old SNES cartridge boots and a 30-year-old cassette tape degrades.\n\nPART 5 - WHY BINARY. Two levels maximize the distance between symbols per volt of supply; three or more levels shrink margins and demand vastly harder analog design. Binary is the economically rational choice, not the lazy one.\n\nPART 6 - YOUR HARDWARE. The Tang Nano 20K and Basys 3 bank IO are 3.3 V LVCMOS-class (verify the exact numbers in each board's documentation - LVCMOS 3.3 V inputs typically guarantee VIH of 2.0 V and VIL of 0.8 V). When we drive LEDs and read buttons in later labs, every working interface obeys this contract.\n\nPART 7 - SECURITY CONNECTION. Deliberately violating the margins IS the attack. Voltage glitching - which you practice on the ChipWhisperer Husky - shoves a signal into the forbidden zone for a nanosecond so a target's logic misreads a bit, often precisely when a security check executes. The forbidden zone is not just an engineering hazard; it is an attack surface.",
+        "expected_outcome": "You can define VOL, VOH, VIL, VIH and both noise-margin formulas from memory, explain restoration, and say why glitching attacks are margin violations.",
+        "checkpoint": {
+          "question": "A driver guarantees VOH = 2.5 V, VOL = 0.2 V. A receiver guarantees VIH = 2.0 V, VIL = 0.8 V. Compute both noise margins and state which is weaker."
+        },
+        "hints": [
+          "NM-high uses the two HIGH numbers: VOH minus VIH.",
+          "NM-low uses the two LOW numbers: VIL minus VOL.",
+          "NM-high = 2.5 - 2.0 = 0.5 V. NM-low = 0.8 - 0.2 = 0.6 V."
+        ],
+        "solution": "NM-high = VOH - VIH = 2.5 - 2.0 = 0.5 V. NM-low = VIL - VOL = 0.8 - 0.2 = 0.6 V. The HIGH margin (0.5 V) is weaker: a 1 tolerates less downward noise than a 0 tolerates upward noise."
+      },
+      {
+        "id": "s2",
+        "title": "Lecture Videos",
+        "duration_minutes": 30,
+        "instruction": "Watch these three in order. They overlap intentionally - repetition is the point.\n\n1. A 1 and a 0 Are Voltage Ranges, Not Numbers | Noise Margin Explained (primary lecture, ~15 min): https://www.youtube.com/watch?v=Dfaruv9VhkM\n2. Binary Logic Levels and Noise Margins (works TTL and 74HC/74LS numbers with a datasheet mindset): https://www.youtube.com/watch?v=oEGrwiOuWNs\n3. The Static Discipline and Noise Margin, DA02 (the formal sender/receiver framing that mirrors this lesson): https://www.youtube.com/watch?v=sF32VC__esY\n\nOPTIONAL UDemy SUPPLEMENT: on your subscription, search the fundamentals section of any well-rated digital electronics course (keywords: digital electronics, logic levels) and watch its intro lecture for a third pass.",
+        "expected_outcome": "You have seen the voltage-bars diagram drawn at least twice and can redraw it unlabeled.",
+        "checkpoint": {
+          "question": "From video 2: for a part with VOL = 0.4 V, VIL = 0.8 V, VIH = 2.0 V, VOH = 2.7 V, what are the two noise margins?"
+        },
+        "hints": [
+          "Same two formulas from the reading.",
+          "NM-low = VIL - VOL. NM-high = VOH - VIH."
+        ],
+        "solution": "NM-low = 0.8 - 0.4 = 0.4 V. NM-high = 2.7 - 2.0 = 0.7 V. These are textbook TTL numbers - note how asymmetric real margins are."
+      },
+      {
+        "id": "s3",
+        "title": "Homework Problems",
+        "duration_minutes": 20,
+        "instruction": "Do all six on paper, then check. Expressions use X to mean multiply.\n\nHW1. Rank from memory (no notes): VOL, VOH, VIL, VIH as an inequality chain.\nHW2. A 3.3 V system has VOH = 3.0 V, VIH = 2.0 V, VIL = 0.8 V, VOL = 0.4 V. Compute both margins.\nHW3. The same system must survive 0.7 V of worst-case noise on BOTH states. Does it? Which state fails first?\nHW4. In one sentence each: why does a repeater/regenerator fix a degraded long cable run, and why does NOT fixing it doom every downstream gate?\nHW5. Sketch the voltage-bars diagram for a driver with VOH = 2.4 V, VOL = 0.5 V into a receiver with VIH = 3.5 V, VIL = 1.5 V. What is wrong here, and what would happen intermittently?\nHW6. Security: in two sentences, connect the forbidden zone to why a voltage glitch can bypass a firmware security check.",
+        "expected_outcome": "Six worked answers on paper with correct margin arithmetic.",
+        "checkpoint": {
+          "question": "Attempt all six, then answer HW5: what is the failure mode of that driver-receiver pair?"
+        },
+        "hints": [
+          "HW1: VOL <= VIL < VIH <= VOH.",
+          "HW2: NM-low = 0.4 V, NM-high = 1.0 V.",
+          "HW5: VOH (2.4) is BELOW VIH (3.5).",
+          "HW5: NM-high would be negative - outputs cannot legally reach what inputs require."
+        ],
+        "solution": "HW1: VOL <= VIL < VIH <= VOH. HW2: NM-low = 0.8 - 0.4 = 0.4 V; NM-high = 3.0 - 2.0 = 1.0 V. HW3: No - the low state fails (0.4 V margin < 0.7 V noise); highs survive with 1.0 V. HW4: A repeater regenerates the signal to full legal levels, wiping accumulated noise; without it, a signal already inside the forbidden zone is interpreted randomly, and downstream gates do not repair ambiguity. HW5: NM-high = 2.4 - 3.5 = -1.1 V: negative. Valid 1 outputs land in the receiver's forbidden zone, so 1s read erratically - sometimes 1, sometimes 0, worse at speed or temperature. HW6: A glitch drags a signal into the forbidden zone exactly when the target samples it, so logic conditions (like a security check) misread and the check passes/fails incorrectly - the attacker weaponizes undefined behavior."
+      },
+      {
+        "id": "s4",
+        "title": "Guided Lab: Measure Real Logic Levels",
+        "duration_minutes": 35,
+        "instruction": "Goal: prove the abstraction with your own hands, using the Analog Discovery Studio and an Arduino Uno. No soldering.\n\nPART A - SETUP (10 min).\n1. On the Uno, upload this sketch (Arduino IDE or arduino-cli):\nint ledPin = 8;\nvoid setup() { pinMode(ledPin, OUTPUT); }\nvoid loop() { digitalWrite(ledPin, HIGH); delay(500); digitalWrite(ledPin, LOW); delay(500); }\n2. Connect the Analog Discovery ground wire (black) to the Uno GND, and channel 1+ (orange) to digital pin 8. Channel 1- (blue-white) also to GND.\n3. Open WaveForms, start the Oscilloscope, set time base 100 ms/div, Channel 1 range 5 V.\n\nPART B - MEASURE (10 min).\n4. Freeze the trace. Use cursors to measure the flat-top (HIGH) voltage and flat-bottom (LOW) voltage of the square wave. Record both.\n5. Switch the WaveForms instrument to the Data Logger or stay in Scope and read the mean of the low and high plateaus. Record VOH-measured and VOL-measured.\n\nPART C - DATASHEET REALITY CHECK (10 min).\n6. Look up the ATmega328P datasheet DC Characteristics (microchip.com, search ATmega328P datasheet, section on I/O pin characteristics). Find VOL max and VOH min for 5 V operation and write them beside your measurements.\n7. Compute your measured margins against a hypothetical TTL receiver (VIH = 2.0 V, VIL = 0.8 V): NM-high = VOH-measured minus 2.0; NM-low = 0.8 minus VOL-measured.\n\nPART D - OBSERVE THE EDGE (5 min).\n8. Zoom the rising edge to 5 us/div. Estimate rise time (10 percent to 90 percent). Notice the trace passes THROUGH the forbidden zone - that is legal only because it passes fast and the receiver samples away from it. This foreshadows metastability in Lesson 17.\n\nWrite your eight numbers in your lab notebook before advancing.",
+        "expected_outcome": "Measured VOH near 5 V and VOL near 0 V on the Uno, compared against datasheet limits, with both margins computed and the rise-time edge captured.",
+        "checkpoint": {
+          "question": "Report your two measured plateau voltages and the two margins you computed in Part C."
+        },
+        "hints": [
+          "If the trace sits at 0 V, the sketch did not upload or you probed the wrong pin.",
+          "Uno pins output close to 5.0 V high and near 0 V low at no load.",
+          "Margins should be generous: roughly 3 V high-side and 0.7 V low-side against TTL input levels."
+        ],
+        "solution": "Expected: HIGH plateau about 4.9-5.0 V, LOW plateau about 0.0-0.05 V. Against TTL: NM-high about 2.9-3.0 V, NM-low about 0.75-0.8 V. The low margin is always the fragile one - it is limited by VIL minus VOL, and VOL rises with load current."
+      },
+      {
+        "id": "s5",
+        "title": "Glossary (lesson contribution, alphabetized)",
+        "duration_minutes": 5,
+        "instruction": "Copy these into your course-wide glossary file. Definitions are deliberately one-liners you could say in an interview.\n\n- CMOS: dominant logic family; complementary MOS transistor pairs pull output to rail or ground, enabling restoration.\n- Digital abstraction: the contract that lets us treat analog voltages as perfect 0s and 1s because defined ranges plus margins guarantee interpretation.\n- Forbidden zone: voltage region between VIL and VIH where input interpretation is undefined.\n- Logic level: the voltage RANGE a device assigns to symbol 0 or symbol 1.\n- Noise immunity: the practical consequence of noise margins - a system tolerates disturbances without error.\n- Noise margin: guaranteed voltage gap between what a driver promises and what a receiver needs (NM-high = VOH - VIH; NM-low = VIL - VOL).\n- Restoration (regeneration): a gate output snapping toward a rail, erasing accumulated noise each stage.\n- Static discipline: the design rule obeying logic-level contracts so higher layers can ignore physics.\n- TTL: legacy bipolar logic family (5 V) whose thresholds still define compatibility conventions (VIH = 2.0 V, VIL = 0.8 V).\n- VIL / VIH: receiver input thresholds - highest input read as 0 / lowest read as 1.\n- VOL / VOH: driver output guarantees - highest 0 output / lowest 1 output.",
+        "expected_outcome": "Terms copied and reviewed once aloud.",
+        "checkpoint": {
+          "question": "Define VOH and VIH out loud without looking."
+        },
+        "hints": [
+          "Both involve the 1 state.",
+          "One is an output promise, one is an input requirement."
+        ],
+        "solution": "VOH: the lowest voltage a driver guarantees when outputting a logical 1. VIH: the lowest voltage a receiver will interpret as a logical 1. Their difference is the high noise margin."
+      },
+      {
+        "id": "s6",
+        "title": "Resources",
+        "duration_minutes": 5,
+        "instruction": "- Primary videos (from Step 2): Dfaruv9VhkM, oEGrwiOuWNs, sF32VC__esY on youtube.com\n- ATmega328P datasheet: microchip.com - search ATmega328P datasheet, DC Characteristics section\n- Digilent WaveForms documentation: digilent.com/reference - search WaveForms 3 getting started\n- Sipeed Tang Nano 20K docs: wiki.sipeed.com - hardware section, Tang Nano 20K\n- Digilent Basys 3 reference: digilent.com/reference - search Basys 3 reference manual\n- Textbook anchor: Harris and Harris, Digital Design and Computer Architecture, chapter 1 (available widely; the Static Discipline treatment matches video 3)"
+      }
+    ],
+    "quiz": [
+      {
+        "q": "Which formula gives the HIGH-state noise margin?",
+        "options": ["VIL - VOL", "VOH - VIH", "VOH - VOL", "VIH - VIL"],
+        "answer_index": 1,
+        "explanation": "High margin compares the weakest 1 a driver outputs (VOH) with the weakest 1 a receiver accepts (VIH)."
+      },
+      {
+        "q": "A signal sits between VIL and VIH. What is guaranteed?",
+        "options": ["It reads as 0", "It reads as 1", "Nothing - interpretation is undefined", "The chip shuts down"],
+        "answer_index": 2,
+        "explanation": "That is the forbidden zone: no defined interpretation, which is precisely what glitchers exploit."
+      },
+      {
+        "q": "Why does noise not accumulate across ten cascaded CMOS gates?",
+        "options": ["Noise only affects analog circuits", "Each gate regenerates its output toward the rails", "Wires absorb noise", "Ten gates is too few to matter"],
+        "answer_index": 1,
+        "explanation": "Restoration: every gate re-issues a clean legal-level output, resetting the noise budget each stage."
+      },
+      {
+        "q": "Datasheet part A: VOL = 0.4 V, VOH = 2.7 V, VIL = 0.8 V, VIH = 2.0 V. NM-low equals:",
+        "options": ["0.4 V", "0.7 V", "0.8 V", "1.9 V"],
+        "answer_index": 0,
+        "explanation": "NM-low = VIL - VOL = 0.8 - 0.4 = 0.4 V."
+      },
+      {
+        "q": "A voltage glitch attack works by:",
+        "options": ["Overclocking the CPU", "Pushing a signal into the forbidden zone at sampling time", "Draining the battery", "Rewriting flash"],
+        "answer_index": 1,
+        "explanation": "Glitching violates the static discipline on purpose so the victim misreads a bit - often the one guarding a security check."
+      },
+      {
+        "q": "Design rule ordering that must always hold for a legal interface:",
+        "options": ["VIH < VIL < VOL < VOH", "VOL <= VIL < VIH <= VOH", "VOH <= VIH < VIL <= VOL", "No ordering is required"],
+        "answer_index": 1,
+        "explanation": "Outputs promise more than inputs need: a legal 0 is below the receiver's 0 threshold, a legal 1 above its 1 threshold."
+      },
+      { 
+        "q": "A driver outputs 0.6 V into a receiver with VIL = 0.8 V and VIH = 2.0 V. The receiver reads:", "options": ["A valid 1", "A valid 0", "Forbidden-zone, undefined", "Randomly, each sample"], "answer_index": 1, "explanation": "0.6 V is below VIL (0.8 V), so it is safely inside the legal 0 range." 
+      },
+      { 
+        "q": "Which two parameters bound the forbidden zone?", "options": ["VOL and VOH", "VIL and VIH", "VOH and VIH", "VOL and VIL"], "answer_index": 1, "explanation": "The forbidden zone lies between the receiver's input thresholds: above VIL is a 0, below VIH is a 1, between is undefined." 
+      },
+  
+      { 
+        "q": "Why does the LOW-side noise margin usually die first in real systems?", "options": ["VIL shrinks when heated", "VOL rises with output load current, shrinking VIL - VOL", "Ground is inherently noisier than VDD", "Receivers sample lows less reliably"], "answer_index": 1, "explanation": "Output transistors have resistance, so VOL climbs as the pin sinks more current - the low margin is load-dependent and fragile." 
+      },
+  
+      { 
+        "q": "Compared to binary, sending three logic levels per wire would:", "options": ["Increase noise margins per symbol", "Reduce the voltage separation between symbols, demanding tighter analog design", "Eliminate the forbidden zone", "Triplicate bandwidth for free"], "answer_index": 1, "explanation": "More symbols in the same 0-VDD span means smaller gaps between them - less margin per symbol, hence harder analog engineering." 
+      }
+    ]
+  }
+}

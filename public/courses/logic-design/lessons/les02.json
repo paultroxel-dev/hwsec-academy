@@ -1,0 +1,145 @@
+{
+  "lesson": {
+    "id": "logic-design-les02",
+    "title": "Number Systems and Two's Complement",
+    "estimated_minutes": 80,
+    "pass_threshold": 0.7,
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Reading: Positional Notation, Bases, and Signed Arithmetic",
+        "duration_minutes": 25,
+        "instruction": "PART 1 - POSITIONAL NOTATION. A number in base r is a sum of digit-times-weight: digit i contributes digit x r to the power i, counting from 0 at the RIGHT. So 1011 in binary is 1x8 + 0x4 + 1x2 + 1x1 = 11 decimal. Hex is base 16 because it maps perfectly onto groups of 4 bits: one hex digit nibble = one 4-bit pattern, always. Memorize 0x0 through 0xF in binary TODAY - it is the single highest-value rote skill in this course.\n\nPART 2 - CONVERSION ALGORITHMS.\n- Decimal to base r: divide by r repeatedly, read remainders BOTTOM TO TOP. This is the repeated division method.\n- Base r to decimal: multiply digits by weights and add.\n- Binary to hex: group bits in 4s from the right, convert each group.\n- Hex to binary: expand each digit to 4 bits.\n\nPART 3 - BINARY ARITHMETIC. Addition is grade-school with carry, except 1+1 = 10. Subtraction on real hardware is NEVER done directly: a - b is computed as a + (two's complement of b) using the SAME adder. That is why ALUs (Lesson 10) contain adders and no subtractors.\n\nPART 4 - SIGNED REPRESENTATIONS. For n bits:\n- Sign-magnitude: top bit is sign. Two representations of zero. Historically important, operationally annoying.\n- One's complement: invert every bit. Still two zeros.\n- TWO'S COMPLEMENT: invert every bit, add 1. One zero, natural wrap-around subtraction, and the winner everywhere. Formula shortcut: the value of an n-bit two's-complement number is (unsigned value) minus 2 to the n if the top bit is 1. Range: minus 2 to the n-1 through (2 to the n-1) minus 1. Note the asymmetric range -8 to +7 for 4 bits; that is real and exam-favorite.\n\nPART 5 - OVERFLOW. Overflow exists only when adding two numbers of the SAME sign yields a result of the opposite sign. Hardware detects it as carry-in to the sign bit XOR carry-out of the sign bit. Unsigned overflow is just the carry-out. Signed 8-bit: 100 + 100 = 200 overflows (+127 max); -100 + -100 = -200 also overflows (-128 min). Write both on paper until they feel obvious.\n\nPART 6 - YOUR WORLD. Hex dumps ARE the language of your existing toolkit: flashrom output, binwalk extraction files, and the contents of your W25Q SPI flash chips are all shown as hex addresses plus bytes. Sixteen bytes of fluent hex reading per glance is a genuine reversing skill. Your Tang Nano 20K bitstream metadata, Bus Pirate terminal transcripts, and Ghidra memory views all assume this fluency.",
+        "expected_outcome": "You can convert any 8-bit number among decimal, binary, hex, and two's complement, and state both overflow rules cold.",
+        "checkpoint": {
+          "question": "Convert 0x9C to decimal two ways: unsigned, and as an 8-bit two's-complement signed value."
+        },
+        "hints": [
+          "0x9C = 1001 1100 binary = 156 unsigned.",
+          "Top bit is 1, so signed value = 156 - 256."
+        ],
+        "solution": "Unsigned: 9x16 + 12 = 156. Signed: top bit set, so 156 - 256 = -100. Same bits, two readings - the hardware does not care; interpretation is a software contract."
+      },
+      {
+        "id": "s2",
+        "title": "Lecture Videos",
+        "duration_minutes": 25,
+        "instruction": "Watch in order; Neso's number-systems series is dry but exact - take the drills seriously.\n\n1. Introduction to Number Systems (radix, weighted vs unweighted): https://www.youtube.com/watch?v=crSGS1uBSNQ\n2. Binary Number System (base-2 structure, MSB/LSB): https://www.youtube.com/watch?v=w7ZLvYAi6pY\n3. Full chapter playlist for conversions (decimal-binary-hex, plus arithmetic - bookmark it; homework uses these): https://www.youtube.com/playlist?list=PLBlnK6fEyqRjuzyQSEGGM-hvInZ4HY0is\n\nUDY SUPPLEMENT: on your subscription, the number-systems and arithmetic sections of any Fundamentals of Digital Electronics course make good background listening for commutes.",
+        "expected_outcome": "Videos 1-2 watched fully; playlist bookmarked for conversion subtopics.",
+        "checkpoint": {
+          "question": "From video 1: what distinguishes a weighted number system from an unweighted one, and which class does Gray code belong to?"
+        },
+        "hints": [
+          "Weighted systems assign each POSITION a value.",
+          "Gray code (coming in Lesson 21) carries no positional weight."
+        ],
+        "solution": "Weighted systems (binary, octal, decimal, hex, BCD) give each position a weight; unweighted systems like Gray and XS3 do not. Gray code belongs to the unweighted class - remember that for the state-encoding unit."
+      },
+      {
+        "id": "s3",
+        "title": "Homework Problems",
+        "duration_minutes": 25,
+        "instruction": "Paper only first half; the lab script will check you. Show work for 1-6.\n\nHW1. Convert to decimal: 10110 (binary), 0x2F, 0o17, and 1111 1111 (unsigned).\nHW2. Convert 77 to binary and hex; convert 200 to binary and hex; convert 4096 to hex.\nHW3. Add in binary: 0101 + 0110; 1011 + 0110; 11001100 + 00111111. Check each in decimal.\nHW4. Negate in 8-bit two's complement: 0000 0101; 0110 0100; 1000 0000 (trick question - what result fits?).\nHW5. Compute in 8-bit two's complement, flagging overflow: 60 + 60; -70 + -70; 100 + 100; -100 - 60.\nHW6. Quickfire (10 seconds each, no pen): 0xC, 0xA0, 0xFF, 0x55, 0x80 in binary.\nHW7. Explain in one sentence why a hardware subtractor circuit is usually an adder in disguise.",
+        "expected_outcome": "All seven sets attempted with worked arithmetic.",
+        "checkpoint": {
+          "question": "Answer HW5 fully: which of the four computations overflow in 8-bit two's complement?"
+        },
+        "hints": [
+          "8-bit signed range is -128 to +127.",
+          "60 + 60 = 120 - fine. 100 + 100 = 200 - overflow.",
+          "-70 + -70 = -140 - overflow. -100 - 60 = -160 - overflow.",
+          "Check your binary answers with the lab script in Step 4."
+        ],
+        "solution": "60 + 60 = 120 (fits: no overflow). 100 + 100 = 200 > 127: OVERFLOW (carry into sign, no carry out - or V flag XOR test). -70 + -70 = -140 < -128: OVERFLOW (result sign positive, operands negative). -100 - 60 = -160: OVERFLOW. HW4 note: negating 1000 0000 (-128) yields 1000 0000 again - the one value whose negation cannot be represented, a famous interview trap."
+      },
+      {
+        "id": "s4",
+        "title": "Guided Lab: Self-Checking Drill Machine",
+        "duration_minutes": 30,
+        "instruction": "Goal: build a tiny Python drill that generates conversions and grades you, plus verifies your HW answers with bitwise truth. Use the Pop!_OS terminal or Termux.\n\nPART A - SETUP (5 min).\n1. Create the folder and file:\nmkdir -p ~/logic-design-labs\nthen open ~/logic-design-labs/drills.py in your editor.\n\nPART B - TYPE THE SCRIPT (10 min). Enter exactly (indentation matters):\nimport random\n\ndef rand_drill():\n    q_type = random.choice(['b2d', 'd2b', 'h2b', 'neg'])\n    n = random.randint(0, 255)\n    if q_type == 'b2d':\n        ans = int(input('Binary ' + format(n, '08b') + ' to decimal: '))\n        ok = (ans == n)\n    elif q_type == 'd2b':\n        ans = input('Decimal ' + str(n) + ' to 8-bit binary: ')\n        ok = (ans.replace(' ', '') == format(n, '08b'))\n    elif q_type == 'h2b':\n        ans = input('Hex ' + format(n, '02X') + ' to 8-bit binary: ')\n        ok = (ans.replace(' ', '') == format(n, '08b'))\n    else:\n        signed = n - 256 if n >= 128 else n\n        ans = int(input('Negate 8-bit ' + format(n, '08b') + ' (as signed decimal of result): '))\n        neg = ((~n) + 1) & 0xFF\n        ok = (ans == (neg - 256 if neg >= 128 else neg))\n    print('CORRECT' if ok else 'WRONG - answer key check with format(n, code)')\n\ncount = 0\nfor i in range(10):\n    rand_drill()\n\nPART C - RUN (5 min).\n2. python3 ~/logic-design-labs/drills.py and do 10 rounds. Miss three or fewer to pass.\n\nPART D - VERIFY HOMEWORK (10 min).\n3. In a python3 interactive session, verify with truth, e.g.: format(60 + 60, '08b'), format((100 + 100) & 0xFF, '08b'), and check the overflow flag logic yourself: carry_in_sign XOR carry_out_sign. Try format((-70 & 0xFF) + (-70 & 0xFF), '08b') and read the wrapped value.\n4. Write down which HW answers the machine disagreed with and rework them.",
+        "expected_outcome": "A working drills.py, one 10-round session at 7+ correct, and HW4/HW5 machine-verified.",
+        "expected_note": "Keep this file - Lesson 3 extends it with Hamming encoding.",
+        "checkpoint": {
+          "question": "Run one 10-round session. Report your score, then report what format(((~0x05) + 1) & 0xFF, '08b') prints and why."
+        },
+        "hints": [
+          "~ is bitwise NOT in Python, which also operates on infinite-width ints - hence the mask with 0xFF.",
+          "0x05 inverted is 1111 1010; +1 gives 1111 1011.",
+          "If Python complains, check indentation - every line inside def rand_drill() is indented 4 spaces."
+        ],
+        "solution": "Score target: 7+/10 on the first run, 10/10 after rework. The expression prints 11111011, the 8-bit two's complement of 00000101 (i.e., -5 as 0xFB). The mask is needed because Python integers have no fixed width - hardware does, and the mask emulates an 8-bit register. That distinction (unbounded math vs register width) is itself a lesson."
+      },
+      {
+        "id": "s5",
+        "title": "Glossary (lesson contribution, alphabetized)",
+        "duration_minutes": 5,
+        "instruction": "Append to your course glossary.\n\n- Base (radix): the number of distinct digit symbols in a positional system; also the multiplier between adjacent positions.\n- Bit / Byte / Nibble: one binary digit / eight bits / four bits (one hex digit).\n- Carry-out: bit shifted out of the most significant position; unsigned overflow.\n- Hexadecimal: base-16 positional notation; one digit per 4 binary bits.\n- LSB / MSB: least / most significant bit - position weight 2 to the 0 / 2 to the n-1.\n- One's complement: bitwise inversion; a signed scheme with two zeros.\n- Overflow (signed): adding same-sign operands to an opposite-sign result; detected via carry-in to sign bit XOR carry-out of sign bit.\n- Positional notation: digit i carries weight r to the i.\n- Sign bit: MSB in a signed representation encoding the sign.\n- Sign-magnitude: sign bit plus magnitude; two zeros, mostly historical.\n- Two's complement: invert-and-add-one negation; the universal signed representation, range minus 2 to n-1 through 2 to n-1 minus 1.",
+        "expected_outcome": "Definitions copied; two's complement range said aloud from memory.",
+        "checkpoint": {
+          "question": "State the 8-bit two's-complement range and explain why it is asymmetric."
+        },
+        "hints": [
+          "One endpoint is a power of two, the other is one less than its negation.",
+          "128 - 128 = 256 patterns total."
+        ],
+        "solution": "-128 to +127. The 256 patterns split unevenly because zero steals one positive slot: -2 to the 7 exists, +2 to the 7 does not. Hence -128 has no representable negation (HW4's trick)."
+      },
+      {
+        "id": "s6",
+        "title": "Resources",
+        "duration_minutes": 5,
+        "instruction": "- Neso Academy Digital Electronics playlist (number systems through arithmetic): https://www.youtube.com/playlist?list=PLBlnK6fEyqRjuzyQSEGGM-hvInZ4HY0is\n- Neso class-central syllabus overview (use as a checklist against this course): https://www.classcentral.com/course/youtube-digital-electronics-48205\n- Interactive drill ideas: extend drills.py with octal questions\n- Flashrom hex dump practice: on your W25Q32 SPI module with the CH341A or Bus Pirate, run flashrom with the read action and read the first 16 bytes aloud in binary - real hardware fluency\n- Textbook anchor: Harris and Harris, Digital Design and Computer Architecture, chapter 1 number systems sections"
+      }
+    ],
+    "quiz": [
+      {
+        "q": "0xB3 as an 8-bit two's-complement number equals:",
+        "options": ["179", "-179", "-77", "77"],
+        "answer_index": 2,
+        "explanation": "179 unsigned; top bit set so 179 - 256 = -77."
+      },
+      {
+        "q": "Divide 100 by 2 with repeated division. Remainders, read correctly, give:",
+        "options": ["01100100", "00100110", "11001000", "10011000"],
+        "answer_index": 0,
+        "explanation": "Remainders emerge bottom-to-top: 01100100 binary = 100."
+      },
+      {
+        "q": "Why does hardware implement subtraction as addition?",
+        "options": ["Adders are cheaper to license", "a - b = a + two's complement of b, so one adder does both jobs", "Subtraction is impossible in CMOS", "Borrow is faster than carry"],
+        "answer_index": 1,
+        "explanation": "One adder circuit serves both operations - a classic engineering economy you will SEE in the Lesson 10 ALU."
+      },
+      {
+        "q": "Adding two negative 8-bit numbers gives a positive result. This is:",
+        "options": ["Normal wraparound", "Impossible", "Signed overflow", "Carry-out, harmless"],
+        "answer_index": 2,
+        "explanation": "Same-sign operands, opposite-sign result is the definition of signed overflow - the result cannot be trusted."
+      },
+      {
+        "q": "One nibble holds how many distinct values?",
+        "options": ["8", "16", "4", "256"],
+        "answer_index": 1,
+        "explanation": "4 bits, 2 to the 4 = 16 patterns - exactly one hex digit's worth."
+      },
+      {
+        "q": "The mask 0xFF in your drill script exists because:",
+        "options": ["Hex looks professional", "Python integers are unbounded, so you must emulate 8-bit register width", "Masks speed up Python", "It disables negative numbers"],
+        "answer_index": 1,
+        "explanation": "Hardware registers have fixed width and discard carry; Python does not, so the mask reproduces register behavior."
+      },
+      { 
+        "q": "0xFA as an unsigned byte equals:", "options": ["246", "250", "240", "154"], "answer_index": 1, "explanation": "15 x 16 + 10 = 250." 
+      },
+      { 
+        "q": "The most negative 8-bit two's-complement value is:", "options": ["-127", "-128", "-129", "-255"], "answer_index": 1, "explanation": "1000 0000 = -2 to the 7 = -128, and it is the one value whose negation cannot itself be represented." 
+      },
+      { 
+        "q": "0xF0 as an 8-bit two's-complement number equals:", "options": ["-240", "+240", "-16", "-32"], "answer_index": 2, "explanation": "240 unsigned; top bit set so 240 - 256 = -16. Fast path: 0x10 (=16) with the sign bit set negates it." 
+      },
+      { 
+        "q": "UNSIGNED overflow in an n-bit addition is signaled by:", "options": ["A sign flip in the result", "Carry-out of the most significant bit", "A zero result", "Both operands being even"], "answer_index": 1, "explanation": "Unsigned arithmetic has no sign bit - the carry-out IS the overflow flag. Signed overflow is the different XOR condition." 
+      }
+    ]
+  }
+}
