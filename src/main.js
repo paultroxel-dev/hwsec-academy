@@ -1,3 +1,4 @@
+
 import { supabase, loadProgress, saveProgress } from './api.js'
 import {
   esc, lessonHeader, contentBlock, readingsCard,
@@ -19,6 +20,7 @@ import { logbookView } from './views/logbook.js'
 import { verifyView } from './views/verify.js'
 import { cheatsheetView } from './views/cheatsheet.js'
 import { dashboardView } from './views/dashboard.js'
+import { sopsView } from './views/sops.js'
 
 const app = document.querySelector('#app')
 const navigation = document.querySelector('#navigation')
@@ -38,6 +40,7 @@ const contentViews = {
   verify: verifyView,
   cheatsheet: cheatsheetView,
   dashboard: dashboardView,
+  sops: sopsView,
 }
 
 function showNavigation() {
@@ -57,6 +60,7 @@ function showNavigation() {
         <a href="#/verify">Verify</a>
         <a href="#/cheatsheet">Cheatsheet</a>
         <a href="#/dashboard">Dashboard</a>
+        <a href="#/sops">SOPs</a>
       </div>
     </details>`
 }

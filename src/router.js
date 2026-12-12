@@ -10,6 +10,7 @@ const simpleRoutes = new Set([
   'verify',
   'cheatsheet',
   'dashboard',
+  'sops'
 ])
 
 export function getRoute() {
