@@ -31,7 +31,16 @@ export function getRoute() {
     }
   }
 
-  return null
+  const course = hash.match(
+    /^#\/course\/([A-Za-z0-9_-]+)(?:\/([A-Za-z0-9_-]+))?$/
+  )
+  if (course) {
+    return course[2]
+      ? { name: 'courseLesson', courseId: course[1], file: course[2] }
+      : { name: 'course', courseId: course[1] }
+  } 
+ 
+    return null
 }
 
 export function goHome() {

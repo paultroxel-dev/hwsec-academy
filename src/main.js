@@ -8,6 +8,8 @@ import { showLogin } from './login.js'
 import { gradeQuiz } from './quiz.js'
 import { getRoute, goHome, startRouter } from './router.js'
 import { loadSiteData, loadLesson } from './views/data.js'
+import { loadCourseCatalog, loadCourseLesson } from './views/courses.js'
+import { renderCourseTiles, loadCoursePage, renderCoursePage } from './views/coursePage.js'
 import { renderHome } from './views/home.js'
 import { renderUnit } from './views/unit.js'
 import { glossaryView } from './views/glossary.js'
@@ -20,7 +22,6 @@ import { logbookView } from './views/logbook.js'
 import { verifyView } from './views/verify.js'
 import { cheatsheetView } from './views/cheatsheet.js'
 import { dashboardView } from './views/dashboard.js'
-import { sopsView } from './views/sops.js'
 
 const app = document.querySelector('#app')
 const navigation = document.querySelector('#navigation')
@@ -40,7 +41,6 @@ const contentViews = {
   verify: verifyView,
   cheatsheet: cheatsheetView,
   dashboard: dashboardView,
-  sops: sopsView,
 }
 
 function showNavigation() {
@@ -60,7 +60,6 @@ function showNavigation() {
         <a href="#/verify">Verify</a>
         <a href="#/cheatsheet">Cheatsheet</a>
         <a href="#/dashboard">Dashboard</a>
-        <a href="#/sops">SOPs</a>
       </div>
     </details>`
 }
@@ -104,12 +103,36 @@ function renderRoute(route) {
     return
   }
 
+  if (route.name === 'courseLesson') {
+    app.innerHTML = '<p>Loading lesson…</p>'
+    showLesson(route.file, version, f => loadCourseLesson(route.courseId, f)).catch(err => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = `<div class="card"><p>Error: ${esc(err.message)}</p>
+        <a href="#/home">Back to Home</a></div>`
+    })
+    return
+  }
+
+  if (route.name === 'course') {
+    app.innerHTML = '<p>Loading course…</p>'
+    loadCoursePage(route.courseId).then(page => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = page ? renderCoursePage(page)
+        : '<div class="card"><h1>Course not found</h1><a href="#/home">Back to Home</a></div>'
+    }).catch(err => {
+      if (version !== routeVersion || !signedIn) return
+      app.innerHTML = `<div class="card"><p>Error: ${esc(err.message)}</p>
+        <a href="#/home">Back to Home</a></div>`
+    })
+    return
+  }
+
   if (route.name === 'home' || route.name === 'unit') {
     app.innerHTML = '<p>Loading units and progress…</p>'
-    loadSiteData().then(data => {
+    Promise.all([loadSiteData(), loadCourseCatalog().catch(() => null)]).then(([data, catalog]) => {
       if (version !== routeVersion || !signedIn) return
       app.innerHTML = route.name === 'home'
-        ? renderHome(data)
+        ? renderHome(data) + renderCourseTiles(catalog)
         : renderUnit(data, route.id)
     }).catch(err => {
       if (version !== routeVersion || !signedIn) return
@@ -137,8 +160,8 @@ function renderRoute(route) {
   }
 }
 
-async function showLesson(id, version) {
-  const loadedLesson = await loadLesson(id)
+async function showLesson(id, version, loader = loadLesson) {
+  const loadedLesson = await loader(id)
 
   if (!signedIn || version !== routeVersion) return
 
@@ -220,10 +243,11 @@ document.addEventListener('visibilitychange', () => {
     !document.hidden &&
     signedIn &&
     lesson &&
-    route?.name === 'lesson' &&
+    (route?.name === 'lesson' || route?.name === 'courseLesson') &&
     !app.querySelector('[data-dirty]')
   ) {
-    showLesson(route.id, ++routeVersion)
+    if (route.name === 'lesson') showLesson(route.id, ++routeVersion)
+    else showLesson(route.file, ++routeVersion, f => loadCourseLesson(route.courseId, f))
   }
 })
 
@@ -235,3 +259,4 @@ window.addEventListener('unhandledrejection', e => {
 })
 
 start()
+
