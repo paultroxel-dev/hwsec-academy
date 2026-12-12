@@ -3,8 +3,8 @@
   "lesson": {
     "id": "wk01_les01",
     "title": "First Contact: Reading a SPI Flash Chip's Identity",
-    "version": 4,
-    "version_notes": "v4 changes: (1) Longform written lesson added as content blocks (~2 pages) - the deep dive between the videos and the datasheet. (2) CH341A/flashrom bench addendum added as alternate path for steps s2-s5 while the Bus Pirate 5 is on backorder. Original BP5 steps retained as the primary path for when it arrives. (3) Safety framing expanded with the CH341A 5V-board warning.",
+    "version": 4.1,
+    "version_notes": "v4 changes: (1) Longform written lesson added as content blocks (~2 pages) - the deep dive between the videos and the datasheet. (2) CH341A/flashrom bench addendum added as alternate path for steps s2-s5 while the Bus Pirate 5 is on backorder. Original BP5 steps retained as the primary path for when it arrives. (3) Safety framing expanded with the CH341A 5V-board warning. v4.1: added verified companion videos (SPI shift-register deep-dive, flashrom bench flow walkthrough).",
     "estimated_sessions": 3,
     "total_active_minutes": 150,
     "unlock_requires": [],
@@ -21,19 +21,30 @@
       {
         "session": 1,
         "title": "Theory: SPI fundamentals",
-        "activities": ["Video lectures", "Longform written lesson", "Assigned reading"],
+        "activities": [
+          "Video lectures",
+          "Longform written lesson",
+          "Assigned reading"
+        ],
         "estimated_minutes": 105
       },
       {
         "session": 2,
         "title": "Bench lab: wire the chip and read the JEDEC ID",
-        "activities": ["Multimeter rail checks", "Wiring", "0x9F interrogation"],
+        "activities": [
+          "Multimeter rail checks",
+          "Wiring",
+          "0x9F interrogation"
+        ],
         "estimated_minutes": 90
       },
       {
         "session": 3,
         "title": "Assessment and consolidation",
-        "activities": ["Quiz (pass >= 80%)", "Homework assignments (self-paced)"],
+        "activities": [
+          "Quiz (pass >= 80%)",
+          "Homework assignments (self-paced)"
+        ],
         "estimated_minutes": 15
       }
     ],
@@ -58,6 +69,21 @@
         "video_id": "nruUuDalNR0",
         "embed_domain": "www.youtube-nocookie.com",
         "note": "VERIFY: video ID carried over from curriculum review session - confirm it resolves before relying on it"
+      },
+      {
+        "type": "video",
+        "title": "How SPI Really Works: From Shift Registers to an EV Control Unit",
+        "provider": "youtube",
+        "video_id": "WeC3v16nCpo",
+        "embed_domain": "www.youtube-nocookie.com",
+        "note": "VERIFIED 2026-12-11. The complement to Ben Eater: covers the four SPI modes (CPOL/CPHA) and multi-slave wiring that his video skips. Watch both - two teachers, one protocol."
+      },
+      {
+        "type": "video",
+        "title": "BIOS flashing with a CH341A on Linux with flashrom - the flow you will run at the bench",
+        "provider": "youtube",
+        "video_id": "r8f-3syiFSc",
+        "note": "VERIFIED 2026-12-11. Different programmer, identical flashrom flow: detect, read, write, verify. Watch for the phase-by-phase rhythm you will repeat with the Tigard."
       },
       {
         "type": "text",
@@ -263,73 +289,133 @@
     "quiz": [
       {
         "q": "What does SPI stand for, and how many signal lines does it need (excluding power)?",
-        "options": ["Serial Peripheral Interface; 4 (MOSI, MISO, CLK, CS)", "Serial Parallel Interface; 3", "Standard Protocol Interconnect; 2", "Serial Peripheral Interface; 6"],
+        "options": [
+          "Serial Peripheral Interface; 4 (MOSI, MISO, CLK, CS)",
+          "Serial Parallel Interface; 3",
+          "Standard Protocol Interconnect; 2",
+          "Serial Peripheral Interface; 6"
+        ],
         "answer_index": 0,
         "explanation": "Four signals: two data lines, one clock, one chip select. Power (VCC/GND) is on top of that."
       },
       {
         "q": "SPI chip-select lines are conventionally active-LOW. Why is that fail-safe design?",
-        "options": ["It is an arbitrary 1970s convention with no benefit", "An idle or broken line held HIGH by a pull-up leaves the chip safely OFF the bus, and pulls toward inactive on wiring faults", "TTL logic cannot drive high", "To save power during reads"],
+        "options": [
+          "It is an arbitrary 1970s convention with no benefit",
+          "An idle or broken line held HIGH by a pull-up leaves the chip safely OFF the bus, and pulls toward inactive on wiring faults",
+          "TTL logic cannot drive high",
+          "To save power during reads"
+        ],
         "answer_index": 1,
         "explanation": "Fail-safe direction: pull-up resistors hold an idle/floating CS HIGH (inactive), so a broken trace or unwired pin defaults to 'not listening' rather than silently enabling the chip. Active-low is a convention of the SPI ecosystem - a given part's datasheet is the final word on its polarity."
       },
       {
         "q": "Which command byte queries the manufacturer and device ID on most SPI NOR flash?",
-        "options": ["0x06", "0x9F", "0x03", "0xFF"],
+        "options": [
+          "0x06",
+          "0x9F",
+          "0x03",
+          "0xFF"
+        ],
         "answer_index": 1,
         "explanation": "0x9F is the JEDEC READ JEDEC ID command. 0x06 is WRITE ENABLE, 0x03 is slow READ DATA - you will use both soon."
       },
       {
         "q": "While reading data FROM the flash chip, what should the master place on MOSI during the dummy/response clock cycles?",
-        "options": ["0x00 - zeros clear the bus", "0xFF - all-ones is the conventional dummy byte; the chip ignores MOSI during reads", "Nothing - MOSI must be disconnected to read", "The same byte you want back"],
+        "options": [
+          "0x00 - zeros clear the bus",
+          "0xFF - all-ones is the conventional dummy byte; the chip ignores MOSI during reads",
+          "Nothing - MOSI must be disconnected to read",
+          "The same byte you want back"
+        ],
         "answer_index": 1,
         "explanation": "Reads conventionally clock 0xFF (or any dummy value) on MOSI while MISO carries the chip's response - SPI is full-duplex, so SOMETHING goes out on every clock even during a pure read."
       },
       {
         "q": "Why does professional practice demand reading a flash dump TWICE and comparing hashes?",
-        "options": ["It halves the risk of writing instead of reading", "Single reads can silently drop or corrupt bytes - flaky wiring, marginal power, or a failing chip - and only a comparison exposes unreliable reads", "It doubles the dump size for redundancy", "Hashes are required by law for evidence"],
+        "options": [
+          "It halves the risk of writing instead of reading",
+          "Single reads can silently drop or corrupt bytes - flaky wiring, marginal power, or a failing chip - and only a comparison exposes unreliable reads",
+          "It doubles the dump size for redundancy",
+          "Hashes are required by law for evidence"
+        ],
         "answer_index": 1,
         "explanation": "An unreliable read often LOOKS fine - garbage bytes scattered in valid-looking data. Read twice, hash both, compare: mismatch means your rig is lying to you."
       },
       {
         "q": "Your programmer returns FF FF FF to the 0x9F command. Most likely cause?",
-        "options": ["The chip is dead", "CS never asserted, or MISO not returning data (wiring fault)", "Wrong baud rate on the USB serial port", "The chip needs 5V"],
+        "options": [
+          "The chip is dead",
+          "CS never asserted, or MISO not returning data (wiring fault)",
+          "Wrong baud rate on the USB serial port",
+          "The chip needs 5V"
+        ],
         "answer_index": 1,
         "explanation": "All-ones means the data line floats HIGH - classic symptom of CS/MISO wiring faults. Note the diagnostic logic: you deduced a wiring fault from a data pattern, which is exactly the professional triage method."
       },
       {
         "q": "0xEF as a manufacturer ID byte identifies which company?",
-        "options": ["STMicroelectronics", "Macronix", "Winbond", "Micron"],
+        "options": [
+          "STMicroelectronics",
+          "Macronix",
+          "Winbond",
+          "Micron"
+        ],
         "answer_index": 2,
         "explanation": "0xEF = Winbond. These IDs are standardized by JEDEC, which is why the 0x9F trick works across vendors - a rare moment of standardization in embedded hardware. See homework hw2 for decoding other vendors' IDs."
       },
       {
         "q": "Physically, why can a flash WRITE flip a bit from 1 to 0 but never from 0 back to 1?",
-        "options": ["A software restriction in the controller", "The write mechanism injects charge onto the floating gate but cannot remove it; only the erase operation floods charge out of a whole sector", "Because 0 is the resting state of electricity", "To prevent casual tampering"],
+        "options": [
+          "A software restriction in the controller",
+          "The write mechanism injects charge onto the floating gate but cannot remove it; only the erase operation floods charge out of a whole sector",
+          "Because 0 is the resting state of electricity",
+          "To prevent casual tampering"
+        ],
         "answer_index": 1,
         "explanation": "Longform Part 4: programming pushes electrons onto the floating gate (making the cell read as 0); removing them requires the erase operation, which works only in sector-sized floods. Hence: erase-before-write, 0xFF seas in modified images, and carving opportunities in 'deleted' data."
       },
       {
         "q": "In this lesson we WIRED WP and HOLD rather than leaving them floating. What state do those pins need, and why?",
-        "options": ["Driven LOW - both pins require constant clocking", "Held HIGH (both are active-LOW); HIGH parks them inactive so writes are permitted and transfers never pause", "Left floating at all times", "Connected to the clock line"],
+        "options": [
+          "Driven LOW - both pins require constant clocking",
+          "Held HIGH (both are active-LOW); HIGH parks them inactive so writes are permitted and transfers never pause",
+          "Left floating at all times",
+          "Connected to the clock line"
+        ],
         "answer_index": 1,
         "explanation": "WP (write protect) and HOLD (pause serial) are active-LOW. Holding them HIGH keeps the chip fully writable and prevents mid-transfer pauses. On the NOYITO breakout, on-board pull-ups do this for you - but measuring them (you probed ~3.3V) proves it instead of assuming it."
       },
       {
         "q": "A W25Q128 holds 128 Megabits. How many Megabytes is that?",
-        "options": ["128", "64", "16", "32"],
+        "options": [
+          "128",
+          "64",
+          "16",
+          "32"
+        ],
         "answer_index": 2,
         "explanation": "8 bits per byte: 128/8 = 16 MB. Vendors advertise in bits to sound 8x bigger - always read flash marketing in megabits."
       },
       {
         "q": "The CH341A voltage audit found your board delivers 5V to the socket and has no 3.3V jumper. Correct action?",
-        "options": ["Proceed carefully - the W25Q128 tolerates brief 5V", "Power the flash module from a separate 3.3V source and only share ground and data lines - after verifying that configuration against the board's design", "Jam the 3.3V and 5V jumper positions together", "Solder a wire across the regulator"],
+        "options": [
+          "Proceed carefully - the W25Q128 tolerates brief 5V",
+          "Power the flash module from a separate 3.3V source and only share ground and data lines - after verifying that configuration against the board's design",
+          "Jam the 3.3V and 5V jumper positions together",
+          "Solder a wire across the regulator"
+        ],
         "answer_index": 1,
         "explanation": "The W25Q128's absolute maximum is 4.0V - 5V is beyond destructive. A separately supplied 3.3V rail with shared ground CAN be a valid bench configuration for experienced users (common with in-circuit dumps), but for tonight the safe answer is a halt-or-adapt decision made with the datasheet in hand, not improvisation under momentum. When in doubt: stop, log, wait for the BP5."
       },
       {
         "q": "Why is reading the boot flash chip usually the FIRST thing an attacker/hardware auditor does?",
-        "options": ["It is the easiest screw to reach", "Bootloader and firmware extracted from flash can be reverse-engineered in software (Ghidra) - turning a hardware problem into your home turf", "It disables device encryption", "Flash contains the admin password in plaintext"],
+        "options": [
+          "It is the easiest screw to reach",
+          "Bootloader and firmware extracted from flash can be reverse-engineered in software (Ghidra) - turning a hardware problem into your home turf",
+          "It disables device encryption",
+          "Flash contains the admin password in plaintext"
+        ],
         "answer_index": 1,
         "explanation": "Get firmware off the hardware and into a disassembler, and you are back in the comfortable software domain you are already learning. That is the core playbook: hardware access -> firmware extraction -> static analysis. Lesson 2 executes the full pipeline with flashrom."
       }
