@@ -1,0 +1,211 @@
+{
+  "lesson": {
+    "id": "logic-design-les05",
+    "title": "Canonical Forms: Minterms, Maxterms, and Exact Truth",
+    "estimated_sessions": 3,
+    "total_active_minutes": 125,
+    "objectives": [
+      "Define minterm and maxterm and state precisely which truth-table row each pins",
+      "Write any Boolean function as canonical SOP (sum of minterms) and canonical POS (product of maxterms), with Sigma-m and Pi-M notation",
+      "Convert fluently between an expression, its truth table, and both canonical forms",
+      "Choose SOP or POS deliberately based on which rows dominate the truth table"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS (or Termux)",
+      "Python 3 (extends boolean_verifier.py from Lesson 4)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "All bench gear - paper and Python only",
+      "Tang Nano 20K and Basys 3 (Unit 4)"
+    ],
+    "session_plan": [
+      { "title": "Theory: minterms, maxterms, canonical shapes", "estimated_minutes": 40, "activities": ["Read all sections", "Watch the two embedded lectures", "Build the 3-variable minterm/maxterm table by hand in Step 1"] },
+      { "title": "Labs: the canonical converter", "estimated_minutes": 45, "activities": ["Lab A: minterm-to-expression machine", "Lab B: round-trip converter"] },
+      { "title": "Consolidation", "estimated_minutes": 40, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - Why Canonical?", "body": "Last lesson you simplified expressions - and simplification, by design, destroys structure. Sometimes you need the OPPOSITE: the most explicit, exhaustive, no-information-hidden statement a function can have. That is a canonical form. A canonical form is unique: two functions are equal exactly when their canonical forms are equal, which makes canonical forms the reference standard for verification - you simplify for hardware, but you canonicalize to CHECK. Every optimization in the next lesson (K-maps) starts from a canonical form and every equivalence proof routes through one." },
+      { "type": "text", "title": "Part 2 - Minterms: Products That Fire on Exactly One Row", "body": "A minterm of n variables is an AND of every variable, each in true or complemented form, chosen so the product is 1 on exactly ONE input combination. For 3 variables: A-bar B-bar C-bar fires only on row 000, so it is minterm m0. ABC fires only on 111, so it is m7. The rule: a variable appears TRUE if it is 1 in that row, complemented if 0. A minterm is a row-detector - a circuit element that raises its hand for exactly one row of the truth table. The canonical SOP (sum of products) of a function is the OR of the minterms for every row where the function outputs 1: F = m1 + m3 + m5 is written compactly as F(x,y,z) = Sigma-m(1, 3, 5). Why it works: on any input row, exactly one minterm fires, so the OR output equals the function's value on that row - the expression IS the truth table, transcribed." },
+      { "type": "video", "title": "Lecture: Minterms and Maxterms - SOP and POS Canonical Forms", "video_id": "YmKmS9bpMqM" },
+      { "type": "text", "title": "Part 3 - Maxterms: Sums That Drop on Exactly One Row", "body": "A maxterm is the dual construction: an OR of every variable, chosen so the sum is 0 on exactly one row. The polarity FLIPS: a variable appears COMPLEMENTED if it is 1 in that row, true if 0. Row 000 gives maxterm M0 = A + B + C; row 111 gives M7 = A-bar + B-bar + C-bar. Canonical POS is the AND of the maxterms for every row where the function is 0: F = Pi-M(0, 2, 4) means F = M0 M2 M4. Why it works: on a zero-row, that row's maxterm is 0, and AND with 0 forces the whole product to 0 - each maxterm vetoes exactly the row it guards. Two views, one function: Sigma-m lists where the function says YES, Pi-M lists where it says NO, and together they partition all 2 to the n rows: the Sigma-m list and the Pi-M list are complementary index sets." },
+      { "type": "text", "title": "Part 4 - Conversion Mechanics", "body": "Expression to canonical SOP: expand every product term by multiplying in the missing variables as (V + V-bar) - e.g., F = A + BC becomes AB(C + C-bar) + (A + A-bar)BC = ABC + ABC-bar + ABC + A-bar BC, deduplicate (idempotent law from Lesson 4!) to ABC + ABC-bar + A-bar BC = Sigma-m(7, 6, 3). Truth table to either form: read the 1-rows for Sigma-m, the 0-rows for Pi-M. SOP to POS (or back): negate, canonicalize the negation, negate again with De Morgan - the complement of Sigma-m(list) is Pi-M(the complementary list). Practice all four directions in the gauntlet below; the two you will use professionally are truth-table-to-canonical and canonical-to-minimized (next lesson's whole purpose)." },
+      { "type": "video", "title": "Lecture: Introduction to Canonical Form (worked SOP walkthrough)", "video_id": "oghGOnZ42Gs" },
+      { "type": "text", "title": "Part 5 - Choosing Your Weapon: SOP vs POS by Density", "body": "A function that is 1 on most rows has a SHORT Sigma-m list and a LONG Pi-M list - build it in SOP. A function that is 0 on most rows is the reverse - build it in POS. Count before you commit: 1s dominate, think products; 0s dominate, think sums. This is also your first taste of an engineering insight that compounds: choose the representation whose description of the phenomenon is shorter. The same principle returns in fault analysis (choose detect-on-1 or detect-on-0 semantics), in assertion-based verification, and in how security researchers decide between allowlists and blocklists." },
+      { "type": "text", "title": "Part 6 - The Security Connection: Enumeration Contracts", "body": "Canonical form is the formal version of an idea security lives on: the exhaustive enumeration. A canonical SOP does not merely claim a function behaves correctly - it names EVERY input state on which the function is allowed to output 1, and implicitly, every state on which it must not. That is precisely the structure of a security specification: a capability list enumerates every permitted action; everything unnamed is denied. Conversely, a sloppy non-canonical permission expression hides exactly the states it accidentally permits. When you review authorization logic in real code, translating it to canonical form over its input space - even mentally - is how you find the minterms nobody meant to grant. One hidden 1-row in a permission truth table is a privilege-escalation finding." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "UCR CS120A: Minterms and Maxterms (PDF)", "url": "https://www.cs.ucr.edu/~ehwang/courses/cs120a/minterms.pdf", "note": "the classic reference sheet with full worked tables - bookmark it" },
+        { "label": "All About Circuits: Boolean Canonical Forms", "url": "https://www.allaboutcircuits.com/technical-articles/boolean-canonical-forms-sum-of-products-and-product-of-sums", "note": "clear article-length treatment with derivations" },
+        { "label": "Sonoma State: Canonical (Standard) Forms", "url": "https://bob.cs.sonoma.edu/testing/sec-canonical.html", "note": "concise section with clean notation definitions" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2, canonical forms sections" }
+      ] }
+    ],
+    "readings": [
+      { "source": "UCR CS120A minterms reference (PDF)", "url": "https://www.cs.ucr.edu/~ehwang/courses/cs120a/minterms.pdf", "sections": "whole document", "note": "Six pages; work its examples alongside Step 1." },
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "Chapter 2, SOP and POS sections", "note": "Matches the lecture's notation exactly." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "The 3-Variable Table, By Hand",
+        "duration_minutes": 20,
+        "instruction": "On paper, build the full 8-row table: columns for index (0-7), A B C, the minterm mi, and the maxterm Mi. Derive every entry from the rules, not from memory - the UCR PDF above is your checker afterward. Then verify the complement relationship on two rows of your choice: for row 5, confirm that m5 and M5 disagree on exactly that row and nowhere else, by evaluating both on two neighboring rows.",
+        "expected_outcome": "A complete handwritten 8-row minterm/maxterm table.",
+        "checkpoint": {
+          "question": "What are m5 and M5 for variables A, B, C, and on which single row does each fire (or drop)?"
+        },
+        "hints": [
+          "Row 5 is 101 in binary: A=1, B=0, C=1.",
+          "Minterm: complemented where the row is 0 - so A B-bar C.",
+          "Maxterm: complemented where the row is 1 - so A-bar + B + C-bar."
+        ],
+        "solution": "m5 = A B-bar C (fires only on 101). M5 = A-bar + B + C-bar (equals 0 only on 101). Every other row makes m5 evaluate to 0 and M5 evaluate to 1 - perfect complementary instruments for the same row index."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - Minterm-to-Expression Machine",
+        "duration_minutes": 20,
+        "instruction": "In ~/logic-design-labs, extend your verifier environment with canonical.py: 1) A function minterm(variables, i) that builds the minterm for row index i as a lambda: for each variable bit (from MSB), the literal is v if bit is 1 else not v, ANDed together. 2) maxterm(variables, i) doing the dual with OR and flipped polarity. 3) canon_sop(varset, indices) that ORs the named minterms into one callable, and canon_pos(varset, indices) that ANDs the maxterms. 4) A driver that, for 3 variables, proves on ALL 8 rows that canon_sop([1,3,5]) matches the hand expression x'y'z + x'yz + xyz'... careful: use YOUR chosen variable order and stick to it - index-to-bit mapping IS the contract. 5) Finally prove the duality claim mechanically: canon_sop over a list equals canon_pos over the complementary list, for three different index sets of your choosing.",
+        "expected_outcome": "canonical.py proving SOP-list = POS-complementary-list by brute force.",
+        "checkpoint": {
+          "question": "For Sigma-m(1,3,5) with variable order A B C: what is the complementary Pi-M list, and did your machine confirm the duality on all 8 rows?"
+        },
+        "hints": [
+          "Complementary list = all indices 0-7 minus {1,3,5} = {0,2,4,6,7}.",
+          "Enumerate rows 0..7 and require both constructions to agree - PASS only on all eight.",
+          "Index-to-bit mapping: row 5 = 101 means A is the FIRST bit listed. Fix the order in a comment."
+        ],
+        "solution": "Pi-M(0,2,4,6,7): confirmed - for every row where the SOP side outputs 1 (rows 1, 3, 5), no zero-row maxterm vetoes it (those maxterms are not in the product), and on every other row one of M0, M2, M4, M6, or M7 outputs 0, killing the product. Two complementary descriptions, identical truth table, mechanically proven - that is the duality between the forms."
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - Round-Trip Converter",
+        "duration_minutes": 15,
+        "instruction": "Add truth_table(fn, n) to canonical.py: it evaluates a lambda on all 2 to the n rows and prints the table with row indices. Then round-trip three functions: 1) Pick any lambda of 3 variables. 2) Extract its Sigma-m list by scanning the table. 3) Rebuild via canon_sop. 4) Verify the rebuild equals the original lambda on every row. Do it for a function of your own design that outputs 1 on exactly three rows, and then for the POS side of the same function: extract the 0-rows, rebuild with canon_pos, verify. The complete loop - expression to table to canonical and back - is the machine version of what you will do on paper next lesson, but with the check already automated.",
+        "expected_outcome": "Three verified round trips (original, SOP rebuild, POS rebuild).",
+        "checkpoint": {
+          "question": "Which of your three rebuilds would have failed if you had mixed up variable ORDER, and why does the failure show up as a wrong row rather than a crash?"
+        },
+        "hints": [
+          "If A is treated as the LSB instead of the MSB, minterm indices silently remap - row 5 becomes a different row's detector.",
+          "No exception is thrown; the functions merely disagree on specific rows.",
+          "This is why hardware teams write bit-order conventions into naming conventions."
+        ],
+        "solution": "Any of them - order confusion produces a VALID but WRONG canonical form, which passes syntax and fails semantics on specific rows. Silent row remapping is the canonical-form version of an off-by-one: the lab's row-by-row comparison is what catches it, and it models exactly how hardware verification finds spec-vs-implementation mismatches."
+      },
+      {
+        "id": "s4",
+        "title": "Conversion Gauntlet",
+        "duration_minutes": 15,
+        "instruction": "On paper, then machine-verified with canonical.py: 1) Expand F = A + BC to canonical SOP for 3 variables - write the Sigma-m list. 2) Write F = Pi-M(0,1,2,4) explicitly as a product of maxterms for 3 variables. 3) F(A,B,C) outputs 1 only when exactly two inputs are 1 (the majority-of-two function) - write its Sigma-m form and its Pi-M form WITHOUT building the full table first (reason from which rows qualify), then check with the table. 4) Convert F = Sigma-m(0,2,5,7) to Pi-M form in one line of reasoning.",
+        "expected_outcome": "Four conversions with machine verification on at least the final answers.",
+        "checkpoint": {
+          "question": "For the exactly-two-inputs function: what is the Sigma-m list, and what is the Pi-M list?"
+        },
+        "hints": [
+          "Rows where exactly two of three bits are 1: 011 (3), 101 (5), 110 (6).",
+          "Sigma-m(3,5,6). The complement list is everything else.",
+          "Pi-M(0,1,2,4,7)."
+        ],
+        "solution": "Sigma-m(3,5,6), Pi-M(0,1,2,4,7). Note the symmetry: this function's truth table reads the same with variables swapped, and both lists reflect that. Problem 4: Sigma-m(0,2,5,7) - Pi-M(1,3,4,6). One line, because the two lists always partition the full index set: Pi-M is 'the complement of the Sigma list' - the single most useful fact on this page."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: connect canonical enumeration to capability-based security - why does naming every permitted state (rather than describing permitted behavior loosely) close the gap that attackers hunt?",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Ingredients: unnamed-implies-denied, the hidden 1-row, expression versus enumeration.",
+          "Your Lab B round-trip is the model: a loose description converted to the full table exposes discrepancies row by row."
+        ],
+        "solution": "Model answer: a loose permission expression lets unintended input combinations evaluate to 1 without anyone noticing, because nobody ever saw the full list of states being granted; canonicalizing forces every permitted state to be named, so anything not on the list is visibly excluded. An attacker's search is precisely for the unnamed minterms in a sloppy authorization function - the row where the description and the intent disagree."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 10,
+        "instruction": "Recite from memory, out loud: canonical form, minterm, maxterm, sum of products, product of sums, Sigma-m notation, Pi-M notation, literal (returning from Lesson 4 - define precisely), complementary index sets. Write the one-sentence versions in the box - they seed the course glossary.",
+        "expected_outcome": "Nine one-sentence definitions.",
+        "checkpoint": {
+          "question": "Define minterm and maxterm in one sentence each, emphasizing the polarity flip between them."
+        },
+        "hints": [
+          "One is an AND that is 1 on one row; the other an OR that is 0 on one row.",
+          "The polarity rules are opposites: true-literal-where-row-is-1 for minterms, complemented-where-1 for maxterms."
+        ],
+        "solution": "Minterm: an AND of all variables in true or complemented form (true where the row bit is 1) that outputs 1 on exactly one input row. Maxterm: an OR of all variables (complemented where the row bit is 1) that outputs 0 on exactly one row. The polarity inversion is the mechanical expression of duality between the two forms."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "Canonical Expansion Worksheet", "est_minutes": 20, "instructions": "Expand to canonical SOP (write the Sigma-m list): 1) F = AB + C for 3 variables. 2) F = A + B-bar C for 3 variables. 3) F = (A + B)(B + C) for 3 variables - expand algebraically THEN compare with the truth-table method; the two routes should agree. 4) F = (A + B)-bar for 2 variables - deliberately small, but do both SOP and POS forms and notice they are equally short here; explain why in one sentence." },
+      { "id": "hw02", "title": "Pi-M Worksheet", "est_minutes": 15, "instructions": "1) Write Pi-M(1, 2, 3) explicitly for 3 variables as a product of maxterms. 2) Give the Pi-M form of the function whose Sigma-m form is Sigma-m(2, 3, 6, 7) - one line. 3) A 4-variable function outputs 0 only on rows 0, 5, and 10: which canonical form is shorter to write, and what is it? 4) For that same function, state the row count of the Sigma-m list without listing it." },
+      { "id": "hw03", "title": "Timed Table Builder", "est_minutes": 10, "instructions": "Set a 10-minute timer. From a blank page: the full 4-variable minterm index map is too long to write, so instead - for F(A,B,C,D) = Sigma-m(1, 4, 7, 8, 11, 14): evaluate F on rows 0 through 15 by computing each minterm's membership, mark 1s, and extract the Pi-M list. Target: complete and correct inside the window. Log your time. This is the exact muscle next lesson's K-maps assume you have, at speed." }
+    ],
+    "quiz": [
+      {
+        "q": "A minterm of n variables outputs 1 on:",
+        "options": ["All rows", "Exactly one input row", "Zero rows", "Half the rows"],
+        "answer_index": 1,
+        "explanation": "A minterm is a row-detector: it fires on exactly the one input combination its literals pin."
+      },
+      {
+        "q": "In a maxterm, a variable appears complemented when:",
+        "options": ["The row bit is 0", "The row bit is 1", "Always", "Never"],
+        "answer_index": 1,
+        "explanation": "Opposite of the minterm rule - complemented-where-1 makes the OR drop to 0 on exactly that row."
+      },
+      {
+        "q": "Sigma-m(1, 3, 5) and Pi-M of what list describe the same 3-variable function?",
+        "options": ["Pi-M(1, 3, 5)", "Pi-M(0, 2, 4, 6, 7)", "Pi-M(0, 2, 4)", "Pi-M(2, 4, 6)"],
+        "answer_index": 1,
+        "explanation": "The two lists partition all rows: the Pi-M list is every index NOT in the Sigma-m list."
+      },
+      {
+        "q": "For row 6 of a 3-variable function (ABC = 110), the minterm is:",
+        "options": ["A B C", "A B-bar C", "A B C-bar", "A-bar B C"],
+        "answer_index": 2,
+        "explanation": "True where the bit is 1: A=1, B=1, C=0 gives A B C-bar - the m6 detector."
+      },
+      {
+        "q": "For that same row 6, the maxterm M6 is:",
+        "options": ["A + B + C", "A-bar + B-bar + C", "A + B + C-bar", "A-bar + B-bar + C-bar"],
+        "answer_index": 1,
+        "explanation": "Complemented where the bit is 1: A-bar + B-bar + C - equals 0 only on row 110."
+      },
+      {
+        "q": "A function is 1 on 13 of 16 rows. The shorter canonical description is:",
+        "options": ["SOP - 3 minterms listed", "POS - 13 maxterms listed", "Both equal length", "Neither - must use a truth table"],
+        "answer_index": 0,
+        "explanation": "SOP lists the 1-rows: three minterms beat thirteen maxterms. Density decides the representation."
+      },
+      {
+        "q": "Expanding AB into canonical SOP for 3 variables yields:",
+        "options": ["ABC + ABC-bar", "ABC + AB C-bar + A-bar BC + A-bar B C-bar", "AB only - already canonical", "Pi-M(0,1,2,3)"],
+        "answer_index": 0,
+        "explanation": "Multiply in (C + C-bar): AB(C + C-bar) = ABC + ABC-bar - minterms m6 and m7."
+      },
+      {
+        "q": "Canonical forms are called the reference standard for verification because:",
+        "options": ["They are the shortest forms", "They are unique - two functions are equal iff their canonical forms match", "Hardware synthesizers require them", "They eliminate all gate delays"],
+        "answer_index": 1,
+        "explanation": "Uniqueness is the point: canonicalize both sides and compare index lists - equality becomes mechanical."
+      },
+      {
+        "q": "The hidden danger of a non-canonical permission expression is:",
+        "options": ["It runs slower", "Unintended input combinations may evaluate to permitted without ever being named", "It cannot be implemented in hardware", "It always fails on row 0"],
+        "answer_index": 1,
+        "explanation": "Unnamed 1-rows are invisible until enumerated - each one is an unintended grant, i.e. the attacker's target."
+      },
+      {
+        "q": "The majority-of-two function (exactly two of three inputs high) in canonical SOP is:",
+        "options": ["Sigma-m(3, 5, 6)", "Sigma-m(7)", "Sigma-m(1, 2, 4)", "Pi-M(3, 5, 6)"],
+        "answer_index": 0,
+        "explanation": "Rows 011, 101, 110 - exactly two bits set. The symmetric index list mirrors the function's symmetry."
+      }
+    ]
+  }
+}
