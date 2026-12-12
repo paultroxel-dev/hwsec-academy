@@ -1,5 +1,6 @@
 import { esc } from '../render.js'
 import { loadUnits } from './data.js'
+import { loadCourseCatalog } from './courses.js'
 
 function linkOrLabel(label, url) {
   if (!url) return esc(label)
@@ -17,14 +18,40 @@ function linkOrLabel(label, url) {
 }
 
 export async function glossaryView() {
-  const [response, units] = await Promise.all([
+  const [response, units, catalog] = await Promise.all([
     fetch('/data/glossary.json'),
     loadUnits(),
+    loadCourseCatalog().catch(() => null),
   ])
   if (!response.ok) throw new Error(`Glossary: HTTP ${response.status}`)
 
   const data = await response.json()
   if (!Array.isArray(data.terms)) throw new Error('Invalid glossary terms')
+
+  if (catalog) {
+    const extras = await Promise.all(catalog.courses
+      .filter(c => c.id !== 'hardware-security')
+      .map(async c => {
+        try {
+          const res = await fetch(`/courses/${c.id}/glossary.json`)
+          if (res.status === 404) return null
+          if (!res.ok) return null
+          const type = res.headers.get('content-type') || ''
+          if (type.includes('text/html')) return null
+          return await res.json()
+        } catch { return null }
+      }))
+    for (const gd of extras) {
+      if (gd && Array.isArray(gd.terms)) {
+        for (const t of gd.terms) {
+          if (t && t.term && !data.terms.some(x => x.term === t.term)) {
+            data.terms.push(t)
+          }
+        }
+      }
+    }
+  }
+
   data.terms.sort((a, b) => a.term.localeCompare(b.term))
 
   function cards(query) {
