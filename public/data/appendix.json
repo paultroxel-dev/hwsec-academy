@@ -1,5 +1,6 @@
 {
   "page_intro": "Drills repeat a known skill with one variable changed. Challenges pose novel problems. Case studies are reading with a purpose. Entries marked IN-HAND run with gear on your bench today; entries marked WAITING need hardware still on order. Every entry assumes the SOPs (Standardized Processes page) are followed - the rail check and double-dump gates apply to everything below.",
+  "citation_note": "References mix formats deliberately: video when motion/sequence is the lesson, article when reasoning is the lesson, official docs when precision is the lesson. A URL marked VERIFY has not been clicked by the author yet - audit it yourself by visiting once.",
   "entries": [
     {
       "id": "apx_d01", "type": "drill",
@@ -28,8 +29,11 @@
         { "title": "CH341A BIOS flashing with flashrom on Linux (same procedure, different programmer - watch the flow)", "video_id": "r8f-3syiFSc" }
       ],
       "resources": [
-        { "label": "Heads wiki - SPI programmer best practices (source of the exact Tigard command)", "url": "https://osresearch.net/SPI-Programmer-Best-Practices" },
-        { "label": "Delidded - reading a BIOS chip carefully (detect, read twice, compare)", "url": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer" }
+        { "label": "Heads wiki - SPI programmer best practices (source of the exact Tigard command)", "url": "https://osresearch.net/SPI-Programmer-Best-Practices", "citation_type": "documentation" },
+        { "label": "Delidded - reading a BIOS chip with a CH341A carefully (article: the detect/read/compare discipline with reasoning)", "url": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer", "citation_type": "article" },
+        { "label": "Berkner Tech - dumping SPI flash off the board (article: shows the exact flashrom output you should expect)", "url": "https://berkner.tech/dumping-spi-flash-off-the-board", "citation_type": "article" },
+        { "label": "flashrom FT2232 programmer documentation (official reference for every flag you type)", "url": "https://flashrom.org/supported_hw/supported_prog/ft2232_spi.html", "citation_type": "documentation" },
+        { "label": "HackTricks - SPI hardware hacking (methodology reference: two reads, hash comparison)", "url": "https://book.hacktricks.xyz/hardware-hacking/spiphacktricks-spi", "citation_type": "methodology", "note": "VERIFY exact page path - the site reorganized at least once" }
       ]
     },
     {
@@ -54,7 +58,10 @@
         "The rail check comes BEFORE any data wiring - always."
       ],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "Ben Eater - SPI: the serial peripheral interface (the wiring logic you are drilling)", "url": "https://www.youtube.com/watch?v=MCi7dCBhVpQ", "citation_type": "video" },
+        { "label": "This app - SOP: The Pre-Flight Rail Check (the step you must not skip under time pressure)", "url": "#/sops", "citation_type": "internal" }
+      ]
     },
     {
       "id": "apx_d03", "type": "drill",
@@ -77,7 +84,10 @@
         "Offsets in hexdump are hexadecimal - 00000100 is byte 256, not 100."
       ],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "hexdump man page - the -C 'canonical' format explained (read it once, use it forever)", "url": "https://man7.org/linux/man-pages/man1/hexdump.1.html", "citation_type": "documentation" },
+        { "label": "Medium (neonmaxima) - SOIC-8 clips, SPI flash, evicting a BIOS password (article with excellent real hexdump region walkthroughs)", "url": "https://medium.com/@neonmaxima/soic-8-clips-spi-flash-and-evicting-a-bios-password-straight-from-silicon-d35266fefccd", "citation_type": "article", "note": "VERIFY URL renders; Medium permalinks occasionally churn" }
+      ]
     },
     {
       "id": "apx_d04", "type": "drill",
@@ -100,7 +110,10 @@
         "strings -t x prints hex offsets - that is your map coordinate."
       ],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "strings man page - options and the -t offset formats", "url": "https://man7.org/linux/man-pages/man1/strings.1.html", "citation_type": "documentation" },
+        { "label": "Undercode Testing - SPI programmer security deep dive (article tying strings/offsets to real attack findings)", "url": "https://undercodetesting.com/how-a-0-spi-programmer-can-bypass-your-entire-iot-security-full-hardware-hacking-deep-dive-video", "citation_type": "article", "note": "VERIFY URL - low-confidence source persistence" }
+      ]
     },
     {
       "id": "apx_c01", "type": "challenge",
@@ -112,7 +125,7 @@
         "Read SOP sop_erase_write in full before typing anything - backup first is the rule.",
         "Verify-dump the ORIGINAL contents first and store the hash somewhere safe.",
         "Create a blank 16MB image: truncate -s 16777216 image.bin (note: all-zeros, NOT the same as erased!).",
-        "Plant your marker at 1MB offset: printf 'PAULWASHERE-2026-12-11' | dd of=image.bin bs=1 seek=$((0x100000)) conv=notrunc",
+        "Plant your marker at 1MB offset: printf 'PAULWASHERE-2026-12-12' | dd of=image.bin bs=1 seek=$((0x100000)) conv=notrunc",
         "Write it: sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -w image.bin. Watch the erase + write + verify phases complete.",
         "Read it back: same command with -r roundtrip.bin, then strings -t x roundtrip.bin | grep PAULWASHERE - confirm your marker AND its offset survived.",
         "Explain in your logbook why an all-zeros image written to flash produces a dump full of 00 and FF mixes (longform Part 4: writing 0x00 over erased 0xFF gives 0x00; untouched bytes stay 0xFF).",
@@ -128,7 +141,10 @@
       "videos": [
         { "title": "BIOS flashing with a CH341A - the write-and-verify flow (watch the phases)", "video_id": "r8f-3syiFSc" }
       ],
-      "resources": []
+      "resources": [
+        { "label": "Delidded - writing a known-good image (article: the verify discipline spelled out)", "url": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer", "citation_type": "article" },
+        { "label": "dd man page - conv=notrunc and seek explained (the two flags your marker plant depends on)", "url": "https://man7.org/linux/man-pages/man1/dd.1.html", "citation_type": "documentation" }
+      ]
     },
     {
       "id": "apx_c02", "type": "challenge",
@@ -152,7 +168,9 @@
         "Your finished table should read: no-detection/FF-FF-FF = CS or MISO path broken; no-detection/all-00 = no supply; garbage = clock/data confusion."
       ],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "Medium (Aryanstha) - Tools I use in hardware hacking, part 2 (article: professional triage instincts for flaky connections)", "url": "https://aryanstha.medium.com/tools-i-use-in-hardware-hacking-part-2-spi-flash-programmers-88964aa0e23a", "citation_type": "article", "note": "VERIFY URL renders" }
+      ]
     },
     {
       "id": "apx_c03", "type": "challenge",
@@ -175,7 +193,9 @@
         "16MB of 0xFF hashing the same as another 16MB of 0xFF: identical bytes, identical hash - determinism is your friend."
       ],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "Software Architect Blogs - reverse engineering IP cameras, part II (article: a professional's full erase/dump/verify workflow on real hardware)", "url": "https://softwarearchitectblogs.wordpress.com/2025/11/23/reverse-engineering-ip-cameras-advanced-techniques-part-ii", "citation_type": "article", "note": "VERIFY URL - WordPress blogs churn" }
+      ]
     },
     {
       "id": "apx_s01", "type": "case_study",
@@ -201,7 +221,8 @@
         { "title": "Dumping a Netgear router's firmware in-circuit with a CH341A clip (watch a real in-circuit read)", "video_id": "-YlEaXoWhWY" }
       ],
       "resources": [
-        { "label": "VERIFY: search for the Circuit Cellar Tapo C200 article", "url": "https://duckduckgo.com/?q=Circuit+Cellar+Tapo+C200+teardown" }
+        { "label": "VERIFY: search for the Circuit Cellar Tapo C200 article", "url": "https://duckduckgo.com/?q=Circuit+Cellar+Tapo+C200+teardown", "citation_type": "search" },
+        { "label": "NorthSec - Leveraging UART, SPI and JTAG for firmware extraction (conference workshop summary: the full landscape of extraction approaches)", "url": "https://nsec.io/session/2019-leveraging-uart-spi-and-jtag-for-firmware-extraction", "citation_type": "conference" }
       ]
     },
     {
@@ -226,7 +247,8 @@
       ],
       "videos": [],
       "resources": [
-        { "label": "VERIFY: author's free copy - search for it", "url": "https://duckduckgo.com/?q=bunnie+hacking+the+xbox+pdf+free" }
+        { "label": "VERIFY: author's free copy - search for it", "url": "https://duckduckgo.com/?q=bunnie+hacking+the+xbox+pdf+free", "citation_type": "search" },
+        { "label": "bunnie's site - the author's blog and current work (context for who wrote the founding document)", "url": "https://www.bunniestudios.com/", "citation_type": "author_site" }
       ]
     },
     {
@@ -246,7 +268,9 @@
       "est_minutes": 45,
       "hints": [],
       "videos": [],
-      "resources": []
+      "resources": [
+        { "label": "Book: The Cuckoo's Egg by Cliff Stoll (you own it - the citation is your bookshelf)", "url": "", "citation_type": "book" }
+      ]
     }
   ]
 }
