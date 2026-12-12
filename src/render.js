@@ -27,6 +27,25 @@ export function contentBlock(b) {
     referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <p><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener noreferrer">Open on YouTube</a></p></div>`
   }
+  if (b.type === 'image') {
+    const http = /^https:\/\/[^\s"']+\.(gif|jpe?g|png|webp|svg)$/i.test(b.url || '')
+    const local = /^\/[A-Za-z0-9_\-./]+\.(gif|jpe?g|png|webp|svg)$/i.test(b.url || '')
+    if (!http && !local) return `<div class="card"><p>Image unavailable: invalid image URL.</p></div>`
+    return `<div class="card"><h3>${esc(b.title)}</h3>
+  <img src="${esc(b.url)}" alt="${esc(b.alt || b.title)}" loading="lazy" style="max-width:100%">
+  ${b.caption ? `<p class="prose">${esc(b.caption)}</p>` : ''}</div>`
+  }
+
+  if (b.type === 'list') {
+    return `<div class="card"><h3>${esc(b.title)}</h3>${list(b.items)}</div>`
+  }
+
+  if (b.type === 'links') {
+    const items = (b.items || []).filter(i => i && /^https:\/\//.test(i.url || ''))
+    return `<div class="card"><h3>${esc(b.title)}</h3><ul>${items.map(i =>
+      `<li><a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.label)}</a>${i.note ? ` — ${esc(i.note)}` : ''}</li>`
+    ).join('')}</ul></div>`
+  }
   return `<div class="card"><h3>${esc(b.title)}</h3><p class="prose">${esc(b.body)}</p></div>`
 }
 
