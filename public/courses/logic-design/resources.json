@@ -1,0 +1,37 @@
+{
+  "course": "Logic Design",
+  "note": "VERIFY-ALL: click every link once before trusting it. Section names carry the course prefix so they sort distinctly from hardware-security sections on the merged Resources page.",
+  "sections": [
+    { "name": "Logic Design - video libraries",
+      "items": [
+        { "label": "Neso Academy - Digital Electronics course (the backbone video library for this course's lectures)", "url": "https://www.nesoacademy.org/ec/05-digital-electronics", "note": "chapter 7 is the combinational block unit; videos embedded per-lesson are drawn from this series" },
+        { "label": "Neso Academy on YouTube - full lecture channel", "url": "https://www.youtube.com/@nesoacademy", "note": "when the course site's embedded player is inconvenient" },
+        { "label": "Ben Eater on YouTube - breadboard-level digital logic and computer building (the standard the lesson videos are held to)", "url": "https://www.youtube.com/@BenEater", "note": "dup of hwsec listing, intentionally course-scoped: start his 6502 series when Unit 4 lands" },
+        { "label": "3Blue1Brown - the hypercube/coding-theory intuition video (Lesson 3's third lecture)", "url": "https://www.youtube.com/@3blue1brown", "note": "" }
+      ] },
+    { "name": "Logic Design - interactive tools",
+      "items": [
+        { "label": "Falstad circuit simulator - browser logic gates, the Lab B realization workbench", "url": "https://www.falstad.com/circuit/", "note": "runs locally, no account, exports screenshots for the image archive" }
+      ] },
+    { "name": "Logic Design - reference sites",
+      "items": [
+        { "label": "All About Circuits - digital electronics textbook chapter (worked examples for units 2 and 3)", "url": "https://www.allaboutcircuits.com/textbook/digital/", "note": "" },
+        { "label": "GeeksforGeeks - Quine-McCluskey method (worked examples including the 7-variable case)", "url": "https://www.geeksforgeeks.org/digital-logic/quine-mccluskey-method", "note": "" },
+        { "label": "Wikipedia - Quine-McCluskey algorithm (complexity discussion and Petrick's method)", "url": "https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm", "note": "" },
+        { "label": "Wikipedia - Seven-segment display (the digit atlas and truth tables)", "url": "https://en.wikipedia.org/wiki/Seven-segment_display", "note": "" },
+        { "label": "Wikipedia - Multiplexer (formal definition and the LUT connection)", "url": "https://en.wikipedia.org/wiki/Multiplexer", "note": "" },
+        { "label": "Wikipedia - Shannon expansion (the identity behind MUX-as-logic)", "url": "https://en.wikipedia.org/wiki/Shannon_expansion", "note": "" },
+        { "label": "TutorialsPoint - Quine-McCluskey tabular method (compact worked example)", "url": "https://www.tutorialspoint.com/digital-electronics/quine-mccluskey-tabular-method.htm", "note": "" }
+      ] },
+    { "name": "Logic Design - vendor and toolchain docs",
+      "items": [
+        { "label": "Sipeed wiki - Tang Nano 20K pinouts, cst format, and bootloader procedure (primary source for Lab C constraints)", "url": "https://wiki.sipeed.com/", "note": "pin numbers VERBATIM from the wiki tables, never from forums" },
+        { "label": "Yosys official documentation - manual, command reference, and getting-started (the synthesis stage of the pipeline)", "url": "https://yosyshq.net/yosys/documentation.html", "note": "" },
+        { "label": "Yosys ReadTheDocs - full searchable manual and command reference", "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest", "note": "installation section is the reference for the scheduled toolchain-evening if Lesson 7's check came up empty" }
+      ] },
+    { "name": "Logic Design - books",
+      "items": [
+        { "label": "Harris and Harris, Digital Design and Computer Architecture - companion page with resources (the course textbook)", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapters 1-2 cover Units 1-2 of this course almost one-to-one" }
+      ] }
+  ]
+}
