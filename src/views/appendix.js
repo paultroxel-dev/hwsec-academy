@@ -1,9 +1,3 @@
-=================================================================
-FILE 3 of 3 — save as: ~/hwsec-tracker/src/views/appendix.js
-(REPLACES existing. Adds: hardware_status badge, beginner_steps
-ordered lists, embedded videos, citation_type tags, page intros.
-Preserves: progressive hints, URL sanitization, mount pattern.)
-=================================================================
 import { esc } from '../render.js'
 
 function safeExternalUrl(value) {

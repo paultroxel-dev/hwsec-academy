@@ -1,8 +1,3 @@
-=================================================================
-FILE 2 of 3 — save as: ~/hwsec-tracker/src/views/hardware.js
-(REPLACES existing. Adds: images, IN HAND / ON ORDER badges,
-shipping-dimmed cards. Preserves: suggested priority table.)
-=================================================================
 import { esc } from '../render.js'
 
 export async function hardwareView() {

@@ -1,8 +1,3 @@
-=================================================================
-FILE 1 of 3 — save as: ~/hwsec-tracker/src/views/glossary.js
-(REPLACES existing. Adds: images with captions, further_reading.
-Preserves: sort, live search, unit cross-links, mount pattern.)
-=================================================================
 import { esc } from '../render.js'
 import { loadUnits } from './data.js'
 
