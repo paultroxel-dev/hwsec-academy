@@ -1,4 +1,5 @@
 import { esc } from '../render.js'
+import { loadCourseCatalog } from './courses.js'
 
 export async function hardwareView() {
   const response = await fetch('/data/hardware.json')
@@ -8,6 +9,12 @@ export async function hardwareView() {
   const owned = Array.isArray(data.owned) ? data.owned : []
   const suggested = Array.isArray(data.suggested) ? data.suggested : []
 
+  let courseTitles = {}
+  try {
+    const cat = await loadCourseCatalog()
+    courseTitles = Object.fromEntries(cat.courses.map(c => [c.id, c.title]))
+  } catch {}
+
   const cards = owned.map(item => {
     const units = Array.isArray(item.used_in_units)
       ? item.used_in_units : []
@@ -15,6 +22,12 @@ export async function hardwareView() {
     const links = units
       .filter(id => /^[A-Za-z0-9_-]+$/.test(String(id)))
       .map(id => `<a href="#/unit/${encodeURIComponent(id)}">Unit ${esc(id)}</a>`)
+      .join(', ')
+
+    const courseRefs = Array.isArray(item.used_in_courses) ? item.used_in_courses : []
+    const courseLinks = courseRefs
+      .filter(id => /^[A-Za-z0-9_-]+$/.test(String(id)))
+      .map(id => `<a href="#/course/${encodeURIComponent(id)}">${esc(courseTitles[id] || id)}</a>`)
       .join(', ')
 
     const shipping = item.status === 'shipping'
@@ -35,7 +48,7 @@ export async function hardwareView() {
       <h3>${esc(item.name)} ${badge}</h3>
       <p><strong>Category:</strong> ${esc(item.category)}</p>
       <p>${esc(item.notes)}</p>
-      <p>Used in: ${links || 'No units listed'}</p>
+      <p>Used in: ${[links, courseLinks].filter(Boolean).join(', ') || 'No units listed'}</p>
     </div>`
   }).join('')
 
