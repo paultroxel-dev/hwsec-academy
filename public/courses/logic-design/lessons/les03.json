@@ -1,95 +1,148 @@
 {
   "lesson": {
     "id": "logic-design-les03",
-    "title": "Codes, Parity, and Error Detection",
-    "estimated_minutes": 85,
-    "pass_threshold": 0.7,
+    "title": "Codes, Parity, and the (7,4) Hamming Code",
+    "estimated_sessions": 3,
+    "total_active_minutes": 135,
+    "objectives": [
+      "Explain parity, Hamming distance, and why minimum distance fixes the detect/correct guarantees",
+      "Encode and decode a (7,4) Hamming codeword by hand using position tables",
+      "Build an encoder, fault injector, and syndrome decoder in Python",
+      "Demonstrate the miscorrection cliff and connect it to ECC RAM and fault attacks"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS (or phone with Termux)",
+      "Python 3 (extends the drills.py environment from Lesson 2)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "All bench gear - pure software labs",
+      "ChipWhisperer Husky (referenced for context only - its fault-injection counterpart lives in the hardware security course)"
+    ],
+    "session_plan": [
+      { "title": "Theory: codes, distance, syndromes", "estimated_minutes": 50, "activities": ["Read all sections", "Watch the three embedded lectures", "Hand-encode the checkpoint in Step 1"] },
+      { "title": "Labs: the Hamming machine and fault injection", "estimated_minutes": 50, "activities": ["Lab A: build encoder/decoder", "Lab B: single-fault correction", "Lab C: the miscorrection cliff"] },
+      { "title": "Consolidation", "estimated_minutes": 35, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - Codes: Mapping Patterns to Meaning on Purpose", "body": "A code is any agreed mapping from bit patterns to meaning. Binary-to-decimal is positional, but some codes are deliberately non-weighted to buy properties: ASCII maps text to bytes; BCD stores one decimal digit per nibble and still haunts clock chips; Gray code changes exactly one bit per step (it returns in Lesson 21 for state encoding). The property we buy today is error resilience - redundancy added on purpose so corruption becomes detectable, correctable, or both." },
+      { "type": "text", "title": "Part 2 - The Enemy: Flips", "body": "Storage and transmission flip bits. Noise violates Lesson 1's margins; aging flash cells drift (your W25Q chips are rated for finite erase cycles precisely because of this); and adversaries inject flips on purpose - fault injection is a whole attack discipline, and your ChipWhisperer practice is its applied form. The first engineering question for any corrupted message: do we detect it, correct it, or fail loudly? Answering it well starts with measuring how far apart valid words are." },
+      { "type": "text", "title": "Part 3 - Parity and Hamming Distance", "body": "Parity is the cheapest detector: append one bit so the total count of 1s is even (even parity) or odd. It catches every odd number of flips and misses every even number - one bit of redundancy, one-shot detection, zero correction. The deeper tool is Hamming distance: count the positions where two codewords differ. A code's minimum distance d determines everything - d = 1 detects nothing; d = 2 detects 1 error; d = 3 detects 2 or corrects 1; d = 4 (SECDED, extended Hamming) corrects 1 and detects 2. The intuition: valid codewords are spaced apart on the hypercube of n-bit patterns, and corruption moves you some distance away. If non-overlapping balls of radius t surround every codeword, anything within t flips decodes uniquely." },
+      { "type": "video", "title": "Lecture: Hamming Code Error Detection (the position-table method)", "video_id": "1A_NcXxdoCc" },
+      { "type": "text", "title": "Part 4 - The (7,4) Code and the Beautiful Syndrome", "body": "Four data bits plus three parity bits. Positions are numbered 1-7; positions that are powers of two (1, 2, 4) carry parity; the rest (3, 5, 6, 7) carry data. Parity bit p1 checks every position with bit 0 set in its index (1, 3, 5, 7); p2 checks positions with bit 1 set (2, 3, 6, 7); p4 checks positions with bit 2 set (4, 5, 6, 7). Reciprocal trick: each data position's own index names its protectors - position 6 (binary 110) is checked by p2 and p4. Decoding: recompute all three parities; the failing checks, read as a binary number (p4 p2 p1), name the exact position of a single error. Invert it. That number is the syndrome, and it converts detection and correction into one arithmetic act - the received word is pointing at its own wound." },
+      { "type": "video", "title": "Lecture: How Hamming Code Corrects the Error ((7,4) encode and decode, plus extended Hamming)", "video_id": "t4kiy4Dsx5Y" },
+      { "type": "text", "title": "Part 5 - Why You Care Specifically", "body": "ECC memory in servers is extended Hamming (SECDED) - one extra parity bit lifts minimum distance from 3 to 4 so double errors are detected instead of silently miscorrected. NAND flash controllers apply BCH or LDPC codes before bits age out of spec. Some fault-injection attacks target ECC logic itself to mask injected errors. And when you dump firmware from a flash chip later and see one weird byte, you will now ask the right question: raw read error, or real data? The lab below makes you the adversary - you will deliberately inject the flips and watch a distance-3 code miscorrect under exactly the load it was never promised to survive." },
+      { "type": "video", "title": "The Geometric View: But What Are Hamming Codes? (watch after the mechanics)", "video_id": "X8jsijhllIA" },
+      { "type": "image", "title": "The Hypercube Neighborhoods", "url": "/images/logic-design/les03-hypercube.png", "alt": "Diagram of the 7-bit hypercube collapsed to 2D showing 16 valid codewords spaced apart with radius-1 correction balls that do not overlap", "caption": "Why distance 3 corrects one error: every valid word keeps its nearest neighbors at least 3 flips away, so single errors decode uniquely. Redraw this yourself after watching the 3Blue1Brown lecture and save it here in place of this placeholder." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "3Blue1Brown: But what are Hamming codes?", "url": "https://www.youtube.com/watch?v=X8jsijhllIA", "note": "the sphere-packing intuition - also embedded above" },
+        { "label": "Wikipedia: Hamming code", "url": "https://en.wikipedia.org/wiki/Hamming_code", "note": "formal properties and history; R.W. Hamming's original motivation (frustrated weekends) is worth two minutes" },
+        { "label": "Wikipedia: Hamming distance", "url": "https://en.wikipedia.org/wiki/Hamming_distance", "note": "clean formal definition with worked examples" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 1 codes sections" }
+      ] }
+    ],
+    "readings": [
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "Chapter 1, error-detection and codes sections", "note": "Its parity and Hamming treatment compresses to about two pages - efficient review." },
+      { "source": "Wikipedia: Hamming code", "url": "https://en.wikipedia.org/wiki/Hamming_code", "sections": "overview and properties", "note": "Read after the labs, not before - the formalism lands better once your hands know the mechanics." }
+    ],
     "steps": [
       {
         "id": "s1",
-        "title": "Reading: Codes, Hamming Distance, and the (7,4) Code",
-        "duration_minutes": 30,
-        "instruction": "PART 1 - CODES. A code is any agreed mapping from bit patterns to meaning. Binary-to-decimal is positional; but some codes are deliberately NON-weighted to buy properties: ASCII maps text to bytes; BCD stores one decimal digit per nibble (still haunts clock chips); Gray code changes one bit per step (Lesson 21). The property we buy TODAY is error resilience.\n\nPART 2 - THE ENEMY. Storage and transmission flip bits: noise (Lesson 1 margins violated!), aging flash cells in the W25Q chips on your desk, and ADVERSARIES. In your hardware-security world a fault attack DELIBERATELY injects bit errors (ChipWhisperer's whole business). The first question any engineer asks of a corrupted message: do we DETECT it, CORRECT it, or fail loudly?\n\nPART 3 - PARITY. Cheapest detector: append one bit so total 1-count is even (even parity) or odd. Catches ALL odd-count errors; misses every even-count error. One bit of redundancy, one-shot detection, zero correction.\n\nPART 4 - HAMMING DISTANCE. Count the positions where two codewords DIFFER. A code's minimum distance d determines guarantees:\n- d = 1: nothing detectable.\n- d = 2: detect 1 error.\n- d = 3: detect 2, OR correct 1.\n- d = 4: detect 3, or correct 1 AND detect 2 (SECDED).\nIntuition: valid codewords are spaced apart on the hypercube of n-bit patterns; corruption moves you some distance away. If balls of radius t around codewords do not overlap, anything within t flips decodes uniquely.\n\nPART 5 - THE (7,4) HAMMING CODE. Four data bits plus three parity bits. Positions numbered 1-7; positions that are powers of two (1, 2, 4) carry parity; the rest (3, 5, 6, 7) carry data. Parity bit p1 checks every position with bit 0 set in its index (1, 3, 5, 7); p2 checks positions with bit 1 set (2, 3, 6, 7); p4 checks positions with bit 2 set (4, 5, 6, 7). RECIPROCAL TRICK: each data position's OWN index tells you which parities protect it - position 6 (binary 110) is checked by p2 and p4. Decoding: recompute all three parities; the failing checks, interpreted as a binary number (p4 p2 p1), are the EXACT position of a single error. Invert it. That number is called the SYNDROME, and it is beautiful - detection and correction in one arithmetic act.\n\nPART 6 - WHY YOU CARE SPECIFICALLY. ECC memory in servers is extended Hamming (SECDED). NAND flash controllers in your W25Q SPI chips apply BCH or LDPC codes before bits age out. Some fault-injection attacks target ECC logic itself to mask injected errors. When you later dump firmware from a flash chip and see one weird byte, you will now ask: raw read error, or real data?",
-        "expected_outcome": "You can construct a (7,4) codeword by hand, explain d = 3, and decode a single error via the syndrome.",
+        "title": "Hand-Encode Warmup",
+        "duration_minutes": 15,
+        "instruction": "On paper, with position tables: 1) Encode data 1010 as a (7,4) even-parity codeword, showing each parity bit's coverage set. 2) Encode 0110 the same way. 3) Then decode received word 1011010 assuming at most one error - compute the syndrome and state whether it is clean or where the error is. Do not skip the tables; they are the muscle memory the labs assume.",
+        "expected_outcome": "Three hand-worked examples with visible coverage tables.",
         "checkpoint": {
-          "question": "Data 1010. Build the (7,4) even-parity codeword by hand, showing each parity bit's coverage set."
+          "question": "What is the full 7-bit codeword for data 1010, listed position 1 through 7?"
         },
         "hints": [
           "Positions: d3 d5 d6 d7 hold the data bits in order.",
-          "p1 covers 1, 3, 5, 7; p2 covers 2, 3, 6, 7; p4 covers 4, 5, 6, 7.",
-          "Write positions 1-7 as a row and fill: p1 _ 1 _ 0 1 0."
+          "p1 covers 1,3,5,7; p2 covers 2,3,6,7; p4 covers 4,5,6,7.",
+          "1011010 IS the answer to Part 4's example - your job is to verify it independently, not recall it."
         ],
-        "solution": "Positions: 1=p1, 2=p2, 3=d(1), 4=p4, 5=d(0), 6=d(1), 7=d(0). p1 covers 1,3,5,7 = p1+1+0+0 must be even, so p1=1. p2 covers 2,3,6,7 = p2+1+1+0 must be even, so p2=0. p4 covers 4,5,6,7 = p4+0+1+0 must be even, so p4=1. Codeword (position 1 to 7): 1 0 1 1 0 1 0 = 0b1011010. Verify: every parity group has even weight."
+        "solution": "Positions: 1=p1, 2=p2, 3=d(1), 4=p4, 5=d(0), 6=d(1), 7=d(0). p1: p1+1+0+0 even means p1=1. p2: p2+1+1+0 even means p2=0. p4: p4+0+1+0 even means p4=1. Codeword: 1 0 1 1 0 1 0 = 0b1011010. Syndrome check on 1011010: all three groups even - clean word, data 1010 recovered intact."
       },
       {
         "id": "s2",
-        "title": "Lecture Videos",
-        "duration_minutes": 30,
-        "instruction": "Three passes, same idea - the third is the intuitive geometric view.\n\n1. Neso Academy, Hamming Code Error Detection (the classic position-table method matching this reading): https://www.youtube.com/watch?v=1A_NcXxdoCc\n2. Neso-style worked example, How Hamming Code Corrects the Error ((7,4) encode AND decode with extended Hamming at the end): https://www.youtube.com/watch?v=t4kiy4Dsx5Y\n3. 3Blue1Brown, But what are Hamming codes? (the sphere-packing/hypercube intuition - watch LAST, it will click after the mechanical method): https://www.youtube.com/watch?v=X8jsijhllIA\n\nUDY SUPPLEMENT: any error-control-coding intro lecture on your subscription works as background; the three above are sufficient.",
-        "expected_outcome": "You have walked one encode and one decode by hand following a video, then done one alone in homework.",
+        "title": "Lab A - Build the Hamming Machine",
+        "duration_minutes": 20,
+        "instruction": "Extend the Lesson 2 environment: mkdir -p ~/logic-design-labs, then create ~/logic-design-labs/hamming.py in an editor with three functions. parity(bits) returns the count of 1s mod 2. encode(data) builds a 7-element list c where c[2]=data[0], c[4]=data[1], c[5]=data[2], c[6]=data[3], then c[0]=parity of [c[0],c[2],c[4],c[6]], c[1]=parity of [c[1],c[2],c[5],c[6]], c[3]=parity of [c[3],c[4],c[5],c[6]] - and returns c. syndrome(rx) sums 1 if parity of [rx[0],rx[2],rx[4],rx[6]], 2 if parity of [rx[1],rx[2],rx[5],rx[6]], 4 if parity of [rx[3],rx[4],rx[5],rx[6]]. decode(rx) computes s=syndrome(rx), flips rx[s-1] with xor 1 when s is nonzero, and returns ([rx[2],rx[4],rx[5],rx[6]], s). Note the zero-based indexing maps to one-based positions as s-1 - write that comment in your file so future-you does not refactor it wrong.",
+        "expected_outcome": "A working hamming.py with encoder, syndrome, and decoder.",
         "checkpoint": {
-          "question": "From the 3Blue1Brown video: what does extending the code with one overall parity bit buy you?"
+          "question": "Import hamming and encode [1,0,1,0]. What codeword prints, and does it match your Step 1 hand work?"
         },
         "hints": [
-          "Plain (7,4) corrects 1 error.",
-          "The extra bit checks EVERYTHING.",
-          "Detect 2, correct 1 - SECDED."
+          "If it disagrees with your paper answer, trust the paper and debug the list indices - c[2] is POSITION 3, the perpetual off-by-one of this lab.",
+          "The parity functions take the whole group INCLUDING the parity slot itself - that is why each parity equation includes its own c[k]."
         ],
-        "solution": "The overall parity bit turns distance-3 into distance-4: single errors still correctable, but now two simultaneous errors are DETECTABLE (though not correctable). That is SECDED - the scheme in ECC RAM."
+        "solution": "1011010 as a list [1,0,1,1,0,1,0] - identical to the hand work, which is the whole point of Step 1: you now have an oracle you personally verified against your own hand arithmetic."
       },
       {
         "id": "s3",
-        "title": "Homework Problems",
-        "duration_minutes": 25,
-        "instruction": "Show all hand work; the lab machine grades you in Step 4.\n\nHW1. Encode 0110, 1111, and 0001 as (7,4) even-parity Hamming codewords. Write position tables.\nHW2. Decode 1011010 assuming AT MOST one error (this is the reading's worked example - do it independently).\nHW3. Received word 1110000. Compute the syndrome. Where is the error? Fix it and extract the 4 data bits.\nHW4. Hamming distances: compute d(x,y) for x = 1010, y = 0110; x = 111000, y = 000111; x = ASCII 'A', y = ASCII 'a'.\nHW5. A code has minimum distance 6. State both the guarantee options (detect-only vs correct-plus-detect) and the numbers for each.\nHW6. Even parity catches which fraction of 2-bit bursts? Justify with one sentence, not a formula.\n\nBONUS for your security track: one sentence on why a fault attacker might prefer a target whose ECC is DISABLED rather than bypass its crypto.",
-        "expected_outcome": "Five-plus worked solutions with position tables.",
+        "title": "Lab B - Single-Fault Correction",
+        "duration_minutes": 10,
+        "instruction": "In a python3 session: import hamming; msg = [1,0,1,0]; cw = hamming.encode(msg). 1) Flip bit position 5 (list index 4) with cw[4] ^= 1. 2) Run hamming.decode(list(cw)) and print both returns. Confirm the recovered data matches msg and the syndrome equals 5 - the exact position you flipped. 3) Repeat for a fault at position 2 (index 1) and position 7 (index 6). Three flips, three recoveries, zero drama.",
+        "expected_outcome": "Three single-fault injections, three correct recoveries, three matching syndromes.",
         "checkpoint": {
-          "question": "Submit HW3 in full: syndrome, error position, corrected word, and the 4 data bits."
+          "question": "Fault at position 7: what syndrome does your machine report, and is the data recovered?"
         },
         "hints": [
-          "Syndrome bits: check p1 group (1,3,5,7), p2 group (2,3,6,7), p4 group (4,5,6,7) against even weight.",
-          "Word 1110000: p1 group = positions 1,3,5,7 = 1,1,0,0 = two ones - EVEN, p1 OK.",
-          "p2 group = 2,3,6,7 = 1,1,0,0 - EVEN, OK. p4 group = 4,5,6,7 = 0,0,0,0 - EVEN, OK."
+          "Position 7 (binary 111) is protected by all three parity groups - every check fails.",
+          "Syndrome 7 = 4+2+1: all three checks fire, pointing at position 7 exactly."
         ],
-        "solution": "Surprise: 1110000 is a VALID codeword - syndrome 000, no single error. Data bits at 3,5,6,7 = 1,0,0,0. The trap teaches the guarantee's limit: with at most one error, the decoder trusts the word; two errors can masquerade as validity (which is exactly why d=3 only PROMISES single-error correction). HW5: detect 5; or correct 2 plus detect 3. HW6: zero - a 2-bit flip preserves parity, invisible."
+        "solution": "Syndrome 7, data fully recovered. Position 7's index has all three bits set, so all three checks fail - the syndrome arithmetic names it precisely. This is the machinery working exactly as Hamming designed: the checks are questions and the syndrome is their composite answer."
       },
       {
         "id": "s4",
-        "title": "Guided Lab: Hamming Machine with Fault Injection",
-        "duration_minutes": 30,
-        "instruction": "Goal: extend your drill machine into a (7,4) encoder, fault injector, and decoder. This mirrors exactly what ChipWhisperer does to ECC-less firmware - except you are the adversary.\n\nPART A - EXTEND (15 min). Append to ~/logic-design-labs/ as hamming.py:\ndef parity(bits):\n    count = 0\n    for b in bits:\n        count += b\n    return count % 2\n\ndef encode(data):\n    c = [0] * 7\n    c[2] = data[0]\n    c[4] = data[1]\n    c[5] = data[2]\n    c[6] = data[3]\n    c[0] = parity([c[0], c[2], c[4], c[6]])\n    c[1] = parity([c[1], c[2], c[5], c[6]])\n    c[3] = parity([c[3], c[4], c[5], c[6]])\n    return c\n\ndef syndrome(rx):\n    s = 0\n    if parity([rx[0], rx[2], rx[4], rx[6]]):\n        s += 1\n    if parity([rx[1], rx[2], rx[5], rx[6]]):\n        s += 2\n    if parity([rx[3], rx[4], rx[5], rx[6]]):\n        s += 4\n    return s\n\ndef decode(rx):\n    s = syndrome(rx)\n    if s:\n        rx[s - 1] ^= 1\n    return [rx[2], rx[4], rx[5], rx[6]], s\n\nPART B - FIGHT THE MACHINE (10 min).\n1. In a python3 session:\nimport hamming\nmsg = [1, 0, 1, 0]\ncw = hamming.encode(msg)\nprint(cw)\n2. Inject a fault: cw[4] ^= 1, then data, s = hamming.decode(list(cw)) and print both. Confirm the recovered data matches msg and s equals 5 (position of the flip).\n3. Inject TWO faults in different parity groups and observe: decoder happily 'corrects' a wrong bit. Write down the condition that fooled it.\n\nPART C - CONNECT (5 min).\n4. One-sentence lab notebook entry connecting this to your SPI flash reading: name one place ECC-like redundancy appears in the flash pipeline (controller ECC on NAND), and one attack consequence (masked corruption or ECC-fault targets).",
-        "expected_outcome": "Working hamming.py; demonstrated correct single-error recovery; observed two-error miscorrection; notebook entry done.",
+        "title": "Lab C - The Miscorrection Cliff",
+        "duration_minutes": 15,
+        "instruction": "Now exceed the code's contract. From a clean cw: 1) Flip TWO bits in different parity groups (e.g. positions 3 and 5, list indices 2 and 4). 2) Run decode. Record what the decoder 'fixed' and what data it returned. 3) Answer honestly: did the decoder warn you, or did it confidently corrupt a good bit? 4) Compute the Hamming distance between your double-faulted word and the word the decoder produced - you will find the decoder moved you to the NEAREST valid codeword, which is not the one you came from. 5) Lab notebook entry: one sentence on how SECDED (distance 4) prevents this cliff, and one sentence on why a fault attacker might prefer a target whose ECC is disabled or absent.",
+        "expected_outcome": "A witnessed miscorrection and a two-sentence notebook entry.",
         "checkpoint": {
-          "question": "Report your single-fault syndrome number and the outcome of the two-fault experiment (what did the decoder wrongly do?)."
+          "question": "For the double fault at positions 3 and 5: which innocent position did the decoder accuse, and what did it do to the data?"
         },
         "hints": [
-          "Index zero counts from the left here - your script's position s maps to list index s-1.",
-          "Two faults in the SAME parity group keep some checks quiet; in different groups they create a false nonzero syndrome pointing at an innocent bit.",
-          "Remember: d=3 corrects ONE error. Two errors exceed the code's contract."
+          "Positions 3 (011) and 5 (101): XOR their index bits to predict the syndrome the checks will produce.",
+          "3 XOR 5 = 6 - the syndrome will name position 6, an innocent bit.",
+          "The decoder cannot know better: within its contract, every nonzero syndrome means 'flip this.'"
         ],
-        "solution": "Single fault at position 5 (index 4): syndrome 5, decoded data matches original. Two faults produce a nonzero syndrome naming a THIRD, innocent position - the decoder confidently corrupts a good bit. This is the miscorrection cliff of all single-error-correcting codes, and precisely why critical systems use SECDED: detect the two-error case and HALT instead of silently mangling data."
+        "solution": "Syndrome = 6 (binary 110: p1 quiet, p2 and p4 fail), so the decoder flips innocent position 6 and returns data that differs from the original. It never warned - it acted on the only rule it knows. The double fault landed within distance 1 of a WRONG codeword, and nearest-neighbor decoding did what nearest-neighbor decoding always does. SECDED's global parity catches the double-error case and halts instead; an attacker without ECC faces a decoder that hides injected flips instead of flagging them."
       },
       {
         "id": "s5",
-        "title": "Glossary (lesson contribution, alphabetized)",
+        "title": "Security Bridge - Write It Yourself",
         "duration_minutes": 5,
-        "instruction": "Append to the course glossary.\n\n- BCD: binary-coded decimal; one nibble per decimal digit, unweighted relative to binary value.\n- Codeword: a valid bit pattern in a code; corruption moves a pattern away from valid codewords.\n- ECC (error-correcting code): umbrella term for codes adding redundancy to correct errors (Hamming, BCH, LDPC, Reed-Solomon).\n- Even/odd parity: appended bit making total ones even or odd; detects all odd-count errors.\n- Gray code: adjacent values differ in exactly one bit; an unweighted code (returns in Lesson 21).\n- Hamming distance: count of differing positions between two bit strings; a code's minimum distance fixes its detect/correct guarantees.\n- Minimum distance d: detects d-1 errors, corrects floor of (d-1)/2; SECDED at d=4.\n- Parity bit: single redundant check bit (Chebyshev-cheap, detects odd-weight errors).\n- SECDED: single-error correction, double-error detection; extended Hamming distance 4; the ECC-RAM scheme.\n- Syndrome: recomputed parity checks read as a binary number - zero means clean; nonzero equals the error position in a Hamming code.\n- XOR: exclusive-or, bitwise difference operator; also the core of parity math.",
-        "expected_outcome": "Terms appended; syndrome definition recited from memory.",
+        "instruction": "In two sentences of your own words, connect the miscorrection cliff to fault-injection attacks: why is a memory or storage system with error correction a harder target than one without, and what does an attacker gain when ECC is absent? Write it in the answer box.",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Ingredients: attacker flips a bit, ECC repairs it silently OR flags it - which outcome helps the defender, and which helps the attacker when ECC is missing?",
+          "Recall your Lab C notebook sentence - refine it into exploit-shaped language."
+        ],
+        "solution": "Model answer: error correction denies an attacker free bit-flips, because injected faults get repaired or flagged before the corrupted state is trusted; without ECC, an injected flip simply persists and the system acts on the corrupted value with no complaint. The attacker's dream is a target that honors corrupted data silently - which is exactly what a distance-3 code does to double faults, and what no code at all does to single ones."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 10,
+        "instruction": "Recite from memory, out loud: codeword, parity bit, Hamming distance, minimum distance, syndrome, SECDED, ECC, end-around carry is gone but Gray code arrives - define Gray code in one line too since this lesson planted it. Write the one-sentence versions in the box - these seed the per-course glossary view, so write definitions, not notes.",
+        "expected_outcome": "Eight one-sentence definitions in the box.",
         "checkpoint": {
           "question": "Define syndrome without notes, including both the zero and nonzero cases."
         },
         "hints": [
-          "It is the recomputed checks as a number.",
-          "Zero = no error seen; nonzero = location (in a Hamming code)."
+          "Zero syndrome: clean word (or an undetectable even fault).",
+          "Nonzero syndrome in a Hamming code: it is a number with a specific meaning."
         ],
-        "solution": "Syndrome: the parity-check results concatenated into a binary number. Zero: received word satisfies all checks (valid OR an undetectable even error). Nonzero in a Hamming code: the index of the single flipped bit, enabling instant correction."
-      },
-      {
-        "id": "s6",
-        "title": "Resources",
-        "duration_minutes": 5,
-        "instruction": "- Neso Hamming detection: https://www.youtube.com/watch?v=1A_NcXxdoCc\n- Worked encode/decode plus extended Hamming: https://www.youtube.com/watch?v=t4kiy4Dsx5Y\n- 3Blue1Brown geometric intuition: https://www.youtube.com/watch?v=X8jsijhllIA\n- ASCII table for HW4: search any published ASCII reference (man ascii also works on your terminal)\n- Your hardware tie-in: W25Q32/64/128 SPI flash module + flashrom - try a 16-byte read and consider where controller-level ECC would live (in NAND devices; NOR like these usually exposes raw cells - good lab-adjacent thinking)\n- Textbook anchor: Harris and Harris chapter 1 (codes sections); Petzold, CODE, chapters on parity for enjoyable background"
+        "solution": "Syndrome: the parity-check results concatenated into a binary number. Zero: all checks pass (valid word, or a fault beyond the code's detection radius). Nonzero in a Hamming code: the index of the single flipped bit, enabling instant correction. Gray code: an ordering where adjacent values differ in exactly one bit."
       }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "Encoding Worksheet", "est_minutes": 15, "instructions": "Encode 0110, 1111, and 0001 as (7,4) even-parity codewords with full position tables. Verify all three against your hamming.py oracle afterward - any disagreement means either your tables or your code needs debugging, and finding out which is the exercise." },
+      { "id": "hw02", "title": "Decoding Worksheet", "est_minutes": 15, "instructions": "Compute the syndrome and recover the data for: 1110000; 0111001; 1001100. For the first one, remember at most one error is assumed - and note which of the three comes back clean (it is a trap worth stepping on once). Then: a code with minimum distance 6 - state both guarantee options and the numbers for each." },
+      { "id": "hw03", "title": "Distances Worksheet", "est_minutes": 10, "instructions": "Compute Hamming distance for: 1010 vs 0110; 111000 vs 000111; ASCII 'A' vs ASCII 'a' (look up the codes - the answer is a classic and explains a letter of constants in character handling); then one sentence on why even parity sees nothing when two bits flip." }
     ],
     "quiz": [
       {
@@ -128,16 +181,29 @@
         "answer_index": 1,
         "explanation": "Distance climbs to 4: spheres of radius 1 still disjoint (correct 1), and 2 errors now violate the global check (detectable - halt instead of miscorrect)."
       },
-      { 
-        "q": "In the (7,4) Hamming code, which positions hold parity bits?", "options": ["1, 2, and 4", "3, 5, 6, and 7", "1, 3, 5, and 7", "2, 4, and 6"], "answer_index": 0, "explanation": "Powers of two carry parity; every other position carries data." 
+      {
+        "q": "In the (7,4) Hamming code, which positions hold parity bits?",
+        "options": ["1, 2, and 4", "3, 5, 6, and 7", "1, 3, 5, and 7", "2, 4, and 6"],
+        "answer_index": 0,
+        "explanation": "Powers of two carry parity; every other position carries data."
       },
-      { 
-        "q": "How many valid codewords does the (7,4) code have?", "options": ["8 of 128", "16 of 128", "128 of 256", "7"], "answer_index": 1, "explanation": "Four data bits give 2 to the 4 = 16 valid codewords scattered across the 128 possible 7-bit patterns - the spacing between them is the distance." },
-      { 
-        "q": "A code with minimum distance 5 can guarantee:", "options": ["Correct 4 errors", "Correct 2 errors OR detect 4", "Detect 3 only", "Correct 1 and detect 3"], "answer_index": 1, "explanation": "Detect d-1 = 4, or correct floor((d-1)/2) = 2." 
+      {
+        "q": "How many valid codewords does the (7,4) code have?",
+        "options": ["8 of 128", "16 of 128", "128 of 256", "7"],
+        "answer_index": 1,
+        "explanation": "Four data bits give 2 to the 4 = 16 valid codewords scattered across the 128 possible 7-bit patterns - the spacing between them is the distance."
       },
-      { 
-        "q": "Why can the decoder correct an error ONLY when at most one bit flips?", "options": ["Parity is recomputed slowly", "Radius-1 correction spheres around valid codewords do not overlap, so any single flip is nearest to exactly one codeword", "XOR fails on multiple flips", "Syndromes cannot count past one"], "answer_index": 1, "explanation": "Distance 3 keeps every codeword's nearest neighbors at least 3 flips away, so single errors decode uniquely - two flips can land inside a neighboring sphere and be misattributed." 
+      {
+        "q": "A code with minimum distance 5 can guarantee:",
+        "options": ["Correct 4 errors", "Correct 2 errors OR detect 4", "Detect 3 only", "Correct 1 and detect 3"],
+        "answer_index": 1,
+        "explanation": "Detect d-1 = 4, or correct floor((d-1)/2) = 2."
+      },
+      {
+        "q": "Why can the decoder correct an error ONLY when at most one bit flips?",
+        "options": ["Parity is recomputed slowly", "Radius-1 correction spheres around valid codewords do not overlap, so any single flip is nearest to exactly one codeword", "XOR fails on multiple flips", "Syndromes cannot count past one"],
+        "answer_index": 1,
+        "explanation": "Distance 3 keeps every codeword's nearest neighbors at least 3 flips away, so single errors decode uniquely - two flips can land inside a neighboring sphere and be misattributed."
       }
     ]
   }
