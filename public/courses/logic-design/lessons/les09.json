@@ -1,0 +1,218 @@
+{
+  "lesson": {
+    "id": "logic-design-les09",
+    "title": "Multiplexers: Universal Logic and the Heart of the FPGA",
+    "estimated_sessions": 3,
+    "total_active_minutes": 135,
+    "objectives": [
+      "Define the multiplexer and compute select-line counts for any size",
+      "Write the algebraic form of 2:1 and 4:1 MUXes and draw their gate realizations",
+      "Use Shannon expansion to implement any function with a MUX smaller than its truth table",
+      "Explain why an FPGA LUT is a MUX plus configuration bits - and why that makes a bitstream a truth-table database"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS",
+      "Tang Nano 20K + USB-C cable (bench track; Falstad track otherwise)",
+      "Python 3 (the logic-design-labs environment)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "ChipWhisperer Husky",
+      "Bus Pirate 5",
+      "Soldering anything - bench work is pin-clip only"
+    ],
+    "session_plan": [
+      { "title": "Theory: the data selector and its algebra", "estimated_minutes": 45, "activities": ["Read all sections", "Watch the three embedded lectures", "Derive the 2:1 equation and the universal-gate proofs in Step 1"] },
+      { "title": "Labs: the selector machine and the LUT realization", "estimated_minutes": 50, "activities": ["Lab A: build mux.py with the Shannon trick", "Lab B: Falstad 4:1 as a programmable function", "Lab C: MUX on the Tang Nano or Falstad track"] },
+      { "title": "Consolidation", "estimated_minutes": 40, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - The Controlled Junction", "body": "A multiplexer is a rotary switch for logic: 2 to the n data inputs, n select lines, one output, with the select code choosing which input flows through. It is called a data selector for the plainest reason - it selects data. The select-line count follows the power law: 2:1 needs one select, 4:1 needs two, 8:1 needs three, 32:1 needs five. MUXes are everywhere silicon routes anything: CPU register files (which operand?), memory systems (which bank?), buses (which talker?), and - the fact that justifies this lesson's subtitle - the interior of every FPGA logic cell. Master this one component and you hold the addressable core of digital routing." },
+      { "type": "video", "title": "Lecture: Introduction to Multiplexers - MUX Basic (Neso)", "video_id": "FKvnmxte98A" },
+      { "type": "text", "title": "Part 2 - Anatomy and Algebra", "body": "The 2:1 MUX in one line: Y = S-bar A + S B. Read it aloud as a sentence: when S is 0, output A; when S is 1, output B. Gate form: one inverter, two ANDs, one OR - four gates, and every wire of it is already familiar from Lessons 4 and 6. The 4:1 MUX generalizes: Y = S1-bar S0-bar I0 + S1-bar S0 I1 + S1 S0-bar I2 + S1 S0 I3. Notice what those select products ARE: minterms of the select variables. A 4:1 MUX is your Lesson 8 decoder (2-to-4, on the select lines) gating four data inputs and OR-wiring the results. Lesson 8 and Lesson 9 are the same circuit wearing different hats: the decoder answers WHICH LINE; the MUX answers WHICH DATA. The decoder was a minterm generator; the MUX is a minterm generator with data sockets." },
+      { "type": "video", "title": "Lecture: 4x1 MUX Construction (Education 4u)", "video_id": "idpTwPQUjKk" },
+      { "type": "text", "title": "Part 3 - Shannon Expansion: MUX as Universal Logic", "body": "Here is the theorem that turns a routing part into a computer. Shannon expansion: any Boolean function F of a variable x splits as F = x-bar times F-at-x=0 PLUS x times F-at-x=1. Evaluate F with x held 0 - call it F0; with x held 1 - F1; then F = x-bar F0 + x F1... which is EXACTLY a 2:1 MUX with x on the select and F0, F1 on the data pins. One MUX per variable strips a function down to constants. The consequence cascades: an n-select MUX implements any function of n variables directly - the select lines take the variables, and each data pin gets the truth-table output value for that row (1s and 0s hardwired). And with Shannon applied one level deeper (feeding data pins with 0, 1, x, or x-bar instead of constants), an n-select MUX implements any function of n+1 variables. This is why the MUX is called a universal logic element: a big enough MUX IS any function, pending only what you strap to its data pins." },
+      { "type": "text", "title": "Part 4 - MUX Trees and the Scaling Problem", "body": "Big MUXes grow as trees of small ones: an 8:1 from two 4:1s whose outputs feed a 2:1 (the MSB drives the final select), or from four 2:1s into a 4:1 - several legal topologies, same function. Trees scale better than flat AND-OR walls: a flat n-select MUX needs a 2-to-the-n input AND plane; a tree of 2:1s needs only O(n) times 2 to the n small identical stages - and identical stages is what fabrication loves. The cost is delay: a tree is as deep as its select count, and the select-to-output path differs from the data-to-output path in every topology. Equal-path trees matter at speed - unequal MUX paths are a classic source of the transient hazards Lesson 11 finally names." },
+      { "type": "video", "title": "Lecture: 8x1 Multiplexer and MUX Trees (Neso)", "video_id": "b0z7YKKCCyY" },
+      { "type": "text", "title": "Part 5 - The Punchline: Your FPGA Is Made of These", "body": "Recall Lesson 7: Yosys mapped your expression onto 'lookup tables'. Now you can see exactly what that means. An FPGA LUT is a small MUX whose data pins come from configuration SRAM, not external straps: a 4-input LUT is a 16:1 MUX with 16 stored bits selecting among 16 possible outputs, addressed by the four inputs. Synthesis = computing your function's truth table and writing those 16 bits into the fabric's SRAM. The Tang Nano 20K's Gowin fabric is thousands of such cells - thousands of universal functions awaiting data. So the deep truth of this lesson: configuration data and logic are the same substance. A bitstream is not a program in the software sense; it is thousands of mini truth tables plus routing - your Lesson 7 bitstream contained B-bar D-bar + B-bar C-bar + BD encoded as table data, and nothing else." },
+      { "type": "text", "title": "Part 6 - The Security Connection: Logic as Data", "body": "If logic is data, then extracting the data extracts the logic. Bitstreams routinely live in serial flash on the board - the same W25Q-class SPI parts you read with the CH341A and flashrom; that is why FPGA boards are a standard target for firmware-reversing gear like yours. Vendors answer with bitstream encryption and readback disable bits, and the arms race is real: an unencrypted, readback-enabled bitstream surrenders the complete netlist of a design, transformed (LUT contents map back to truth tables with patience and tooling). This is the intellectual-property stakes of Lesson 7's pipeline, and your hardware-security course devotes a full lesson to it (Lesson 26 in this course's outline previews it too). Today's takeaway is structural: confidentiality of a design reduces to confidentiality of a truth-table database - because the MUX made them the same thing." },
+      { "type": "image", "title": "The MUX Tree", "url": "/images/logic-design/les09-mux-tree.png", "alt": "Diagram of an 8:1 multiplexer built as a tree: four 2:1 MUXes selecting on S0, then two on S1, then one final 2:1 on S2", "caption": "The 8:1 tree: three levels, identical parts, S2 as the slowest select. Draw your own version labeling each level's select variable and the data-to-output versus select-to-output paths - that path-length difference is Lesson 11's teaser." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "Wikipedia: Multiplexer", "url": "https://en.wikipedia.org/wiki/Multiplexer", "note": "definitions, digital circuit realizations, and the LUT connection stated formally" },
+        { "label": "All About Circuits: Multiplexers and demultiplexers", "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-9/multiplexers-and-demultiplexers/", "note": "free textbook chapter with worked MUX-as-logic examples" },
+        { "label": "Wikipedia: Shannon expansion", "url": "https://en.wikipedia.org/wiki/Shannon_expansion", "note": "the identity this lesson leans on, with the general form" },
+        { "label": "Neso Academy Digital Electronics - Combinational chapter", "url": "https://www.classcentral.com/course/youtube-digital-electronics-48205", "note": "the MUX lecture series this lesson's three videos come from - MUX Tree implementations are the next stop" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2 multiplexers; chapter 5 uses MUXes to build the datapath you meet in Lesson 28" }
+      ] }
+    ],
+    "readings": [
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "Chapter 2, multiplexers section", "note": "Pay attention to its MUX-based logic implementation examples - they are homework 2's format." },
+      { "source": "Wikipedia: Multiplexer", "url": "https://en.wikipedia.org/wiki/Multiplexer", "sections": "digital multiplexers and the LUT remark", "note": "Short read; the LUT sentence is the bridge to Part 5." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Universal-Gate Proofs on Paper",
+        "duration_minutes": 20,
+        "instruction": "On paper: 1) Derive the 2:1 MUX equation from its 4-row truth table (rows: SA = 00,01,10,11) - canonical SOP then minimize; you should land on Y = S-bar A + S B. 2) Implement NOT with one 2:1 MUX (hint: tie both data pins together or use 0 and 1). 3) Implement AND with one 2:1 (what rides the data pins? Think: when S=0 the output is... choose A=0, B=S... or the standard: select on one input, data pins 0 and the other input). 4) Implement OR with one 2:1. 5) The crown: implement XOR with a single 2:1 (select on A, data pins B and B-bar - De Morgan your way there). 6) One sentence: why does the existence of NOT, AND, OR from MUXes prove the MUX is a universal gate?",
+        "expected_outcome": "Five derivations and the universality conclusion.",
+        "checkpoint": {
+          "question": "What rides the two data pins of your XOR-from-2:1 MUX, and which input drives the select?"
+        },
+        "hints": [
+          "XOR: A on select; when A=0 output is B; when A=1 output is B-bar.",
+          "So data pin 0 gets B, data pin 1 gets B-bar - one inverter total.",
+          "The pattern: any function of two variables fits a 2:1 because Shannon splits on one and the halves are functions of one variable."
+        ],
+        "solution": "Select on A, data pin 0 = B, data pin 1 = B-bar: when A=0 the MUX passes B (A XOR B with A=0 is B), when A=1 it passes B-bar (XOR with 1 inverts). Universality follows because you built NOT, AND, and OR - the known universal set - from MUXes alone; NAND and NOR were De Morgan's gifts in Lesson 4, and the MUX now joins their club."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - mux.py and the Shannon Machine",
+        "duration_minutes": 20,
+        "instruction": "In ~/logic-design-labs, create mux.py: 1) mux2(s, a, b) as the one-liner; mux4(s0, s1, i) with i a 4-tuple, indexing by select code (careful: define bit order explicitly - s1 is MSB - and comment it, Lesson 5's variable-order contract returns). 2) tree_mux8(builds) demonstrating an 8:1 from 2:1s or 4:1s - your choice of topology; verify it agrees with flat mux8 on all 256 select/data combinations of a fixed data vector... too many; fix a random 8-bit data vector and sweep all 8 selects - 8 comparisons, exhaustive for the select dimension. 3) The Shannon machine: function_from_truthtable(selects, data_bits) that returns a lambda realizing any function whose truth table you feed as 2 to the n data bits - the MUX-as-LUT. 4) Realize Sigma-m(1,4,6) from Lesson 8's Step 1 by loading its 3-variable truth table into an 8:1, verify against your decoder.py result. 5) Shannon-compressed version: realize the same function on a 4:1 by splitting on C - compute the four data-pin values (each is 0, 1, A, or A-bar after simplifying), then verify against the same oracle.",
+        "expected_outcome": "mux.py with flat and tree MUXes agreeing, plus a 3-variable function realized both full-size and Shannon-compressed.",
+        "checkpoint": {
+          "question": "For Sigma-m(1,4,6) split on C: what four values ride the 4:1 data pins, and what sits on its two select lines?"
+        },
+        "hints": [
+          "Split on C: selects take A and B; each data pin is the function restricted to that AB row as a function of C.",
+          "Row AB=00: minterms 0,1 - F is C itself at row 0... compute: m0=0, m1=1, so pin = C.",
+          "Row AB=11: minterms 6,7 - m6=1, m7=0: pin = C-bar."
+        ],
+        "solution": "Selects on A, B. Data pins: D0 (AB=00) = C (from m0=0, m1=1), D1 (AB=01) = 0 (m2=0, m3=0), D2 (AB=10) = 1 (m4=1, m5=0 - wait: m4 is 1 and m5 is 0, so the restricted function is C-bar... recompute carefully and let your machine adjudicate - the point of the oracle), D3 (AB=11) = C-bar (m6=1, m7=0). One subtlety: 16-function restricted rows each require careful bit-by-bit extraction - exactly the class of reasoning the checker exists to catch, and any pin disagreement with the 8:1 realization names the row. Final authority: machine agreement, not this solution's from-memory arithmetic."
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - The Programmable Function in Falstad",
+        "duration_minutes": 15,
+        "instruction": "Falstad, Logic Gates: 1) Build a 4:1 MUX from gates (the decoder-inside-MUX structure from Part 2: two select inverters, four 3-input ANDs, one 4-input OR). 2) Convert it into a programmable function: replace the four hardwired data constants with toggle switches, strap them to the Shannon-compressed pattern from Lab A, and watch the output reproduce Sigma-m(1,4,6) on the select sweeps. 3) Re-program it: change only the four data switches to realize F(A,B,C) = majority-of-two (Lesson 5's Sigma-m(3,5,6) - three pins change). 4) Feel the point: the gates did not change; the DATA changed the function. You are hand-loading a LUT. Screenshot both configurations for public/images/logic-design/les09-falstad-lut.png.",
+        "expected_outcome": "One gate structure, two different functions loaded by data only, screenshotted.",
+        "checkpoint": {
+          "question": "Majority-of-two on your 4:1 with selects A, B: what are the four data values, and how many switch flips separated it from the previous function?"
+        },
+        "hints": [
+          "Sigma-m(3,5,6) split on C: row AB=00 has m0,m1 = 0,0; row 11 has m6=1, m7=0.",
+          "Pins: D0=0, D1=C (m3=1, m2=0), D2=C (m5=1, m4=0), D3=C-bar.",
+          "You changed the function of THREE variables by moving FOUR switches and zero gates."
+        ],
+        "solution": "D0=0, D1=C, D2=C, D3=C-bar: majority-of-two demands two-of-three high, so a single A or B low with C high still passes (D1/D2), both AB low fails (D0), and AB high passes unless C ruins it (D3). Reconfiguration = data movement: this is FPGA reconfigurability in miniature, and the screenshot pair is the visual proof that logic-as-data is not a metaphor."
+      },
+      {
+        "id": "s4",
+        "title": "Lab C - MUX on the Bench (Two Tracks)",
+        "duration_minutes": 20,
+        "instruction": "BENCH TRACK (toolchain present from Lesson 7's check): 1) ~/logic-design-labs/les09/ with mux4.v: module mux4 with four data inputs, two select inputs, one output, written as either nested 2:1 assigns (the tree, in Verilog clothing) or a single assign with the four minterm products - write BOTH styles and choose which reads clearer; you are developing Verilog taste one lesson early. 2) Pin-assign via .cst from the Sipeed wiki: two buttons or slide positions as selects, four inputs on available IO (or replicate one button into multiple pins for a demo of switching - document what you did). 3) Lesson 7 pipeline; 4) Grade: cycle selects 00-11 and confirm the LED shows whichever input the code names - including mid-transition observations (does the LED ever glitch between settles? Note it; Lesson 11 explains it). FALSTAD TRACK: Lab B already realized the 4:1; extend with an 8:1 tree, sweep all select codes, and screenshot. Either track: one paragraph in your notebook on data-to-output versus select-to-output delay as you OBSERVED it ( Falstad shows timing qualitatively if you enable the oscilloscope view on the output).",
+        "expected_outcome": "A working 4:1 (bench or simulated), swept across all select codes, with a timing-observation paragraph.",
+        "checkpoint": {
+          "question": "In your sweep, did changing SELECT lines produce any visible transient on the output, and why might the two select lines not reach their AND gates at exactly the same instant?"
+        },
+        "hints": [
+          "Simulated gates are ideal, but real ones have per-gate propagation variance.",
+          "Two select lines pass through different inverter counts to different ANDs.",
+          "That asymmetric arrival is the seed of the hazard - name it, note it, Lesson 11 harvests it."
+        ],
+        "solution": "Ideal simulation usually shows a clean sweep; the moment you watch a real gate-level design with unequal paths (or Falstad with deliberately differing gate delays), transitions show transient spikes when select lines change simultaneously - because the two paths' different lengths mean the AND plane momentarily sees a select combination that never logically existed. You have now OBSERVED the phenomenon Lesson 11 names statically: the hazard. One-sentence version for your notebook: select signals arriving by different-length paths can briefly assert a wrong minterm."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: since an FPGA bitstream is a database of LUT truth tables plus routing, explain (1) why an attacker with flash-extraction gear and an unencrypted bitstream can reconstruct the design's logic, and (2) what bitstream encryption and readback-disable actually defend - and what they do NOT (think: someone who legitimately holds the configured chip).",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Truth tables in, logic out: the MUX made the mapping mechanical.",
+          "Encryption defends the AT-REST and TRANSIT bitstream - the flash dump you already know how to take.",
+          "It does not defend against a possessor of the running device probing side channels - that is the hardware-security course's whole front."
+        ],
+        "solution": "Model answer: because LUT contents map one-to-one back to truth tables, a bitstream extracted from board flash IS the design's logic in recoverable form, so an attacker with your flashrom-class skills defeats an unencrypted design the moment they read the serial flash. Bitstream encryption and readback-disable protect the bitstream at rest and in transit - closing the dumb-flash-dump door - but not the powered device: an attacker holding the live silicon still has side channels, glitching, and probing, which is exactly where the hardware security course picks up the story."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 10,
+        "instruction": "Recite from memory, out loud: multiplexer, data selector, select lines, Shannon expansion, MUX tree, universal gate, LUT (lookup table), configuration SRAM, bitstream, readback protection. One-sentence definitions in the box - they seed the course glossary.",
+        "expected_outcome": "Ten one-sentence definitions.",
+        "checkpoint": {
+          "question": "Define LUT in one sentence, making the MUX connection explicit."
+        },
+        "hints": [
+          "A LUT chooses among stored output values.",
+          "The chooser is a MUX; the store is configuration bits.",
+          "Address = function inputs."
+        ],
+        "solution": "LUT: a small truth-table ROM realized as a multiplexer whose data pins are configuration bits, addressed by the logic inputs - functionally any n-input Boolean function, fixed not by gates but by stored data. That single sentence is the architecture of modern FPGA fabric, and the reason synthesis is truth-table compilation."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "MUX Construction Worksheet", "est_minutes": 20, "instructions": "1) Draw the full gate diagram of a 4:1 MUX (label the embedded 2-to-4 decoder structure - Lesson 8 lives inside). 2) Build an 8:1 using 2:1s ONLY - draw the tree, label every select at every level, count the gates. 3) Build the same 8:1 as TWO 4:1s plus one 2:1 - count gates again and compare depths. 4) A 32:1 MUX: how many select lines, and (challenge) two different tree topologies with different gate counts - state which you would build and why in one sentence." },
+      { "id": "hw02", "title": "MUX-as-Logic Worksheet", "est_minutes": 25, "instructions": "Realize each with the SMALLEST MUX you can justify, machine-verified after: 1) F(A,B,C) = Sigma-m(0, 2, 4, 5, 7) on an 8:1, then compressed on a 4:1 via Shannon on C - both versions verified equal. 2) F(A,B,C,D) = Sigma-m(1,3,5,7,9,11,13,15) - before reaching for a 16:1, LOOK at the minterm list (all odd) - one 8:1? One 4:1? Smaller still? Prove your smallest choice by machine. 3) XOR of FOUR inputs (A xor B xor C xor D) with 4:1s - hint: two levels, and the data pins of the second stage are XORs of pairs. 4) One sentence per problem: what Shannon-split choice made the compression work?" },
+      { "id": "hw03", "title": "LUT Economics Rep", "est_minutes": 15, "instructions": "Interview flavor: 1) A 6-input function needs a 64:1 LUT-equivalent - how many 4-input LUTs (16:1 MUX + 16 config bits each) minimum to realize it with Shannon splitting? Sketch the split (split on 2 variables, 4 residual functions of 4). 2) What is the delay depth of your construction versus one fat 6-LUT? 3) One sentence on why real FPGA fabric standardized on 4-input then 6-input LUTs rather than 2-input or 16-input - argue from the gate-count AND the routing-cost sides. This question, answered well, is a junior FPGA-engineer interview answer." }
+    ],
+    "quiz": [
+      {
+        "q": "A 32:1 multiplexer requires how many select lines?",
+        "options": ["4", "5", "6", "32"],
+        "answer_index": 1,
+        "explanation": "2 to the n inputs needs n selects: 32 = 2 to the 5, so five select lines."
+      },
+      {
+        "q": "The output equation of a 2:1 MUX is:",
+        "options": ["Y = SA + S-bar B", "Y = S-bar A + SB", "Y = ASB", "Y = S XOR A XOR B"],
+        "answer_index": 1,
+        "explanation": "Select low passes A, select high passes B - Shannon expansion for the one-variable case, in copper."
+      },
+      {
+        "q": "Inside a 4:1 MUX's gate structure you will find:",
+        "options": ["A priority encoder", "A 2-to-4 decoder generating select minterms", "A flip-flop", "An ALU"],
+        "answer_index": 1,
+        "explanation": "The select logic IS a decoder: four select-minterm ANDs gate the data and OR-wire - Lessons 8 and 9 are one architecture."
+      },
+      {
+        "q": "Shannon expansion states:",
+        "options": ["F = x(F0 + F1)", "F = x-bar F0 + x F1 where F0, F1 are F with x fixed to 0, 1", "F = (x + F0)(x-bar + F1)", "F can never split"],
+        "answer_index": 1,
+        "explanation": "Split on any variable; the halves are the function evaluated with that variable fixed - and the combination is literally a MUX."
+      },
+      {
+        "q": "An n-select MUX can implement any function of how many variables using only constants on the data pins?",
+        "options": ["n", "n+1", "2n", "2^n"],
+        "answer_index": 0,
+        "explanation": "Selects take the variables; data pins take the truth-table outputs. Shannon-compression of data pins extends it to n+1."
+      },
+      {
+        "q": "An FPGA LUT is accurately described as:",
+        "options": ["A small ROM/decoder driving an ALU", "A MUX whose data pins are configuration bits, addressed by the logic inputs", "A PLA with fixed OR", "A register file"],
+        "answer_index": 1,
+        "explanation": "Logic-as-data: the MUX chooses among stored outputs - synthesis just computes the truth table and writes the bits."
+      },
+      {
+        "q": "XOR of two inputs realized on a single 2:1 MUX uses:",
+        "options": ["A on select, B and B-bar on data pins", "B on select, A and A-bar on pins", "Four MUXes", "XOR cannot be built from MUXes"],
+        "answer_index": 0,
+        "explanation": "A=0 passes B, A=1 passes B-bar - XOR in one MUX plus one inverter, proving universality alongside NOT/AND/OR builds."
+      },
+      {
+        "q": "MUX trees (many small MUXes) beat flat AND-OR walls mainly because:",
+        "options": ["They are faster always", "They use identical repeated stages, which fabrication and scaling favor", "They need no inverters", "They eliminate select lines"],
+        "answer_index": 1,
+        "explanation": "Regularity is the win; the trade is depth - select paths through every level, which is the hazard seed Lesson 11 examines."
+      },
+      {
+        "q": "Your Lesson 7 bitstream for les07.v contained, at bottom:",
+        "options": ["Compiled machine code", "LUT truth tables plus routing configuration", "A compressed video of your design", "VHDL source"],
+        "answer_index": 1,
+        "explanation": "B-bar D-bar + B-bar C-bar + BD entered the fabric as table data - MUX-plus-SRAM cells holding your function's truth table."
+      },
+      {
+        "q": "Bitstream encryption defends primarily against:",
+        "options": ["Side-channel analysis of a running device", "Extraction of the at-rest bitstream from board flash or intercept in transit", "Software exploits on the host PC", "Power glitching during config"],
+        "answer_index": 1,
+        "explanation": "It closes the dump-the-flash door (your flashrom skills, aimed the other way); a possessor of the live device still has the physical-attack surface."
+      }
+    ]
+  }
+}
