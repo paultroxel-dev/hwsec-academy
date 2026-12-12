@@ -1,0 +1,210 @@
+{
+  "lesson": {
+    "id": "logic-design-les04",
+    "title": "Boolean Algebra: The Laws of Logic",
+    "estimated_sessions": 3,
+    "total_active_minutes": 130,
+    "objectives": [
+      "State every fundamental Boolean law from memory: identity, null, idempotent, complement, commutative, associative, distributive, absorption, involution",
+      "Apply De Morgan's theorems to break long complement bars correctly",
+      "Simplify moderately complex Boolean expressions using the laws, citing which law justifies each step",
+      "Explain the principle of duality and why it halves the laws you must memorize"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS (or Termux)",
+      "Python 3 (the logic-design-labs environment returns)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "All bench gear - software and paper only",
+      "Tang Nano 20K and Basys 3 (arrive as synthesis targets in Unit 4)"
+    ],
+    "session_plan": [
+      { "title": "Theory: the eleven laws and duality", "estimated_minutes": 45, "activities": ["Read all sections", "Watch the two embedded lectures", "Derive each law with a two-line truth table"] },
+      { "title": "Labs: the law machine and De Morgan conversions", "estimated_minutes": 45, "activities": ["Lab A: build the exhaustive law verifier", "Lab B: De Morgan circuit conversions on paper"] },
+      { "title": "Consolidation", "estimated_minutes": 40, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - Why Algebra for Logic?", "body": "In Lesson 1 you learned that voltages become bits through the digital abstraction. Here is the next layer: bits become mathematics. Boolean algebra, published by George Boole in 1854, is an algebra with two values (0 and 1), three operations (AND as multiplication, OR as addition, NOT as complement), and a small set of laws that let you manipulate logic symbolically - the same way ordinary algebra lets you manipulate quantities. The payoff is enormous: every circuit you will ever design starts life as a Boolean expression, and every simplification you perform is hardware you do not have to build. Fewer gates means cheaper, faster, cooler-running, and - relevant to your interests - smaller attack surface to verify." },
+      { "type": "text", "title": "Part 2 - The Eleven Laws", "body": "Write these on a reference card today; you will reproduce them from memory in Step 1. Identity: A + 0 = A, and A times 1 = A. Null (dominance): A + 1 = 1, and A times 0 = 0. Idempotent: A + A = A, and A times A = A. Complement: A + A-bar = 1, and A times A-bar = 0. Involution: double complement of A = A. Commutative: A + B = B + A, and AB = BA. Associative: (A + B) + C = A + (B + C), and likewise for AND. Distributive: A(B + C) = AB + AC, and - unlike ordinary algebra - also A + BC = (A + B)(A + C). Absorption: A + AB = A, and A(A + B) = A. And then the two that get their own section: De Morgan's. Do not merely read them - derive each with a two-variable truth table. Derivation is what separates recall from ownership." },
+      { "type": "video", "title": "Lecture: Boolean Algebra Laws, Theorems, and De Morgan (complete walkthrough)", "video_id": "9CXs8rZpeLQ" },
+      { "type": "text", "title": "Part 3 - De Morgan's Theorems: Break the Bar, Change the Sign", "body": "De Morgan's first theorem: the complement of (A + B) equals A-bar times B-bar. Second: the complement of (AB) equals A-bar + B-bar. In words: complement of a sum is the product of complements; complement of a product is the sum of complements. The working mantra is break the bar, change the sign - and critically, when a bar covers an entire expression, breaking it means EACH inner term gets complemented and the outermost operator flips. Study the difference between complementing a variable (easy) and complementing an expression (procedure). The gate-level consequence: a NAND gate IS an OR of inverted inputs; a NOR IS an AND of inverted inputs. Those bubbled-gate equivalents are why NAND and NOR are universal - any circuit can be built from NANDs alone, which is exactly why NAND flash and most storage silicon standardize on that one gate shape." },
+      { "type": "video", "title": "Lecture: De Morgan's Law - Proof with Truth Table and Logic Gates", "video_id": "YHGLkSN589w" },
+      { "type": "text", "title": "Part 4 - Duality: The Buy-One-Get-One Rule", "body": "Notice every law above came in pairs. That is not coincidence - it is the principle of duality: every Boolean identity remains true when you swap AND with OR and 0 with 1 throughout. Duality halves your memorization load (learn five laws, own ten) and doubles your toolbox: stuck proving something in SOP form? The dual statement often falls out immediately. Caution: duality applies to identities, not to arbitrary expressions - the dual of A + A = A is A times A = A (true), but the dual of a function is a different function, not an equal one." },
+      { "type": "text", "title": "Part 5 - Simplification Workflow", "body": "Professional practice, in order: 1) Expand or restructure using distributive laws to expose common factors. 2) Kill redundant literals with absorption. 3) Collapse constants with identity and null. 4) Use De Morgan to push complements inward when bars cover compound terms. 5) Check yourself with a truth table - the final arbiter, because two expressions are equal exactly when their truth tables match on every row. That last step is not cheating; it is verification, and you will automate it in Lab A so it costs you nothing. Cite the law beside each step of your derivations in homework - unjustified steps are how students smuggle errors past themselves." },
+      { "type": "text", "title": "Part 6 - The Security Connection: Masks, Flags, and Permissions", "body": "Boolean algebra is not confined to silicon - it is the daily grammar of systems programming and security checks. Permission systems store read/write/execute as a bit mask: granting is OR, testing is AND, revoking is AND-NOT. Firewall rules, permission byte comparisons (Unix mode bits), capability checks in kernels - all are Boolean expressions on live attacker-controlled inputs, and a simplification error in one of those expressions is a vulnerability class, not a cosmetic bug. When you audit code later, you will be checking other people's Boolean algebra. Owning these laws cold is Step Zero of that skill." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "Wikipedia: Boolean algebra", "url": "https://en.wikipedia.org/wiki/Boolean_algebra", "note": "the formal structure - skim now, revisit after Lesson 5" },
+        { "label": "Wikipedia: De Morgan's laws", "url": "https://en.wikipedia.org/wiki/De_Morgan%27s_laws", "note": "includes the set-theoretic form you will meet in calculus-based probability too" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2, Boolean algebra section - source the textbook yourself" }
+      ] }
+    ],
+    "readings": [
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "Chapter 2, Boolean equations and laws through simplification", "note": "Its worked simplification examples are gold - do them alongside the homework." },
+      { "source": "Wikipedia: De Morgan's laws", "url": "https://en.wikipedia.org/wiki/De_Morgan%27s_laws", "sections": "statement and proof sections", "note": "Short; the truth-table proof there mirrors what you will build in Lab A." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Law Card Derivation Drill",
+        "duration_minutes": 20,
+        "instruction": "On paper: reproduce all eleven laws (both statements of each where duality gives a pair) from memory. Then DERIVE three of them with two-variable truth tables: distributive A + BC = (A + B)(A + C) - the one that surprises algebra veterans; complement in both forms; and absorption A + AB = A. For absorption, also show the algebraic two-step proof: A + AB = A(1 + B) = A times 1 = A, citing identity and null at each step.",
+        "expected_outcome": "A complete handwritten law card plus three derived truths.",
+        "checkpoint": {
+          "question": "What is the dual of A + 0 = A, and of the absorption law A + AB = A?"
+        },
+        "hints": [
+          "Duality swaps AND with OR and 0 with 1.",
+          "The dual of a sum identity is a product identity.",
+          "Absorption's dual is A(A + B) = A."
+        ],
+        "solution": "Dual of A + 0 = A is A times 1 = A (the AND identity). Dual of A + AB = A is A(A + B) = A (multiplicative absorption). If you produced those by swapping operators and constants rather than recalling - that is the duality reflex working."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - Build the Exhaustive Law Verifier",
+        "duration_minutes": 20,
+        "instruction": "Automate Part 5's final arbiter. In ~/logic-design-labs, create boolean_verifier.py: represent expressions as Python lambdas over tuples - AND as a and b, OR as a or b, NOT as not a (Python's Boolean operators ARE Boolean algebra; 1 and 0 serve as truth values, or use int() to coerce). Enumerate all input rows for 2 and 3 variables with nested loops or itertools.product((0,1), repeat=n). Then verify, printing PASS/FAIL per law: identity, null, idempotent, complement, commutative, associative (3 vars), distributive both directions (3 vars), absorption, involution, and BOTH De Morgan theorems (2 and 3 variables - write (A + B + C)-bar both ways). Finish by running it on one non-law of your own invention that you suspect is false - watch the verifier catch it and name the row where it fails.",
+        "expected_outcome": "A verifier that prints PASS for every real law and correctly flags your planted false expression.",
+        "checkpoint": {
+          "question": "Paste your planted non-law and the failing row the verifier reported."
+        },
+        "hints": [
+          "A convenient planted non-law: (A + B)-bar = A-bar + B-bar - forgetting to flip the sign is the classic De Morgan slip.",
+          "For 2 variables the verifier tries 00, 01, 10, 11 - four rows, exhaustive, no sampling.",
+          "The failing row for the planted non-law: A=0, B=0 gives 1 = 0 + ... check it yourself before running."
+        ],
+        "solution": "For the planted (A + B)-bar vs A-bar + B-bar: row A=0, B=0 - left side (0+0)-bar = 1, right side 1+1 = 1... both 1? Test every row: A=1, B=1 gives left 0, right 0+0 = 0. The killer row is A=1, B=0: left (1+0)-bar = 0, right 0+1 = 1. Mismatch - verifier FAILs at row 10 (binary). That is the entire pedagogy of the lab: the sign flip matters on mixed-value rows, which is exactly where students' mental algebra slips."
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - De Morgan Circuit Conversions",
+        "duration_minutes": 15,
+        "instruction": "On paper, draw gate diagrams (you have freehand license; cleanliness beats precision): 1) A 3-input OR gate feeding an inverter - convert to an AND gate with inverted inputs, and write the matching identity. 2) A NAND gate - convert to its bubbled-OR equivalent. 3) The expression (AB)-bar (CD)-bar - realize it once as two NANDs and an OR, then again using De Morgan as a single-level form, and state which has fewer gates and which has fewer gate DELAYS. Photograph the page, save to public/images/logic-design/les04-demorgan-circuits.jpg, and note it replaces this lesson's image seat in your own archive.",
+        "expected_outcome": "Three drawn conversions with identities and a gate-count-versus-delay verdict.",
+        "checkpoint": {
+          "question": "For conversion 3: which realization wins on delay, and why does that matter at 100 MHz?"
+        },
+        "hints": [
+          "Each gate crossing adds propagation delay on the order of nanoseconds.",
+          "Two levels of logic generally beat three at speed.",
+          "Gate count favors one answer; speed favors the same one here - but they are DIFFERENT metrics and sometimes disagree."
+        ],
+        "solution": "The De Morgan single-level form wins on delay: two gates in series instead of three. At 100 MHz, a clock period is 10 ns, and three NAND-class delays might consume 3-6 ns of it - over half the budget gone in one expression. Gate count and delay are separate optimizations; engineers trade them constantly, and seeing that trade in a two-gate problem builds the instinct for the thousand-gate version."
+      },
+      {
+        "id": "s4",
+        "title": "Simplification Gauntlet",
+        "duration_minutes": 15,
+        "instruction": "Simplify each expression to minimum literals, citing the law at every step: 1) A-bar B + A-bar B-bar. 2) AB + A-bar C + BC (the consensus term lurks here - eliminate it). 3) (A + B)(A + B-bar). 4) A-bar + AB. 5) (A + B)-bar (C + D)-bar (E + F)-bar, applied in one step. Verify all five answers with your boolean_verifier.py by encoding both sides as lambdas.",
+        "expected_outcome": "Five derivations with law citations, machine-verified.",
+        "checkpoint": {
+          "question": "For number 2: which term did you eliminate, and what law justified it?"
+        },
+        "hints": [
+          "For 2: expand A(C + C-bar) reasoning or notice AB + BC + A-bar C regroups.",
+          "Number 4 absorbs to A-bar + B - a famous result worth memorizing outright.",
+          "Number 5 is one shot of De Morgan: complement of a product of sums."
+        ],
+        "solution": "1) A-bar (identity and complement: B + B-bar = 1). 2) BC is the consensus term - AB + A-bar C + BC = AB + A-bar C (consensus theorem, derivable via distribution: BC(B + B-bar)... expand and absorb). 3) A (distributive, then B + B-bar = 1). 4) A-bar + AB = A-bar + B (add A-bar A-bar... standard derivation: distribute to A-bar(B + B-bar) + AB, absorb) - memorize this shape, it recurs constantly. 5) ((A + B)(C + D)(E + F))-bar... wait, the original is a product of three complemented sums - apply De Morgan inward: = ((A+B)(C+D)(E+F))-bar = ((A+B)(C+D))-bar + (E+F)-bar = (A+B)-bar + (C+D)-bar + F... carefully: complement of the triple product = sum of the complements = (A+B)-bar + (C+D)-bar + (E+F)-bar = A-bar B-bar + C-bar D-bar + E-bar F-bar. All five should verify PASS."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: explain how a simplification error in a permission-mask expression becomes a security vulnerability. Draw on Part 6 - a check written as an OR where an AND was intended grants what it should deny.",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Ingredients: one operator slip, one class of consequence (privilege escalation), one defense (the verifier idea - equality checked exhaustively).",
+          "Real-world resonance: misconfigured capability checks and overly-permissive mask comparisons are found CVEs, not hypotheticals."
+        ],
+        "solution": "Model answer: a permission test that simplifies wrong still compiles and usually still passes every benign case, so the error ships - but it grants access on exactly the input rows where the two expressions disagree, and those rows are what an attacker probes for. The defense is the discipline you automated in Lab A: two expressions are equal only if their truth tables agree on every row, exhaustively checked."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 10,
+        "instruction": "Recite from memory, out loud: literal, product term, sum term, complement, duality, absorption, consensus term, prime candidate: De Morgan's theorems both forms. Write one-sentence definitions in the box - they seed the course glossary view.",
+        "expected_outcome": "Nine one-sentence definitions.",
+        "checkpoint": {
+          "question": "Define duality and state its one big limitation without notes."
+        },
+        "hints": [
+          "Duality swaps operators and constants.",
+          "The limitation: it applies to identities, not to arbitrary equations between functions."
+        ],
+        "solution": "Duality: the transformation that swaps AND with OR and 0 with 1 throughout an identity, producing another true identity. Limitation: it preserves identities (theorems), but the dual of a working circuit or function is a different function - never substitute a dual expression into a design and expect equal behavior."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "Law Applications Worksheet", "est_minutes": 25, "instructions": "Simplify with law citations at each step, then machine-verify each with boolean_verifier.py: 1) XY + XY-bar. 2) (A + B)(A + B-bar). 3) A-bar B C + A-bar B C-bar. 4) (X + Y)(X + Y-bar)(X-bar + Z). 5) AB + A(B + C) + B(B + C). Target: under 15 minutes unaided, then verify all five." },
+      { "id": "hw02", "title": "De Morgan Depth Practice", "est_minutes": 15, "instructions": "Push complements inward until every bar covers a single variable: 1) (AB + BC)-bar. 2) ((A + B)-bar C)-bar. 3) (A(B + C-bar))-bar. Then convert 1's result to gate form and count gates versus the naive two-level realization." },
+      { "id": "hw03", "title": "Law Card Reproduction", "est_minutes": 10, "instructions": "Blank paper, no notes: rewrite the full law card from memory - all eleven laws, both dual forms. Compare against Step 1's card. Any law you could not reproduce gets derived with a truth table (not copied) tomorrow. Spaced repetition: repeat this exercise on days 2 and 4." }
+    ],
+    "quiz": [
+      {
+        "q": "A + 1 equals:",
+        "options": ["A", "0", "1", "A-bar"],
+        "answer_index": 2,
+        "explanation": "Null (dominance) law: anything OR 1 is 1 - OR with a guaranteed true swallows everything."
+      },
+      {
+        "q": "A + AB equals:",
+        "options": ["B", "A", "AB", "A + B"],
+        "answer_index": 1,
+        "explanation": "Absorption: A(1 + B) = A - the B-term adds nothing A does not already cover."
+      },
+      {
+        "q": "De Morgan: the complement of (A + B) is:",
+        "options": ["A-bar + B-bar", "A-bar B-bar", "(A B)-bar", "A + B-bar"],
+        "answer_index": 1,
+        "explanation": "Complement of a sum is the PRODUCT of complements - break the bar, change the sign."
+      },
+      {
+        "q": "Which law distinguishes Boolean algebra from ordinary algebra?",
+        "options": ["Commutativity of addition", "A + BC = (A + B)(A + C)", "Identity: A + 0 = A", "Associativity"],
+        "answer_index": 1,
+        "explanation": "Ordinary algebra lacks this dual distributive form - OR distributes over AND as well as the reverse."
+      },
+      {
+        "q": "Idempotent law says:",
+        "options": ["A + A = 1", "A A = 0", "A + A = A and A A = A", "A + A-bar = 1"],
+        "answer_index": 2,
+        "explanation": "Repeating a variable changes nothing - both dual forms hold, unlike numeric addition."
+      },
+      {
+        "q": "The dual of A times 0 = 0 is:",
+        "options": ["A + 0 = 0", "A + 1 = 1", "A times 1 = 1", "A + 1 = A"],
+        "answer_index": 1,
+        "explanation": "Swap AND for OR and 0 for 1: dominance of 1 over sums."
+      },
+      {
+        "q": "A-bar + AB simplifies to:",
+        "options": ["A", "B", "A-bar + B", "A + B"],
+        "answer_index": 2,
+        "explanation": "The famous reduction: distribute and absorb. Memorize this shape - it recurs in K-maps and FSMs."
+      },
+      {
+        "q": "In the consensus theorem, AB + A-bar C + BC equals:",
+        "options": ["AB + BC", "A-bar C + BC", "AB + A-bar C", "none - all three terms are essential"],
+        "answer_index": 2,
+        "explanation": "BC is the consensus term - redundant whenever AB and A-bar C already decide every row it covers."
+      },
+      {
+        "q": "Duality applies correctly to:",
+        "options": ["Any two Boolean expressions", "Identities (theorems) only", "Truth tables", "Gate delay calculations"],
+        "answer_index": 1,
+        "explanation": "Every true identity dualizes; an arbitrary function's dual is a different function."
+      },
+      {
+        "q": "Permission masks: granting read (bit 2), write (bit 1), then revoking execute (bit 0) from mask M is:",
+        "options": ["M = M OR 0b110 then M = M AND 0b111", "M = M AND 0b110 then M = M OR 0b000", "M = M XOR 0b011", "M = M OR 0b001"],
+        "answer_index": 0,
+        "explanation": "Grant with OR of the bits, revoke with AND of the complement mask (here NOT of 0b001, i.e. 0b110 AND... for execute specifically: AND 0b111-pattern clearing bit 0). OR sets flags; AND with the inverted bit clears them."
+      }
+    ]
+  }
+}
