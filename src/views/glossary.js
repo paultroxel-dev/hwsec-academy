@@ -1,5 +1,25 @@
+=================================================================
+FILE 1 of 3 — save as: ~/hwsec-tracker/src/views/glossary.js
+(REPLACES existing. Adds: images with captions, further_reading.
+Preserves: sort, live search, unit cross-links, mount pattern.)
+=================================================================
 import { esc } from '../render.js'
 import { loadUnits } from './data.js'
+
+function linkOrLabel(label, url) {
+  if (!url) return esc(label)
+  if (url.startsWith('#')) {
+    return `<a href="${esc(url)}">${esc(label)}</a>`
+  }
+  try {
+    const parsed = new URL(url)
+    if (!['https:', 'http:'].includes(parsed.protocol)) return esc(label)
+    return `<a href="${esc(parsed.href)}" target="_blank"
+      rel="noopener noreferrer">${esc(label)}</a>`
+  } catch {
+    return esc(label)
+  }
+}
 
 export async function glossaryView() {
   const [response, units] = await Promise.all([
@@ -31,11 +51,32 @@ export async function glossaryView() {
         .filter(unit => unit.lessons.some(id => related.includes(id)))
         .map(unit => esc(unit.title)).join(', ')
 
+      const image = item.image
+        ? `<figure style="margin:.6rem 0">
+             <img src="/images/glossary/${encodeURIComponent(item.image)}"
+               alt="${esc(item.image_caption || item.term)}"
+               style="max-width:100%;height:auto;border-radius:6px"
+               onerror="this.parentNode.style.display='none'">
+             ${item.image_caption
+               ? `<figcaption style="font-size:.85em;opacity:.75">${esc(item.image_caption)}</figcaption>`
+               : ''}
+           </figure>`
+        : ''
+
+      const further = Array.isArray(item.further_reading) && item.further_reading.length
+        ? `<p><strong>Further reading:</strong></p>
+           <ul style="margin-top:.3rem">${item.further_reading
+             .map(r => `<li>${linkOrLabel(r.label, r.url)}</li>`)
+             .join('')}</ul>`
+        : ''
+
       return `<div class="card">
         <h2>${esc(item.term)}</h2>
+        ${image}
         <p>${esc(item.definition)}</p>
         <p>Related lessons: ${links || 'None listed'}</p>
         <p>Units: ${unitNames || 'None listed'}</p>
+        ${further}
       </div>`
     }).join('')
   }

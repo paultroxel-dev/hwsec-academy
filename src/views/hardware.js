@@ -1,3 +1,8 @@
+=================================================================
+FILE 2 of 3 — save as: ~/hwsec-tracker/src/views/hardware.js
+(REPLACES existing. Adds: images, IN HAND / ON ORDER badges,
+shipping-dimmed cards. Preserves: suggested priority table.)
+=================================================================
 import { esc } from '../render.js'
 
 export async function hardwareView() {
@@ -17,8 +22,22 @@ export async function hardwareView() {
       .map(id => `<a href="#/unit/${encodeURIComponent(id)}">Unit ${esc(id)}</a>`)
       .join(', ')
 
-    return `<div class="card">
-      <h3>${esc(item.name)}</h3>
+    const shipping = item.status === 'shipping'
+    const badge = shipping
+      ? `<span style="background:#806000;padding:.15rem .45rem;border-radius:4px;font-size:.8em">ON ORDER</span>`
+      : `<span style="background:#2e6b34;padding:.15rem .45rem;border-radius:4px;font-size:.8em">IN HAND</span>`
+    const dim = shipping ? ' style="opacity:.6"' : ''
+
+    const image = item.image_path
+      ? `<img src="/images/hardware/${encodeURIComponent(item.image_path)}"
+          alt="${esc(item.name)}"
+          style="max-width:100%;height:auto;border-radius:6px;margin-bottom:.5rem"
+          onerror="this.style.display='none'">`
+      : ''
+
+    return `<div class="card"${dim}>
+      ${image}
+      <h3>${esc(item.name)} ${badge}</h3>
       <p><strong>Category:</strong> ${esc(item.category)}</p>
       <p>${esc(item.notes)}</p>
       <p>Used in: ${links || 'No units listed'}</p>

@@ -1,3 +1,9 @@
+=================================================================
+FILE 3 of 3 — save as: ~/hwsec-tracker/src/views/appendix.js
+(REPLACES existing. Adds: hardware_status badge, beginner_steps
+ordered lists, embedded videos, citation_type tags, page intros.
+Preserves: progressive hints, URL sanitization, mount pattern.)
+=================================================================
 import { esc } from '../render.js'
 
 function safeExternalUrl(value) {
@@ -21,19 +27,39 @@ function lessonLinks(ids) {
   return links.join(', ') || 'None listed'
 }
 
+function videoBlocks(videos) {
+  if (!Array.isArray(videos) || !videos.length) return ''
+  return videos.map(video => {
+    const id = String(video.video_id || '')
+    if (!/^[A-Za-z0-9_-]+$/.test(id)) return ''
+    return `<div style="margin:.6rem 0">
+      <p><strong>${esc(video.title || 'Video')}</strong></p>
+      <iframe width="100%" height="220"
+        src="https://www.youtube-nocookie.com/embed/${esc(id)}"
+        title="${esc(video.title || 'Video')}"
+        frameborder="0" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>`
+  }).filter(Boolean).join('')
+}
+
 function resourceLinks(resources) {
-  if (!Array.isArray(resources)) return '<p>No resources listed.</p>'
+  if (!Array.isArray(resources) || !resources.length) {
+    return '<p>No resources listed.</p>'
+  }
 
-  const links = resources.map(resource => {
+  const items = resources.map(resource => {
+    const tag = resource.citation_type
+      ? `<span style="background:#315b83;padding:.1rem .4rem;border-radius:4px;font-size:.78em;margin-right:.45rem">${esc(resource.citation_type)}</span>`
+      : ''
     const url = safeExternalUrl(resource.url)
-    if (!url) return ''
-    return `<li><a href="${esc(url)}" target="_blank"
-      rel="noopener noreferrer">${esc(resource.label)}</a></li>`
-  }).filter(Boolean)
+    return `<li>${tag}${url
+      ? `<a href="${esc(url)}" target="_blank"
+          rel="noopener noreferrer">${esc(resource.label)}</a>`
+      : esc(resource.label)}</li>`
+  })
 
-  return links.length
-    ? `<ul>${links.join('')}</ul>`
-    : '<p>No valid resources listed.</p>'
+  return items.length ? `<ul>${items.join('')}</ul>` : '<p>No resources listed.</p>'
 }
 
 export async function appendixView() {
@@ -60,14 +86,25 @@ export async function appendixView() {
           ? entry.equipment : []
         const hints = Array.isArray(entry.hints) ? entry.hints : []
 
+        const statusBadge = entry.hardware_status
+          ? `<span style="background:${entry.hardware_status === 'in_hand' ? '#2e6b34' : '#806000'};padding:.15rem .45rem;border-radius:4px;font-size:.78em;margin-left:.5rem">${entry.hardware_status === 'in_hand' ? 'IN HAND' : 'WAITING'}</span>`
+          : ''
+
+        const steps = Array.isArray(entry.beginner_steps) && entry.beginner_steps.length
+          ? `<h3>Steps</h3><ol style="margin:.4rem 0 .8rem 1.2rem">${entry.beginner_steps
+              .map(step => `<li>${esc(step)}</li>`).join('')}</ol>`
+          : ''
+
         return `<details class="card">
           <summary><strong>${esc(entry.title)}</strong>
-            — ${esc(entry.est_minutes)} min</summary>
+            — ${esc(entry.est_minutes)} min${statusBadge}</summary>
           <p><strong>Skills reinforced:</strong>
             ${lessonLinks(entry.skills_reinforced)}</p>
           <p><strong>Equipment:</strong>
             ${equipment.map(esc).join(', ') || 'None listed'}</p>
           <p>${esc(entry.instructions)}</p>
+          ${steps}
+          ${videoBlocks(entry.videos)}
           <h3>Resources</h3>
           ${resourceLinks(entry.resources)}
           <div data-hint-card="${index}">
@@ -87,6 +124,8 @@ export async function appendixView() {
   return {
     html: `<h1>Appendix</h1>
       ${data._placeholder ? '<p>Sample content — awaiting replacement.</p>' : ''}
+      ${data.page_intro ? `<p>${esc(data.page_intro)}</p>` : ''}
+      ${data.citation_note ? `<p style="font-size:.9em;opacity:.8">${esc(data.citation_note)}</p>` : ''}
       ${sections}`,
 
     mount(app) {
@@ -97,6 +136,8 @@ export async function appendixView() {
         const button = card.querySelector('.reveal-hint')
         const output = card.querySelector('.revealed-hints')
         let revealed = 0
+
+        if (!button) return
 
         button.addEventListener('click', () => {
           if (revealed >= hints.length) return
