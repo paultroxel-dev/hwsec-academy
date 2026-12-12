@@ -1,46 +1,96 @@
 {
+  "page_intro": "Commands you will actually type at this bench, each with the reasoning that tells you WHEN it applies. A cheat sheet that only lists syntax trains your memory; one that explains purpose trains your judgment. Judgment is what interviews probe.",
   "sections": [
     { "name": "Serial terminal",
       "commands": [
-        { "cmd": "tio /dev/ttyACM0", "comment": "open a serial session (install: sudo apt install tio)" },
-        { "cmd": "[Ctrl-T] then [Q]", "comment": "exit tio (VERIFY: recent tio versions use Ctrl-T Q)" },
-        { "cmd": "sudo screen /dev/ttyACM0 115200", "comment": "alternative terminal; exit with [Ctrl-A] then [K], confirm y" }
+        { "cmd": "tio /dev/ttyACM0", "comment": "open a serial session (install: sudo apt install tio)",
+          "why": "Tio is the cleanest way to talk to CDC-ACM serial devices like the Bus Pirate; it reconnects automatically if a device drops, unlike screen.",
+          "reference": null },
+        { "cmd": "[Ctrl-T] then [Q]", "comment": "exit tio (VERIFY: recent tio versions use Ctrl-T Q)",
+          "why": "Serial terminals have no obvious quit; walking away without exiting leaves the port locked for the next program.",
+          "reference": null },
+        { "cmd": "sudo screen /dev/ttyACM0 115200", "comment": "alternative terminal; exit with [Ctrl-A] then [K], confirm y",
+          "why": "The 115200 is the baud rate - the agreed symbol rate both ends must share. Mismatched baud is why you sometimes see terminal salad.",
+          "reference": null }
       ] },
     { "name": "Device triage (Linux)",
       "commands": [
-        { "cmd": "ls /dev/ttyACM*", "comment": "what serial devices exist? run before/after plugging in" },
-        { "cmd": "dmesg | tail -20", "comment": "did the kernel notice the USB device? look for CDC-ACM attach" },
-        { "cmd": "lsusb", "comment": "is the device enumerated on the USB bus at all?" },
-        { "cmd": "groups | grep -o dialout", "comment": "permission to open serial ports; missing = add yourself: sudo usermod -aG dialout $USER (then re-login)" }
+        { "cmd": "ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null", "comment": "what serial devices exist? run before/after plugging in",
+          "why": "The before/after COMPARISON is the diagnostic - the new entry is your device. ttyACM = CDC-ACM class (Bus Pirate, Arduino); ttyUSB = USB-serial chips (CH341A).",
+          "reference": null },
+        { "cmd": "dmesg | tail -20", "comment": "did the kernel notice the USB device? look for the attach/driver line",
+          "why": "dmesg is the kernel's event log; the attach message names the driver, which tells you what /dev entry to expect. Ground truth from the source.",
+          "reference": null },
+        { "cmd": "lsusb", "comment": "is the device enumerated on the USB bus at all?",
+          "why": "If lsusb is blind to the device, no amount of driver work helps - suspect cable or port. Triage at the lowest layer that shows a symptom.",
+          "reference": null },
+        { "cmd": "groups | grep -o dialout", "comment": "permission to open serial ports; missing = sudo usermod -aG dialout $USER (then re-login)",
+          "why": "Serial ports are group-owned; your user needs dialout membership or every terminal program fails with permission denied - a software-looking error with a permissions cause.",
+          "reference": null }
       ] },
-    { "name": "flashrom (CH341A)",
+    { "name": "flashrom via Tigard (FT2232H)",
       "commands": [
-        { "cmd": "flashrom --help | grep -i ch341", "comment": "VERIFY the exact programmer name your flashrom build expects" },
-        { "cmd": "sudo flashrom -p ch341a_spi", "comment": "detect only - flashrom performs the JEDEC ID read and identifies the chip" },
-        { "cmd": "sudo flashrom -p ch341a_spi -r dump1.bin", "comment": "read the full chip into a file" },
-        { "cmd": "sudo flashrom -p ch341a_spi -w image.bin", "comment": "write image to chip (erase as needed - VERIFY -w auto-erases on this chip class)" },
-        { "cmd": "sudo flashrom -p ch341a_spi -E", "comment": "erase the chip" },
-        { "cmd": "sudo flashrom -p ch341a_spi -v image.bin", "comment": "verify chip contents against a file - use after every write" }
-      ] },
+        { "cmd": "flashrom --help | grep ft2232", "comment": "confirm your build has FTDI support (verified on your machine 2026-12-11)",
+          "why": "Distro builds of flashrom vary in which programmers they compile in; this grep settles the question in one second before you waste an evening blaming hardware.",
+          "reference": "https://flashrom.org/supported_hw/supported_prog/ft2232_spi.html" },
+        { "cmd": "sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16", "comment": "DETECT ONLY - flashrom performs the JEDEC ID read and identifies the chip",
+          "why": "Detection touches nothing - it is the safest possible interaction with an unknown chip, and its output proves your wiring, voltage, and toolchain all at once. Always the first command.",
+          "reference": "https://osresearch.net/SPI-Programmer-Best-Practices" },
+        { "cmd": "sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r dump1.bin", "comment": "read the full chip into a file",
+          "why": "A full read preserves everything - bootloader, firmware, config, deleted-but-not-erased data. Partial reads are for later, once you know the map.",
+          "reference": null },
+        { "cmd": "sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -w image.bin", "comment": "write image to chip (includes erase and a verify pass)",
+          "why": "Writing auto-erases affected sectors and flashrom verifies after writing - never use -n to skip verify; it is the only thing standing between you and a silent bad write.",
+          "reference": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer" },
+        { "cmd": "sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -E", "comment": "erase the chip",
+          "why": "Erase floods sectors back to all-FF (see the flash physics in Lesson 1's longform) - needed before writing fresh data, and its own experiment in the appendix (apx_c03).",
+          "reference": null },
+        { "cmd": "sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -v image.bin", "comment": "verify chip contents against a file - use after every write",
+          "why": "Independent verification is the professional habit: write says it worked, verify proves it. Two commands, two layers of confidence.",
+          "reference": null }
+      ],
+      "section_reference": "https://flashrom.org/supported_hw/supported_prog/ft2232_spi.html" },
     { "name": "Verify and compare",
       "commands": [
-        { "cmd": "sha256sum dump1.bin dump2.bin", "comment": "two dumps of the same chip MUST hash identically - the reliability gate" },
-        { "cmd": "cmp dump1.bin dump2.bin", "comment": "byte-exact diff; silence = identical; first differing offset if not" }
+        { "cmd": "sha256sum dump1.bin dump2.bin", "comment": "two dumps of the same chip MUST hash identically - the reliability gate",
+          "why": "Hash comparison condenses 16MB into 64 characters - if two dumps agree here, they are byte-identical, and your rig is proven trustworthy for real analysis. This is the gate before ALL analysis work.",
+          "reference": "https://book.hacktricks.xyz/" },
+        { "cmd": "cmp dump1.bin dump2.bin", "comment": "byte-exact diff; silence = identical; first differing offset if not",
+          "why": "When hashes MISmatch, cmp tells you WHERE - the first differing offset localizes the fault (marginal contact, flaky sector) instead of just alarming you.",
+          "reference": null }
       ] },
     { "name": "Binary reconnaissance",
       "commands": [
-        { "cmd": "file dump1.bin", "comment": "magic-byte identification - is it anything known?" },
-        { "cmd": "strings -n 8 dump1.bin | head -100", "comment": "printable strings 8+ chars, most interesting first page" },
-        { "cmd": "strings -t x dump1.bin | grep -i version", "comment": "strings with hex offsets - find WHERE something lives" },
-        { "cmd": "hexdump -C dump1.bin | head -40", "comment": "canonical hex view - train your eyes here" },
-        { "cmd": "binwalk dump1.bin", "comment": "scan for embedded filesystems/compressed images (installed in your tool suite)" }
+        { "cmd": "file dump1.bin", "comment": "magic-byte identification - is it anything known?",
+          "why": "Many firmware images are wrapped in recognized container formats (U-Boot, ELF, cramfs); file is the one-second first question.",
+          "reference": null },
+        { "cmd": "strings -n 8 dump1.bin | head -100", "comment": "printable strings 8+ chars, most interesting first page",
+          "why": "Firmware leaks its story in strings: version numbers, build paths, debug menus, hard-coded credentials. The 8-char filter suppresses binary noise.",
+          "reference": null },
+        { "cmd": "strings -t x dump1.bin | grep -i version", "comment": "strings with hex offsets - find WHERE something lives",
+          "why": "Knowing an artifact's offset turns a curiosity into a map coordinate - you can hexdump that exact region next and patch it deliberately later.",
+          "reference": null },
+        { "cmd": "hexdump -C dump1.bin | head -40", "comment": "canonical hex view - train your eyes here",
+          "why": "Hexdump is the instrument-panel view of a dump: runs of FF are erased space, ASCII clusters are strings, structure is visible. Eyes trained here read ANY firmware image on earth.",
+          "reference": null },
+        { "cmd": "binwalk dump1.bin", "comment": "scan for embedded filesystems/compressed images (installed in your tool suite)",
+          "why": "Vendor firmware is usually a container: compressed kernel, filesystems, config partitions stacked in one image. Binwalk names each layer and its offset - the firmware teardown tool.",
+          "reference": null }
       ] },
     { "name": "Git bench discipline",
       "commands": [
-        { "cmd": "pwd && git rev-parse --show-toplevel 2>/dev/null || echo 'NOT A REPO'", "comment": "the pre-flight check that prevents every git mistake we have made so far" },
-        { "cmd": "git status", "comment": "before any add - KNOW what you are about to stage" },
-        { "cmd": "git add -A && git commit -m 'message' && git push", "comment": "the commit ritual" },
-        { "cmd": "git log --oneline -5", "comment": "recent history sanity check" }
+        { "cmd": "pwd && git rev-parse --show-toplevel 2>/dev/null || echo 'NOT A REPO'", "comment": "the pre-flight check that prevents every git mistake we have made",
+          "why": "Three times this build, a git failure turned out to be 'wrong directory' or 'not a repo' - this one-liner confirms both facts before you stage anything.",
+          "reference": null },
+        { "cmd": "git status", "comment": "before any add - KNOW what you are about to stage",
+          "why": "git add -A sweeps everything, including things you did not mean to ship. Status first is the two-second audit that keeps secrets and junk out of remotes.",
+          "reference": null },
+        { "cmd": "git add -A && git commit -m 'message' && git push", "comment": "the commit ritual",
+          "why": "Commit messages are the log future-you (and interviewers browsing your repo) read; a specific message like 'Chunk 2c: hardware v2' beats 'update' every time.",
+          "reference": null },
+        { "cmd": "git log --oneline -5", "comment": "recent history sanity check",
+          "why": "After a push, seeing the new commit at HEAD is confirmation by RESULT - the same verification-by-outcome discipline as the rail check and the hash compare.",
+          "reference": null }
       ] }
   ]
 }
