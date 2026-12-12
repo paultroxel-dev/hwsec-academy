@@ -275,17 +275,6 @@
       ],
       "image_path": "usb_isolator.jpg",
       "notes": "ARRIVED 2026-12-12. Galvanic isolation between laptop and target: use it whenever the CH341A clamps onto anything sharing ground with mains or unknown potential - in-circuit reads especially. Cheap insurance for a System76."
-    },
-    {
-      "name": "Digilent Basys 3 (Artix-7 FPGA trainer)",
-      "category": "FPGA development board",
-      "status": "in_hand",
-      "used_in_units": [],
-      "used_in_courses": [
-        "logic-design"
-      ],
-      "image_path": "basys3.jpg",
-      "notes": "Second FPGA target for logic-design labs (.xdc constraints via Vivado - its dedicated lane arrives with Unit 4; today the Tang Nano is the open-toolchain target). Rich peripheral set for later units: switches, LEDs, seven-segment, VGA."
     }
   ],
   "suggested": [
