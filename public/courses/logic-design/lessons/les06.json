@@ -1,0 +1,214 @@
+{
+  "lesson": {
+    "id": "logic-design-les06",
+    "title": "Karnaugh Maps: Minimization You Can See",
+    "estimated_sessions": 3,
+    "total_active_minutes": 135,
+    "objectives": [
+      "Draw and label 2-, 3-, and 4-variable K-maps correctly, including Gray-code axis ordering",
+      "Group cells into optimal rectangles and read the minimized SOP expression directly",
+      "Handle wraparound edges and don't-care conditions deliberately",
+      "Explain WHY adjacency in a K-map eliminates a variable, and connect Gray code to its Lesson 3 cameo"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS (or Termux)",
+      "Python 3 (the logic-design-labs environment, final appearance in Unit 2)",
+      "Lab notebook, graph paper recommended"
+    ],
+    "equipment_not_needed_today": [
+      "All bench gear - paper, pencil, Python",
+      "Tang Nano 20K and Basys 3 (Lesson 7 brings them to the bench)"
+    ],
+    "session_plan": [
+      { "title": "Theory: geometry of adjacency", "estimated_minutes": 45, "activities": ["Read all sections", "Watch the three embedded lectures", "Trace why Gray code ordering makes the method work"] },
+      { "title": "Labs: the K-map checker machine", "estimated_minutes": 45, "activities": ["Lab A: brute-force minimize 2-variable functions", "Lab B: verify every K-map answer by exhaustive check", "Lab C: timed map practice"] },
+      { "title": "Consolidation", "estimated_minutes": 45, "activities": ["Timed homework gauntlet", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - The Problem K-Maps Solve", "body": "Algebraic simplification (Lesson 4) is powerful but requires spotting which law applies where - it rewards cleverness. Canonical forms (Lesson 5) are exhaustive but maximal - no compression at all. The Karnaugh map is the bridge: a mechanical, visual procedure that finds a minimal two-level SOP for up to 4 variables without cleverness, by arranging the truth table so that the simplifying patterns are geometric. It works because of one theorem from Lesson 4 applied spatially: adjacent minterms that differ in exactly one variable can merge - A B C + A B C-bar = A B - and the merged group just names the variable that did not change. A K-map is a truth table folded so that all one-change-neighbor pairs sit physically side by side. Your eye then does what an algebraist's insight would otherwise have to." },
+      { "type": "text", "title": "Part 2 - Gray Code: The Folding Trick", "body": "The map's axes are labeled 00, 01, 11, 10 - not 00, 01, 10, 11. That ordering is Gray code from Lesson 3: adjacent entries differ in exactly one bit, including the wraparound pair 10 to 00. This is not decoration - it is the mechanism. In ordinary binary order, cells 01 and 10 differ in BOTH bits, so placing them side by side would destroy adjacency-based merging. Gray ordering guarantees every horizontally or vertically neighboring cell pair differs in exactly one variable, so ANY side-by-side pair is mergeable and disappears to its common literal. Lesson 3 planted Gray code as a curiosity (adjacent states differ in one bit); here is why engineers care: one-bit-at-a-time transitions make both visual minimization and - in Lesson 21 - safe state encoding work." },
+      { "type": "video", "title": "Lecture: K-Map Explained - Simplification Made Easy (includes the Gray-code rationale)", "video_id": "IYdjHlrGabA" },
+      { "type": "text", "title": "Part 3 - Drawing the Maps: 2, 3, 4 Variables", "body": "2 variables: a 2x2 square, AB on both axes in Gray order 0, 1. 3 variables: a 2x4 grid - A on the side, BC across the top in order 00, 01, 11, 10; minterm index = 4A + 2B + C, so m0 sits at A=0, BC=00 and m5 at A=1, BC=01. 4 variables: a 4x4 grid, AB down the side, CD across, both in Gray order; minterm index = 8A + 4B + 2C + D. Memorize the mapping, not individual cell positions - derive each cell from its axis values. The two classic errors: writing 10 before 11 on an axis (breaking Gray order), and forgetting that the LEFT and RIGHT edges are adjacent (the map wraps horizontally and vertically - the 4-variable map is topologically a torus)." },
+      { "type": "text", "title": "Part 4 - The Grouping Rules", "body": "Fill 1s from the Sigma-m list. Then group: every group must be a rectangle of 1, 2, 4, 8, or 16 cells (powers of two only); sides touching an edge wrap around to the far edge; groups may overlap; every 1 must be covered by at least one group; and among all legal coverings, prefer FEWER groups and BIGGER groups - each group drops the literals of every variable that is CONSTANT within the group; bigger groups eliminate more variables. A 2-cell group eliminates one variable, a 4-cell group eliminates two, an 8-cell group eliminates three. Prime implicants are groups that cannot grow larger; essential prime implicants cover a 1 that no other group can. Read each group's term by noting which variables hold constant and with what value: a 4-variable map group covering all four corners eliminates BOTH axis-external variables and reads as a two-literal term, because the corners see B = 0 and D = 0 everywhere while A and C cycle freely." },
+      { "type": "video", "title": "Lecture: K-Map Grouping Rules (All About Electronics)", "video_id": "A_LFVBWYZME" },
+      { "type": "text", "title": "Part 5 - Don't-Cares: Free 1s", "body": "Some input combinations never occur (a BCD digit never exceeds 9) or their output is irrelevant (unused opcodes). Mark them X in the map and treat each X as EITHER 0 or 1 - whichever makes your groups bigger. Use an X when it grows a group; ignore it when it would not. Don't-cares are the K-map's version of an engineering superpower: freedom inside the specification lets the implementation shrink. But note the discipline: an X you cover becomes a 1 forever - the circuit WILL output 1 there - so only use X-cells whose states are genuinely unreachable or genuinely unused. Next lesson you will mark unused FPGA states as don't-cares in hardware and the same caution applies: the silicon will do SOMETHING on those states." },
+      { "type": "video", "title": "Lecture: 4-Variable K-Map Walkthrough (Neso, worked example)", "video_id": "k_gavfON5uA" },
+      { "type": "text", "title": "Part 6 - Limits and the Security Connection", "body": "K-maps die gracefully at 5 variables (two mirrored 4-maps) and practically at 6+. Beyond that, algorithms take over: Quine-McCluskey (Lesson 7 gives you a taste) and the espresso heuristics inside real synthesis tools. Here is the security-relevant thought: minimized logic is smaller logic, and smaller logic is easier to verify exhaustively - a two-literal expression has an obvious truth table. But minimization REMOVES redundancy, and redundancy can be safety: redundant gates defeat some fault-injection attacks because a single flipped bit cannot steer a majority vote. Flight-critical and security-critical designs sometimes pay extra gates ON PURPOSE - triple modular redundancy being the extreme case. When you later evaluate why a tamper-resistant chip uses non-minimal logic, remember this lesson: someone traded gate count for fault tolerance on purpose, and the same trade is available to attackers in reverse - finding the minimal core of a security predicate and flipping exactly the one bit that matters. Know when to minimize, and know what minimization costs." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "Wikipedia: Karnaugh map", "url": "https://en.wikipedia.org/wiki/Karnaugh_map", "note": "history, racing hazards (preview of Lesson 11), and the torus picture" },
+        { "label": "Wikipedia: Gray code", "url": "https://en.wikipedia.org/wiki/Gray_code", "note": "Lesson 3's guest star, fully formalized - the wraparound guarantee" },
+        { "label": "All About Circuits: Karnaugh maps", "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-8/karnaugh-maps-sequencing-misusing/", "note": "free textbook chapter with extensive worked examples" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2, K-maps and minimization" }
+      ] }
+    ],
+    "readings": [
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "Chapter 2, Karnaugh maps section", "note": "Do its 4-variable examples before the homework - they are the calibration." },
+      { "source": "All About Circuits textbook, Chapter 8", "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-8/karnaugh-maps-sequencing-misusing/", "sections": "K-map sections", "note": "Free; its 'misusing' article is a short caution list worth ten minutes." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Map-Drawing Drill",
+        "duration_minutes": 20,
+        "instruction": "On paper: 1) Draw the 3-variable map skeleton and place minterms m0-m7 by DERIVING each from its axis values (4A + 2B + C). 2) Same for the 4-variable skeleton, m0-m15 (index = 8A + 4B + 2C + D). 3) For F(A,B,C) = Sigma-m(0, 2, 4, 6) - fill and group it. Notice the pattern: every cell with C=0. Read the group term. 4) Now F(A,B,C,D) = Sigma-m(0, 2, 4, 6, 8, 10, 12, 14) - fill, group, and read. Both answers are one-literal terms; when you see the pattern, say WHY the map makes it visible instantly.",
+        "expected_outcome": "Two correct skeletons and two one-literal minimizations with the pattern articulated.",
+        "checkpoint": {
+          "question": "What is the minimized expression for problem 4, and why is it visible instantly from the map?"
+        },
+        "hints": [
+          "All listed indices are even.",
+          "Even index means D = 0 for every one of them.",
+          "The eight cells form two identical wraparound columns... actually one full column strip: C varying, D constant 0 - two groups or one big group?"
+        ],
+        "solution": "F = D-bar. All eight minterms have D=0, and every A, B, C combination appears with each - so the map shows a full half of the grid lit and the constant variable pops out. Problems 3 and 4 are the calibration examples for 'the eliminated variable is the one that never changes inside the group' - when an entire constant stripe lights, the answer is that literal alone."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - Brute-Force Minimizer, 2 Variables",
+        "duration_minutes": 20,
+        "instruction": "In ~/logic-design-labs, create kmap.py: 1) Represent a 2-variable function as a 4-bit tuple of its truth table (index = 2A + B). 2) Enumerate ALL possible groupings programmatically: for every subset of the four cells that forms a power-of-two rectangle (singletons, horizontal pairs, vertical pairs, the 2x2 quad), check it is all-1s. 3) Among all valid coverings (collections of groups covering every 1), find one with the fewest groups, breaking ties by largest total group size. 4) For each winning group, read the eliminated variables and print the resulting SOP. 5) Run it on all 16 possible 2-variable functions and print each function's minimal SOP - your machine now knows something it derived, not recalled. This is miniature Quine-McCluskey: exhaustive search over group candidates, exactly what the real algorithm generalizes.",
+        "expected_outcome": "kmap.py printing minimal SOPs for all 16 two-variable functions.",
+        "checkpoint": {
+          "question": "Which of the 16 functions required the MOST groups, and what does that function's pattern on the map look like?"
+        },
+        "hints": [
+          "The checkerboard: 1s on 00 and 11, 0s on 01 and 10 - or its complement.",
+          "Checkerboard 1s share no adjacency at all: every 1 is an island.",
+          "XOR and XNOR - the functions with NO simplification available."
+        ],
+        "solution": "XOR (Sigma-m(1,2)) and XNOR (Sigma-m(0,3)) tie at two singleton groups - a checkerboard has no adjacent 1s, so nothing merges. That is the map's way of telling you XOR is irreducible in SOP form: it needs its own gate primitive, which is exactly why XOR is a named primitive in every logic family and shows up as its own instruction-ish structure everywhere in hardware - and why XOR's irreducibility radiates into cryptography (Lesson 3's parity math, and far beyond)."
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - The Exhaustive Answer Checker",
+        "duration_minutes": 15,
+        "instruction": "Extend kmap.py with verify(expr_lambda, truthtable_tuple): assert the lambda matches the tuple on all rows. Now homework insurance: every time you minimize on paper from now on, encode both sides - the original Sigma-m and your minimized SOP - and run verify. 1) Do it for Step 1's two problems. 2) Then minimize F(A,B,C,D) = Sigma-m(0,1,2,5,7,8,9,10,13,15) on paper - take your time, use wraparound - and machine-verify. 3) Corrupt your answer deliberately (remove a literal from one term) and confirm the checker FAILS with the exact row that broke. Seeing the checker catch a lie is what makes you trust it.",
+        "expected_outcome": "A working paper-to-machine loop, plus one witnessed catch.",
+        "checkpoint": {
+          "question": "What is your minimized form for problem 2, and which row exposed your deliberately corrupted version?"
+        },
+        "hints": [
+          "Problem 2 groups beautifully: corners 0,2,8,10 make a wraparound quad reading B-bar D-bar.",
+          "Also look for: 0,1,8,9 (B-bar C-bar), 2,3...(check), and the column pairs with 5,7,13,15 (B D... verify by evaluating).",
+          "Three or four groups total; your corrupted-literal version should fail on a row where the original outputs 1."
+        ],
+        "solution": "F = B-bar D-bar + B-bar C-bar + B C D... let the map settle it: corners quad gives B-bar D-bar; cells 0,1,8,9 give B-bar C-bar; cells 5,7,13,15 give B D. So F = B-bar D-bar + B-bar C-bar + B D (three groups - check cell 2 and 10 are covered by the corners quad, 1 and 9 by the second group, and 15 by the third). Verify PASS; then the corrupted version fails on whichever row lost its only cover - typically the row whose 1 lived in the group you clipped a literal from. The exact row name in the failure message is the checker's whole value: it does not just say WRONG, it says WHERE."
+      },
+      {
+        "id": "s4",
+        "title": "Lab C - Timed Map Practice",
+        "duration_minutes": 10,
+        "instruction": "The speed phase, exactly as promised in Lesson 5's timed builder. Three 3-variable problems, ten minutes total, stopwatch running: 1) Sigma-m(1, 3, 5, 7). 2) Sigma-m(0, 2, 4, 5, 6). 3) Sigma-m(2, 3, 6, 7) with X at 0 and 5 (decide your don't-cares deliberately). Log your time per problem. Machine-verify all three answers with kmap.py. Repeat the set tomorrow; the spaced repetition goal is under 3 minutes per problem by the weekend.",
+        "expected_outcome": "Three timed, verified minimizations.",
+        "checkpoint": {
+          "question": "For problem 3: did you use the X at cell 0, the X at 5, both, or neither - and why?"
+        },
+        "hints": [
+          "Problem 1 should jump out: cells 1,3,5,7 all have C=1 - the answer is one literal.",
+          "Problem 3: the X at 5 could extend the BC group; the X at 0 could extend a C-bar group.",
+          "A don't-care is worth using ONLY if it enlarges an existing group - otherwise leave it as 0."
+        ],
+        "solution": "Problem 3: the four 1s (2,3,6,7) form one clean quad reading B (A and C both vary within it, B=1 throughout) - so BOTH don't-cares are worth skipping: neither grows a group you need. The deliberate answer is 'neither, and here is why' - which is the real lesson: don't-cares are options, not obligations. Problem 1: F = C. Problem 2: F = C-bar + A-bar B (quad 0,2,4,6 plus pair 4,5). Times should drop fast once you stop deriving cells and start recognizing stripes."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: articulate the redundancy-versus-minimization trade in security-critical hardware - what does minimization give an attacker, and what does deliberate redundancy give a defender? Draw on Part 6.",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Minimized predicate = fewer bits matter = a single flip can change the verdict.",
+          "Redundant/majority structures mean one flip is outvoted.",
+          "Cost is the third axis: gates, power, area - the defender pays rent for robustness."
+        ],
+        "solution": "Model answer: a minimized security predicate concentrates the decision into the fewest literals, so the attacker needs to influence exactly one well-defined bit to flip the outcome; deliberate redundancy - duplicated predicates, majority voting - means a single induced fault is outvoted by unchanged copies, at the cost of gates, power, and verification surface. The engineering question is never 'is minimal best' but 'which side of that trade does this piece of silicon need to stand on.'"
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 5,
+        "instruction": "Recite from memory, out loud: Karnaugh map, adjacency, Gray code (again - define it in this new context), prime implicant, essential prime implicant, don't-care condition, grouping, wraparound adjacency, torus topology of the 4-variable map. One-sentence definitions in the box - they seed the course glossary.",
+        "expected_outcome": "Nine one-sentence definitions.",
+        "checkpoint": {
+          "question": "Define prime implicant versus essential prime implicant in one sentence each."
+        },
+        "hints": [
+          "Prime: cannot grow.",
+          "Essential: uniquely covers some 1 - no other prime can replace it."
+        ],
+        "solution": "Prime implicant: a valid group that cannot be enlarged by including any adjacent cell. Essential prime implicant: a prime group containing at least one 1-cell that no other prime group covers - it MUST appear in the final cover or that 1 goes uncovered. The covering problem after listing primes is exactly what Quine-McCluskey formalizes in Lesson 7."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "3-Variable Gauntlet", "est_minutes": 20, "instructions": "Timed, machine-verified after: minimize 1) Sigma-m(0,1,2,3,4,5,6,7)... in other words, what is the constant-1 function (sanity check your map). 2) Sigma-m(1,3,4,6). 3) Sigma-m(0,1,2,5,6,7). 4) Sigma-m(2,3,4,5) with X on 0 and 7 - state explicitly which X-cells you consumed. 5) Sigma-m(3,5,6,7) - compare with Lesson 5's homework: this is the majority function's neighbor; its minimum is famously elegant. Target: 4 minutes each average." },
+      { "id": "hw02", "title": "4-Variable Campaign", "est_minutes": 25, "instructions": "Minimize: 1) Sigma-m(0,1,2,3,4,5,6,7) - the whole top half; read it straight off. 2) Sigma-m(0,2,5,7,8,10,13,15) - a wraparound pattern. 3) Sigma-m(4,5,6,7,12,13,14,15) - a stripe. 4) Sigma-m(0,1,4,5,9,10,13,14) with X on 2 and 6 - deliberate don't-cares. 5) Sigma-m(2,3,6,7,12,13,14,15) - two groups suffice. Machine-verify every answer with kmap.py; a FAIL means either the map work or the lambda encoding is wrong - find out which, that diagnosis is itself the exercise." },
+      { "id": "hw03", "title": "Reverse Direction: Map to Canonical", "est_minutes": 15, "instructions": "The Lesson 5 loop backward: 1) Minimize F(A,B,C,D) = Sigma-m(1,3,7,9,11,15) on a map. 2) From your minimized expression, EXPAND back to canonical Sigma-m form by multiplying in (V + V-bar) for each missing variable - full circle: canonical to minimal to canonical again. 3) Confirm the reconstruction equals the original list - it must, by uniqueness of canonical form (Lesson 5's Part 1 claim, now tested by your own hands). If it disagrees anywhere, one of your group reads is wrong; the disagreement row tells you where." }
+    ],
+    "quiz": [
+      {
+        "q": "K-map axes are labeled 00, 01, 11, 10 rather than 00, 01, 10, 11 because:",
+        "options": ["Tradition", "Adjacent cells must differ in exactly one variable for merging to work", "It makes the map look symmetric", "Binary order is not defined for 2 bits"],
+        "answer_index": 1,
+        "explanation": "Gray ordering guarantees every neighboring pair (including edge wraparound) differs in one bit - that is the entire mechanism."
+      },
+      {
+        "q": "A group of 4 adjacent 1-cells in a 4-variable map eliminates:",
+        "options": ["No variables", "One variable", "Two variables", "All four variables"],
+        "answer_index": 2,
+        "explanation": "A quad spans two changing variables and holds two constant - the two constants become the term's literals."
+      },
+      {
+        "q": "The left and right edges of a 4-variable K-map are:",
+        "options": ["Independent regions", "Adjacent (the map wraps - torus topology)", "Separated by the forbidden zone", "Only adjacent if both rows are 1"],
+        "answer_index": 1,
+        "explanation": "Column 00 and column 10 differ in one bit: adjacent. The map wraps both directions - corner quads are legal."
+      },
+      {
+        "q": "Legal group sizes in a K-map are:",
+        "options": ["Any rectangle of 1s", "Powers of two only: 1, 2, 4, 8, 16", "Odd numbers of cells", "Rows only, never columns"],
+        "answer_index": 1,
+        "explanation": "Merging halves each time - a group must be expressible as repeated pairwise merging, hence powers of two."
+      },
+      {
+        "q": "An essential prime implicant is one that:",
+        "options": ["Is the largest group", "Contains a 1 that no other prime group covers", "Includes at least one don't-care", "Has the fewest literals"],
+        "answer_index": 1,
+        "explanation": "If deleting it strands a 1, it is essential - every valid cover must include it."
+      },
+      {
+        "q": "A don't-care (X) cell should be included in a group when:",
+        "options": ["Always - free cells help", "Only when it makes an existing group larger, reducing the result's literals", "Never - X means forbidden", "Only in 4-variable maps"],
+        "answer_index": 1,
+        "explanation": "X is an option, not an obligation: take it when it grows a useful group, ignore it otherwise - and remember the circuit WILL output 1 on any X you cover."
+      },
+      {
+        "q": "F(A,B,C) = Sigma-m(1,3,5,7) minimizes to:",
+        "options": ["C", "A + B", "C-bar", "1"],
+        "answer_index": 0,
+        "explanation": "Every listed row has C=1: the full back column - one group of four, one literal."
+      },
+      {
+        "q": "The checkerboard pattern (1s on 00 and 11 only, 2 variables) tells you:",
+        "options": ["The function is constant", "The function is XOR/XNOR - irreducible in SOP form", "You drew the map wrong", "Don't-cares are required"],
+        "answer_index": 1,
+        "explanation": "No two 1s are adjacent, so nothing merges: XOR needs its own primitive, which is why every logic family and ISA has one."
+      },
+      {
+        "q": "Quine-McCluskey and espresso exist because:",
+        "options": ["K-maps are inaccurate", "K-maps become impractical beyond ~4-5 variables", "They produce smaller results than K-maps always", "Gray code fails at 4 variables"],
+        "answer_index": 1,
+        "explanation": "Geometry does not scale; algorithms do. K-maps give insight, tools give coverage - and synthesis software runs the algorithmic descendants nightly."
+      },
+      {
+        "q": "In security-critical design, deliberate NON-minimal logic can be a feature because:",
+        "options": ["It is cheaper", "Redundancy means a single induced fault gets outvoted instead of changing the verdict", "Synthesis tools prefer it", "It reduces power"],
+        "answer_index": 1,
+        "explanation": "Triple modular redundancy is the extreme case: minimization concentrates the decision; redundancy disperses it. Gate count versus fault tolerance is a real trade, paid on purpose."
+      }
+    ]
+  }
+}
+
