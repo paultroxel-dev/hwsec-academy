@@ -1,0 +1,215 @@
+{
+  "lesson": {
+    "id": "logic-design-les08",
+    "title": "Decoders, Encoders, and the Seven-Segment Display",
+    "estimated_sessions": 3,
+    "total_active_minutes": 135,
+    "objectives": [
+      "Explain the decoder as a minterm generator and the encoder as its dual",
+      "Design a 3-to-8 decoder from truth table to gate realization",
+      "Build and debug a BCD-to-seven-segment decoder - first with a truth table, then on the bench",
+      "Use the priority encoder to break the one-hot assumption and know why real chips need it"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS",
+      "Tang Nano 20K + USB-C cable (if toolchain is installed; otherwise Falstad track)",
+      "Python 3 (the logic-design-labs environment)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "ChipWhisperer Husky",
+      "Bus Pirate 5",
+      "Soldering anything - breadboard clips are fine if you have a display module, but nothing today requires heat"
+    ],
+    "session_plan": [
+      { "title": "Theory: code makers and code breakers", "estimated_minutes": 45, "activities": ["Read all sections", "Watch the two embedded lectures", "Trace the decoder-as-minterm-generator equivalence in Step 1"] },
+      { "title": "Labs: the selector and the display", "estimated_minutes": 55, "activities": ["Lab A: 3-to-8 decoder machine", "Lab B: BCD to seven-segment - the full truth table", "Lab C: bench or Falstad realization"] },
+      { "title": "Consolidation", "estimated_minutes": 35, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - Translation Engines", "body": "A decoder translates a compact binary code into a one-hot activation: n inputs, 2 to the n outputs, exactly one output high per input combination. The name is honest - it DECODES 'which line?' from 'which number?'. The encoder does the reverse: many inputs, few outputs, asserting the binary code of whichever input line is active. These are the MLSI (medium-scale integration) workhorses of digital systems: address decoding in memory maps, instruction dispatch, peripheral select logic - and the moment you ask 'does this chip select THIS peripheral?', you are talking about a decoder. One insight makes this lesson click with everything you already built: an n-to-2-to-the-n decoder with enable input, viewed as a Boolean function, IS a bank of minterm generators. Output Yi fires exactly on input combination i - output 5 of a 3-to-8 decoder IS m5 from Lesson 5, in copper. You already understand decoders better than you think; Lesson 5 built them algebraically and you just called them minterms." },
+      { "type": "video", "title": "Lecture: Introduction to Encoders and Decoders (Neso)", "video_id": "feBvhLFQEDk" },
+      { "type": "text", "title": "Part 2 - The Decoder, Formally", "body": "3-to-8 decoder: inputs A B C, outputs Y0 through Y7, plus an ENABLE. Each output is a minterm: Y0 = A-bar B-bar C-bar (with Enable), Y5 = A B-bar C, Y7 = ABC. The enable gates every output - Enable = 0 forces all outputs low, which is how chips share a bus: multiple decoders, one enabled at a time. Notice the structure: three input NOT gates, one 3-input AND per output, eight AND gates total - a decoder is literally Lesson 5's minterm column rendered as hardware. Gate-delay view: every output has the same two-level path (NOT then AND), so all outputs switch nearly simultaneously after the input settles. That uniform-timing property matters enormously for glitch analysis - a lesson for later (Unit 3's final lesson visits it)." },
+      { "type": "text", "title": "Part 3 - Encoders and the Priority Twist", "body": "The naive encoder assumes exactly one input high at a time - and that assumption is a landmine, because in real systems two lines go high simultaneously all the time (race conditions, bounce, or an attacker deliberately driving multiple inputs). The truth table of a naive 8-to-3 encoder has 256 input combinations; only 9 are defined. The rest are treated as don't-cares - and we learned in Lesson 6 that a don't-care becomes a REAL 1 or a REAL 0 once the circuit is built. The priority encoder fixes this by rank-ordering the inputs: if lines 3 and 6 are both hot, the encoder outputs 6 (highest priority wins). Specified behavior for every combination means defined behavior under faults - which is the entire design lesson of this lesson: UNSPECIFIED inputs are undefined behavior, and the priority encoder is a specification exercise disguised as a chip. Your GTLP bug later will often be a naive encoder assumption that some input pattern was impossible." },
+      { "type": "video", "title": "Lecture: Encoder in Digital Electronics (All About Electronics, includes priority encoder)", "video_id": "NWiPVMDh7GE" },
+      { "type": "text", "title": "Part 4 - Seven-Segment: A Decoder with a Personality", "body": "The seven-segment display is the decoder you have stared at your entire life - clocks, meters, microwaves. Seven LED segments (a through g) arranged in a figure-eight; a BCD-to-seven-segment chip (the 7447/7448 class, or your FPGA driving the pins directly) lights the right segments per decimal digit. Digit 8: all segments on. Digit 1: only segments b and c. Each segment is a function of four BCD bits - seven Boolean functions of four variables, each with its own truth table, each with six don't-cares (input states 10 through 15 never occur in valid BCD). That is the real lesson of seven-segment: it is SEVEN simultaneous minimization problems from Lesson 6, seven K-maps on four variables, where the don't-cares are load-bearing - the simplified segment expressions only work because states 10-15 are promised never to occur. This is a perfect miniature of real hardware-software contracts: the silicon exploits a software promise. If the promise breaks (someone feeds the decoder a non-BCD value), the display shows garbage segments - harmless here, but the same structure in a motor controller is a safety incident." },
+      { "type": "image", "title": "Seven-Segment Segment Map", "url": "/images/logic-design/les08-sevenseg.png", "alt": "Diagram of the seven-segment display with segments a through g labeled and the digit patterns 0 through 9 shown with active segments", "caption": "The segment map: a top, b top-right, c bottom-right, d bottom, e bottom-left, f top-left, g middle. Draw your own version with the ten digit patterns - the drawing IS the memorization - and replace this placeholder." },
+      { "type": "text", "title": "Part 5 - Bench Reality: Driving the Real Thing", "body": "On the Tang Nano 20K: four slide inputs become your BCD nibble, seven output pins drive the segments (through the board's available IO - check the wiki pinout as always), and your lab is to build the seven functions as Verilog expressions - or, in the Falstad track, wire seven logic functions to lamps arranged in the figure-eight. Either way the pipeline is identical to Lesson 7: derive truth tables, minimize each segment function (K-maps or qm.py - now you have both), realize, and verify against the digit atlas. And here is the delightful wrinkle worth savoring before you build: real displays come in common-cathode (segments light on 1 - active high) and common-anode (segments light on 0 - active low) flavors. The 7447 drives common-anode and outputs are inverted. Choosing the wrong polarity is the classic first-build bug - your logic is perfect, your digits look like the complement of themselves. Check the hardware FIRST; the datasheet is the contract, not your assumption." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "Neso Academy Digital Electronics - Combinational Circuits chapter", "url": "https://www.nesoacademy.org/ec/05-digital-electronics", "section note": "chapter 7, 47 lectures: every decoder/encoder/MUX variant as discrete videos - the course-wide reference for Unit 3" },
+        { "label": "All About Circuits: decoders and encoders", "url": "https://www.allaboutcircuits.com/textbook/digital/chpt-9/decoder/", "note": "free textbook chapter with worked examples" },
+        { "label": "Wikipedia: Seven-segment display", "url": "https://en.wikipedia.org/wiki/Seven-segment_display", "note": "the segment alphabet, BCD-to-seven-segment truth table, and common-anode/cathode distinctions" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2 decoders section and chapter 5 seven-segment example" }
+      ] }
+    ],
+    "readings": [
+      { "source": "Harris and Harris, Digital Design and Computer Architecture", "sections": "decoder and encoder sections, seven-segment display example", "note": "The book's seven-segment design example IS this lesson's Lab B, with its notation." },
+      { "source": "Wikipedia: Seven-segment display", "url": "https://en.wikipedia.org/wiki/Seven-segment_display", "sections": "displaying digits and the truth table", "note": "Read before Lab B - the digit atlas there is your specification sheet." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Decoder-to-Minterm Trace",
+        "duration_minutes": 15,
+        "instruction": "On paper: 1) Write all eight output expressions of the 3-to-8 decoder explicitly (Y0 through Y7, each as a three-literal minterm ANDed with Enable). 2) Annotate each with its Lesson 5 minterm index. 3) Then use the decoder-as-minterm-generator idea to realize one arbitrary function WITHOUT any minimization: F(A,B,C) = Sigma-m(1, 4, 6) as an OR of three decoder outputs plus an inverter - draw the wiring. This trick - decoder plus OR gate implements any function - is the intellectual ancestor of every programmable logic device: one fixed AND structure (decoder) plus a programmable OR layer.",
+        "expected_outcome": "Eight labeled minterms and a decoder-plus-OR realization of an arbitrary function.",
+        "checkpoint": {
+          "question": "Which three decoder outputs feed your OR gate for Sigma-m(1,4,6), and why does this method need no K-map work?"
+        },
+        "hints": [
+          "Y1, Y4, Y6 - output i IS minterm mi, by construction.",
+          "The OR gate sums them; no minimization because the decoder already made every minterm available.",
+          "That is why PALs and PLAs exist: fixed AND-plane, programmable OR."
+        ],
+        "solution": "Y1, Y4, and Y6 into a 3-input OR gate. No minimization occurs because the function is realized in canonical SOP directly - the decoder IS the canonical machine, so you are trading gates for flexibility, which is exactly the historical bargain of programmable logic: one decoder fabric, any function by wiring."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - Decoder Machine",
+        "duration_minutes": 20,
+        "instruction": "In ~/logic-design-labs, extend your environment with decoder.py: 1) decoder3(a, b, c, enable) returning the 8-tuple of output bits, each computed as its minterm ANDed with enable. 2) A test driver looping all 16 input combinations of (a,b,c,enable), printing each as a binary row and asserting the one-hot property when enable=1, all-zeros when enable=0. 3) Break it deliberately: comment out the enable term in ONE output's expression and find which input combination exposes the bug (a one-hot violation - two outputs hot). Machine-check your claim by printing the failing row. 4) Then implement encoder8(y) as the naive encoder: the 8-bit input to 3-bit code assuming exactly one hot line - and demonstrate what it outputs when you violate its assumption with two hot lines (your choice which). Undefined behavior, witnessed.",
+        "expected_outcome": "A validated decoder, one deliberately exposed enable bug, and a witnessed naive-encoder assumption violation.",
+        "checkpoint": {
+          "question": "When you drove the naive encoder with two hot lines, what did it output - and does your machine make the danger visible or does it hide it?"
+        },
+        "hints": [
+          "Try hot lines 1 and 2 together: codes 001 and 010 OR-ed... what does the naive encoder produce?",
+          "001 OR 010 = 011 - the code for line 3, which was NOT pressed.",
+          "Your machine faithfully reports a nonexistent input - that is the danger made visible, and it is exactly the bug class that bit real designs."
+        ],
+        "solution": "Lines 1 and 2 hot: the naive encoder outputs 011 - the code for line 3, an input nobody pressed. The machine makes the danger visible by producing a confidently wrong answer, which is the worst kind of wrong: silent phantom-input reporting. In a keyboard encoder this registers two keys as a third key; in a security system it can report an alarm zone nobody triggered - or mask one that was. The priority encoder exists precisely because this failure mode ships real bugs."
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - The Seven-Function Gauntlet",
+        "duration_minutes": 25,
+        "instruction": "THE centerpiece. On paper then machine: 1) From the segment map (image block, plus the Wikipedia digit atlas), build the full truth table: columns B3 B2 B1 B0 (BCD digit 0-9), rows a b c d e f g (segment active for each digit). 2) For each of the seven segments, write its Sigma-m list (which digits light it). 3) Minimize each of the seven functions with K-maps (4-variable maps, six don't-cares each - Lesson 6 rules apply). 4) Record each segment's minimized expression. 5) Machine-verify: encode all seven expressions as lambdas and verify against the full digit atlas with your Lesson 6 verify() harness. 6) Note which segments minimized to nearly nothing (segment b is famously cheap) and which stayed gnarly (segment g and the 9's quirks). Photograph the K-map page for the image archive: public/images/logic-design/les08-kmaps.jpg.",
+        "expected_outcome": "Seven minimized, machine-verified segment functions.",
+        "checkpoint": {
+          "question": "Which two segments minimized to the simplest expressions, and what digits make segment a turn OFF (its 0-set is the small list)?"
+        },
+        "hints": [
+          "Segment b: ON for digits 0,1,2,3,4,7,8,9 - off only for 5 and 6. A tiny 0-set!",
+          "Segment c: off only for 2. Even tinier.",
+          "Segment a is off for 1 and 4 only."
+        ],
+        "solution": "Segments b and c minimize furthest - c is off only for digit 2, b off only for 5 and 6, so both have tiny maxterm stories and trivial SOP forms. Segment a turns OFF only for digits 1 and 4, so a = (B3 + B2 + B1)-ish terms with don't-cares absorbing the rest - your exact minimized forms depend on don't-care choices, which is fine and expected: multiple minimal covers are legal, the verify() against the ATLAS is the ground truth, not matching some published form. That is a deliberate design lesson: minimality is not uniqueness."
+      },
+      {
+        "id": "s4",
+        "title": "Lab C - Realization (Bench or Falstad)",
+        "duration_minutes": 20,
+        "instruction": "TWO TRACKS - pick by toolchain status from Lesson 7's check. BENCH TRACK: 1) Create ~/logic-design-labs/les08/ with sevenseg.v declaring module sevenseg with four inputs (the BCD nibble) and seven outputs (a through g), each an assign of your Lab B expressions. 2) Pin-assign via a .cst from the Sipeed wiki: four inputs on two buttons plus two available IO... or slide/switch positions per the board's resources; seven outputs on seven available IO lines (the board's onboard LEDs can substitute for real segments if you lack a display module - the LOGIC is the lab). 3) Run the Lesson 7 pipeline (yosys, nextpnr-gowin, openFPGALoader). 4) Grade: cycle the ten BCD digits; the segments (or LEDs) must reproduce the atlas. FALSTAD TRACK: seven lamp outputs arranged in the figure-eight, four input switches, logic functions per your Lab B expressions; cycle the digits and screenshot public/images/logic-design/les08-falstad.png. EITHER TRACK ends with the same answer to: which BCD input states 10-15 does YOUR build produce on the display - and why is that safe (or unsafe) in a real product?",
+        "expected_outcome": "A working BCD-to-seven-segment decoder, on silicon or in simulation, graded against the digit atlas.",
+        "checkpoint": {
+          "question": "Feed your build input state 14 (1110) - what appears on the display, and is it dangerous or just ugly?"
+        },
+        "hints": [
+          "State 14 is a don't-care that your K-map spent - your implementation commits it to SOME pattern.",
+          "Depending on your don't-care choices, expect partial garbage segments - a letter-like squiggle, perhaps.",
+          "Dangerous? On a clock display: ugly. In a medical device showing a dose: the don't-care contract is now a hazard - the question is who guarantees the inputs."
+        ],
+        "solution": "Likely a garbage pseudo-letter (something like a backwards F or fragments, depending on your K-map's choices). The deep answer: your build's behavior on 10-15 is fully DEFINED by your choices but unspecified by the REQUIREMENT - and safety lives in whether anything upstream guarantees BCD. If nothing does, the 'don't-care' was an unwarranted assumption - the seven-segment display is a teaching-grade version of every undefined-behavior contract you will audit in firmware, from parser edge cases to protocol fields. Document what your build does on 10-15 and you have documented an interface contract - exactly what professionals do."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: connect the naive encoder's phantom-input bug to security consequence - what does an attacker gain by driving two input lines hot on an encoding system that assumes one-hot, and what does a priority encoder change about the attacker's calculus? Draw on Lab A's witnessed violation.",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Lab A produced code 011 for lines 1+2: phantom line 3.",
+          "Attacker gains: injecting events that never happened (or masking ones that did).",
+          "Priority encoder: fully specified behavior - attacker loses the ambiguity, but learns your priority order - both sides' calculus changes."
+        ],
+        "solution": "Model answer: a naive encoder under multi-hot inputs silently reports an input that never occurred - an attacker can inject phantom events (an alarm zone, a keypress, an interrupt line) or mask real ones by adding a second hot line, exploiting the gap between the specified behavior and the physically possible inputs. A priority encoder makes every combination defined, so ambiguity vanishes and the attacker can no longer choose which input survives - but knowing the priority order, they can preempt a lower line by forcing a higher one, which is why the ORDER ITSELF becomes part of the security policy."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 10,
+        "instruction": "Recite from memory, out loud: decoder, encoder, one-hot, enable input, minterm generator, priority encoder, BCD, seven-segment, common anode, common cathode, don't-care contract, PAL/PLA. One-sentence definitions in the box - they seed the course glossary.",
+        "expected_outcome": "Twelve one-sentence definitions.",
+        "checkpoint": {
+          "question": "Define 'decoder' and 'encoder' in one sentence each, with the minterm connection stated explicitly for the decoder."
+        },
+        "hints": [
+          "Decoder: n in, 2^n out, one high.",
+          "The minterm fact: output i IS minterm mi.",
+          "Encoder: the reverse direction, with a definitional assumption that priority encoders fix."
+        ],
+        "solution": "Decoder: a combinational circuit with n inputs and 2-to-the-n outputs in which output i asserts exactly on input combination i - each output is literally minterm mi ANDed with the enable, a bank of row-detectors from Lesson 5. Encoder: the dual mapping many input lines to their compact binary code, naively valid only for one-hot inputs, made universally defined by ranking priorities. PAL/PLA: the decoder idea productized - a fixed AND structure feeding programmable OR terms."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "Decoder Designs Worksheet", "est_minutes": 20, "instructions": "1) Draw the full 2-to-4 decoder with enable: gate diagram, all four outputs labeled. 2) Realize F(A,B) = Sigma-m(0,3) using ONLY a 2-to-4 decoder (with enable) and one OR gate - and then realize F-bar with a twist: inverters on decoder outputs instead. 3) Design a 3-to-8 decoder using two 2-to-4 decoders and one inverter (the enable cascading trick - C-bar into one enable, C into the other). 4) One sentence: why does the enable input make decoder cascading work?" },
+      { "id": "hw02", "title": "Encoder Edge Cases Worksheet", "est_minutes": 15, "instructions": "1) Write the full truth table of a 4-to-2 priority encoder (inputs D3 D2 D1 D0, high index wins): 16 rows, output code and a valid flag V. 2) Which input combinations collapse to the same output code, and why is V necessary? 3) Minimize the three output functions (two code bits plus V) by K-map - note which don't-cares the priority scheme creates. 4) Interview question in writing: why does a memory-mapped I/O system with a naive address decoder risk bus conflicts, and what does the enable/selector discipline prevent?" },
+      { "id": "hw03", "title": "Common-Anode Conversion Rep", "est_minutes": 15, "instructions": "Your Lab B expressions are active-high for a common-cathode display. 1) Convert all seven to active-low (common-anode) form by complementing - carefully: complement the MINIMIZED expression, not the minterm list (and if you are brave: re-minimize the complement from the atlas, which is the cleaner professional method). 2) Machine-verify both forms against an inverted atlas. 3) Write one sentence on why a build bug (common-anode driven with active-high logic) makes digits look like their photographic negatives - and why the BUG makes the SEGMENT-LEVEL diagnosis confusing (the display still shows recognizable shapes - inverted ones). This exercise IS the datasheet-reading skill in miniature." }
+    ],
+    "quiz": [
+      {
+        "q": "A 3-to-8 decoder's output Y5 is, algebraically:",
+        "options": ["Maxterm M5", "Minterm m5 = A B-bar C", "An arbitrary function", "The complement of m5"],
+        "answer_index": 1,
+        "explanation": "Output i IS minterm mi - the decoder is a bank of row-detectors, Lesson 5 in copper."
+      },
+      {
+        "q": "The enable input on a decoder exists to:",
+        "options": ["Speed up switching", "Gate all outputs so multiple decoders can share output buses one at a time", "Provide a clock", "Convert to active-low logic"],
+        "answer_index": 1,
+        "explanation": "Enable = 0 forces all outputs low - bus discipline: only the addressed decoder talks."
+      },
+      {
+        "q": "Driving a naive encoder's inputs 1 and 2 hot simultaneously outputs:",
+        "options": ["An error flag", "Code 3 - a phantom input", "Code 1 always", "Undefined garbage with no pattern"],
+        "answer_index": 1,
+        "explanation": "001 OR 010 = 011: the code for a line nobody pressed - silent phantom-event injection, Lab A's witnessed bug."
+      },
+      {
+        "q": "The priority encoder fixes the naive encoder by:",
+        "options": ["Adding more outputs", "Ranking inputs so every input combination has defined behavior", "Filtering noise", "Removing the valid flag"],
+        "answer_index": 1,
+        "explanation": "Fully specified for all combinations - specification under faults is the design lesson, not the specific ranking."
+      },
+      {
+        "q": "BCD-to-seven-segment has don't-cares at inputs 10-15 because:",
+        "options": ["Those states are electrically impossible", "Valid BCD never reaches them - a contract the silicon then exploits", "The display cannot show them", "Seven segments only fit 10 states"],
+        "answer_index": 1,
+        "explanation": "The minimization exploits a promise: someone upstream guarantees BCD. If the promise breaks, the display shows the choices the K-map made."
+      },
+      {
+        "q": "Segment c of a seven-segment display turns OFF only for which digit?",
+        "options": ["1", "4", "2", "6"],
+        "answer_index": 2,
+        "explanation": "Digit 2 - the only digit without the bottom-right segment, making c the cheapest segment to realize."
+      },
+      {
+        "q": "Realizing Sigma-m(1,4,6) with a 3-to-8 decoder requires:",
+        "options": ["Three AND gates and an OR", "Just an OR of outputs Y1, Y4, Y6", "A K-map minimization first", "Seven gates"],
+        "answer_index": 1,
+        "explanation": "The decoder already generated every minterm; sum the ones you need - the PAL/PLA ancestor."
+      },
+      {
+        "q": "Common-anode versus common-cathode displays differ in:",
+        "options": ["Number of segments", "Segment polarity - active-low versus active-high", "BCD encoding", "Nothing but the price"],
+        "answer_index": 1,
+        "explanation": "The same logic, complemented: driving one with the other's expressions shows photographic-negative digits - the classic first-build bug."
+      },
+      {
+        "q": "Two 2-to-4 decoders build one 3-to-8 by:",
+        "options": ["Stacking outputs", "Feeding C to one enable and C-bar to the other; C selects which half is active", "Parallel loading", "Adding a priority encoder"],
+        "answer_index": 1,
+        "explanation": "The MSB routes the enable: only one half-decoder can ever be on - decoder cascading IS enable discipline."
+      },
+      {
+        "q": "Documenting what your display does on inputs 10-15 is professional because:",
+        "options": ["Regulations require it", "It converts a don't-care assumption into an explicit interface contract", "It makes the code compile", "It speeds up the FPGA"],
+        "answer_index": 1,
+        "explanation": "Specifying undefined corners turns implicit assumptions into documented behavior - the same discipline every firmware audit demands."
+      }
+    ]
+  }
+}
