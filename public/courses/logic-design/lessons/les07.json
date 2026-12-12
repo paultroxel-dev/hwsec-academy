@@ -1,0 +1,221 @@
+{
+  "lesson": {
+    "id": "logic-design-les07",
+    "title": "Beyond Four Variables: Quine-McCluskey and First Silicon",
+    "estimated_sessions": 3,
+    "total_active_minutes": 150,
+    "objectives": [
+      "Execute the complete Quine-McCluskey procedure by hand: grouping, merging with dashes, prime implicant chart, essential selection",
+      "Implement Quine-McCluskey in Python and cross-validate it against your K-map results",
+      "Explain why exact minimization scales exponentially and what real synthesis tools do about it",
+      "Realize a minimized expression as working hardware - simulated first, then synthesized onto the Tang Nano 20K"
+    ],
+    "equipment": [
+      "Laptop with Pop!_OS",
+      "Tang Nano 20K with USB-C cable (bench debut)",
+      "Basys 3 (secondary target)",
+      "Python 3 (the logic-design-labs environment)",
+      "Lab notebook"
+    ],
+    "equipment_not_needed_today": [
+      "ChipWhisperer Husky",
+      "Bus Pirate 5",
+      "Soldering anything - the Tang Nano arrives ready-flashed",
+      "Deep Verilog theory - Unit 4 gives the full treatment; today is a taste test"
+    ],
+    "session_plan": [
+      { "title": "Theory: the tabular method", "estimated_minutes": 50, "activities": ["Read all sections", "Watch the three embedded lectures", "Work the full hand tabulation in Step 1"] },
+      { "title": "Labs: the QM machine, then silicon", "estimated_minutes": 60, "activities": ["Lab A: build qm.py", "Lab B: cross-validate and simulate in Falstad", "Lab C: synthesize onto the Tang Nano 20K"] },
+      { "title": "Consolidation", "estimated_minutes": 40, "activities": ["Homework worksheets", "Security bridge", "Vocabulary pass", "Quiz"] }
+    ],
+    "content": [
+      { "type": "text", "title": "Part 1 - Where Geometry Ends", "body": "The K-map is a marvel of visual thinking, but it has a hard ceiling: your eyes can hold one map up to four variables,勉强 five with mirrored halves, and past six the geometry stops informing and starts taunting. The reason is dimensional: n variables want an n-dimensional adjacency structure, and a 2D page flattens it badly - the 5-variable map is two 4-maps that mirror each other, the 6-variable map is four of them, and human grouping errors creep in exactly as the diagrams multiply. The profession's answer is the Quine-McCluskey method: the same merge-one-bit-difference logic as a K-map, executed as a TABLE procedure - exact, mechanical, and (this is the trade) exponentially expensive in the worst case. It was invented for exactly this moment: when Willard Quine and Edward McCluskey formalized it in the 1950s, the problem was humans with pencils; today it is software, but the algorithm is unchanged." },
+      { "type": "text", "title": "Part 2 - The Procedure, Step by Step", "body": "Step 1: List every minterm in binary. Step 2: Group minterms by how many 1s their binary form contains - a group-i term can only merge with a group-(i+1) term, never with its own group (equal 1s-counts differing in one bit is impossible; merging needs a 0-to-1 flip). Step 3: Compare each term in group i with each in group i+1; where they differ in exactly ONE bit, record the merged term with a dash in that position, and tick both parents as used. Step 4: Repeat on the merged terms themselves - two terms merge only if their dashes ALIGN - until nothing merges. Step 5: Every unmerged term at any level is a PRIME IMPLICANT. Step 6: Build the prime implicant chart: prime implicants as rows, original minterms as columns, a cross where the implicant covers the minterm. Step 7: Any minterm with a single cross in its column makes that row an ESSENTIAL prime implicant - take it. Step 8: cover any remaining columns with the fewest additional rows (the minimum cover problem - formally NP-hard; the hand method uses informed choice, and the formal algorithm is Petrick's method, worth reading about once you can do the table). Sound familiar? Steps 2-4 are the K-map's grouping, formalized; Steps 6-8 are Lesson 6's essential-prime logic, made exhaustive." },
+      { "type": "video", "title": "Lecture: Quine-McCluskey Minimization Technique (Neso, tabular method)", "video_id": "l1jgq0R5EwQ" },
+      { "type": "video", "title": "Lecture: QM Worked Example 1 (grouping and merging, line by line)", "video_id": "ut9x1sOgZCQ" },
+      { "type": "text", "title": "Part 3 - Why Exact Minimization Hurts", "body": "Here is the honest complexity story, and it matters for your career literacy. The merge steps can generate exponentially many prime implicants (a known pathological class of functions produces roughly 3 to the n-over-sqrt(n) of them), and selecting the minimum cover afterward is NP-hard - meaning no known polynomial algorithm, and your laptop would feel it far below the sizes real hardware hits. So commercial synthesizers do NOT run exact QM: they run heuristic simplifiers - most famously espresso, and modern equivalents inside Yosys (via ABC) and every FPGA vendor's toolchain - which trade a guarantee of minimality for speed that scales. The result is usually minimal or near it, occasionally one term more than the true minimum. This is a load-bearing fact for interviews: 'exact minimization is exponential, production tools use heuristics' is a one-sentence answer that signals real understanding of the gap between textbook algorithms and industrial practice." },
+      { "type": "video", "title": "Lecture: QM Method - 5 Steps with Solved Example (Engineering Funda, complete walkthrough)", "video_id": "fy2gsDFY-KQ" },
+      { "type": "text", "title": "Part 4 - The Chart Is a Test Plan", "body": "Look at the prime implicant chart again, through a verification engineer's eyes. Rows are product terms you are about to ship in silicon; columns are input states. A cross means 'this term asserts on this state.' To test that a product term is correctly implemented, you must stimulate at least one state it covers; to test EVERY term, you need at least one vector per row. The chart, read in reverse, IS a compact test-vector plan - and the essential rows are the ones whose single-covered minterms are your most precious vectors, because nothing else exercises them. When hardware security professionals select the minimal set of patterns to detect stuck-at faults, or when you later write your first test plan for a small RTL module, you will be doing chart coverage - same table, different title. Minimization and verification share a skeleton: both are about the efficient covering of states." },
+      { "type": "text", "title": "Part 5 - First Silicon: The Road to the Tang Nano", "body": "Today's destination is hardware. The pipeline you will touch, lightly, in Lab C: write the minimized expression in a Hardware Description Language (Verilog) - a few lines today, a full grammar in Unit 4; synthesize with Yosys, which maps your logic onto the FPGA fabric's lookup tables; place and route with nextpnr-gowin for the Tang Nano 20K's Gowin chip; and load the resulting bitstream with openFPGALoader over USB. Every one of those steps is a deep topic; today you run the pipeline end-to-end on a five-line design, like test-driving the toolchain so Unit 4 can teach the theory on a machine you have already driven. Your expression from Lesson 6's homework - B-bar D-bar + B-bar C-bar + BD - becomes four input pins, one LED, and the profound first experience of algebra you cannot see glowing on a bench." },
+      { "type": "image", "title": "The Prime Implicant Chart", "url": "/images/logic-design/les07-qm-chart.png", "alt": "Hand-drawn prime implicant chart with rows for each prime implicant, columns for each minterm, crosses at coverage intersections, circled essential single-cross columns", "caption": "Your own hand-drawn chart from Step 1 belongs here. The circles on single-cross columns are the essential prime implicants - the terms no cover can omit." },
+      { "type": "links", "title": "Sources and Further Reading", "items": [
+        { "label": "GeeksforGeeks: Quine-McCluskey Method", "url": "https://www.geeksforgeeks.org/digital-logic/quine-mccluskey-method", "note": "full worked examples including a 7-variable monster - skim the small ones, save the monster for after the quiz" },
+        { "label": "TutorialsPoint: Quine-McCluskey Tabular Method", "url": "https://www.tutorialspoint.com/digital-electronics/quine-mccluskey-tabular-method.htm", "note": "clean compact worked example with the chart drawn out" },
+        { "label": "Wikipedia: Quine-McCluskey algorithm", "url": "https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm", "note": "the complexity discussion and Petrick's method live here" },
+        { "label": "Falstad Circuit Simulator", "url": "https://www.falstad.com/circuit/", "note": "free browser-based circuit sim with logic gates - runs locally, no account, the interactive realization in Lab B" },
+        { "label": "Sipeed Tang Nano 20K documentation", "url": "https://wiki.sipeed.com/", "note": "official pinout reference - the source of truth for your constraint file in Lab C" },
+        { "label": "Harris and Harris, Digital Design and Computer Architecture", "url": "https://pages.hmc.edu/harris/ddca/", "note": "chapter 2 conclusion of the minimization arc" }
+      ] }
+    ],
+    "readings": [
+      { "source": "GeeksforGeeks: Quine-McCluskey Method", "url": "https://www.geeksforgeeks.org/digital-logic/quine-mccluskey-method", "sections": "first worked example", "note": "Read alongside Step 1 - it is the same procedure with different numbers." },
+      { "source": "Wikipedia: Quine-McCluskey algorithm", "url": "https://en.wikipedia.org/wiki/Quine%E2%80%93McCluskey_algorithm", "sections": "complexity section", "note": "Post-lab reading: now that your hands know the method, the exponential blowup story will land." }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "title": "Full Hand Tabulation",
+        "duration_minutes": 25,
+        "instruction": "On paper, run the COMPLETE Quine-McCluskey procedure on F(A,B,C,D) = Sigma-m(0, 1, 2, 5, 7, 8, 9, 10, 13, 15) - the same function you minimized by K-map in Lesson 6's Lab B. 1) Binary column for all ten minterms. 2) Group by 1s-count (groups 0 through 3). 3) First merge pass with dashes; tick used parents. 4) Second pass on merged terms (dashes must align). 5) Collect all prime implicants. 6) Full chart: ten columns, one row per prime implicant, crosses at coverage. 7) Circle single-cross columns, extract essentials, choose the cover. 8) Write the final expression and COMPARE with your Lesson 6 K-map result - they must agree. Photograph the chart for the image seat.",
+        "expected_outcome": "A complete hand-run QM whose answer matches your K-map answer.",
+        "checkpoint": {
+          "question": "How many prime implicants survived the merge passes, and which were essential?"
+        },
+        "hints": [
+          "Your K-map answer was B-bar D-bar + B-bar C-bar + BD - three groups, so expect the chart to bless those three.",
+          "The corners quad 0,2,8,10 appears in the table as (0,2,8,10) = -0-0 = B-bar D-bar. Same structure, tabular form.",
+          "Columns 7 and 15 have crosses ONLY in the BD row - those are your essential columns."
+        ],
+        "solution": "Three prime implicants survive: B-bar D-bar (covers 0,2,8,10), B-bar C-bar (covers 0,1,8,9), and BD (covers 5,7,13,15). Columns 7 and 15 force BD as essential; the remaining columns (2, 5, 10, 13, plus the essentials' coverage) fall to the other two rows - every column covered, three terms, exactly your K-map result. Two methods, one truth: that agreement is the whole point of Step 1."
+      },
+      {
+        "id": "s2",
+        "title": "Lab A - Build the Real Quine-McCluskey Machine",
+        "duration_minutes": 25,
+        "instruction": "In ~/logic-design-labs, create qm.py - your Lesson 6 mini-minimizer grows into the genuine algorithm. 1) Represent terms as tuples of '0', '1', '-' plus the set of minterms they cover. 2) group_terms(minterms, nvars): bucket by 1s-count. 3) merge_pass(groups): for each adjacent group pair, for each term pair, if they differ in exactly one NON-DASH position, emit the merged term with a dash there and record covered minterms as the union; return merged list plus the set of used parent terms. 4) Loop merge passes until a pass produces nothing; every term never used as a parent is a prime implicant (collect after each pass, careful not to double-count). 5) chart(primes, minterms): coverage sets per prime. 6) essential(primes): any minterm covered by exactly one prime. 7) naive_cover(remaining_primes, remaining_columns): smallest subset covering all remaining minterms - brute force over subsets is fine at these sizes (it is the honest exponential corner of the algorithm; cap it and it becomes Petrick's doorstep). 8) Driver: run on your Step 1 function and on the three Lesson 6 Lab C functions, printing each minimal SOP. All four answers must match your prior verified results.",
+        "expected_outcome": "qm.py reproducing every previously verified minimization.",
+        "checkpoint": {
+          "question": "What does qm.py print for the checkerboard function Sigma-m(1,2) in 2 variables, and does the machinery degrade gracefully?"
+        },
+        "hints": [
+          "Every minterm is its own prime implicant when nothing merges - four... no: m1 and m2 differ in two bits, so both survive as singletons.",
+          "The cover step must select BOTH singletons - there is no choice.",
+          "XOR's irreducibility (Lesson 6's discovery) should fall out of the general algorithm without special-casing."
+        ],
+        "solution": "Sigma-m(1,2) yields primes A-bar B and A B-bar, both essential, cover = both - the machine reproduces XOR's irreducibility as a natural consequence of the merge rules, not as an exception. That is what general algorithms are FOR: edge cases become outputs, not caveats. (And it is why real synthesis tools handle your weird hand-optimized expressions without complaint.)"
+      },
+      {
+        "id": "s3",
+        "title": "Lab B - Simulate the Realization (Falstad)",
+        "duration_minutes": 15,
+        "instruction": "Interactive realization, in the browser, before silicon. 1) Open the Falstad circuit simulator (falstad.com/circuit - free, runs locally, no account). 2) Circuits menu: Logic Gates, then draw your Step 1 expression: four input switches (use the toggles or clocked logic sources) labeled A B C D, one AND gate per product term (with NOT gates for the barred literals), an OR gate combining the three terms, and a lamp or logic output. 3) Toggle each input combination that appears as a column in your chart - the lamp must light exactly on Sigma-m(0,1,2,5,7,8,9,10,13,15). 4) Screenshot the working circuit for the image archive: public/images/logic-design/les07-falstad.png. 5) Sabotage check: disconnect one AND input and observe WHICH minterms break - it should be exactly that term's coverage columns. Reconnect it. The simulator is your schematic whiteboard for the rest of the course.",
+        "expected_outcome": "A working simulated circuit, verified column-by-column, plus a sabotage observation.",
+        "checkpoint": {
+          "question": "When you disconnected the BD term, which minterms stopped lighting - and why is that list exactly the chart row?"
+        },
+        "hints": [
+          "The BD row covers 5, 7, 13, 15 - exactly the columns that should break.",
+          "No other term covers 7 or 15 at all (they were essential columns) - those two go dark completely.",
+          "This is Part 4's claim proven in your browser: chart rows and fault effects are the same thing."
+        ],
+        "solution": "Minterms 5, 7, 13, 15 lose their only cover from BD for 7 and 15 (essential columns - permanently dark) while 5 and 13 also darken because no other term covers them either... check your chart: 5 and 13 ARE only covered by BD in this function's cover. All four go dark, which is the chart row read as a casualty list. A fault that severs a term kills exactly its coverage set - the chart predicted the blast radius before you touched the wire."
+      },
+      {
+        "id": "s4",
+        "title": "Lab C - First Synthesis onto the Tang Nano 20K",
+        "duration_minutes": 30,
+        "instruction": "The taste test. UNIT 4 teaches the language; today you drive the pipeline once on a complete provided design. PART 1 - TOOLCHAIN CHECK (5 min): in a terminal, check what is installed: which yosys nextpnr-gowin openFPGALoader. If all three answer with paths, proceed. If any are missing, STOP after this check and report back - toolchain installation is its own evening (YosysHQ docs and the Sipeed wiki have the current procedures), and this lab converts to its Falstad track without loss: take the check output to Lumo and we schedule the install as its own session. PART 2 - THE DESIGN (10 min): create ~/logic-design-labs/les07/ with two files. les07.v containing exactly: module les07(input A, input B, input C, input D, output LED); assign LED = ~B & ~D | ~B & ~C | B & D; endmodule (that tilde-dot-ampersand syntax IS your minimized expression - Verilog spells NOT as ~, AND as &, OR as |). And les07.cst assigning your four inputs and one LED to board pins - DO NOT invent pin numbers: open the Sipeed Tang Nano 20K wiki pinout table and choose two buttons, two available IO, and one LED, then write the cst lines in the format the wiki shows for this board. PART 3 - THE PIPELINE (10 min): run, in order: yosys -p 'read_verilog les07.v; synth_gowin -top les07 -json les07.json', then nextpnr-gowin --json les07.json --write les07_pnr.json --device GW5AR-LV25QN88 --cst les07.cst (device string per the Sipeed wiki for the 20K - verify it there, do not trust memory), then openFPGALoader with the board on USB. PART 4 - GRADE YOUR ALGEBRA (5 min): press the button combinations for minterms 5, 7, 13, 15 - the LED lights. Minterms your cover excludes - dark. The expression you derived on paper three lessons ago is now physically true on your desk.",
+        "expected_outcome": "Either a synthesized design lighting correctly on the Tang Nano, or a toolchain-gap report that schedules the install session.",
+        "expected_note": "Basys 3 owners' note: the same design synthesizes through Vivado, but the Vivado install dwarfs today's lab - Unit 4 gives the Basys its dedicated lane. Today the Tang Nano is the target.",
+        "checkpoint": {
+          "question": "If the toolchain is present: report the three commands' exit statuses and the physical truth table you observed. If not: paste the which check output and we schedule the install evening."
+        },
+        "hints": [
+          "If Yosys errors at synth_gowin, the installed version may predate gowin support - report the yosys -V output instead of thrashing.",
+          "The cst file is where beginners burn hours: take pin names VERBATIM from the wiki table, not from forum posts.",
+          "openFPGALoader usually needs the board in its bootloader mode if the auto-detect fails - the Sipeed wiki documents the exact button press."
+        ],
+        "solution": "Success looks like: three tools exiting clean, a bitstream loaded, and pressing combinations (B,D) and its companions lighting the LED exactly on 0101... verify against your chart columns. The deep win is not the blink - it is that you have now run read_verilog through synthesis, placement, routing, and bitstream load, the SAME pipeline Unit 4 will dissect, on hardware whose pinout you sourced from primary documentation. When the toolchain gaps appear (they usually do on first contact), that report is not a failure - it is the requirements list for the install session, and Falstad Lab B means you have a working realization regardless."
+      },
+      {
+        "id": "s5",
+        "title": "Security Bridge - Write It Yourself",
+        "duration_minutes": 5,
+        "instruction": "In two sentences of your own words: connect the prime implicant chart to fault testing - why does the chart tell a security evaluator which input patterns expose a weakened or corrupted product term, and why are essential rows the ones an attacker (or tester) can least afford to skip? Draw on Part 4 and Lab B's sabotage observation.",
+        "expected_outcome": "Two interview-grade sentences.",
+        "checkpoint": {
+          "question": "Paste your two sentences."
+        },
+        "hints": [
+          "Lab B literally performed the experiment: sever a term, observe the casualty list.",
+          "Essential columns have no redundancy - no other term catches their minterms.",
+          "Tester and attacker ask the same question from different sides: where does one fault change behavior observably?"
+        ],
+        "solution": "Model answer: because each chart row is exactly the input set on which a product term decides the output, stimulating any covered minterm probes that term directly - so the chart is a ready-made fault-detection pattern set, and an attacker who corrupts one term changes the output on precisely those rows, betraying itself when any of them is exercised. Essential rows are the critical ones: their single-covered minterms have no backup term, so skipping those vectors in test means the faults most likely to matter are the ones guaranteed to escape."
+      },
+      {
+        "id": "s6",
+        "title": "Vocabulary Pass",
+        "duration_minutes": 5,
+        "instruction": "Recite from memory, out loud: tabulation method, 1s-count grouping, dash alignment rule, prime implicant chart, essential prime implicant, minimum cover, Petrick's method (one sentence), espresso, heuristic versus exact minimization, synthesis, bitstream. One-sentence definitions in the box - they seed the course glossary.",
+        "expected_outcome": "Eleven one-sentence definitions.",
+        "checkpoint": {
+          "question": "State the dash-alignment rule and why a misaligned dash pair is not mergeable."
+        },
+        "hints": [
+          "Two second-pass terms merge only if their dashes are in the SAME position.",
+          "A differing non-dash bit must be the only difference.",
+          "Misaligned dashes mean the terms assert on different wildcard patterns - no single pattern covers both."
+        ],
+        "solution": "Dash-alignment rule: in later merge passes, two terms combine only if their dashes occupy identical positions and they differ in exactly one remaining literal - because a merged term must represent ONE coherent wildcard pattern. Misaligned dashes describe two different free-variable sets; OR-ing them would claim a coverage pattern no single product term realizes, which the chart would then silently lie about. The rule is what keeps the table honest as it shrinks."
+      }
+    ],
+    "homework": [
+      { "id": "hw01", "title": "QM by Hand, Twice", "est_minutes": 30, "instructions": "Full procedure (all eight steps, chart included) for: 1) F(A,B,C,D) = Sigma-m(0,1,2,3,4,5,6,7)... too easy? Correct - it is the calibration sanity check; one prime implicant, group 0, the answer is 1 - run the full machinery anyway to see how degenerate cases pass through. 2) F(A,B,C,D) = Sigma-m(4,8,9,10,11,12,15) - the instrumentation-blog example; work it BEFORE peeking at their tables, then check. Machine-verify both answers with qm.py." },
+      { "id": "hw02", "title": "The Five-Variable Wall", "est_minutes": 20, "instructions": "1) Draw the mirrored-pair 5-variable map structure for F(A,B,C,D,E) = Sigma-m(0,1,4,5,16,17,21,25) - the E=0 half and E=1 half, and remember cells adjacent ACROSS the mirror differ only in E. Minimize by map. 2) Then run qm.py extended to five variables (it should generalize unchanged - the tuple representation does not care about width) and compare. 3) Write two sentences on which method you would trust at six variables and why. This is the lesson's thesis experienced, not asserted." },
+      { "id": "hw03", "title": "Reverse-Engineering Rep", "est_minutes": 15, "instructions": "Interview flavor: you are handed the minimal SOP F = A-bar B + A C and told it was minimized by an unknown procedure from an unknown original list. 1) Recover a canonical Sigma-m list for it (expand by hand - Lesson 5 skills). 2) Note the ambiguity: is this the UNIQUE function, or could a different function share this minimal form? Justify in one sentence using uniqueness of canonical form. 3) Then a one-line thought: what would you need to be told to trust that the minimizer did not CHANGE the function? This is the professional's paranoia about tool output - calibrated here in miniature." }
+    ],
+    "quiz": [
+      {
+        "q": "In Quine-McCluskey, terms can only merge if they are in adjacent 1s-count groups because:",
+        "options": ["Groups must stay balanced", "A one-bit difference requires a 0-to-1 flip, changing the count by exactly one", "It speeds up sorting", "Non-adjacent groups produce invalid dashes"],
+        "answer_index": 1,
+        "explanation": "A single bit flipping 0 to 1 necessarily moves the term to the next 1s-count group - same-group terms differ in at least two bits."
+      },
+      {
+        "q": "The dash-alignment rule in later merge passes says:",
+        "options": ["Dashes may move freely", "Two terms merge only if their dashes occupy identical positions", "Dashes are optional", "Alignment only matters in the final chart"],
+        "answer_index": 1,
+        "explanation": "A merged term represents one coherent wildcard pattern; misaligned dashes describe different free-variable sets that no single product term covers."
+      },
+      {
+        "q": "A minterm with exactly one cross in its chart column makes the covering prime implicant:",
+        "options": ["Redundant", "Essential", "Invalid", "Non-prime"],
+        "answer_index": 1,
+        "explanation": "No other term can cover that minterm - every valid cover must include this row. Lab B proved it: sever it and the minterm goes permanently dark."
+      },
+      {
+        "q": "Exact Quine-McCluskey is not used in production synthesis mainly because:",
+        "options": ["It produces non-minimal results", "Prime implicant generation and minimum cover are exponential/NP-hard at scale", "It requires 5+ variables", "Espresso is patent-protected"],
+        "answer_index": 1,
+        "explanation": "Pathological functions generate exponentially many prime implicants and the cover step is NP-hard - production tools run heuristics like espresso and ABC instead."
+      },
+      {
+        "q": "Espresso and the optimizers inside Yosys trade away:",
+        "options": ["Speed", "Guaranteed minimality", "Correctness", "Vendor compatibility"],
+        "answer_index": 1,
+        "explanation": "Heuristic minimizers are fast and usually minimal, but without the proof of minimality exact QM provides - the standard textbook-to-industry trade."
+      },
+      {
+        "q": "Petrick's method solves:",
+        "options": ["Prime implicant generation", "Selecting the minimum-cost cover after essentials are chosen", "Dash alignment", "Five-variable maps"],
+        "answer_index": 1,
+        "explanation": "It converts the remaining-cover choice into a product-of-sums satisfaction problem - the formal finish to Steps 7-8."
+      },
+      {
+        "q": "Your Lab B sabotage (disconnecting the BD term) darkened exactly the minterms:",
+        "options": ["In the first chart column", "Covered by the BD row", "Of the whole function", "In no predictable pattern"],
+        "answer_index": 1,
+        "explanation": "A severed term fails exactly its coverage row - the chart is a fault-effect predictor, which is why it doubles as a test plan."
+      },
+      {
+        "q": "For a security evaluator choosing test patterns, the columns to skip LAST are:",
+        "options": ["Columns with the most crosses", "Essential columns with a single cross", "Power-of-two columns", "The don't-care columns"],
+        "answer_index": 1,
+        "explanation": "Single-cross columns are the only probes of their essential row - skip them and the most impactful term faults are guaranteed to escape."
+      },
+      {
+        "q": "The synthesis pipeline you ran in Lab C was, in order:",
+        "options": ["Route, synth, load", "Synthesize (yosys), place-and-route (nextpnr), load bitstream (openFPGALoader)", "Load, verify, synth", "Simulate, place, compile"],
+        "answer_index": 1,
+        "explanation": "HDL to gate-level JSON, JSON to placed-and-routed device config, config to flash - Unit 4 dissects each stage you drove today."
+      },
+      {
+        "q": "At six variables, the trustworthy approach is:",
+        "options": ["A bigger K-map", "Quine-McCluskey (software) or a synthesis tool", "De Morgan alone", "Splitting into two 3-variable problems"],
+        "answer_index": 1,
+        "explanation": "Geometry fails silently at scale; tabulation fails loudly (or expensively) but exactly, and heuristics scale in production - homework 02 had you FEEL the map crack at five."
+      }
+    ]
+  }
+}
