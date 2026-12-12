@@ -1,0 +1,181 @@
+{
+  "page_intro": "Standardized processes (SOPs) are the repeatable procedures of the bench. Every entry here is written to be followed exactly, by a tired person, at 11pm, without consulting anything else. That is the standard a professional SOP is written to. Follow them until they are muscle memory, then improve them.",
+  "sops": [
+    {
+      "id": "sop_rail_check",
+      "title": "The Pre-Flight Rail Check",
+      "category": "Bench safety",
+      "purpose": "Confirm a programmer or supply actually delivers the voltage its label claims BEFORE any victim chip is connected. Prevents destroyed chips - the most common beginner loss in hardware work.",
+      "est_minutes": 3,
+      "warnings": [
+        "The multimeter's black probe ALWAYS goes to ground first.",
+        "If the reading disagrees with the datasheet by more than 0.2V, STOP. Do not proceed on hope.",
+        "Silkscreen labels lie more often than meters do."
+      ],
+      "steps": [
+        "Set the multimeter to DC volts (V with a straight line, not the wavy AC symbol).",
+        "Clip or hold the BLACK probe on the tool's GND pin or terminal.",
+        "Touch the RED probe to the tool's VCC output pin. Read the display.",
+        "Compare against the victim's datasheet operating range (W25Q128JV: 2.7-3.6V; your target reading is ~3.3V).",
+        "Record the reading in your logbook if this is a tool's first audit (the CH341A audit result is worth logging permanently).",
+        "Only after the meter agrees with the datasheet: proceed to wiring."
+      ],
+      "references": [
+        { "label": "Exploit Society - IoT firmware extraction (voltage discipline)", "url": "https://duckduckgo.com/?q=exploit+society+iot+firmware+extraction" }
+      ]
+    },
+    {
+      "id": "sop_seating",
+      "title": "Seating a SOIC-8 Chip in a Programmer Socket",
+      "category": "Bench technique",
+      "purpose": "Correctly seat a surface-mount flash chip into a ZIF socket without bending legs or reversing orientation - pin 1 reversal is the classic chip-killer.",
+      "est_minutes": 5,
+      "warnings": [
+        "NEVER force a chip into a socket. Legs bend with almost no pressure.",
+        "Power comes LAST: seat the chip with the lever DOWN (socket open), then close the lever.",
+        "Pin 1 alignment is checked twice before the lever closes - once against the chip dot, once against the socket silk-screen."
+      ],
+      "steps": [
+        "Hold the lever DOWN (open position).",
+        "Find pin 1 on the chip: a small dot printed near one corner of the package.",
+        "Find pin 1 on the socket: the silk-screen notch or dot, usually at the lever end of the board. VERIFY against your specific board's markings.",
+        "Orient chip to socket, dot to notch, all 8 legs roughly over their slots.",
+        "Rest the chip in place; check leg alignment at both rows with your eyes at socket level.",
+        "Press the lever UP to close gently. The legs should seat with light, even contact - no clicks, no resistance.",
+        "Give the chip the gentlest nudge test - it should not shift. If it does, open and reseat.",
+        "Perform the rail check SOP before powering anything."
+      ],
+      "references": []
+    },
+    {
+      "id": "sop_flashrom_cycle",
+      "title": "flashrom Detect - Read - Verify Cycle",
+      "category": "Tool procedure",
+      "purpose": "The complete, safe interaction with a SPI flash chip using flashrom and a CH341A: identify before reading, read before anything else, verify after everything.",
+      "est_minutes": 10,
+      "warnings": [
+        "DETECT FIRST. Never start with -w (write) or -E (erase) on any chip.",
+        "flashrom needs the correct -p programmer name: confirm yours with: flashrom --help",
+        "If detection reports multiple candidate chips, choose the one matching the density printed on your chip (e.g. 128 = W25Q128). Note it in the logbook - ambiguous IDs are a known quirk of Winbond families."
+      ],
+      "steps": [
+        "Plug in the programmer. Confirm the OS sees it: ls /dev/ttyUSB* (CH341A) and dmesg | tail -20 (look for the ch341 driver line).",
+        "Detect only, touch nothing: sudo flashrom -p ch341a_spi. Read what it found and the chip size it reports. 16 MB = 16384 kB for the W25Q128.",
+        "Read the chip: sudo flashrom -p ch341a_spi -r dump1.bin. Time it takes is normal - a 16MB read is not instant.",
+        "Read AGAIN into a different file: sudo flashrom -p ch341a_spi -r dump2.bin (see the hash-verification SOP next).",
+        "Record the exact detection line and the file sizes (ls -l dump1.bin) in your logbook."
+      ],
+      "references": [
+        { "label": "Delidded - reading a BIOS chip with a CH341A (the same procedure, carefully done)", "url": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer" },
+        { "label": "Berkner Tech - Dumping SPI flash (shows the exact expected flashrom output)", "url": "https://berkner.tech/dumping-spi-flash-off-the-board" }
+      ]
+    },
+    {
+      "id": "sop_double_dump",
+      "title": "Double-Dump Hash Verification",
+      "category": "Tool procedure",
+      "purpose": "Prove a flash read is reliable before analyzing it. An unreliable dump looks perfectly fine and wastes hours of your life. This SOP is the professional gate: no analysis happens on an unverified dump.",
+      "est_minutes": 5,
+      "warnings": [
+        "Two dumps of the same chip MUST hash identically. If they do not, the problem is your rig, not the chip - do not 'pick the better one.'",
+        "Never proceed to strings/binwalk/Ghidra work on a dump that has not passed this gate."
+      ],
+      "steps": [
+        "Confirm both dump files exist and are the expected size: ls -l dump1.bin dump2.bin.",
+        "Hash both: sha256sum dump1.bin dump2.bin.",
+        "Compare the two hash strings character by character (they print adjacently - eyeball alignment makes mismatched hashes obvious).",
+        "Match: proceed. Mismatch: reseat the chip/socket, re-run both dumps, hash again. Two consecutive agreeing dumps = trustworthy.",
+        "Log the hash of your verified dump in the logbook - it becomes the identity card of that image in all later work.",
+        "Optionally also: cmp dump1.bin dump2.bin (silence = byte-identical; it reports the first differing offset otherwise)."
+      ],
+      "references": [
+        { "label": "HackTricks - SPI (two-read technique and hash comparison)", "url": "https://book.hacktricks.xyz/" }
+      ]
+    },
+    {
+      "id": "sop_serial_triage",
+      "title": "Serial Terminal and Device Triage",
+      "category": "Tool procedure",
+      "purpose": "Standard procedure when any serial-attached device (Bus Pirate, Arduino, CH341A) is not showing up or is silent. Follow this exact order before suspecting hardware failure.",
+      "est_minutes": 5,
+      "warnings": [
+        "ls BOTH before AND after plugging in - the comparison is what reveals the new device.",
+        "Charge-only USB cables produce every symptom of a dead device while being entirely innocent-looking. Suspect the cable early."
+      ],
+      "steps": [
+        "Before plugging in: ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null. Note what exists.",
+        "Plug in. Repeat the ls. The NEW entry is your device (ttyACM* = CDC-ACM class, e.g. Bus Pirate; ttyUSB* = USB serial, e.g. CH341A).",
+        "Still nothing? Check the USB layer: lsusb, then dmesg | tail -20 for an attach message.",
+        "lsusb shows the device but no /dev entry? Permissions or driver - check groups | grep dialout; missing means: sudo usermod -aG dialout $USER then log out and back in.",
+        "Device entry exists but silent in the terminal? Press Enter once - many devices only print on input. Try a known-good cable.",
+        "Record the device path in your logbook; you will need it for every command against that tool today."
+      ],
+      "references": []
+    },
+    {
+      "id": "sop_erase_write",
+      "title": "Safe Erase / Write Cycle (Backup First)",
+      "category": "Tool procedure",
+      "purpose": "Modify flash contents without ever risking unique data loss. The one rule that separates a lab from a graveyard: NOTHING is written to a chip whose original contents are not first saved and hashed.",
+      "est_minutes": 15,
+      "warnings": [
+        "BACKUP FIRST is not optional, even on a 'blank' chip - a blank-looking chip may not be blank.",
+        "Writing auto-erases affected sectors; flashrom's write includes a verify pass at the end. Let it finish.",
+        "Never use -n (no-verify) to save a minute. The verify pass is the only thing standing between you and a silent bad write."
+      ],
+      "steps": [
+        "Complete the flashrom cycle SOP first - you need a verified original dump of THIS chip.",
+        "Hash and store the original safely: sha256sum dump1.bin and copy the dump somewhere outside the working directory.",
+        "Prepare your replacement image and sanity-check its SIZE: ls -l image.bin. It must equal the chip size (16MB for W25Q128) - flashrom will refuse mismatched sizes, which is a safety feature, not an inconvenience.",
+        "Write: sudo flashrom -p ch341a_spi -w image.bin. Watch for the erase and verify phases; a clean run ends with a successful verify.",
+        "Independently confirm after the write: sudo flashrom -p ch341a_spi -v image.bin, then dump it back and hash-compare if you want paranoia-grade assurance.",
+        "Log: what you wrote, why, the image hash, and the original's hash, in the logbook. Future-you reconstructing the chip's history will need exactly these three facts."
+      ],
+      "references": [
+        { "label": "Delidded - writing a known-good image (the verify discipline)", "url": "https://delidded.com/builds/reading-a-bios-chip-with-a-ch341a-programmer" }
+      ]
+    },
+    {
+      "id": "sop_first_look",
+      "title": "Firmware Image First Look (Reconnaissance Pass)",
+      "category": "Analysis",
+      "purpose": "The standard first 10 minutes with any verified dump, executed in the same order every time, producing a consistent set of observations for the logbook.",
+      "est_minutes": 10,
+      "warnings": [
+        "This SOP assumes the dump passed double-dump verification. Unverified dumps get no analysis.",
+        "Write your observations as you go; reconnaissance that is not recorded is reconnaissance that did not happen."
+      ],
+      "steps": [
+        "Identify: file dump1.bin - does the magic-byte sniff recognize anything?",
+        "Scan for embedded structures: binwalk dump1.bin (your tool suite has it installed). Note anything found with its offset.",
+        "Surface readable text: strings -n 8 dump1.bin | head -100 - page through, note version strings, paths, URLs.",
+        "Locate one interesting string precisely: strings -t x dump1.bin | grep -i <fragment> to get its hex offset.",
+        "Ground-truth that region with hexdump -C dump1.bin | head -40 - train your eyes on real bytes (runs of FF = erased space; see Lesson 1 longform Part 4).",
+        "Write the logbook entry: chip, dump hash, file/binwalk findings, notable strings with offsets, and one sentence on what you think this firmware is."
+      ],
+      "references": []
+    },
+    {
+      "id": "sop_bench_photo",
+      "title": "Bench Photography for the Logbook",
+      "category": "Documentation",
+      "purpose": "Capture a usable documentation photo of a bench setup or chip marking in under two minutes, phone-only. These photos make logbook entries self-explanatory and become portfolio material later.",
+      "est_minutes": 5,
+      "warnings": [
+        "One overhead light angled from the side beats your ceiling light - raking light makes silk-screen text pop.",
+        "Turn OFF flash - glare destroys silkscreen legibility.",
+        "Before publishing any photo later (portfolio!), strip metadata: exiftool -all= photo.jpg"
+      ],
+      "steps": [
+        "Clear clutter out of frame - the photo should answer 'what is wired to what,' nothing else.",
+        "Prop the board so labels face the camera dead-on (labels at an angle are unreadable).",
+        "Side-light the subject with a desk lamp; disable flash.",
+        "Frame wide enough to see every wire's BOTH endpoints - a photo of one wire end is not documentation.",
+        "Take a second close-up of the chip marking / pin-1 dot if identification matters.",
+        "Check legibility on the phone screen immediately - zoom into the smallest text you care about. Retake if blurry; do not 'fix it later.'",
+        "Move the photo to the project directory and reference it in the logbook entry."
+      ],
+      "references": []
+    }
+  ]
+}
