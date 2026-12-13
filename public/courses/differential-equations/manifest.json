@@ -1,4 +1,7 @@
 {
   "courseId": "differential-equations",
-  "lessons": ["les01"]
+  "lessons": [
+    "les01",
+    "les02"
+  ]
 }
