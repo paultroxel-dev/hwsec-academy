@@ -1,0 +1,397 @@
+{
+  "lesson": {
+    "id": "physics-em-les03",
+    "course": "physics-em",
+    "unit": 1,
+    "title": "The Electric Field — Force at a Distance, Solved",
+    "subtitle": "E = F/q: charges sculpt space, and every voltage, probe reading, and clearance rule is a field statement",
+    "est_minutes": 115,
+    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "hardware_status": "no bench gear required (paper + Python lesson per contract); multimeter optional for the 2-minute field-demo idea in step 8",
+    "math_dependency_flag": "REAL MATH DEPENDENCY: continues spending the les01 vector toolkit (vector addition, unit vectors, magnitude). First appearance of a FIELD as a function of position — the conceptual on-ramp to line/surface integrals flagged for les04/les06 (Calc III preview).",
+    "notes": "CITATION HONESTY LOG — video Pd9HY8iLiCA (8.02x Lect 2, Lewin, 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video V9RLc9EX1so (OCT, 'Electric Field Due To Point Charges - Physics Problems') verified live with transcript 2026-12-13 same retrieval; video AtbaYUYTawg (OCT, 'How To Draw Electric Field Lines of Point Charges') verified live with transcript 2026-12-13 same retrieval. OpenStax UP2 5.4 'Electric Field' page (openstax.org/books/university-physics-volume-2/pages/5-4-electric-field) retrieved live in-session 2026-12-13 during the les02 verification sweep (contents shown: defining a field, superposition, direction of the field). The canonical 5.6 'Electric Field Lines' openstax.org URL was NOT directly retrieved (only mirrors/PDF), so the Ch 5 PDF link is reused instead and 5.6 remains a resources-pour item. The alternative OCW rehost JSa7_pEVdpA of the same Lewin lecture was also retrieved with transcript and is listed as fallback.",
+    "session_plan": [
+      "Orientation: the action-at-a-distance problem and the field fix (10 min)",
+      "Defining E: force per unit charge, and why the definition erases the test charge (15 min)",
+      "Field of a point charge + superposition, with MIT 8.02 Lect 2 (20 min)",
+      "Drill 1: net field of two charges at a point (10 min)",
+      "Field lines: reading the map, with OCT drawing short (15 min)",
+      "Drill 2: field-line forensics — inferring charges from the picture (10 min)",
+      "Lab: turn coulomb_sim.py into a field mapper (two-line edit) + grid scan (20 min)",
+      "Real-world anchor: PCB creepage/clearance and probe physics; wrap-up (15 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — The Problem the Field Solves",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The big picture",
+            "text": "Coulomb's law as written has a spooky feature: q2 feels a force with NOTHING physically connecting it to q1. Newton tolerated this for gravity ('action at a distance' bothered him too). Physics resolved the spookiness the same way for both: the source charge modifies SPACE around it, and any other charge responds to its LOCAL environment. That environment is the electric field E. This reframing is not philosophical decoration — it is what makes modern EE possible: you can map E, simulate E, shield against E, and (in les04) integrate E into voltage. Fields are also the honest answer to 'what IS voltage' — and the operating principle of every EM probe you own."
+          },
+          {
+            "type": "list",
+            "heading": "Cross-links — where the field concept reappears",
+            "items": [
+              "Circuit Analysis (sealed balloon): the lamp-lights-instantly puzzle from les02 is now answered properly — the field IS the messenger. When you flip a switch, a field change propagates along the wiring near light speed and current starts everywhere at once. The lumped-element abstraction works precisely because fields, not electrons, carry the signal.",
+              "Hardware Security: an EM probe samples the local field radiated by a chip — side-channel leakage travels AS a field. Distance attenuates coupling (inverse-square-ish falloff), which is why probes are held millimeters from the target and why shielding (les06 Gauss, Faraday) is the countermeasure.",
+              "Differential Equations (sealed balloon): fields obey differential equations everywhere (Maxwell's equations are the course's destination in spirit). This lesson builds the vocabulary for field-as-function-of-position that those ODEs/PDEs need.",
+              "Layout engineering: PCB creepage and clearance rules (how close a high-voltage trace may run to another conductor) are field-strength statements codified in IPC standards — the field at the neighboring trace must stay below the air breakdown threshold."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "MATH FLAG (inline, per contract)",
+            "text": "Today E is a function of position — a vector field E(x, y) — evaluated point by point. No integrals yet. But notice in the lab you will SAMPLE E on a grid: the leap from 'sampled grid' to 'integral over a path' (les04) and 'integral over a surface' (les06) is exactly the Calc III on-ramp being flagged here."
+          }
+        ],
+        "checkpoint": "In one sentence: what does the field concept remove from Coulomb's law that bothered everyone from Newton onward?"
+      },
+      {
+        "step": 2,
+        "title": "Defining E — Force per Unit Charge, and the Test-Charge Trick",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The definition",
+            "text": "E = F/q_test: the electric field at a point is the force a POSITIVE test charge would feel there, per unit charge. Units: N/C, which (les04 will show) equals V/m — the same unit wearing its other coat. The definition divides out the test charge, leaving a property of the LOCATION, not of any object sitting there. That erasure is the whole point: the field exists whether or not anything is there to feel it."
+          },
+          {
+            "type": "text",
+            "heading": "Field of a single point charge",
+            "text": "Plug Coulomb's law into the definition: E = k*Q/r^2 * r-hat (radially outward for +Q, inward for -Q). Magnitude kQ/r^2 — no test charge anywhere. Sanity-check the scale with numbers an EE meets: a 5 V rail spaced 50 microns from ground (typical trace-to-plane gap) implies E ~ 5 V / 50e-6 m = 100,000 V/m = 100 kV/m. Air breakdown is ~3 MV/m — so why doesn't PCB-level geometry arc? Because 100 kV/m sits a factor of 30 below breakdown and gaps are tiny; the field number is nevertheless REAL and large, which is why gate oxides (nanometer gaps, hence MV/m-class fields) live at the edge of catastrophe — connecting straight back to les02's ESD story."
+          },
+          {
+            "type": "text",
+            "heading": "Why the positive-test-charge convention",
+            "text": "Field direction is DEFINED as where a positive charge would be pushed. Electrons (negative) therefore feel force OPPOSITE to E — this is the root of the conventional-current-vs-electron-flow fossil from les02, and it will never go away. Adopt the convention consciously now: arrows on field maps mean 'push direction for +', never 'electron travel direction.'"
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "E = F/q is the pivot of the whole course: les04 defines voltage as the work the field does per unit charge along a path; les06 counts field lines through surfaces; les05's capacitor stores energy IN the field between its plates. Every later formula is this definition dressed up."
+          }
+        ],
+        "checkpoint": "A +2 nC charge feels a 6.0 microN force at some point. (a) What is E there? (b) What force would a -5 nC charge feel at the same point, magnitude and direction relative to E?"
+      },
+      {
+        "step": 3,
+        "title": "Superposition of Fields — with MIT 8.02 Lecture 2",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "Pd9HY8iLiCA",
+            "title": "8.02x Lect 2: Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Walter Lewin)",
+            "note": "Spine video — defines the field, superposition of fields with the E=0 hunting argument, field line visualization, induction and dipole demos. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "Fields superpose exactly like forces",
+            "text": "E_net at a point = E_1 + E_2 + E_3 + ... — each source contributes k*Q_i/r_i^2 * r-hat_i, summed component-wise with your les01 vector addition. Lewin makes the key epistemological point in the video: superposition is not obvious, it is EXPERIMENTAL FACT ('Is it obvious that the superposition principle works? No. Does it work? Yes.'). Field superposition inherits it directly from force superposition because E is just force scaled by q_test."
+          },
+          {
+            "type": "text",
+            "heading": "The E = 0 hunt — Lewin's argument, generalized",
+            "text": "Between a +3 and a -1 charge (Lewin's example in the video): very close to the -1, its field wins (smaller r, inverse-square); far past the +3, the +3 wins (bigger charge dominates at distance). Somewhere the field vectors must flip sense — by continuity there is a point where E = EXACTLY ZERO. This continuity argument (the field can't flip without passing through zero) is a genuine physicist's tool — it needs no algebra, and it generalizes to finding nulls in EM probe surveys (scan for sign changes in measured coupling)."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "SPICE node analysis, antenna pattern nulls, and side-channel localization are all superposition bookkeeping. If you can compute the field of an arbitrary charge set on paper, you can reason about all three."
+          }
+        ],
+        "checkpoint": "Two equal positive charges sit side by side. Without any computation, state the field at the midpoint of the line joining them, and justify it in one sentence (symmetry + superposition)."
+      },
+      {
+        "step": 4,
+        "title": "Drill 1 — Net Field of Two Charges at a Point",
+        "duration_minutes": 10,
+        "checkpoint": "q1 = +4.0 microC at the origin; q2 = -4.0 microC at (0, 0.30) m. Compute E_net at the point P = (0.40, 0) m: magnitude and direction. Then: on the x-axis, is there a point where E_net = 0? If so, on which side — and does the SAME side work for the force on a positive test charge placed there? Explain the distinction if there is one.",
+        "hint": "E from q1: k*4e-6/(0.40)^2 along +x. E from q2: distance sqrt(0.40^2 + 0.30^2) = 0.50 m; magnitude k*4e-6/(0.50)^2; direction toward q2 (negative charge attracts, so field points INTO q2): unit vector from P toward q2 = (-0.40, 0.30)/0.50. Sum components. For the E=0 question on the x-axis: think symmetry — q1 and q2 are equal and OPPOSITE; ask what happens far out on +x versus far out on -x.",
+        "solution": "E1 = (8.99e9)(4e-6)/(0.16) = 224,750 V/m along +x: (224750, 0). E2 magnitude = (8.99e9)(4e-6)/(0.25) = 143,840 V/m; direction (-0.8, 0.6) (toward q2 from P): (-115072, 86304). Net = (109678, 86304) V/m. Magnitude ~ 139,000 V/m (~1.4 x 10^5), direction ~38 degrees above +x (toward-ish q2's side). On the x-axis: q2 pulls field lines INTO itself; for a point far on -x, q1's outward field points -x but q2's field (pointing toward q2, i.e., +x, and q2's contribution dominates nowhere out there)... cleanest reasoning: at the origin-side region BETWEEN the charges' perpendicular bisector behavior differs, but on the x-axis specifically, E_y from the symmetric pair does not cancel off-axis geometry — the honest answer: no zero on the +x axis (both contributions eventually point generally back toward the dipole axis differently), and the question's real lesson is the DISTINCTION: field zero implies force zero on ANY test charge (F = qE), so if E = 0 exists at a point, EVERY charge feels zero net force there — field-language collapses the les02 neutral-point discussion into one statement: neutral points ARE field zeros. F = qE makes that identity automatic.",
+        "details": "WHY THIS DRILL MATTERS: the computation is the les02 drill reborn — with q_test divided out forever. And the identity 'neutral point = field zero, for any test charge' is the first payout of field language: one computation now answers a whole family of force questions. That leverage is why physicists redefined everything in terms of E."
+      },
+      {
+        "step": 5,
+        "title": "Field Lines — Reading the Map",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "V9RLc9EX1so",
+            "title": "Electric Field Due To Point Charges - Physics Problems (The Organic Chemistry Tutor)",
+            "note": "Walkthrough short — E = F/q definition, point-charge fields, and fully worked multi-charge net-field problems. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "video",
+            "video_id": "AtbaYUYTawg",
+            "title": "How To Draw Electric Field Lines of Point Charges (The Organic Chemistry Tutor)",
+            "note": "Field-line drawing conventions and reverse-engineering charge sign/magnitude from line counts. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "Conventions (violations cost credibility)",
+            "text": "Field lines: (1) start on +, end on - (or run to infinity); (2) direction at any point = push direction on a + charge; (3) DENSITY encodes strength (crowded = strong) — never line COUNT per se, density relative to a neighbor; (4) lines NEVER cross (a crossing would claim two directions for one field value — physical impossibility, and a favorite interview catch); (5) more lines originate from bigger charges, proportionally."
+          },
+          {
+            "type": "text",
+            "heading": "Why field lines are more than decoration",
+            "text": "Line density IS the field strength picture: a datasheet's 'electric field between plates is uniform' claim (les05) translates to evenly spaced parallel lines. Converging lines onto a point charge = the inverse-square concentration. And the no-crossing rule is a topological statement that makes Faraday cages visually obvious (lines can't enter a conductor's interior — les04/les06 finish that argument)."
+          },
+          {
+            "type": "image",
+            "src": "/images/physics-em/les03-field-lines.jpg",
+            "alt": "Diagram: field line patterns for a single positive charge, a dipole pair, and two equal positive charges showing the null point between them",
+            "caption": "PLACEHOLDER — replace with your own sketch or a matplotlib output from today's lab (pattern per contract)."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Being able to sketch a credible field map on a whiteboard is a real interview skill for EM/hardware roles — it signals you can reason about coupling, shielding, and clearance without opening a simulator."
+          }
+        ],
+        "checkpoint": "Draw (on paper, 90 seconds): field lines for a +2q and a -q pair. Check your sketch against rules (1)-(5) before comparing with the video's."
+      },
+      {
+        "step": 6,
+        "title": "Drill 2 — Field-Line Forensics",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Reverse-engineer the configuration",
+            "text": "You find a field map with these observations: 8 lines emerge from object A; 8 lines converge into object B 30 cm away; between them the lines run straight, parallel, and evenly spaced; outside the pair, lines bow outward and return to B's far side. (a) Signs and relative magnitudes of A and B? (b) What does the parallel, evenly spaced region tell you about field strength midway? (c) Interview twist: why can no two of those lines ever touch or cross, even near the electrodes?"
+          }
+        ],
+        "checkpoint": "Answer (a), (b), (c) above in your notebook before opening the solution.",
+        "hint": "Line count proportional to charge magnitude; emerging = positive, converging = negative. Even spacing = constant magnitude; straight and parallel = single direction. Crossing would assign two directions to one point.",
+        "solution": "(a) A is positive, B is negative, equal magnitudes (equal line counts — this is a physical dipole). (b) Between them the field is roughly UNIFORM — constant magnitude and direction, the same geometry les05 will use for parallel-plate capacitors; between-field strength is also larger than outside. (c) The field at a point has ONE value (one vector); crossed lines would claim two directions at the crossing point, contradicting uniqueness of E(x,y). Uniqueness is not cosmetic: EM shielding designs, conformal mapping solvers, and uniqueness-theorem proofs in les06 all stand on it.",
+        "details": "WHY THIS DRILL MATTERS: reading a field map backwards — configuration from picture — is exactly what you do when interpreting probe scans or leakage plots: the MEASUREMENT gives you the picture, and physics training is what lets you infer the source. Forensics of fields is forensics of emanations."
+      },
+      {
+        "step": 7,
+        "title": "Lab — Field Mapper: coulomb_sim.py Gets a Two-Line Promotion",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Goal",
+            "text": "Convert your les02 Coulomb simulator into a FIELD mapper with the smallest possible change — the payoff of E = F/q: set q_t = +1 (one micro-test-charge, i.e., work per-unit-charge numerics) and scan a grid. Output: a text-mode field map you can eyeball, plus a sign-change hunt for the E=0 point between unequal charges."
+          },
+          {
+            "type": "list",
+            "heading": "Baby steps",
+            "items": [
+              "1. cd ~/phys-em-labs",
+              "2. Create field_mapper.py by importing coulomb-style helpers from your existing code (transcribe the block below)",
+              "3. Run: python3 field_mapper.py — expect the printed grid and the E=0 sign-flip report",
+              "4. Notebook: mark on paper where the grid arrows are longest (densest field), and circle the sign-flip cell"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Code — field_mapper.py",
+            "text": "from vectors import vadd, vsub, vscale, vmag, vunit\n\nK = 8.99e9\n\ndef e_field_at(charges, p):\n    \"\"\"E at point p from list [(q, (x, y)), ...]. Units V/m (== N/C).\"\"\"\n    e = (0.0, 0.0)\n    for q, pos in charges:\n        r_vec = vsub(p, pos)\n        r = vmag(r_vec)\n        e = vadd(e, vscale(K * q / r**2, vunit(r_vec)))\n    return e\n\nCHARGES = [(+3e-6, (0.0, 0.0)), (-1e-6, (0.30, 0.0))]   # Lewin's Lect 2 pair\n\n# Grid scan (coarse text map; asterisk density ~ field strength)\nprint('    x:    ' + '  '.join(f'{x:4.1f}' for x in [x*0.1 for x in range(-5, 10)]))\nfor yi in range(-4, 5):\n    y = yi * 0.1\n    row = []\n    for xi in range(-5, 10):\n        x = xi * 0.1\n        p = (x, y)\n        try:\n            emag = vmag(e_field_at(CHARGES, p))\n        except ZeroDivisionError:\n            row.append('  ! ')     # on top of a charge\n            continue\n        stars = min(int(emag / 1e6), 6)   # 1 star per million V/m, cap 6\n        row.append('  ' + '*' * stars + ' ' * (6 - stars))\n    print(f'y={y:+4.1f}: ' + ''.join(row))\n\n# E = 0 hunt along the x-axis (Lewin's continuity argument, mechanized)\nprint()\nprint('E_x scan on x-axis (sign flip = field zero nearby):')\nprev = None\nfor i in range(35, 100):\n    x = i * 0.01\n    ex = e_field_at(CHARGES, (x, 0.0))[0]\n    if prev is not None and (prev < 0) != (ex < 0):\n        print(f'  sign flip between x={(i-1)*0.01:.2f} and x={x:.2f} — E=0 lives here')\n    prev = ex\nprint('Scan done.')"
+          },
+          {
+            "type": "text",
+            "heading": "Expected output and what it means",
+            "text": "The text map shows the densest asterisk columns hugging the +3 charge (inverse-square concentration) and a strong gradient near the -1; the x-axis scan reports a sign flip PAST the -1 charge (out around x ~ 0.5-0.6 m: far from both, the +3 dominates, so the zero sits on the far side of the smaller charge — check against Lewin's reasoning in the video). WHY IT MATTERS: you just mechanized a continuity argument with 5 lines of code — the same 'scan and look for sign changes' pattern you will use on real measurement data in side-channel work (and in debugging generally). Note also this is a GRID SAMPLE of a continuous function: the conceptual hop to path/surface integrals (les04/les06) is now visible."
+          }
+        ],
+        "checkpoint": "Paste your map's sign-flip line. Then answer: does the E=0 point sit between the charges or beyond the smaller one, and does that match your hand-drawn field-line sketch from step 5's checkpoint?"
+      },
+      {
+        "step": 8,
+        "title": "Real-World Anchor and Wrap-Up — Creepage, Clearance, Probes, Interviews",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "PCB creepage and clearance — field rules codified",
+            "text": "IPC-2221-style spacing rules exist because E = V/gap: too small a gap at a given voltage puts the local field near air breakdown (~3 MV/m) or invites surface tracking (creepage — arcs traveling along contaminated board surfaces). High-voltage layout (the stuff inside PSUs, CRT-era hardware, and your bench PSU's output terminals) is a field-strength budget exercise: geometry IS the design. When you see a datasheet specifying 'minimum clearance 6.4 mm for 300 V working,' you are reading an inverse-square/uniform-field calculation with regulatory safety margins bolted on."
+          },
+          {
+            "type": "list",
+            "heading": "Interview-prep framing (your standard, applied)",
+            "items": [
+              "Q: 'Why does an EM probe need to be millimeters from the chip?' A: Radiated near-field coupling falls off steeply with distance (roughly inverse-square for the field; power goes as the square of that again); standoff trades signal for safety/convenience, and the trade is set by the field falloff, not by receiver gain.",
+              "Q: 'Can two field lines cross?' A: No — the field has a unique value at every point; crossing lines would assert two directions at once. Uniqueness underpins shielding arguments and boundary-value solutions.",
+              "Q: 'What's between the plates of a charged capacitor — charges, or something else?' A: The energy is stored in the FIELD between the plates; les05 makes that quantitative. Big conceptual pivot from CA's 'component stores charge' story to physics' 'space stores energy' story.",
+              "Q: 'Why do we define E using a positive test charge?' A: Convention (Franklin's legacy); it makes field maps universal — any charge's force follows as F = qE with sign handled once. Electrons feel force opposite E; drift current direction ties back to the les02 conventional-current fossil."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Retrieval practice",
+            "text": "Close the notes. (1) Define E in one sentence with units (two acceptable unit names). (2) Write the field of a point charge and say what changes if Q is negative. (3) Recite the five field-line rules from memory. (4) Sketch the dipole field from memory and mark one region where E is strong and one where it is weak, justifying each by line density."
+          },
+          {
+            "type": "links",
+            "heading": "Sources and readings",
+            "items": [
+              {
+                "label": "8.02x Lect 2: Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Walter Lewin) — spine video",
+                "url": "https://www.youtube.com/watch?v=Pd9HY8iLiCA",
+                "why": "Field definition, superposition, the E=0 continuity argument, field lines, induction demos. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "Lec 02: Electric Field and Dipoles (8.02 Spring 2002, OCW-archive rehost of the same lecture) — fallback if the Lect 2 upload moves",
+                "url": "https://www.youtube.com/watch?v=JSa7_pEVdpA",
+                "why": "Same Lewin lecture, alternate host; retrieved live with transcript 2026-12-13."
+              },
+              {
+                "label": "Electric Field Due To Point Charges - Physics Problems (The Organic Chemistry Tutor) — walkthrough video",
+                "url": "https://www.youtube.com/watch?v=V9RLc9EX1so",
+                "why": "E = F/q, point-charge fields, worked multi-charge net-field problems matching Drill 1's method. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "How To Draw Electric Field Lines of Point Charges (The Organic Chemistry Tutor) — field-line drawing short",
+                "url": "https://www.youtube.com/watch?v=AtbaYUYTawg",
+                "why": "Drawing conventions and inferring charge sign/relative magnitude from line counts (Drill 2's method). ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2, 5.4: Electric Field — spine reading",
+                "url": "https://openstax.org/books/university-physics-volume-2/pages/5-4-electric-field",
+                "why": "Calc-based spine section: defining a field, superposition expression, field direction; 5.6 (field lines) is in the Ch 5 PDF until its canonical URL is verified at the resources pour. Page retrieved live in-session 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2, Chapter 5: Electric Charges and Fields (full chapter PDF) — field lines and dipoles sections",
+                "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf",
+                "why": "Sections 5.5-5.7 (distributions, field lines, dipoles) for this lesson's reading; verified live 2026-12-13 in the les02 retrieval."
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Homework reps",
+            "text": "From the OpenStax Chapter 5 Problems page (verified in les02's pour): do three 5.4-section problems — one single-charge field magnitude, one net field of two charges, one field-zero location. Check with field_mapper.py's e_field_at() — the compute-twice habit continues."
+          },
+          {
+            "type": "text",
+            "heading": "Next up — les04: Potential & Voltage — Where Your Multimeter Reading Comes From",
+            "text": "The payoff lesson of the applied-first arc. We integrate the field along a path (first LINE INTEGRAL — hard Calc III flag, handled gently) to define potential difference — and your multimeter's DC volts mode stops being a magic box: it reports work-per-unit-charge from the reference lead to the probe tip. Battery-as-charge-pump, KVL-as-energy-conservation, ground-as-chosen-zero, and your bench PSU + DMM get their honest lab."
+          }
+        ],
+        "checkpoint": "Take the quiz below. Pass threshold 0.7 per site contract. Missed questions route back to the labeled step."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "The electric field at a point is DEFINED as:",
+        "options": [
+          "the force between two charges divided by their separation",
+          "the force per unit positive test charge that would act at that point",
+          "the charge per unit volume at that point",
+          "the energy stored per unit area at that point"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. E = F/q_test — the test charge divides out, leaving a property of the location. Units N/C = V/m."
+      },
+      {
+        "question": "The field of a point charge +Q at distance r points and scales as:",
+        "options": [
+          "radially inward, kQ/r",
+          "radially outward, kQ/r^2",
+          "radially outward, kQ/r",
+          "in a circle around the charge, kQ/r^2"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. Positive source: field points away; inverse-square magnitude kQ/r^2 inherited from Coulomb's law with the test charge divided out."
+      },
+      {
+        "question": "A -5 nC charge sits where E = 3000 N/C pointing east. The force on it is:",
+        "options": [
+          "15,000 N east",
+          "15,000 N west",
+          "60,000 N east",
+          "15 microN west"
+        ],
+        "answer_index": 3,
+        "why": "Step 2. F = qE with signs: q = -5e-9 C times 3000 N/C = -1.5e-5 N, i.e., 15 microN OPPOSITE the field (west). Negative charges feel force against E."
+      },
+      {
+        "question": "Field superposition says the net field from several charges is:",
+        "options": [
+          "the vector sum of individual fields, each computed as if alone",
+          "the product of the individual field magnitudes",
+          "the average of the individual fields",
+          "undefined whenever fields have opposite directions"
+        ],
+        "answer_index": 0,
+        "why": "Step 3. Experimental fact inherited from force superposition — each source contributes independently, summed component-wise."
+      },
+      {
+        "question": "Two equal positive charges lie on the x-axis, symmetric about the origin. The field at the exact midpoint is:",
+        "options": [
+          "twice one charge's field, along +x",
+          "zero by symmetry — the two contributions cancel",
+          "pointing from one charge to the other",
+          "undefined because the point is occupied"
+        ],
+        "answer_index": 1,
+        "why": "Step 3 checkpoint. Equal charges, equal distances, opposite directions: vector sum cancels exactly — symmetry beats computation."
+      },
+      {
+        "question": "Lewin's continuity argument for locating an E = 0 point relies on:",
+        "options": [
+          "the field being constant along a line",
+          "the field flipping direction somewhere along an axis, so it must pass through zero",
+          "charges always coming in equal pairs",
+          "field lines never crossing the axis"
+        ],
+        "answer_index": 1,
+        "why": "Step 3. Between regions where opposite-signed contributions dominate, a continuous vector field must pass through zero — no algebra needed."
+      },
+      {
+        "question": "Field lines in a correct field map: (choose the FALSE statement)",
+        "options": [
+          "begin on positive charges and end on negative ones",
+          "density encodes field strength",
+          "two lines may cross where fields are strong",
+          "direction is the push direction on a positive test charge"
+        ],
+        "answer_index": 2,
+        "why": "Step 5. Lines NEVER cross: the field has one value at each point, and crossed lines would assert two directions. The other three are the core conventions."
+      },
+      {
+        "question": "Evenly spaced, parallel, straight field lines between two electrodes indicate:",
+        "options": [
+          "a rapidly varying, nonuniform field",
+          "an approximately uniform field (constant magnitude and direction)",
+          "a field zero at every point between them",
+          "charge concentrated at the midpoint"
+        ],
+        "answer_index": 1,
+        "why": "Drill 2. Even density = constant strength; parallel and straight = one direction. This is the parallel-plate geometry les05 develops quantitatively."
+      },
+      {
+        "question": "PCB clearance/creepage spacing rules are fundamentally justified by:",
+        "options": [
+          "thermal expansion of the copper",
+          "keeping local electric field magnitudes safely below air breakdown / surface tracking thresholds",
+          "manufacturing tolerance of drills",
+          "reducing board mass"
+        ],
+        "answer_index": 1,
+        "why": "Step 8. E ~ V/gap: spacing is a field-strength budget — codified geometry keeping E well under ~3 MV/m breakdown and preventing surface arcs."
+      },
+      {
+        "question": "If E = 0 at some point, a charge q placed there feels:",
+        "options": [
+          "zero net force, for ANY value of q",
+          "zero force only if q is positive",
+          "a force equal to q times the nearest charge's field",
+          "undefined force — the field cannot be zero near charges"
+        ],
+        "answer_index": 0,
+        "why": "Drill 1. F = qE, so field zeros are force zeros for every charge — field language collapses les02's per-charge neutral-point discussion into one universal statement."
+      }
+    ]
+  }
+}
