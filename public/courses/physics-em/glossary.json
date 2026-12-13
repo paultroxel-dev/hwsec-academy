@@ -1,0 +1,255 @@
+{
+  "course": "physics-em",
+  "terms": [
+    {
+      "term": "antiparallel vectors",
+      "definition": "Two vectors pointing in exactly opposite directions (angle 180 degrees); their sum can be zero if magnitudes match. In Coulomb problems, attraction/repulsion bookkeeping reduces to aligning or antiparallel-aligning r-hat directions.",
+      "course": "physics-em"
+    },
+    {
+      "term": "area vector",
+      "definition": "A vector representing a surface patch: magnitude equals the area, direction along the outward normal. The object flux is computed against (Phi = E dot A) — the dot product's perpendicularity logic applied to surfaces (les01, les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "capacitance",
+      "definition": "C = Q/V: the charge a pair of conductors holds per volt of potential difference. A property of GEOMETRY and dielectric only — bigger area and smaller gap raise it (C = kappa*epsilon-0*A/d for plates); it does not change with Q or V (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "capacitor",
+      "definition": "Two conductors arranged to store separated charge, with the energy residing in the field between them (density (1/2)*epsilon-0*E^2). The physical reality under Circuit Analysis's 'blocks DC, passes AC' component; the basis of DRAM cells, decoupling networks, and flash memory (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "charge conservation",
+      "definition": "Net electric charge is never created or destroyed, only moved. Franklin's founding insight; the reason ESD countermeasures work (a grounded strap gives charge somewhere to GO, so it never accumulates) and the invariant behind all circuit bookkeeping (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "conductor",
+      "definition": "A material whose outer electrons roam free, so charge redistributes until internal forces vanish: E = 0 inside at electrostatic equilibrium, the whole body an equipotential, net charge residing on the surface. The physics behind wires-as-equipotentials, grounding, and Faraday cages (les04, les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "conservative field",
+      "definition": "A field whose work around any closed path is zero, so potential energy is path-independent. The electrostatic field qualifies — which is WHY voltage is well-defined between two points at all, and why KVL holds: the loop rule is this property in circuit clothing (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "Coulomb constant (k)",
+      "definition": "k = 8.99 x 10^9 N*m^2/C^2 = 1/(4*pi*epsilon-0). The proportionality in Coulomb's law; enormous, which is why tiny charges produce force measurable on a bench, and why bulk charge accumulation is rare in circuits (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "Coulomb's law",
+      "definition": "F = k*q1*q2/r^2 * r-hat: the inverse-square vector force between point charges — magnitude from the scalar factor, direction from the unit vector, with signs settling attraction vs repulsion. The ONLY force law of electrostatics; fields, potential, capacitance, and Gauss are bookkeeping built on it (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "cross product",
+      "definition": "A x B: a vector perpendicular to both inputs, magnitude |A||B|sin(theta), direction by the right-hand rule; anticommutative (B x A = -(A x B)) and zero for parallel inputs. The operator of torque, and later the magnetic force (F = q*v x B) — no scalar shortcut exists in magnetism (les01).",
+      "course": "physics-em"
+    },
+    {
+      "term": "current",
+      "definition": "i = dq/dt: charge passing a point per second — 1 A = 1 C/s, roughly 6.2 x 10^18 electrons per second. The 'cargo' Circuit Analysis took as given; ~0.1 mm/s drift velocity shows the FIELD, not the electrons, carries the signal (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "dielectric",
+      "definition": "An insulating material between capacitor plates that polarizes under the applied field, weakening the net internal field by factor kappa and multiplying capacitance. With source attached the extra C draws more charge; detached, the same Q sits at lower V — two different experiments, one kappa (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "dielectric constant (kappa)",
+      "definition": "The multiplier a dielectric contributes to capacitance (vacuum = 1, plastics ~2-4, ceramics 7+, water ~80). Encoded in part names like X7R and C0G along with its stability — required reading for choosing decoupling parts, since MLCCs lose capacitance under DC bias exactly when a rail-glitch defense needs them (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "dielectric strength",
+      "definition": "The maximum field a material withstands before destructive conduction (air ~3 MV/m, thin polymer films hundreds of MV/m). The design ceiling for insulation and the failure mechanism of ESD gate damage — dielectric breakdown, harnessed or suffered (les05, les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "drift velocity",
+      "definition": "The slow (~0.1 mm/s) net electron crawl under an applied field in a conductor — yet lamps light instantly because the field establishes current everywhere near light speed. The fact that justifies Circuit Analysis's lumped-element model and launches the field picture (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electric field (E)",
+      "definition": "E = F/q_test: the force per unit positive test charge at each point in space — a vector field that exists whether or not anything is there to feel it. The concept that dissolves action-at-a-distance; the thing voltage integrates, flux counts, and EM probes sample. Units N/C = V/m (les03).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electric flux (Phi)",
+      "definition": "The 'field-line count' through a surface: E dot A for flat patches in uniform fields, summed over patches in general — only the perpendicular component transports. Proportional to enclosed charge for closed surfaces (Gauss's law); the quantity that leaks through shield apertures (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electric potential (V)",
+      "definition": "V = U/q_test: potential energy per unit charge — a SCALAR field (a number at each point, superposing algebraically with no components). Point charge: V = kQ/r, falling as 1/r (one power of r cancels in the integral). Large V with zero E is possible inside conductors — V and E relate by derivatives, not proportions (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electric potential energy (U)",
+      "definition": "The work-accounting energy of a charge configuration; U = qV for a test charge in an external potential, and pair-interactions U = k*q1*q2/r. The currency batteries trade in (chemical work per coulomb) and the quantity SPICE's node solutions track (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electrostatic equilibrium",
+      "definition": "The steady state of a conductor where internal charge has stopped moving — hence E = 0 throughout the material, the surface is an equipotential, and net charge sits on the surface. The precondition for every Faraday-cage and shielding argument (les04, les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "elementary charge (e)",
+      "definition": "e = 1.602 x 10^-19 C: the smallest free charge; all free charge is an integer multiple (quantization). The bridge number between macroscopic units and single-electron events — and the eV unit's namesake (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "electron volt (eV)",
+      "definition": "The energy one electron gains crossing 1 V: 1.602 x 10^-19 J. Numerically, per-electron energy in eV EQUALS the potential difference in volts — which is why bandgaps, X-ray tubes, and accelerator energies are all quoted in eV (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "equipotential surface",
+      "definition": "A surface of constant potential; the field is everywhere perpendicular to it (moving along it costs zero work — the dot-product perpendicularity detector in action). Field maps and equipotential topo-maps must cross at right angles; conductors at equilibrium are equipotential volumes (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "farad (F)",
+      "definition": "The unit of capacitance: 1 C per volt. Enormous — practical parts run pico- to microfarads; a 1 F cap holds a full coulomb at just 1 V. Sizes why real capacitors cheat with rolled foil, micro-gaps, and high-kappa dielectrics (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "Faraday cage",
+      "definition": "A closed conducting enclosure whose interior is field-free: external fields terminate on induced surface charge, cavity walls cancel internal charge's influence, and outside observers see only the total, never the interior arrangement. ESD shielding bags, microwave-door mesh, TEMPEST enclosures — with apertures and seams as the real leakage budget (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "field energy density",
+      "definition": "u = (1/2)*epsilon-0*E^2, in J/m^3: the energy stored per unit volume of electric field. The demonstration that empty space — not the plates — is where a capacitor's energy lives (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "field line",
+      "definition": "A visualization curve starting on + charge, ending on - (or infinity), tangent to E everywhere; density encodes strength, and lines never cross (uniqueness of the field at each point). Rules (1)-(5) from les03 are the interview-standard sketch conventions; flux is line-counting made quantitative.",
+      "course": "physics-em"
+    },
+    {
+      "term": "Gaussian surface",
+      "definition": "Any imaginary CLOSED surface chosen to apply Gauss's law — shape and size arbitrary, picked (when symmetry allows) so E is constant and parallel to the normal everywhere, collapsing the flux integral to arithmetic. The 'clever surface' that beats brute-force superposition (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "Gauss's law",
+      "definition": "Total flux through any closed surface equals enclosed charge over epsilon-0: Phi = Q_enc/epsilon-0. True for ALL charge distributions but computationally useful only under symmetry (sphere, infinite line, infinite sheet, conductors in equilibrium); equivalent to Coulomb's law reorganized. The first Maxwell equation you own (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "ground",
+      "definition": "The node you DECLARED to be 0 V — earth ground is merely a convenient, huge, shared choice. Only potential DIFFERENCES are physical; moving the reference translates every reading by a constant and changes no current. The concept behind reference designators, ADC V-ref pins, and floating-measurement debugging (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "induction (charging by)",
+      "definition": "Redistributing a neutral object's bound charge via an external field — the comb-lifts-paper demo writ bench-large. Behind polar-molecule attraction, capacitive 'ghost voltage' readings on floating wires, and electrostatic induction attacks on hardware (les02, les03).",
+      "course": "physics-em"
+    },
+    {
+      "term": "insulator",
+      "definition": "A material whose charges stay bound to atoms — so it can HOLD redistributed charge (triboelectric buildup) and support strong internal fields. The dielectric of every capacitor and the reason your body accumulates kV-scale static that conductors would instantly drain (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "inverse-square law",
+      "definition": "A falloff where strength goes as 1/r^2 because influence spreads over a sphere whose area grows as r^2. Coulomb's law is inverse-square — doubling distance quarters the force; exactly the property that makes Gauss's law's flux count size-independent, and near-field probing a closeness game (les02, les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "line integral",
+      "definition": "A sum of tiny dot-product contributions along a path — the operator defining potential difference (delta-V = -integral of E dot dl). Collapses to plain multiplication for uniform fields (delta-V = -E*d) and is path-independent for conservative fields. The course's first Calc III flag (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "linear charge density (lambda)",
+      "definition": "Charge per unit length (C/m) along a line-like distribution; enters Gauss's cylindrical case as Q_enc = lambda*L, yielding E = lambda/(2*pi*epsilon-0*r). The natural bookkeeping for wires, cables, and coax inner conductors (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "permittivity of free space (epsilon-0)",
+      "definition": "epsilon-0 = 8.85 x 10^-12 F/m: the constant tying flux to enclosed charge (Gauss) and appearing in k = 1/(4*pi*epsilon-0). Its units (farads per meter) hint that vacuum itself behaves like a dielectric — space can be 'capacitated' (les02, les05, les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "polarization",
+      "definition": "The slight shifting or alignment of a material's bound charge under an applied field, creating bound surface charge that opposes the interior field. The mechanism behind kappa in dielectrics, induced-dipole attraction, and humidity's effect on static charge (les02, les03, les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "potential difference (voltage)",
+      "definition": "Delta-V between two points = work per unit charge moving between them (volts = J/C) — the ONLY physically meaningful potential quantity, since absolutes depend on the chosen reference. What a DMM actually reports (red tip relative to black); what KVL sums to zero around loops (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "RC time constant (tau)",
+      "definition": "tau = R*C (ohms times farads = seconds): the e-folding time of capacitor charging/discharging, with milestones 63.2/86.5/95.0/98.2/99.3% at 1-5 tau. The governing quantity of decoupling defense and voltage-glitch attacks alike — the arms race is tau arithmetic (les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "right-hand rule",
+      "definition": "Point fingers along the first vector, curl toward the second; the thumb gives the cross product's direction. The physical anchor for the anticommutativity trap (flip order, flip result) and, later, for every magnetic direction problem in the course (les01).",
+      "course": "physics-em"
+    },
+    {
+      "term": "superposition principle",
+      "definition": "The net force/field/potential from multiple sources is the vector (or algebraic, for potentials) sum of individual contributions — each computed as if alone. An EXPERIMENTAL fact, not a derivation ('Is it obvious? No. Does it work? Yes.' — Lewin); the load-bearing assumption of field computation, SPICE linearity, and null-scanning (les02, les03).",
+      "course": "physics-em"
+    },
+    {
+      "term": "surface charge density (sigma)",
+      "definition": "Charge per unit area (C/m^2) on a surface; enters the sheet and plate cases as E = sigma/(2*epsilon-0) per sheet, sigma/epsilon-0 between capacitor plates. The bookkeeping of conductor surface charge — the invisible actor in every shielding story (les06, les05).",
+      "course": "physics-em"
+    },
+    {
+      "term": "surface integral",
+      "definition": "A sum of tiny flux contributions over a surface — Gauss's law's closed-surface integral of E dot dA. Collapses to multiplication when symmetry makes E constant and normal-aligned; otherwise it is Calc III coursework. The course's hardest math flag (les06).",
+      "course": "physics-em"
+    },
+    {
+      "term": "test charge",
+      "definition": "A hypothetical (usually positive, vanishingly small) charge used to probe force-per-charge at a point; it divides OUT of both the field and potential definitions, leaving properties of the location. The convention whose sign choice created the electron-flow-vs-conventional-current fossil (les02, les03).",
+      "course": "physics-em"
+    },
+    {
+      "term": "triboelectric charging",
+      "definition": "Charge separation by contact and rubbing of dissimilar materials — walking on carpet, peeling tape, handling boards. The source of kV-scale body potential that makes ESD a Coulomb's-law attack on gate oxide; worse on dry Bay Area winter days (les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "unit vector (r-hat)",
+      "definition": "A vector of magnitude 1 carrying pure direction. The ingredient that lets Coulomb's law separate 'how strong' (scalar factor) from 'which way' — writing field equations in unit-vector form is the professional's syntax (les01, les02).",
+      "course": "physics-em"
+    },
+    {
+      "term": "vector",
+      "definition": "A quantity with magnitude AND direction, decomposable into components along unit vectors; adds head-to-tail or component-wise. The native data type of this course: fields, forces, and displacements are all vectors, and vector algebra is the admission fee (les01).",
+      "course": "physics-em"
+    },
+    {
+      "term": "vector field",
+      "definition": "An assignment of a vector to every point in space — E(x, y, z) glues one arrow per location. The central object of E&M: your multimeter, probes, and simulations are all, in different ways, sampling devices for fields (les01, les03).",
+      "course": "physics-em"
+    },
+    {
+      "term": "volt (V)",
+      "definition": "1 joule per coulomb: the unit of potential and potential difference. The 'per-charge price' of energy — a 3.6 V lithium cell performs 3.6 J of work per coulomb pumped, and per-electron that price is 3.6 eV (les04).",
+      "course": "physics-em"
+    },
+    {
+      "term": "work (electric)",
+      "definition": "W = F dot d: the dot product of force and displacement — the energy transaction underlying every battery, resistor, motor, and logic gate. Its path-independence for electrostatic forces is what makes voltage (work per unit charge) well-defined (les01, les04).",
+      "course": "physics-em"
+    }
+  ]
+}
