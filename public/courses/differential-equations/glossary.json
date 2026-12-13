@@ -1,0 +1,185 @@
+{
+  "course": "differential-equations",
+  "terms": [
+    {
+      "term": "Autonomous equation",
+      "definition": "An ODE whose right-hand side contains no explicit independent variable: y' = f(y). The rate law is the same at every instant, which enables the phase-line analysis of Lesson 05. Contrast: nonautonomous (e.g., y' = sin(t)*y).",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Basin of attraction / basin boundary",
+      "definition": "The set of initial conditions whose solutions converge to a given stable equilibrium; the boundaries between basins are typically unstable equilibria. Crossing a basin boundary changes the system's qualitative fate (e.g., settle vs. blow up). Central vocabulary in power-system collapse and metastability discussions.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Bernoulli equation",
+      "definition": "An ODE of the form y' + p(t)y = q(t)*y^n with n neither 0 nor 1. Broken-linear but convertible to linear by the substitution v = y^(1-n); Lesson 03's integrating factor then finishes it. Lesson 04's first disguise-removal case.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Clairaut's theorem",
+      "definition": "The fact that mixed partial derivatives of well-behaved functions are equal regardless of differentiation order. The entire engine of the exactness test: if a potential function F exists, its mixed partials computed via M and via N must agree.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Direction field (slope field)",
+      "definition": "The geometric representation of y' = f(t, y): a short line segment of slope f(t, y) drawn at each grid point. Solutions are the curves that flow along the segments. Drawing it requires no integration; reading behavior from it requires no formulas.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Discretization error",
+      "definition": "The error a numerical method commits by replacing a continuous curve with discrete steps — in Euler's method, the tangent-line betrayal within each step (local, proportional to h^2) accumulated across all steps (global, proportional to h). A property of the method, never a 'mistake.'",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Equilibrium (equilibrium solution)",
+      "definition": "A constant solution of an autonomous equation, found by solving f(y) = 0. Costs zero integration to locate and anchors the entire phase-line analysis. Physically: the resting states of the system (a rail at operating voltage, coffee at room temperature).",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Exact equation",
+      "definition": "A first-order differential form M(t,y)dt + N(t,y)dy = 0 for which a potential function F exists with dF/dt = M and dF/dy = N. Tested by the one-line condition dM/dy = dN/dt (Clairaut). Solutions are the level curves F(t, y) = C — the ODE is the shadow of a hidden surface.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Existence and uniqueness theorem (first-order IVP)",
+      "definition": "If f and its partial dF/dy are continuous on a rectangle around (t0, y0), then the IVP y' = f(t,y), y(t0) = y0 has exactly one solution on some interval around t0. Two hypotheses, two conclusions, both LOCAL — no global promise. The license that makes 'the system's response' a well-defined phrase.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Explicit vs. implicit solution",
+      "definition": "An explicit solution isolates y(t) on one side (y = t - 1 + Ce^t); an implicit solution leaves y inside the equation (t^2*y + y^2 = C). Implicit forms are professionally acceptable when evaluable — demanding explicit form is an academic nicety, not an engineering requirement.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "First-order method (vs. first-order equation)",
+      "definition": "A numerical integrator whose GLOBAL error scales as h to the first power (Euler). Collides confusingly with 'first-order equation,' which counts derivatives in the ODE. Same words, different axes: method order is about error scaling; equation order is about derivative count.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Forcing function",
+      "definition": "The isolated right-hand term q(t) in standard form — the input or source driving the system (a battery, an AC drive, brine inflow). Sets the steady-state shape while remaining indifferent to initial conditions. Speaking of 'response driven by forcing' is native professional EE dialect.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "General solution",
+      "definition": "The full family of solutions containing the arbitrary constant C, before any initial condition is applied. Applying the IC selects one member: the particular solution. Blurring the two is the vocabulary error graders and interviewers catch first.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Global error",
+      "definition": "The accumulated discrepancy between the numerical trajectory and the true solution over an entire integration. For Euler: roughly (number of steps ~ 1/h) x (local error ~ h^2) = h. Halve the step, halve the global error — first-order convergence.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Homogeneous (two senses — do not confuse)",
+      "definition": "Sense 1 (linear ODEs): no forcing term stands alone; y' = -y is homogeneous, y' = -y + 5 is not. Sense 2 (substitution type): the right side depends on y and t only through the ratio y/t. The two senses share a word and nothing else — announce which you mean when speaking.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Initial value problem (IVP)",
+      "definition": "An ODE paired with an initial condition y(t0) = y0. The IC pins down the integration constant, converting the general solution's family of curves into one particular curve. The canonical object the entire course operates on.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Integrating factor",
+      "definition": "The multiplier mu(t) = e^(integral of p dt) that converts a linear first-order ODE's left side into a single perfect derivative d/dt [mu*y]. Revealed in Lesson 04 to be the exactness-restoring factor in disguise — mu' = p*mu is precisely the exactness condition rewritten.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Integrator",
+      "definition": "The stepping algorithm that advances a numerical solution (Euler, midpoint, RK4). Problem-agnostic by architecture: it consumes slopes f(t, y) and knows nothing of physics. SPICE documentation calls its engines integrators; the equation/integrator separation is the architecture of every serious simulator.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Isocline",
+      "definition": "A curve along which the direction field's slope is constant. Finding isoclines first (e.g., y = t for y' = t - y) turns field-drawing from point-by-point drudgery into uniform families of needles. Mattuck's hand-drawn Lecture 1 method.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Linear ODE (first-order)",
+      "definition": "An equation in which y and its derivatives appear only to the first power, never multiplied together or inside nonlinear functions — standard form y' + p(t)y = q(t). Linearity is the license for superposition, the property EE as a subject is built on. Note: sin(t)*y is linear (sine acts on t); sin(y) is not.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Local error",
+      "definition": "The error a single numerical step commits — for Euler, the tangent-line betrayal proportional to h^2 times the solution's curvature. Accumulates into global error; the two are related but distinct quantities, and conflating them is a standard conceptual trap.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Logistic equation",
+      "definition": "y' = y(1 - y) (or scaled variants): the canonical nonlinear growth model with equilibria at 0 (unstable) and 1 (stable, the carrying capacity). Unit 1's recurring example for phase-line analysis: full behavioral biography without a single integration.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Order (of an equation)",
+      "definition": "The highest derivative appearing in the ODE. First order = one unit of system 'memory'; second order = two (position and velocity, voltage and current) — the threshold where oscillation becomes possible.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Ordinary vs. partial differential equation",
+      "definition": "ODE: one independent variable (derivatives are ordinary d/dt). PDE: multiple independent variables (partial derivatives, e.g., heat flowing in both space and time). This course is ODEs; the heat equation and Maxwell's equations live in PDE land.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Partial derivative",
+      "definition": "Differentiation of a two-variable function with respect to one variable while treating the other as frozen. Notation's curly-d exists solely to remind you a variable is being held constant. The Calc III passport that Lesson 04's exact equations run on.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Particular solution",
+      "definition": "The single member of the general solution's family selected by an initial condition. The 'particular' in datasheets' 'particular response' is this exact sense.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Phase line",
+      "definition": "The one-dimensional phase portrait of an autonomous equation: a vertical axis marked with equilibria and sign-arrows between them. Reads the long-run fate of every initial condition at a glance. The ancestor of the phase-plane portraits control theory runs on.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Potential function",
+      "definition": "The hidden surface F(t, y) whose level curves ARE the solutions of an exact equation: dF/dt = M, dF/dy = N. Constructed by integrating M, carrying g(y) as the frozen-variable 'constant,' then matching partials against N. The conservative-force-field vocabulary of physics in ODE dress.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Semi-stable equilibrium",
+      "definition": "An equilibrium approached from one side but repelled on the other — the middle classification between stable and unstable. Occurs where the sign of f fails to flip across the equilibrium (e.g., y' = (y-1)^2 at y = 1).",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Separable equation",
+      "definition": "An ODE whose right side factors into a pure function of t times a pure function of y: y' = f(t)g(y), rewritable as dy/g(y) = f(t)dt. Testable by one glance (product, not sum); solvable by two independent integrals. The cheapest door in the routing table.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Stability (stable / unstable equilibrium)",
+      "definition": "Stable: nearby solutions converge to the equilibrium (attracting). Unstable: they flee (repelling). Classified by the sign of f on either side without solving anything. Stability is the rigorous vocabulary behind 'perturbations decay' — and behind glitch-attack margins on power rails.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Standard form (linear first-order)",
+      "definition": "y' + p(t)y = q(t): leading coefficient normalized to 1, all y-terms left, forcing isolated right. Thirty seconds of bookkeeping that fixes p and q — and sign errors here poison every downstream step of the integrating-factor method. Slow down at this step forever.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Steady-state (forced response)",
+      "definition": "The persistent piece of a total response, set entirely by the drive (its shape, its frequency) and indifferent to initial conditions. In constant-coefficient systems readable as q/p without integrating. Pairs with the transient in the decomposition TOTAL = TRANSIENT + STEADY-STATE.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Step size (h)",
+      "definition": "The time increment a numerical integrator advances per iteration. The central design tradeoff: smaller h buys accuracy (error ~ h for Euler) at linear cost (steps ~ 1/h) until floating-point round-off floors the gain.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Time constant (tau = RC or L/R)",
+      "definition": "The natural clock of a first-order system: the time for the transient to decay by a factor of e (~37%), with ~5*tau reaching within 1%. Units check: ohm*farad = second, henry/ohm = second. The ruler every datasheet settling spec is written against.",
+      "course": "differential-equations"
+    },
+    {
+      "term": "Transient (natural response)",
+      "definition": "The dying piece of a total response, set entirely by the system's own parameters (R/L, 1/RC) and indifferent to the drive. Carries the initial-condition memory; its lifetime is ~5 time constants. In glitch terms: the perturbation whose survival past a clock edge IS the attack's success condition.",
+      "course": "differential-equations"
+    }
+  ]
+}
