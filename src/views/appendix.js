@@ -1,4 +1,5 @@
 import { esc } from '../render.js'
+import { loadCourseCatalog } from './courses.js'
 
 function safeExternalUrl(value) {
   try {
@@ -14,8 +15,9 @@ function lessonLinks(ids) {
 
   const links = ids
     .filter(id => /^[A-Za-z0-9_-]+$/.test(String(id)))
-    .map(id =>
-      `<a href="#/lesson/${encodeURIComponent(id)}">${esc(id)}</a>`
+    .map(id => id.startsWith('logic-design-')
+      ? `<a href="#/course/logic-design/${encodeURIComponent(id.split('-').pop())}">${esc(id)}</a>`
+      : `<a href="#/lesson/${encodeURIComponent(id)}">${esc(id)}</a>`
     )
 
   return links.join(', ') || 'None listed'
@@ -63,6 +65,26 @@ export async function appendixView() {
   const data = await response.json()
   if (!Array.isArray(data.entries)) {
     throw new Error('Invalid appendix entries')
+  }
+
+  const catalog = await loadCourseCatalog().catch(() => null)
+  if (catalog) {
+    const perCourse = await Promise.all(catalog.courses
+      .filter(c => c.id !== 'hardware-security')
+      .map(async c => {
+        try {
+          const res = await fetch(`/courses/${c.id}/appendix.json`)
+          if (res.status === 404) return null
+          if (!res.ok) return null
+          const type = res.headers.get('content-type') || ''
+          if (type.includes('text/html')) return null
+          const cd = await res.json()
+          return Array.isArray(cd.entries) ? cd.entries : null
+        } catch { return null }
+      }))
+    for (const entries of perCourse) {
+      if (entries) data.entries = [...data.entries, ...entries]
+    }
   }
 
   const groups = [
