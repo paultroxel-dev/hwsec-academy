@@ -1,0 +1,262 @@
+{
+  "lesson": {
+    "id": "differential-equations-les01",
+    "title": "Modeling Change: What Differential Equations Are and Where Engineers Get Them",
+    "unit": 1,
+    "unit_title": "Unit 1 — First-Order ODEs, the Applied Way",
+    "estimated_minutes": 90,
+    "pass_threshold": 0.7,
+    "session_plan": [
+      "Warm-up: what does a derivative actually tell you? (10 min)",
+      "Core idea: equations about rates, not values (15 min)",
+      "Guided lab: derive the RC-discharge ODE from physics (25 min)",
+      "Reading: Boyce 1.1-1.2 / Zill Ch. 1 intro / Lebl Intro (15 min)",
+      "Drill: classify eight equations like a cataloguer (15 min)",
+      "Checkpoint + quiz (10 min)"
+    ],
+    "calc_bridge_summary": "This lesson leans on Calculus I only: the derivative AS a rate of change. Integration — the Calculus I/II dependency that becomes REAL — arrives in Lesson 02. Flagged there, not hidden.",
+    "equipment": ["Laptop (text editor + Python 3, or just paper)", "Notebook"],
+    "hardware_status": "None needed. This course is a pencil-and-Python course. If you see a lesson claiming bench gear, that is a bug.",
+    "interview_framing": "Interview question you should be able to answer after this lesson: 'Walk me through a time you modeled a physical system.' A person who says 'an RC circuit discharges exponentially BECAUSE the capacitor equation is a first-order linear ODE' sounds like an engineer. A person who says 'it decays because that is what capacitors do' sounds like a hobbyist.",
+    "steps": [
+      {
+        "id": "s01",
+        "step": 1,
+        "title": "Warm-up — the derivative is a speedometer",
+        "duration_minutes": 10,
+        "body": [
+          { "type": "text", "text": "You already know the machine that makes this whole course run: the derivative. If y(t) is a quantity changing in time, then dy/dt is the RATE at which it is changing right now. Differential equations are what you get when you know the RATE LAW of a system but not the values themselves — when someone hands you a speedometer reading but not the odometer." },
+          { "type": "list", "items": [
+            "Algebraic equation: relates VALUES. 'x + 2 = 5' — solve for a number.",
+            "Differential equation: relates a function to its DERIVATIVES. 'dy/dt = -y' — solve for a FUNCTION, an entire curve.",
+            "That jump — from finding a number to finding a whole curve — is the entire conceptual leap of Lesson 01."
+          ] },
+          { "type": "text", "text": "WHY IT MATTERS: every physical system you will ever touch — capacitors, thermal throttling, PLL lock times, the temperature of a GPU under load — obeys a rate law that nature enforces continuously. The ODE is the rate law written down. Solve it and you can predict the system; don't solve it and you are guessing." },
+          { "type": "text", "text": "CALC BRIDGE (Calculus I): if the phrase 'derivative of y with respect to t' feels foggy, treat that as your signal to revisit the limit-definition chapter before Lesson 02. You need the INTUITION now; you need the MECHANICS (integrals) starting next lesson." }
+        ],
+        "checkpoint": "In your own words, one sentence: what is the difference between solving an algebraic equation and solving a differential equation?",
+        "details": "Expected: algebraic -> a number; differential -> a function/curve. If your answer contained the word 'slope' or 'rate' describing the derivative, you are on track.",
+        "hint": "Think about WHAT the unknown is in each case.",
+        "solution": "An algebraic equation's unknown is a value; a differential equation's unknown is a function whose derivatives are constrained by the equation."
+      },
+      {
+        "id": "s02",
+        "step": 2,
+        "title": "Core vocabulary — order, linearity, homogeneity (the classification trifecta)",
+        "duration_minutes": 15,
+        "body": [
+          { "type": "text", "text": "Before you can solve ODEs you must be able to NAME them, because the name tells you which tool to grab. Engineers who misclassify equations grab wrong tools and waste hours. Interviewers probe this vocabulary deliberately — 'first-order' and 'linear' are not decoration, they are the routing table of the entire subject." },
+          { "type": "list", "items": [
+            "ORDER: the highest derivative appearing. dy/dt = -y is FIRST order; the mass-spring equation (d2y/dt2) is SECOND order. Order = how much 'memory' the system has.",
+            "LINEAR: y and its derivatives appear only to the first power, never multiplied by each other, never inside functions like sin(y) or y^3. Linearity is why superposition works — and superposition is why EE exists as a subject.",
+            "AUTONOMOUS vs NONAUTONOMOUS: does t appear by itself on the right-hand side? dy/dt = -y is autonomous (the law does not care what time it is); dy/dt = sin(t)*y is not.",
+            "HOMOGENEOUS: no forcing term standing alone. dy/dt = -y is homogeneous; dy/dt = -y + 5 has a forcing term (in EE that 5 would be called the SOURCE)."
+          ] },
+          { "type": "video", "video_id": "QbkWlNf2Xtw", "title": "Introduction to Differential Equations — Professor Dave Explains", "note": "17-minute big-picture tour: what ODEs are, where they show up, and how they get classified. Verified: Professor Dave Explains, Feb 2025." },
+          { "type": "text", "text": "WHY IT MATTERS: In Lesson 02 you will meet 'separable' equations, Lesson 03 'linear' equations. Those words are load-bearing. Every future lesson title is a classification term from this list." },
+          { "type": "text", "text": "TERMINOLOGY WATCH (job-interview-grade phrasing): say 'first-order linear ODE' not 'simple equation.' Say 'forcing function' not 'extra term.' Precision of speech reads as seniority — sloppy speech reads as Googled answers." }
+        ],
+        "checkpoint": "Classify dy/dt = sin(t)*y - 3 on all four axes: order, linear or not, autonomous or not, homogeneous or not.",
+        "details": "This one is engineered to test all four categories at once. Get each axis separately — do not lump them.",
+        "hint": "sin(t) MULTIPLIES y rather than acting ON y. Check whether the sine's argument is t or y — that distinction decides linearity.",
+        "solution": "First-order. LINEAR (sin(t) is a coefficient of y — the sine acts on t, not on y; it is sin of y that would kill linearity). NONautonomous (explicit t in the coefficient). NONhomogeneous (the -3 forcing term)."
+      },
+      {
+        "id": "s03",
+        "step": 3,
+        "title": "Guided lab — derive the RC discharge equation from physics (the applied-first anchor)",
+        "duration_minutes": 25,
+        "body": [
+          { "type": "text", "text": "THE SETUP: a charged capacitor C sits at voltage V0, connected across a resistor R. We will not hand you the equation. We derive it, because the point of this entire course is that EQUATIONS COME FROM PHYSICS, not from the back of a textbook. Notebook out. Draw the circuit at the top of a fresh page: C on the left, R on the right, loop closed." },
+          { "type": "list", "items": [
+            "BABY STEP 1: Write the resistor's current-voltage law. The current leaving the positive plate is i = v/R (Ohm's law). Nothing exotic.",
+            "BABY STEP 2: Write the capacitor's charge law. Current is the RATE OF CHANGE of charge: i = dq/dt. Charge and voltage on a capacitor are linked by q = Cv, so dq/dt = C*dv/dt.",
+            "BABY STEP 3: Set them equal — conservation of charge demands the resistor current IS the capacitor's depletion rate. C*dv/dt = -v/R. The minus sign is physical: discharging means voltage FALLS, so dv/dt must be negative when v is positive.",
+            "BABY STEP 4: Tidy into canonical form: dv/dt = -(1/RC)*v. Compare against Step 2's vocabulary: first-order, linear, autonomous, homogeneous. All four at once. THIS is why the RC circuit is the ELEN department's favorite first example."
+          ] },
+          { "type": "text", "text": "SANITY CHECK 1 (units): 1/(RC) has units of 1/seconds — so RC itself has units of TIME. Grab your ELEN hat: R in ohms, C in farads, ohm*farad = second. Verify this on paper with base SI units. This is the famous TIME CONSTANT tau = RC, and in Lesson 03 you will see it emerge from the solution as the natural 'half-life ruler' of the circuit." },
+          { "type": "text", "text": "SANITY CHECK 2 (limits): Ask 'what does the equation SAY?' If v is huge, the right side is hugely negative — the voltage plunges fast. As v shrinks toward zero, so does the decay rate. So the voltage coasts toward zero asymptotically and never overshoots. You just reasoned about the SOLUTION without solving anything. Hold onto that trick — Lesson 05 turns it into the entire method of qualitative analysis, and engineers who can do it debug circuits other people only simulate." },
+          { "type": "image", "url": "/images/differential-equations/les01-rc-discharge.png", "alt": "RC discharge circuit with derivation annotations", "caption": "PLACEHOLDER PATTERN — replace with your own annotated notebook photo after doing this derivation on paper. Your handwriting, your circuit, your equation." },
+          { "type": "text", "text": "HW-SEC TIE-IN (honest, not forced): this exact first-order model governs how glitch and fault-injection attacks interact with power rails — injecting a glitch pulse changes a rail voltage, and the rail RECOVERS on an RC timescale. When ChipWhisperer literature talks about glitch width vs. glitch voltage, it is talking about perturbing a system governed by equations structurally identical to the one you just derived. You now have the vocabulary for that corner of hardware security; Lesson 05 returns to it." },
+          { "type": "text", "text": "CALC BRIDGE (Calculus I): Step 2 used the derivative-as-rate concept; nothing harder. In Lesson 02 we SOLVE dv/dt = -v/RC, and the solve requires U-substitution integration. That is the moment your Calculus course dependency becomes real. It will be flagged loudly there — not smuggled in." }
+        ],
+        "checkpoint": "Repeat the four baby steps from memory for the DUAL case: charging a DISCHARGED capacitor through R from a battery Vs (Hint: the battery enters as a forcing term). Write the ODE for v(t) and classify it.",
+        "details": "The charging equation is the discharge equation plus a source — if your checkpoint result has no '+Vs/RC' style forcing term, you dropped the battery.",
+        "hint": "KVL around the loop: battery voltage = resistor drop + capacitor voltage. Express resistor drop as R*C*dv/dt.",
+        "solution": "C*dv/dt = (Vs - v)/R, i.e., dv/dt = -(1/RC)*v + Vs/RC. First-order, linear, AUTONOMOUS (time-independent source), NONhomogeneous (the Vs/RC forcing term). One physical change to the circuit — a battery — flipped exactly one classification bit. That correspondence is the deep lesson: classification terms track physical roles."
+      },
+      {
+        "id": "s04",
+        "step": 4,
+        "title": "Reading pass — three sources, three jobs",
+        "duration_minutes": 15,
+        "body": [
+          { "type": "text", "text": "Blend per contract: Boyce & DiPrima as the problem-picking authority, Zill for gentle worked examples, Lebl's open 'Notes on Diffy Qs' for the freely linkable copy. Tonight's job is a READING PASS, not problem sets — read the intro/modeling sections with the RC derivation fresh in your mind, and note where each author's vocabulary matches Step 2's trifecta." },
+          { "type": "links", "items": [
+            { "label": "MIT 18.03 Lecture 1: The Geometrical View of y'=f(x,y) (Mattuck, OCW)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-1-the-geometrical-view-of-y-f-x-y", "note": "The MIT spine entry point. Watch this after the reading pass — Mattuck draws direction fields by hand, which is exactly the visual intuition Lesson 05 formalizes. Full transcript and lecture notes ship with the page." },
+            { "label": "MIT 18.03 Video Lectures index (Spring 2010)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/video_galleries/video-lectures", "note": "Bookmark this index page — Lessons 02 through 06 each pull a specific lecture from it, already verified." }
+          ] },
+          { "type": "text", "text": "WHY THE ORDER MATTERS: deriving first (Step 3), THEN reading, means the textbook definitions attach to an equation you already OWN. Reading first means definitions attach to nothing and evaporate within a day. This sequencing is deliberate and matches how you build courses: hands before theory, always." }
+        ],
+        "checkpoint": "As you read, find ONE statement in any of the three texts that means the same thing as our Step-2 rule for linearity. Copy it into your notebook with the page number.",
+        "details": "Different authors phrase linearity differently ('dependent variable and derivatives occur linearly', 'no products of y with its derivatives', etc.). Seeing the same law in multiple dialects is the point.",
+        "hint": "Lebl's intro chapter states linearity earliest and most plainly of the three.",
+        "solution": "Any equivalent of: y and its derivatives appear to the first power, multiplied only by functions of the independent variable — never y^2, y*dy/dt, sin(y), etc."
+      },
+      {
+        "id": "s05",
+        "step": 5,
+        "title": "Drill — classify eight equations cold",
+        "duration_minutes": 15,
+        "body": [
+          { "type": "text", "text": "Speed round. For each equation below, state all four classifications (order / linear / autonomous / homogeneous). No peeking at Step 2. Repetition with slight variation is how this sticks — drill it like flashcards, because in Lesson 03 these labels decide which solving method is even LEGAL." },
+          { "type": "list", "items": [
+            "(1) dy/dt = 3y(1 - y)  [logistic growth]",
+            "(2) dy/dt = 4t - y^2",
+            "(3) m dv/dt = mg - kv  [falling body with drag; k and m constants]",
+            "(4) y'' + 4y = sin(t)  [undriven mass-spring... or is it driven? check]",
+            "(5) dy/dt = e^(-t) * sqrt(1 + y^2)",
+            "(6) dT/dt = -k(T - T_room)  [Newton cooling]",
+            "(7) dy/dt + p(t)y = 0  [the general homogeneous first-order linear form]",
+            "(8) L di/dt + Ri = V cos(wt)  [RL circuit driven by AC]"
+          ] },
+          { "type": "text", "text": "WHY THESE EIGHT: each is a disguised REAL system — logistic population, drag, cooling, RL under AC drive — so you are simultaneously drilling classification and building the applied catalog this course runs on. Note that (3), (6), and (8) are all structurally the SAME lesson-03 problem wearing different physics costumes. Spotting that is the actual skill." },
+          { "type": "text", "text": "TERMINOLOGY WATCH: Equation (4) is the trap — 'undriven' is false; sin(t) IS a driving term. If you called it homogeneous, re-read the homogeneity rule: the question is whether any term has NO y in it, not whether the right side 'looks calm.'" }
+        ],
+        "checkpoint": "Full four-way classification for equations (4), (6), and (8). Then: which two of the eight are structurally the same problem as your Step-3 RC charging equation?",
+        "details": "(4) and (8) are second-order-adjacent traps designed to catch pattern-matching instead of reading. (6) and (8) are the RC-charging twins.",
+        "hint": "For the twin hunt: expand (6) — where does T_room sit relative to the forcing structure you built in Step 3?",
+        "solution": "(4): second-order, LINEAR, nonautonomous, NONhomogeneous — sin(t) is a forcing term; 'driven' is exactly right. (6): first-order, linear, autonomous, nonhomogeneous (rewrite as dT/dt = -kT + k*T_room; T_room is the forcing constant, same slot as Vs in Step 3). (8): first-order, linear, NONautonomous (cos(wt) coefficient of a constant... check the structure: V*cos(wt) is the forcing TERM, time-varying), nonhomogeneous. Twins: (6) and (8) — both are dv/dt = -(coefficient)*v + forcing, i.e., RC-charging shape."
+      },
+      {
+        "id": "s06",
+        "step": 6,
+        "title": "Checkpoint — what you should now be able to do, and what comes next",
+        "duration_minutes": 10,
+        "body": [
+          { "type": "text", "text": "EXIT TICKET. You should be able to: (a) define ODE vs algebraic equation, (b) classify any first/second-order equation on all four axes, (c) DERIVE the RC discharge and charging ODEs from component laws without notes, (d) explain why tau = RC has units of time. If any item wobbles, that is your next session's warm-up — say which one in your tracker notes." },
+          { "type": "text", "text": "NEXT LESSON PREVIEW: Lesson 02 solves what we built today — separation of variables, turning dv/dt = -v/RC into v(t) = V0*e^(-t/RC). The exponential you have trusted your entire EE life finally gets DERIVED. CALC WARNING ALREADY POSTED: that solve requires u-substitution integration — Calculus I territory. Budget a warm-up half-hour for integral mechanics if yours are rusty, because Lesson 02 will not slow down to wait." },
+          { "type": "text", "text": "INTERVIEW-FRAME CLOSE: today you learned to SEE rate laws. The classical interview follow-up 'so what happens if you double the resistance?' should now feel almost insulting: the decay RATE halves, the time constant doubles, the curve stretches. You can answer it WITHOUT SOLVING ANYTHING — because you read the ODE itself. That is the mindset the whole Unit is selling." }
+        ],
+        "checkpoint": "Take the quiz below. Pass threshold 0.7 — batch-gate enforced: Lesson 02 does not pour until this one passes.",
+        "details": "Standard gate: 10 questions, 7 correct to clear. One documented waiver available for Unit 1 if life intervenes — log it if you use it.",
+        "hint": "Re-read Step 3's four baby steps before answering the modeling questions — the quiz probes the derivation, not memorized results.",
+        "solution": "Score at or above 0.7 clears the gate. Below: re-run Steps 2-3 tomorrow (fresh session, spaced repetition) and retake."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "The essential difference between an algebraic equation and a differential equation is:",
+        "options": [
+          "Differential equations always involve time",
+          "An algebraic equation's unknown is a value; a differential equation's unknown is a function",
+          "Algebraic equations cannot be solved numerically",
+          "Differential equations cannot have constants in them"
+        ],
+        "answer_index": 1,
+        "explanation": "The unknown jumps from a number to an entire curve. Time is common but not required — the independent variable can be position, temperature, anything."
+      },
+      {
+        "q": "The ORDER of an ODE is determined by:",
+        "options": [
+          "The number of terms on the right-hand side",
+          "The highest derivative present",
+          "The power of the dependent variable",
+          "The number of independent variables"
+        ],
+        "answer_index": 1,
+        "explanation": "Highest derivative. The number of independent variables distinguishes ODEs from PDEs — a different axis entirely."
+      },
+      {
+        "q": "Which equation is NOT linear in y?",
+        "options": [
+          "dy/dt + t*y = sin(t)",
+          "dy/dt = -y + 5",
+          "dy/dt = y^2",
+          "d2y/dt2 + 4dy/dt + y = 0"
+        ],
+        "answer_index": 2,
+        "explanation": "y squared kills linearity. Note the others: sin(t) on the RHS of the first is a forcing term (fine), and y appearing to the first power multiplied by anything is fine."
+      },
+      {
+        "q": "In the RC discharge derivation, the minus sign in dv/dt = -(1/RC)*v physically represents:",
+        "options": [
+          "Energy lost as heat in the resistor",
+          "Discharging means v decreases, so the rate must oppose v",
+          "Conventional current direction conventions",
+          "A mathematical formality with no physical meaning"
+        ],
+        "answer_index": 1,
+        "explanation": "A positive voltage decaying means dv/dt must be negative while v is positive — the rate law must encode that opposition. 'It decays because that's what capacitors do' hides exactly this line of reasoning."
+      },
+      {
+        "q": "The units of the time constant tau = RC are:",
+        "options": ["Volts/amperes", "Seconds", "Coulombs/volt", "Dimensionless"],
+        "answer_index": 1,
+        "explanation": "Ohm times farad works out to seconds in base SI units. This is why tau serves as the natural clock of the circuit — it converts to a genuine time."
+      },
+      {
+        "q": "Adding a battery Vs to the RC loop (charging case) changes the classification how?",
+        "options": [
+          "Makes the equation second-order",
+          "Makes the equation nonlinear",
+          "Adds a forcing term, making it nonhomogeneous",
+          "Makes it nonautonomous"
+        ],
+        "answer_index": 2,
+        "explanation": "The battery enters as Vs/RC, a term with no v in it — the definition of a forcing term, flipping homogeneous to nonhomogeneous. Order, linearity, and autonomy (for a DC source) are untouched."
+      },
+      {
+        "q": "Newton's law of cooling, dT/dt = -k(T - T_room), is structurally identical to:",
+        "options": [
+          "The mass-spring equation",
+          "The RC charging equation with a DC source",
+          "The logistic population equation",
+          "A second-order linear equation"
+        ],
+        "answer_index": 1,
+        "explanation": "Rewrite as dT/dt = -kT + k*T_room: first-order, linear, autonomous, nonhomogeneous — same shape as dv/dt = -(1/RC)v + Vs/RC. Same mathematics, different costume."
+      },
+      {
+        "q": "An equation is AUTONOMOUS when:",
+        "options": [
+          "It has no forcing term",
+          "The independent variable does not appear explicitly in the rate law",
+          "It is linear",
+          "Its solution approaches equilibrium"
+        ],
+        "answer_index": 1,
+        "explanation": "Autonomy means the law is the same at every instant — no explicit t on the right side. Note answer (1) describes homogeneity instead: these two axes get confused constantly, on exams and in interviews alike."
+      },
+      {
+        "q": "Qualitative reasoning about dv/dt = -(1/RC)*v lets you conclude WITHOUT solving that the solution:",
+        "options": [
+          "Oscillates around zero",
+          "Decays toward zero without overshooting",
+          "Reaches zero in finite time",
+          "Depends on the initial sign of v to decide growth vs decay"
+        ],
+        "answer_index": 1,
+        "explanation": "The rate opposes v and shrinks as v shrinks — decay slows toward zero asymptotically, never crossing. Finite-time arrival is ruled out by the shrinking rate; oscillation would require a second-order equation (Lesson 07 territory)."
+      },
+      {
+        "q": "Which skill from this lesson most directly supports glitch-attack analysis on power rails (per the hw-sec tie-in)?",
+        "options": [
+          "Memorizing exponential decay formulas",
+          "Reasoning about first-order models of how rail voltage recovers after a perturbation",
+          "Computing exact integrals by hand",
+          "Classifying equations by number of terms"
+        ],
+        "answer_index": 1,
+        "explanation": "Glitch width vs. glitch voltage analysis is perturbation-and-recovery reasoning on a system with first-order RC dynamics — reading the rate law, exactly the mindset drilled in Steps 3 and 6."
+      }
+    ],
+    "sources": [
+      { "label": "Boyce & DiPrima, Elementary Differential Equations (reading pass, Sections 1.1-1.2 area)", "note": "Problem-picking authority per course contract" },
+      { "label": "Zill, A First Course in Differential Equations (Chapter 1 intro)", "note": "Gentle worked examples per course contract" },
+      { "label": "Lebl, Notes on Diffy Qs (open text, intro chapter)", "note": "Freely linkable open-source text per course contract" },
+      { "label": "Professor Dave Explains, Introduction to Differential Equations (YouTube, verified)", "note": "Embedded above — channel-verified Feb 2025 upload" },
+      { "label": "MIT OCW 18.03, Lecture 1: The Geometrical View of y'=f(x,y) (Mattuck)", "note": "Linked above — OCW page with transcript and notes; the MIT spine of the course" }
+    ]
+  }
+}
