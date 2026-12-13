@@ -1,0 +1,307 @@
+{
+  "lesson": {
+    "id": "c-programming-les06",
+    "course": "c-programming",
+    "unit": 1,
+    "title": "Pointer Arithmetic and the Array–Pointer Duality — Closing Unit 1",
+    "subtitle": "p+1 advances elements not bytes, arr decays to &arr[0], p[i] IS *(p+i), the sizeof-decay trap, and the one-past-end rule — the last mental-model piece before les07 opens the memory map with gdb",
+    "est_minutes": 110,
+    "equipment": [
+      "System76 laptop running Pop!_OS, gcc (sanitizers standard since les04)"
+    ],
+    "hardware_status": "host-side only — the walking-the-buffer lab uses a synthetic flash-image array; identical code runs on Tigard dump files the day you point it at one",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: hex offsets and stride arithmetic (Logic Design lineage, exercised every lesson since les02) are the whole of tonight's math",
+    "notes": "CITATION HONESTY LOG — video IDs SKa6d9bUlO0 (Jacob Sorber, Problems with Pointer Arithmetic — offsets into memory blocks via a packet struct) and 8T0WOABe7OY (Jacob Sorber, What about Pointer Arithmetic with Void Pointers?) were both live-verified by web search earlier in this session, 2026-12-13, before entering this file; Sorber's pointer-arith video had already been retrieved with full transcript earlier in the session. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "session_plan": [
+      "Orientation: why arrays kept behaving like pointers behind the curtain (10 min)",
+      "The duality law: arr decays to &arr[0], p[i] IS *(p+i) — with Sorber's pointer-arith video (20 min)",
+      "Drill 1: predict the strides, with hint and solution (10 min)",
+      "Pointer arithmetic rules: element scaling, the one-past-end rule, and subtraction between pointers (20 min)",
+      "The sizeof decay trap and &arr's difference — with Sorber's void*-arith short (15 min)",
+      "Lab: walk a synthetic flash image; pointer-ize the packet scanner (25 min)",
+      "Drill 2: the function-parameter ambush, with hint and solution (10 min)",
+      "Wrap-up: Unit 1 flashcard sweep, cross-connections, and what Unit 2 brings (10 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — The Duality That Was Always There",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "You have been using this for three lessons",
+            "text": "les04's parser received 'const uint8_t *pkt' and you indexed it like an array. les05's lab took addresses and walked through memory. Neither worked by coincidence: in most contexts, an ARRAY NAME silently becomes a POINTER to its first element — the language's deepest convenience, and the source of its most famous trap. Tonight you learn the exact rule (called DECAY), the exact arithmetic (scaled by element size), and the exact exceptions (sizeof and &). This is the last foundational concept of Unit 1; from les07 on, you use it without ceremony."
+          },
+          {
+            "type": "text",
+            "heading": "Why firmware people care disproportionately",
+            "text": "Embedded code is pointer arithmetic with a datasheet: 'register base + field offset' IS p + n. Every DMA descriptor table, every ring-buffer head, every flash-dump walker — all of it is tonight's one rule (pointer + integer advances by elements) applied with offsets from a datasheet. And on the security side: off-by-one arithmetic bugs (walking one element past the end — the boundary pointer rule below is the precise legal/illegal line) are a top-tier audit finding. The rule is small; its reach is everything."
+          }
+        ],
+        "checkpoint": "State in one sentence what 'decay' means before tonight's steps refine it."
+      },
+      {
+        "step": 2,
+        "title": "The Duality Law — Decay and the Definition of Indexing",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The law, stated precisely",
+            "text": "In nearly every expression, 'arr' (type: int[4]) becomes '&arr[0]' (type: int *). Consequences that now snap into place: arr[i] and *(arr+i) are interchangeable BY DEFINITION — the standard literally defines indexing as pointer addition and dereference. It works in reverse: if p points INTO an array, p[i] is valid for that region — indexing is not an array privilege, it is pointer syntax. Function parameters declared 'int a[]' are REALLY 'int *a' — the array-ness is gone at the parameter boundary (Drill 2 stakes this trap). And a pointer, not an array, is what every buffer-taking function has been receiving all along — les04's 'const uint8_t *pkt' was the honest spelling from day one."
+          },
+          {
+            "type": "text",
+            "heading": "The exceptions — where the array remains an array",
+            "text": "Three contexts refuse decay. sizeof(arr) — the WHOLE array's byte count (4 ints = 16 bytes on the host), not a pointer's 8. &arr — address of the entire array as one object: numerically equal to &arr[0], but TYPE 'int (*)[4]', so (&arr)+1 skips past the whole array while arr+1 skips one element. And a string literal initializer ('char s[] = \"hi\"') copies into a genuine array. Everywhere else: decay. The sizeof exception is the one that ambushes people — Drill 2's centerpiece — because it means the beloved 'sizeof(arr)/sizeof(arr[0])' length idiom works ONLY where arr is a real array in scope, never after crossing a function boundary."
+          },
+          {
+            "type": "video",
+            "video_id": "SKa6d9bUlO0",
+            "title": "Jacob Sorber — Problems with Pointer Arithmetic (C)",
+            "note": "A packet struct inside a memory block, accessed at fixed offsets via pointer arithmetic — the exact mental model tonight's lab applies to a flash image. Watch for his warning that the offset SCALES BY TYPE. ~8 minutes. Video ID live-verified by web search earlier this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "Write the two exceptions to decay you expect to matter most in real code, and what sizeof(arr) yields for int arr[4] on the host."
+      },
+      {
+        "step": 3,
+        "title": "Drill 1 — Predict the Strides",
+        "duration_minutes": 10,
+        "checkpoint": "Given 'uint32_t blk[8]; uint32_t *p = blk + 2;' and (separately) 'uint8_t bytes[8]; uint8_t *q = bytes + 2;': (a) How many BYTES does p+1 advance? q+1? (b) What are *(p+1) and p[1] relative to blk's elements? (c) Interview twist: with 'uint8_t *r = (uint8_t *)blk;' — what does r+4 address, and why is byte-walking a uint32_t block sometimes EXACTLY the right move in hardware work?",
+        "hint": "Pointer arithmetic scales by sizeof(pointed-to type). 4-byte elements versus 1-byte elements — run the stride arithmetic for each base type. For (c): what does casting change about the stride, and what does a flash dump look like at byte granularity?",
+        "solution": "(a) p+1 advances 4 bytes (one uint32_t); q+1 advances 1 byte (one uint8_t). (b) *(p+1) is blk[3] and p[1] is ALSO blk[3] — p = blk+2, so p[i] is blk[2+i]; the duality makes the two spellings identical by definition. (c) r+4 addresses the FIFTH BYTE of the block (byte offset 4) — inside blk[1]'s bytes. Casting to uint8_t* switches the stride to 1 byte, which is how firmware walks arbitrary fields in a byte-oriented image: a length byte at offset 4, a checksum byte at offset 7, regardless of how the source data was structured. The type on the pointer chooses the LENS; the bytes do not change. (Footnote for honesty: byte-walking a uint32_t buffer via cast is exactly Sorber's void*-arithmetic territory — pointer arithmetic's type-scaling is why void* can't take arithmetic at all, since it has no stride. That video follows at step 5.)",
+        "details": "WHY THIS DRILL MATTERS: 'the type chooses the lens' is the professional's summary of pointer arithmetic. ChipWhisperer captures, Tigard dumps, protocol headers — none come with types attached; YOU pick a typed pointer to impose structure on bytes, and every parsing bug class is a lens chosen wrong."
+      },
+      {
+        "step": 4,
+        "title": "Pointer Arithmetic Rules — Scaling, Boundaries, Subtraction",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Legal operations, exhaustively",
+            "text": "pointer + integer (and integer + pointer): advance N ELEMENTS — legal when the result stays within the array or lands exactly one past its end. pointer - integer: retreat likewise. pointer - pointer (same array): the ELEMENT COUNT between them, type ptrdiff_t — this is how you compute 'index of x in buf' as (x_ptr - buf). pointer + pointer: ILLEGAL, meaningless — the standard forbids it, and the compiler will tell you. Comparisons (<, <=, >, >=) between pointers into the same array: defined and useful ('while (p < end)'). void* arithmetic: forbidden in standard C (no stride — Sorber's short covers gcc's byte-stride extension and why relying on it is a portability bug)."
+          },
+          {
+            "type": "text",
+            "heading": "The one-past-end rule — read it twice",
+            "text": "Forming the pointer ONE element past the end is LEGAL; dereferencing it is NOT. 'for (p = arr; p < arr + 4; p++)' walks an int[4] safely: the final comparison forms arr+4 (legal), and the loop exits before dereferencing. Why the standard blesses the boundary: loops need a sentinel to terminate against — C's designers chose to make the boundary formable rather than cripple every iteration idiom. The flip side: arr+4 READ through is exactly Drill-1-of-les04's out-of-bounds access; ASan sits on the boundary with redzones precisely there. Embedded echo: this is why ring buffers keep a spare slot or an explicit count — the language gives you the boundary pointer, not the boundary CHECK."
+          },
+          {
+            "type": "text",
+            "heading": "ptrdiff_t and the counting idiom",
+            "text": "'int *found = ...; long idx = found - arr;' gives the element index — pointer subtraction yields COUNT, not bytes. The type is ptrdiff_t (a signed type from stddef.h, 8 bytes on your host, 4 on ILP32 targets — the ABI fingerprint again). Use it, not int, for index arithmetic on large buffers: it is the type designed for exactly this subtraction, and it sidesteps the signed/unsigned trap from les02 when indices are computed near boundaries."
+          }
+        ],
+        "checkpoint": "Which of these are legal: p+5 (in-bounds), arr+n (one past end), dereferencing arr+n, p-q (same array), p+q? What type is the result of the subtraction?"
+      },
+      {
+        "step": 5,
+        "title": "The sizeof Decay Trap — and &arr's Quiet Difference",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The trap, armed",
+            "text": "'size_t n = sizeof(arr) / sizeof(arr[0]);' computes an array's element count — CORRECT in the scope where arr is a real array (sizeof refuses decay, sees all 16 bytes of int[4], divides by 4, yields 4). Pass arr to a function and the parameter is a POINTER; inside, sizeof(a) is 8 (host) — the idiom yields 2, silently, catastrophically wrong. THE LESSON, stamped: lengths do not survive the function boundary. Buffers cross boundaries as pointer + explicit length, always — which is why every API since les03's checksum has looked like (buf, len). You now know the LANGUAGE reason under that convention, not just the style reason."
+          },
+          {
+            "type": "text",
+            "heading": "&arr: same number, different type",
+            "text": "&arr[0] and &arr have identical VALUES; different TYPES — int * versus int (*)[4]. One advances by element; the other by whole array. In code review, seeing someone do arithmetic on &arr is a smell worth flagging — occasionally it is deliberate advanced technique, usually it is a decay misunderstanding with a silently-wrong stride. You can now explain the difference in one sentence, which places you ahead of most interviewees who have never been asked."
+          },
+          {
+            "type": "video",
+            "video_id": "8T0WOABe7OY",
+            "title": "Jacob Sorber — What about Pointer Arithmetic with Void Pointers?",
+            "note": "The stride-scaling rule pushed to its edge: void* has no element size, so the standard forbids its arithmetic — and Sorber shows what actually happens when you try. ~4 minutes. Directly extends step 4's rules table. Video ID live-verified by web search earlier this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "A teammate's function computes 'sizeof(a)/sizeof(a[0])' on its int a[] parameter and trusts the result. What does it compute, and what is the fix?"
+      },
+      {
+        "step": 6,
+        "title": "Lab — Walk a Synthetic Flash Image",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Setup",
+            "text": "mkdir -p ~/c-lab/les06 && cd ~/c-lab/les06. Course-standard compile line with sanitizers. Tonight's lab builds the exact walker you will one day run on a real Tigard dump — tonight the 'dump' is a handcrafted 64-byte synthetic flash image with a recognizable firmware-header structure inside."
+          },
+          {
+            "type": "list",
+            "heading": "Drills 1-3",
+            "items": [
+              "Drill 1 — Build the image: uint8_t img[64] with a synthetic header at the start — bytes 0-1 magic 0xA5 0x3C, byte 2 version, byte 3 segment count, bytes 4-7 a big-endian uint32 image size — then THREE 16-byte 'segments' each beginning with a 1-byte tag, 1-byte length (<= 14), and payload. Hand-write the bytes as an initializer; comment each field. You are building your own test fixture — a habit worth keeping forever.",
+              "Drill 2 — The walker: 'const uint8_t *p = img; const uint8_t *end = img + sizeof(img);' then walk: validate magic (p[0], p[1]), extract header fields, advance p by the HEADER size (8), then a for-loop over the segment count: at each segment read tag and length (all through p[i]-style indexing), validate 'p + 2 + seglen <= end' BEFORE reading payload (one-past-end rule plus bounds-first discipline, now in pointer form), advance, and echo a tidy per-segment report. Reject the whole image with a named reason on any violation. Feed it three fixtures: the good one, one with a segment length that overshoots the buffer, and one with a bad magic — all three must exit with distinct named statuses.",
+              "Drill 3 — The lens exercise: after the walker passes, redo ONLY the header field extraction using a uint32_t* view — 'const uint32_t *w = (const uint32_t *)(img + 4); uint32_t size_be = *w;' — and note why the big-endian bytes come out wrong on your little-endian host (byte order is a lens-level property; the bytes never changed). Fix it with the shift-and-mask extraction from les04 and confirm both paths agree. Cast-walking memory IS the flash-parser's daily tool — but endianness, alignment, and type lenses are its three failure modes, and you have now personally watched one of them."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "What you just built",
+            "text": "A bounds-checked, fixture-tested flash-image walker — the software ancestor of binwalk-style firmware triage. Every element is Unit 1 compressed: les01's pipeline artifacts as the data, les02's masks, les03's status-code returns, les04's validate-before-parse and ASan harness, les05's pointers and casts, tonight's arithmetic and boundary discipline. When a real dump lands from the Tigard, you change img and sizeof, and it runs."
+          }
+        ],
+        "checkpoint": "In Drill 2's validation, why is 'p + 2 + seglen <= end' checked before ANY payload access, and which two rules of the unit combine in that one line?"
+      },
+      {
+        "step": 7,
+        "title": "Drill 2 — The Function-Parameter Ambush",
+        "duration_minutes": 10,
+        "checkpoint": "'void summarize(int a[]) { printf(\"count = %zu\\n\", sizeof(a)/sizeof(a[0])); }' is called with int data[10]. (a) What prints? (b) Why — quote the two rules that stack. (c) Interview twist: rewrite the function signature honestly, and state the convention it enforces.",
+        "hint": "'int a[]' as a parameter is spelled WHAT by the compiler? And which of the three decay exceptions does sizeof honor — at the CALLER, versus INSIDE the function?",
+        "solution": "(a) 'count = 2' on the host — wrong, silently. (b) Rule 1: an array parameter is adjusted to a pointer (int a[] IS int *a — the brackets are documentation, not storage). Rule 2: sizeof on a pointer yields the pointer's size (8 bytes), and sizeof(a[0]) is 4, so the division computes 8/4 = 2 — the 'element count' of a 10-element array, computed from the pointer's WIDTH. The two rules stack: first the parameter decays by DEFINITION, then sizeof measures what arrived (a pointer), not what was sent (an array). (c) Honest signature: 'void summarize(const int *a, size_t count)' — pointer plus EXPLICIT length, the convention every professional C API uses and the one this course has used since les03. The rewrite turns a silent lie into an honest contract.",
+        "details": "WHY THIS DRILL MATTERS: this is the most-failed quiz question in the C world and a real CVE pattern — 'the function computed its own length' has shipped in production code. Being the person in the room who can explain BOTH stacking rules — parameter adjustment AND sizeof's measurement — is interview-distinguishing; most candidates know 'don't do that' without being able to say exactly why."
+      },
+      {
+        "step": 8,
+        "title": "Wrap-up — Unit 1 Sweep, Cross-Connections, and What Unit 2 Brings",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Flashcards — tonight's eight terms",
+            "items": [
+              "DECAY — array names become &arr[0] in most expressions; indexing is pointer math by definition",
+              "THE THREE EXCEPTIONS — sizeof(arr), &arr, and initializers; where the array stays an array",
+              "ELEMENT SCALING — p+n advances n ELEMENTS (stride = sizeof(pointee)); the type is the lens",
+              "ONE-PAST-END RULE — forming arr+n is legal; dereferencing it is undefined; the loop-sentinel bargain",
+              "POINTER SUBTRACTION — same-array pointers subtract to a ptrdiff_t ELEMENT count; index recovery",
+              "SIZEOF DECAY TRAP — lengths die at function boundaries; (buf, len) is the honest signature",
+              "&ARR — same value as &arr[0], type 'pointer to whole array'; whole-array stride; review-flag it",
+              "ENDIANNESS AS A LENS — casting changes stride AND interpretation; bytes never change; alignment risks"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connections — Unit 1's full braid",
+            "text": "Logic Design's address-decoder adders ARE base+offset addressing — tonight you coded the software image of the circuit you built in hardware lessons. Physics E&M owns the analog margins under every '0' and '1' the walker consumed. Circuit Analysis's two-port composition became the walker's stages: validate, extract, advance — each trusting a clean interface. And the hardware-security braid is complete for Unit 1: the flash-image walker is the ancestor of firmware triage; the one-past-end rule is the exact boundary ASan polices and the exact boundary attackers probe; and the endianness lens is the classic first stumble in real dump analysis — you hit it in a controlled lab instead of at 1 AM over a client's firmware."
+          },
+          {
+            "type": "text",
+            "heading": "What Unit 2 brings (preview — its lessons pour in a future balloon)",
+            "text": "les07 opens the memory model with gdb: stack frames, heap segments, and watching tonight's pointers LIVE in a debugger — the view of memory this unit taught you to reason about blindly. Then structs (your parsers stop being shift-and-mask and become struct overlays — the real flash-parsing upgrade), the heap (malloc/free and their leak/overflow landscape, ASan's home turf), and the preprocessor properly. Homework before Unit 2: King chapter 12 (Pointers and Arrays) plus chapter 8's array sections revisited, K&R 5.3-5.5 one more pass, and run tonight's walker against a fixture of your own design — adversarial, not kind. Unit 1 is closed when your walker survives your own attack."
+          }
+        ],
+        "checkpoint": "Unit 1 exit ticket, spoken aloud: the four pipeline stages, the two precedence traps, the four register idioms, the three decay exceptions, the one-past-end rule, and the volatile MMI decode — six recitations, no notes. Any stumble names your January review session."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What does 'arr' become in most expressions, per the decay rule?",
+        "options": [
+          "A copy of the whole array on the heap",
+          "A pointer to its first element — &arr[0] — with the array's element type",
+          "The array's length encoded in a size_t",
+          "A const pointer to its last element"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. Decay underlies why arr[i] and *(arr+i) are the same thing by definition, and why buffer parameters are pointers in disguise."
+      },
+      {
+        "question": "Which of these is NOT an exception to array decay?",
+        "options": [
+          "sizeof(arr)",
+          "&arr",
+          "arr passed as a function argument",
+          "A char array initialized from a string literal"
+        ],
+        "answer_index": 2,
+        "why": "Step 2 and Drill 2. Passing to a function is decay's most consequential appearance: the parameter is adjusted to a pointer and every array-ness is gone."
+      },
+      {
+        "question": "With 'uint32_t *p' pointing into a uint32_t block, p+1 advances how many bytes?",
+        "options": [
+          "1 byte — pointers advance by bytes",
+          "4 bytes — one ELEMENT, and the element is 4 bytes",
+          "8 bytes — pointers are doubled for safety",
+          "Undefined — pointer addition is illegal"
+        ],
+        "answer_index": 1,
+        "why": "Steps 3-4. Element scaling: the stride is sizeof(pointee). The type on the pointer is the lens that fixes the stride."
+      },
+      {
+        "question": "Which pointer arithmetic operation is ILLEGAL in standard C?",
+        "options": [
+          "Adding an integer to a pointer",
+          "Subtracting two pointers into the same array",
+          "Adding two pointers together",
+          "Comparing two pointers into the same array with <"
+        ],
+        "answer_index": 2,
+        "why": "Step 4. pointer+pointer has no meaning the standard can define — it is forbidden. Integer offsets, same-array subtraction (yields ptrdiff_t), and ordering comparisons are all defined."
+      },
+      {
+        "question": "What exactly does the one-past-end rule permit?",
+        "options": [
+          "Forming, but not dereferencing, the pointer exactly one element beyond the array's end",
+          "Reading, but not writing, the element just past the end",
+          "Dereferencing past the end if ASan is disabled",
+          "Advancing a pointer arbitrarily far past the end for later comparison"
+        ],
+        "answer_index": 0,
+        "why": "Step 4. The boundary pointer is formable — loops need the sentinel — but dereferencing arr+n is out-of-bounds undefined behavior, the exact line ASan's redzones police."
+      },
+      {
+        "question": "'void summarize(int a[])' called with int data[10] prints sizeof(a)/sizeof(a[0]). What prints on the x86-64 host?",
+        "options": [
+          "10 — the parameter carries the length",
+          "2 — the pointer's 8 bytes divided by the element's 4",
+          "A compile error — sizeof on a parameter is illegal",
+          "80 — the total byte count"
+        ],
+        "answer_index": 1,
+        "why": "Drill 2. Parameter adjustment makes a a pointer; sizeof measures the pointer (8), not the sent array. Silent wrong answers like this ship in real code — the fix is the honest (ptr, len) signature."
+      },
+      {
+        "question": "What is the difference between &arr[0] and &arr?",
+        "options": [
+          "None whatsoever — identical in value and type",
+          "Different addresses: first element versus last element",
+          "Same numeric address, different TYPE — element stride versus whole-array stride",
+          "&arr is illegal syntax"
+        ],
+        "answer_index": 2,
+        "why": "Step 5. int* versus int(*)[N]: adding 1 to each advances by one element versus the entire array. Same number, different lens — a classic review-flag."
+      },
+      {
+        "question": "Why does standard C forbid pointer arithmetic on void*?",
+        "options": [
+          "Because void* is secretly a 64-bit integer",
+          "Because void* is always const and const pointers cannot move",
+          "For security — moving void* would leak kernel addresses",
+          "Because it has no element size, so no stride exists to scale by"
+        ],
+        "answer_index": 3,
+        "why": "Steps 4-5, Sorber's void*-arith short. p+n needs sizeof(pointee); void has no size, so the arithmetic is undefined. (gcc's byte-stride extension exists — and is a portability bug to rely on.)"
+      },
+      {
+        "question": "Pointer subtraction 'found - arr' (same array) yields:",
+        "options": [
+          "The byte count between them",
+          "The element count between them, as a ptrdiff_t",
+          "A boolean: whether they are equal",
+          "The average of the two addresses"
+        ],
+        "answer_index": 1,
+        "why": "Step 4. Same-array subtraction counts ELEMENTS — index recovery — in the signed ptrdiff_t type. Use it, not int, for index math near boundaries."
+      },
+      {
+        "question": "In the lab's walker, casting a big-endian header to uint32_t* on your little-endian host produced a wrong value. What is the honest lesson?",
+        "options": [
+          "Pointer casts are unreliable and should never be used",
+          "Sanitizers cannot see through casts",
+          "The cast was fine but the host is buggy",
+          "Casting changes interpretation (endianness, stride, alignment), never bytes — the bytes were always big-endian; the lens read them little-endian"
+        ],
+        "answer_index": 3,
+        "why": "Lab Drill 3. Type lenses impose interpretation: endianness mismatches, alignment assumptions, and stride errors are the three failure modes of cast-walking memory — the classic stumbles in real flash-dump analysis, rehearsed safely in the lab."
+      }
+    ]
+  }
+}
