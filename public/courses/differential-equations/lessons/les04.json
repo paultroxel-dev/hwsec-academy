@@ -1,0 +1,260 @@
+{
+  "lesson": {
+    "id": "differential-equations-les04",
+    "title": "Exact Equations and Substitution: Two More Doors When Separation Fails",
+    "unit": 1,
+    "unit_title": "Unit 1 — First-Order ODEs, the Applied Way",
+    "estimated_minutes": 100,
+    "pass_threshold": 0.7,
+    "session_plan": [
+      "Warm-up: partial derivatives of two-variable functions (15 min)",
+      "Core idea A: exact equations and the potential function (25 min)",
+      "Lab: the exactness test exposes the integrating factor's secret (20 min)",
+      "Core idea B: Bernoulli and homogeneous substitutions (20 min)",
+      "Drill: four equations, pick your weapon (10 min)",
+      "Checkpoint + quiz (10 min)"
+    ],
+    "calc_bridge_summary": "FIRST CALC III LESSON OF THE COURSE. Exact equations run on partial derivatives: d/dt of a two-variable function. Every partial derivative is flagged where it appears. Substitution methods need only Calc I/II (chain rule, integration mechanics). If partial derivatives are unfamiliar territory, the warm-up is mandatory — it is the entire foundation of today's first half.",
+    "equipment": ["Laptop (Python 3 for the optional contour check)", "Notebook"],
+    "hardware_status": "None needed. Paper and pencil throughout; Python optional for visualizing the potential function's contours.",
+    "interview_framing": "Interview question after this lesson: 'You derived the response assuming constant temperature — what happens when component values drift with environment?' The honest engineering answer runs through time-varying-coefficient ODEs, and this lesson's big structural payoff is exactly that insight: the integrating factor from Lesson 03 was never a trick — it is what 'making an equation exact' looks like in special coordinates. Saying THAT sentence is the difference between formula-recall and structural understanding.",
+    "steps": [
+      {
+        "id": "s01",
+        "step": 1,
+        "title": "Warm-up — partial derivatives, the Calc III passport",
+        "duration_minutes": 15,
+        "body": [
+          { "type": "text", "text": "New calculus appears today for the first time in the course: PARTIAL DERIVATIVES. The idea is one sentence: differentiate a two-variable function with respect to ONE variable while treating the other as a frozen constant. Example: F(t, y) = t^2*y + sin(t). Partial with respect to t (freeze y): 2ty + cos(t). Partial with respect to y (freeze t): t^2. The curly-d symbol (partial derivative) exists purely to remind you other variables are being held constant." },
+          { "type": "list", "items": [
+            "(a) F(t, y) = t*e^(2y). Find both partials. [dF/dt = e^(2y); dF/dy = 2t*e^(2y)]",
+            "(b) F(t, y) = y*cos(t) + t^3. [dF/dt = -y*sin(t) + 3t^2; dF/dy = cos(t)]",
+            "(c) THE MIXED-PARTIAL DRILL: for (a), compute d/dy of (dF/dt), then d/dt of (dF/dy). Both give 2t*e^(2y) — THE SAME ANSWER. That coincidence is not luck; it is Clairaut's theorem (mixed partials commute for well-behaved functions), and it is the engine of today's entire method."
+          ] },
+          { "type": "text", "text": "WHY CLAIRAUT MATTERS TODAY: an 'exact equation' is one where some potential function F(t, y) exists whose partial derivatives reproduce the equation's coefficients. Testing whether such an F exists uses exactly the (c) drill — compare a mixed partial computed two ways. You are not learning a new machine; you are pointing Clairaut's theorem at an ODE. CALC BRIDGE (Calculus III): everything in steps 1-2 of this lesson IS Multivariable Calculus content — flagged here once, used honestly throughout." },
+          { "type": "text", "text": "OPTIONAL PYTHON CHECK (3 min): plot contours of F(t,y) = t*y with matplotlib — the level curves F = C are hyperbolas. Hold that image: today's method finds solutions as LEVEL CURVES of a hidden surface. The ODE you cannot solve analytically is secretly the shadow of a landscape you CAN map." }
+        ],
+        "checkpoint": "For F(t, y) = e^(t*y): compute both partials, then verify Clairaut by computing the mixed partials both ways.",
+        "details": "Both partials involve the chain rule THROUGH the other variable — the deepest warm-up case.",
+        "hint": "dF/dt: y is a constant multiplier, but the exponent t*y has derivative y with respect to t.",
+        "solution": "dF/dt = y*e^(ty); dF/dy = t*e^(ty). Mixed partial via d/dy of the first: e^(ty) + ty*e^(ty). Via d/dt of the second: e^(ty) + yt*e^(ty). Identical — Clairaut holds (product rule fires in both computations; notice it fires symmetrically)."
+      },
+      {
+        "id": "s02",
+        "step": 2,
+        "title": "Core idea A — exact equations: solving ODEs by finding the hidden surface",
+        "duration_minutes": 25,
+        "body": [
+          { "type": "text", "text": "REFRAME THE ODE: instead of dy/dt = f(t,y), write the differential form M(t,y)*dt + N(t,y)*dy = 0. (Move everything to one side and multiply through by dt — bookkeeping, no math yet.) The equation is EXACT if there exists a potential function F(t,y) with dF/dt = M and dF/dy = N. If such an F exists, the ODE says dF = 0 along solutions — meaning solutions are the LEVEL CURVES F(t,y) = C. Solving the ODE becomes: find the surface, read off its contours." },
+          { "type": "list", "items": [
+            "THE TEST (Clairaut pointing at the ODE): if F exists with dF/dt = M and dF/dy = N, then Clairaut forces dM/dy = dN/dt. So: compute the two partials of M and N and compare. Equal — PROBABLY exact (find F to confirm). Unequal — not exact, no potential function, this door is closed (try an integrating factor or a substitution).",
+            "FINDING F — STEP 1: integrate M with respect to t (treating y as frozen, warm-up skill): F = integral of M dt + g(y). The 'constant' of integration is NOT a constant — it can be any FUNCTION of y, since y was frozen. Write it as g(y).",
+            "FINDING F — STEP 2: differentiate your F with respect to y and match against N: dF/dy = (partial of the integral)/dy + g'(y) = N. Solve for g'(y), integrate to get g(y).",
+            "FINDING F — STEP 3: assemble F, and the solution is F(t, y) = C — an implicit solution, Lesson 02 vocabulary. Extract y(t) explicitly if it is convenient; otherwise the implicit form IS the answer, professionally acceptable."
+          ] },
+          { "type": "video", "video_id": "sJQIH4m0L_c", "title": "Exact First-Order Differential Equations — Professor Dave Explains", "note": "The potential-function method worked through, including the exactness test and recovering the solution. Verified: Professor Dave Explains, retrieved this session." },
+          { "type": "text", "text": "WORKED EXAMPLE TO DO ON PAPER: (2t*y)dt + (t^2 + 2y)dy = 0. Test: dM/dy = 2t, dN/dt = 2t — equal, exact. Find F: integral of 2ty dt = t^2*y (+ g(y)); match: dF/dy = t^2 + g'(y) = t^2 + 2y, so g'(y) = 2y, g(y) = y^2. Solution: t^2*y + y^2 = C. Verify by differentiating the whole thing implicitly and recovering the original ODE — verification is cheap and catches assembly errors." },
+          { "type": "text", "text": "WHY THIS VIEW EXISTS AT ALL: physicists reading this recognize dF = M dt + N dy as a conservative FORCE FIELD's work differential — exactness is path-independence of line integrals, the reason 'potential energy' works. EE-crossing: electrostatics is built on exact differentials (E = -grad V). You are learning the same mathematics Maxwell's equations lean on, in one-variable disguise. TERMINOLOGY WATCH: say 'differential form' and 'potential function' — that vocabulary is Calc III/physics-native and signals cross-domain literacy, which is precisely what a hardware-security-minded ELEN candidate wants to project." }
+        ],
+        "checkpoint": "Test (t*cos(y) + y)dt + (-t*sin(y) + 3)dy = 0 for exactness. If exact, find F and the implicit solution. If not, say which substitution or factor you would try next.",
+        "details": "The partials involve trig — chain rule through the frozen variable again, exactly the warm-up's hardest mode.",
+        "hint": "dM/dy: differentiate t*cos(y) + y with respect to y, t frozen. dN/dt: differentiate -t*sin(y) + 3 with respect to t.",
+        "solution": "dM/dy = -t*sin(y) + 1. dN/dt = -sin(y). NOT equal (the stray +1 from the y-term ruins it) — not exact. Answer the second part honestly: try an integrating factor (functions of t alone or y alone sometimes rescue it — test mu(t) candidates), or if the equation is linear in disguise,Lesson 03's machinery applies. The discipline of saying 'door closed, next door' IS the skill — wrong-tool persistence is the amateur tell."
+      },
+      {
+        "id": "s03",
+        "step": 3,
+        "title": "Lab — the integrating factor's secret: it was exactness all along",
+        "duration_minutes": 20,
+        "body": [
+          { "type": "text", "text": "THE REVEAL: take Lesson 03's standard linear form dy/dt + p(t)y = q(t) and write it as a differential form: (p(t)*y - q(t))dt + dy = 0. So M = p*y - q, N = 1. Test exactness: dM/dy = p(t), dN/dt = 0. NOT exact (unless p = 0). Now multiply through by the integrating factor mu = e^(integral of p dt): ((mu*p*y - mu*q)dt + mu*dy = 0. Test again: dM/dy = mu*p, dN/dt = mu' = mu*p. EQUAL. The multiplied equation IS EXACT." },
+          { "type": "list", "items": [
+            "DO THIS DERIVATION ON PAPER. The integrating factor you derived from the product rule in Lesson 03 is SIMULTANEOUSLY the function that makes the equation exact. Two derivations, one object. That is not coincidence — it is the deeper theorem: mu's defining property (mu' = p*mu) is precisely the exactness condition rewritten.",
+            "FIND THE POTENTIAL FUNCTION for the multiplied equation and confirm it is F(t,y) = mu(t)*y - integral of mu*q dt. Level curves F = C reproduce Lesson 03's general solution mu*y = integral of mu*q dt + C identically. The same answer, reached through the geometry of hidden surfaces.",
+            "WHAT THIS BUYS YOU: exactness is the GENERAL theory; integrating factors are its first-order-linear specialization. For NON-linear equations where Lesson 03 is illegal, exactness testing still works — and hunting for a factor that makes a stubborn equation exact (an 'integrating factor' in the general sense) is a real technique, not trivia."
+          ] },
+          { "type": "text", "text": "HW-SEC TIE-IN (honest, brief): side-channel analysis leans on conservation-style bookkeeping — power traces integrate, charge is conserved, noise models accumulate. None of that requires today's machinery explicitly, but the HABIT it trains — 'when stuck, look for the hidden conserved quantity whose level sets ARE the dynamics' — is exactly the shape of insight that separates someone who runs a ChipWhisperer capture from someone who understands what the capture constrains. One sentence in an interview connecting ODE structure to measurement theory is memorable; more would be forced." },
+          { "type": "text", "text": "CALC BRIDGE: this lab is partial derivatives end to end — the exactness test fired twice. If this lab clicked, Calc III's core skill is now installed for this course's purposes; the full Calc III course build later will formalize what you used here." }
+        ],
+        "checkpoint": "Verify that mu = e^(t^2/2) makes (t*y - t)dt + dy = 0 exact, then find the potential function and read off the solution — confirming the Lesson 03 drill (3) answer.",
+        "details": "This closes the loop on a specific equation you already solved by the other method — the strongest retention structure there is: same answer, two machines.",
+        "hint": "Multiplied form: (mu*t*y - mu*t)dt + mu*dy = 0. Both partial-derivative computations need the product rule through mu.",
+        "solution": "dM/dy = mu*t; dN/dt = mu' = t*mu. Equal — exact. Potential: F = mu*y - integral of mu*t dt = mu*y - mu + C-setting, so level curves mu*y - mu = C give y = 1 + C*mu^(-1) = 1 + C*e^(-t^2/2). IDENTICAL to Lesson 03 drill (3). Two doors, same room."
+      },
+      {
+        "id": "s04",
+        "step": 4,
+        "title": "Core idea B — substitutions: renaming your way to separable",
+        "duration_minutes": 20,
+        "body": [
+          { "type": "text", "text": "THE STRATEGY CLASS: some equations are non-separable and non-exact IN THEIR CURRENT VARIABLES, but a clever change of variables makes them separable. This is the ODE equivalent of a substitution in an integral — you transform the problem, solve the easy version, transform back. Two canonical substitutions cover most homework and exam cases." },
+          { "type": "list", "items": [
+            "BERNOULLI EQUATIONS: dy/dt + p(t)y = q(t)*y^n. Looks linear but the y^n breaks it. SUBSTITUTION: v = y^(1-n). The algebra (do it on paper — chain rule through y): v' = (1-n)*y^(-n)*y', and multiplying the Bernoulli equation by (1-n)*y^(-n) collapses it to a LINEAR equation in v: v' + (1-n)p*v = (1-n)q. Lesson 03 finishes it. Note n = 0 and n = 1 degenerate to plain linear — the interesting cases start at n = 2.",
+            "HOMOGENEOUS-OF-DEGREE EQUATIONS: dy/dt = F(y/t) — the right side depends on y and t ONLY through the ratio y/t (test: replace t by kt and y by ky; if the equation is unchanged, it qualifies). SUBSTITUTION: v = y/t, so y = v*t and y' = v + t*v'. The equation becomes v + t*v' = F(v) — SEPARABLE in v and t. Lesson 02 finishes it.",
+            "THE META-SKILL: both substitutions are DISGUISE REMOVAL. Bernoulli hides a linear equation behind y^n; homogeneous hides a separable one behind y/t. Learning to SEE the disguise — reading dy/dt = (y^2 + t*y)/t^2 as y/t wearing a costume — is the actual trained perceptual skill, and it is what makes timed exams winnable."
+          ] },
+          { "type": "text", "text": "WORKED BERNOULLI TO DO ON PAPER: dy/dt = y + t*y^2, y(0) = 1. Rewrite standard: dy/dt - y = t*y^2 (n = 2, p = -1, q = t). Substitute v = y^(-1), so v' = -y^(-2)*y'. Multiply the ODE by -y^(-2): -y^(-2)*y' + y^(-1) = t, i.e., v' + v = t — LINEAR, Lesson 03's home turf. Integrating factor e^t: d/dt [e^t*v] = t*e^t, so e^t*v = (t-1)e^t + C, v = t - 1 + C*e^(-t). Back-substitute: y = 1/v = 1/(t - 1 + C*e^(-t)). IC y(0) = 1 gives C = 2. Final: y = 1/(t - 1 + 2e^(-t)). Verify in the original ODE — non-negotiable." },
+          { "type": "text", "text": "CALC BRIDGE (Calculus I/II): the chain rule through v = y^(1-n) and v = y/t is the only new-ish mechanics, and you own it. This half of the lesson is Calc-III-free — placed AFTER the exactness material deliberately, so the lesson has a lighter back half after the heavy front half. Structure respecting attention is part of lesson design." }
+        ],
+        "checkpoint": "Classify and solve dy/dt = (t + y)/(t) using an appropriate substitution, given y(1) = 0. Hint at classification first: is the right side a function of y/t?",
+        "details": "Right side = 1 + y/t — yes, homogeneous form. The whole solution should take under ten minutes if the substitution is fluent.",
+        "hint": "v = y/t turns it into v + t*v' = 1 + v — watch the v cancel.",
+        "solution": "v + t*v' = 1 + v, so t*v' = 1: separable instantly — dv = dt/t, v = ln|t| + C. Back-substitute: y = t*(ln|t| + C). IC at t = 1 (domain t > 0 given the ln and the original ratio): 0 = 1*(0 + C) forces C = 0. Final: y = t*ln(t), t > 0. The v cancellation that makes it trivial is WHY homogeneous equations were worth naming as a class."
+      },
+      {
+        "id": "s05",
+        "step": 5,
+        "title": "Drill — four equations, pick your weapon",
+        "duration_minutes": 10,
+        "body": [
+          { "type": "text", "text": "Closed notebook. The UNIT DECISION is the drill: separable (L02), integrating factor (L03), exact (today), substitution (today). Classify first, THEN solve only two of the four fully — weapon-selection under time pressure is the trained skill, full solutions are its verification." },
+          { "type": "list", "items": [
+            "(1) dy/dt = t/(y^2 + 1)  [ask: which weapon, and is it more than one?]",
+            "(2) (3t^2 + 2ty)dt + (t^2 + 2y)dy = 0  [form delivered in differential dress — the test is one line]",
+            "(3) dy/dt + y = y^2*e^(t)  [Bernoulli, n = 2 — the p is constant, a mercy]",
+            "(4) dy/dt = (y^2 - t*y)/t^2  [ratio-formed right side — costume spotted?]"
+          ] },
+          { "type": "text", "text": "WHY THE WEAPON-SELECTION FRAMING: real engineering ODEs arrive unlabeled. Nobody tells you 'this one is Bernoulli' — you see an equation and must ROUTE it. The Unit 1 toolkit is now four doors wide, and the routing table is: try separation first (cheapest), then check exactness (one-line test), then linear/integrating factor (powerful, first-order-only), then substitutions (pattern-spot Bernoulli's y^n, homogeneous's y/t). That priority order is itself interview-speak-worthy." }
+        ],
+        "checkpoint": "State your weapon for each of the four, with a one-sentence justification each, then fully solve (1) and (2).",
+        "details": "(1) is a double-weapon case — worth discussing out loud. (2) is exactness practice with a tempting-looking but irrelevant complication.",
+        "hint": "(1): separated form (y^2 + 1)dy = t*dt. (2): compute dM/dy and dN/dt before anything else.",
+        "solution": "(1) SEPARABLE (also exact, as separable equations always are — the double-weapon case). (y^2+1)dy = t dt gives y^3/3 + y = t^2/2 + C. (2) dM/dy = 2t = dN/dt — EXACT. F = integral of (3t^2 + 2ty)dt = t^3 + t^2*y + g(y); match: dF/dy = t^2 + g'(y) = t^2 + 2y, g = y^2. Solution: t^3 + t^2*y + y^2 = C. (3) Bernoulli, v = y^(-1) → v' - v = -e^(t) (watch signs), mu = e^(-t) converges to v = ... (full solution optional per drill rules). (4) Homogeneous: dy/dt = (y/t)^2 - (y/t), v = y/t → v + t*v' = v^2 - v, separable (route via Lesson 02)."
+      },
+      {
+        "id": "s06",
+        "step": 6,
+        "title": "Checkpoint — the first-order toolkit is complete",
+        "duration_minutes": 10,
+        "body": [
+          { "type": "text", "text": "EXIT TICKET. You should be able to: (a) run the exactness test and build a potential function when it passes, (b) explain why the integrating factor IS an exactness-maker (the lab's reveal), (c) convert a Bernoulli equation to linear and a homogeneous equation to separable, (d) route an unlabeled first-order ODE to the right weapon with a one-sentence justification. Log wobbles in the tracker." },
+          { "type": "text", "text": "NEXT LESSON PREVIEW: Lesson 05 stops SOLVING and starts SEEING: direction fields, equilibrium points, stability, and the existence-and-uniqueness theorem — the machinery that explains every finite-lifespan teaser planted in Lessons 02 and 04. It is the qualitative-analysis heart of MIT's Lecture 1 and Lecture 5, and the single most useful lesson for someone who debugs systems rather than just solving homework. Calc warning: light — mostly graph-reading and continuity (Calc I), the breather before Lesson 06's numerical lab." },
+          { "type": "text", "text": "INTERVIEW-FRAME CLOSE: the toolkit moment matters. When asked a modeling question in an interview, the strong move is not to solve — it is to CLASSIFY ALOUD: 'that's first-order, non-separable, but linear, so an integrating factor applies' — then solve. You now have four doors and the routing table. Most candidates have one door (memorized formulas) and bang their problem against it. That difference is audible in an interview within thirty seconds." }
+        ],
+        "checkpoint": "Take the quiz when energy allows. Ledger: Unit 1 quiz debt = les01-les04; balloon-end deploy gated on all six.",
+        "details": "Deferred under Waiver #1 policy — deferred, not cancelled.",
+        "hint": "The quiz weights the exactness test, the lab's reveal (integrating factor = exactness-maker), and weapon routing — Steps 2, 3, and 5 are the load-bearing reads.",
+        "solution": "Pass at 0.7 or better. Below: redo Step 2's worked example and the Step 3 reveal on paper the next day, retake."
+      }
+    ],
+    "quiz": [
+      {
+        "q": "A first-order differential form M(t,y)dt + N(t,y)dy = 0 is EXACT when:",
+        "options": [
+          "M and N are both nonzero",
+          "A potential function F exists with dF/dt = M and dF/dy = N",
+          "The equation is also linear",
+          "N = 1"
+        ],
+        "answer_index": 1,
+        "explanation": "Exactness = existence of the hidden surface F whose partials reproduce M and N. The test (equal mixed partials) is how you CHECK, the potential function is what you FIND."
+      },
+      {
+        "q": "The exactness test for M dt + N dy = 0 is:",
+        "options": [
+          "dM/dt = dN/dy",
+          "dM/dy = dN/dt",
+          "M = N",
+          "M*N = 1"
+        ],
+        "answer_index": 1,
+        "explanation": "Cross-partials: M is F's t-partial, N is F's y-partial, and Clairaut demands the mixed partials commute. Swap the roles and you have computed someone else's test."
+      },
+      {
+        "q": "The mathematical fact underlying the exactness test is:",
+        "options": [
+          "The fundamental theorem of calculus",
+          "Clairaut's theorem: mixed partial derivatives of well-behaved functions are equal",
+          "L'Hopital's rule",
+          "The chain rule for one variable"
+        ],
+        "answer_index": 1,
+        "explanation": "If F exists, dM/dy = d2F/dydt must equal dN/dt = d2F/dtdy. Clairaut's theorem is the engine; the test is its shadow."
+      },
+      {
+        "q": "After integrating M with respect to t, the 'constant' of integration must be written as g(y) — a function of y — because:",
+        "options": [
+          "Constants are forbidden in exact equations",
+          "y was held frozen during integration, so any y-dependence is invisible to that integration",
+          "g(y) is always y^2",
+          "The ODE demands a second variable"
+        ],
+        "answer_index": 1,
+        "explanation": "While integrating with respect to t, y is a frozen parameter — anything depending only on y vanishes like a constant would. Forgetting g(y) is the #1 assembly error in potential-function construction."
+      },
+      {
+        "q": "Multiplying a non-exact equation by an appropriate factor to make it exact is:",
+        "options": [
+          "Illegal manipulation of the equation",
+          "Exactly what the Lesson 03 integrating factor does — as the lab proved for linear equations",
+          "Only valid for second-order equations",
+          "A numerical method"
+        ],
+        "answer_index": 1,
+        "explanation": "The linear integrating factor's defining property mu' = p*mu is precisely the exactness condition in disguise. Exactness is the general theory; Lesson 03 was its first-order-linear special case."
+      },
+      {
+        "q": "A Bernoulli equation has the form:",
+        "options": [
+          "dy/dt + p(t)y = q(t)*y^n, with n neither 0 nor 1",
+          "dy/dt = F(y/t)",
+          "M dt + N dy = 0 with equal mixed partials",
+          "dy/dt = f(t)g(y)"
+        ],
+        "answer_index": 0,
+        "explanation": "y^n on the forcing term breaks linearity; the substitution v = y^(1-n) restores it. n = 0 and n = 1 degenerate to plain linear equations — no substitution needed."
+      },
+      {
+        "q": "The substitution that linearizes the Bernoulli equation is:",
+        "options": [
+          "v = y^n",
+          "v = y^(1-n)",
+          "v = t*y",
+          "v = ln(y)"
+        ],
+        "answer_index": 1,
+        "explanation": "v = y^(1-n) converts the equation to v' + (1-n)p*v = (1-n)q — linear in v, ready for the integrating factor. The exponent choice is engineered so the y^n term cancels in the algebra."
+      },
+      {
+        "q": "An equation qualifies as 'homogeneous of degree' (substitution type) when its right side can be written as:",
+        "options": [
+          "A product of a t-function and a y-function",
+          "F(y/t) — a function of the ratio alone",
+          "A sum of y and t",
+          "Any linear function"
+        ],
+        "answer_index": 1,
+        "explanation": "Scale-symmetry: replacing (t, y) with (kt, ky) changes nothing. The substitution v = y/t exploits exactly that symmetry to produce a separable equation."
+      },
+      {
+        "q": "For the homogeneous equation dy/dt = F(y/t), substituting v = y/t gives y' = v + t*v'. The resulting equation is:",
+        "options": [
+          "Linear in v",
+          "Exact in v and t",
+          "Separable in v and t",
+          "Second-order"
+        ],
+        "answer_index": 2,
+        "explanation": "v + t*v' = F(v) rearranges to dv/(F(v) - v) = dt/t — every v on one side, t on the other. The substitution manufactures separability out of the ratio structure."
+      },
+      {
+        "q": "Routing an unlabeled first-order ODE, the cheapest-first priority order is:",
+        "options": [
+          "Substitution, then exact, then linear, then separation",
+          "Separation, then exactness test, then integrating factor, then substitutions",
+          "Integrating factor always first",
+          "There is no routing — try everything simultaneously"
+        ],
+        "answer_index": 1,
+        "explanation": "Separation is one glance to test; exactness is one line; the integrating factor is powerful but first-order-linear-only; substitutions need pattern recognition (y^n, y/t). Cost-ordered routing is the professional habit — and a fine interview answer."
+      }
+    ],
+    "sources": [
+      { "label": "Boyce & DiPrima, Section 2.6 (exact equations; integrating factors for non-exact) and 2.4 area (substitutions)", "note": "Problem-picking authority per course contract" },
+      { "label": "Zill, A First Course in Differential Equations, Sections 2.4-2.5 in Zill's numbering (exact; Bernoulli; homogeneous)", "note": "Gentle worked examples per course contract" },
+      { "label": "Lebl, Notes on Diffy Qs, Section 1.6-1.8 (exact equations; linear revisited; substitution)", "note": "Freely linkable open text per course contract" },
+      { "label": "Professor Dave Explains, Exact First-Order Differential Equations (YouTube, verified)", "note": "Embedded above — retrieved and verified this session" },
+      { "label": "MIT OCW 18.03, Lecture 4: First-order Substitution Methods: Bernoulli and Homogeneous (Mattuck)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/", "note": "MIT spine for the substitution half. Access via the verified lecture-videos index; the correlation table on that page maps the video numbering." }
+    ]
+  }
+}
