@@ -140,13 +140,11 @@
           {
             "type": "text",
             "heading": "Battery as charge pump",
-            "text": "A 1.5 V cell performs 1.5 J of chemical work per coulomb it lifts from the negative terminal's potential to the positive terminal's. Chemical energy -> electrical potential energy, at a FIXED per-charge rate set by the chemistry (electrochemistry dictates the eV per electron — that's why lithium cells are ~3.6 V and alkalines ~1.5 V and no battery designer gets to vote). A bench PSU is the same statement with a regulator: it HOLDS a chosen potential difference, doing whatever pumping work the load demands (within its current limit).",
-          },
+            "text": "A 1.5 V cell performs 1.5 J of chemical work per coulomb it lifts from the negative terminal's potential to the positive terminal's. Chemical energy -> electrical potential energy, at a FIXED per-charge rate set by the chemistry (electrochemistry dictates the eV per electron — that's why lithium cells are ~3.6 V and alkalines ~1.5 V and no battery designer gets to vote). A bench PSU is the same statement with a regulator: it HOLDS a chosen potential difference, doing whatever pumping work the load demands (within its current limit)."},
           {
             "type": "text",
             "heading": "What the DMM actually does",
-            "text": "Your multimeter in DC-V mode passes a tiny standard current through its internal reference and measures the work per unit charge between the probe tips — mechanically it reports the potential of the RED tip RELATIVE TO the BLACK tip. The black lead is YOUR chosen zero. That's the entire mystery. Swap the leads and the sign flips — not a malfunction, an assertion that you changed the reference point. Today's lab makes you FEEL this by moving the black lead on purpose.",
-          },
+            "text": "Your multimeter in DC-V mode passes a tiny standard current through its internal reference and measures the work per unit charge between the probe tips — mechanically it reports the potential of the RED tip RELATIVE TO the BLACK tip. The black lead is YOUR chosen zero. That's the entire mystery. Swap the leads and the sign flips — not a malfunction, an assertion that you changed the reference point. Today's lab makes you FEEL this by moving the black lead on purpose."},
           {
             "type": "text",
             "heading": "WHY IT MATTERS",
@@ -169,13 +167,11 @@
           {
             "type": "text",
             "heading": "Why a conductor is an equipotential",
-            "text": "Free charges in a conductor move until they feel no net force — E = 0 INSIDE (else charges would still be moving, contradicting 'static'). E = 0 inside means no potential differences inside: the whole conductor sits at ONE potential, an equipotential volume. Consequences you use weekly: (1) an ideal WIRE is an equipotential — CA's lumped-element model is this physics, idealized; (2) charges on a conductor reside on its SURFACE (mutual repulsion pushes them as far apart as possible); (3) field lines meet conductor surfaces at right angles (equipotential + perpendicularity rule); (4) a closed conducting shell shields its interior — field lines terminate on the shell's outer surface charges and the interior sees E = 0 regardless of external charges. That fourth point IS the Faraday cage: your ESD shielding bags, microwave-door mesh, and (physically) why your phone loses bars in a metal box.",
-          },
+            "text": "Free charges in a conductor move until they feel no net force — E = 0 INSIDE (else charges would still be moving, contradicting 'static'). E = 0 inside means no potential differences inside: the whole conductor sits at ONE potential, an equipotential volume. Consequences you use weekly: (1) an ideal WIRE is an equipotential — CA's lumped-element model is this physics, idealized; (2) charges on a conductor reside on its SURFACE (mutual repulsion pushes them as far apart as possible); (3) field lines meet conductor surfaces at right angles (equipotential + perpendicularity rule); (4) a closed conducting shell shields its interior — field lines terminate on the shell's outer surface charges and the interior sees E = 0 regardless of external charges. That fourth point IS the Faraday cage: your ESD shielding bags, microwave-door mesh, and (physically) why your phone loses bars in a metal box."},
           {
             "type": "text",
             "heading": "Ground — the reference you CHOSE",
-            "text": "'Ground' is not the earth's mystical zero. It is whichever node you declared to be 0 V for bookkeeping. Earth ground (the third prong, a rod under your house) is a CONVENTENT choice because it is huge, conductive, and shared — but circuit 'ground' can be any node: a car chassis, a battery's negative terminal, a PCB's copper pour. Your split-switch bathroom wiring used a chosen neutral/ground reference; your GrapheneOS threat models assume a well-defined reference for USB data lines; every ADC has its V_ref- pin. The physics constraint is only CONSISTENCY: all potentials in one analysis share one reference. Mixing references accidentally is how engineers mis-measure things — and moving the black lead in today's lab is how you make that lesson physical.",
-          },
+            "text": "'Ground' is not the earth's mystical zero. It is whichever node you declared to be 0 V for bookkeeping. Earth ground (the third prong, a rod under your house) is a CONVENTENT choice because it is huge, conductive, and shared — but circuit 'ground' can be any node: a car chassis, a battery's negative terminal, a PCB's copper pour. Your split-switch bathroom wiring used a chosen neutral/ground reference; your GrapheneOS threat models assume a well-defined reference for USB data lines; every ADC has its V_ref- pin. The physics constraint is only CONSISTENCY: all potentials in one analysis share one reference. Mixing references accidentally is how engineers mis-measure things — and moving the black lead in today's lab is how you make that lesson physical."},
           {
             "type": "text",
             "heading": "Hw-sec tie-in (earned): the shielding bag, formally",
