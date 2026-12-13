@@ -1,0 +1,185 @@
+{
+  "course": "physics-em",
+  "page_intro_addendum": "Unit 1 (Electrostatics: vectors through Gauss's law). Every command below lives in a lab you already transcribed — nothing here is new code, it's the course's working toolkit gathered on one page. The compute-twice habit (hand math vs. code) is the spine of every why-field: if a formula and a script disagree, one of them is lying and you find out before the quiz or the boss does. All lab files live in ~/phys-em-labs/ on your Pop!_OS machine (per lesson contract: scratch code stays out of the repo).",
+  "sections": [
+    {
+      "name": "physics-em-constants",
+      "commands": [
+        {
+          "cmd": "K = 8.99e9   # N*m^2/C^2 == 1/(4*pi*eps0)",
+          "comment": "Coulomb constant, the course's most-used number",
+          "why": "Enormous — which is why micro-scale charges make newton-scale forces, and why circuits never let bulk charge accumulate. Both k and 1/(4*pi*epsilon-0) forms appear on exams and datasheets; own both.",
+          "reference": "physics-em-les02 step 3"
+        },
+        {
+          "cmd": "EPS0 = 8.85e-12   # F/m",
+          "comment": "Vacuum permittivity — flux-to-charge divisor, capacitor-scaling constant",
+          "why": "Its units (farads per meter) say vacuum itself capacitates — the quiet reason field energy can live in 'empty' space and why Gauss's law normalizes by it.",
+          "reference": "physics-em-les06 step 3"
+        },
+        {
+          "cmd": "E_CHARGE = 1.602e-19   # C",
+          "comment": "Elementary charge; also J-per-eV conversion factor",
+          "why": "Quantization floor: all free charge is an integer multiple. Per-electron energy in eV numerically EQUALS potential difference in volts — the trick that makes bandgap and X-ray numbers readable without scientific notation.",
+          "reference": "physics-em-les02 step 2; les04 step 5"
+        },
+        {
+          "cmd": "AIR_BREAKDOWN = 3e6   # V/m",
+          "comment": "Rough dielectric strength of air — the creepage/clearance ceiling",
+          "why": "PCB spacing rules, ESD arcs, and Lewin's lightning demos all budget against this number. E ~ V/gap means geometry IS the safety design.",
+          "reference": "physics-em-les03 step 8"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-vector-toolkit",
+      "commands": [
+        {
+          "cmd": "python3 vectors.py   # self-test: 4 asserts, prints 'OK'",
+          "comment": "Run the les01 module self-test before any session that imports it",
+          "why": "Regression ritual: coulomb_sim, field_mapper, and flux_counter all import this module — a silent break there poisons everything upstream. Cheap insurance, professional habit.",
+          "reference": "physics-em-les01 step 8"
+        },
+        {
+          "cmd": "dot(a,b)   # -> scalar; zero iff perpendicular",
+          "comment": "Projection/perpendicularity detector",
+          "why": "Three costumes so far: power factor (CA), work (potential energy), flux-weighting (Gauss). The zero-means-perpendicular property is the engine behind equipotentials crossing field lines at right angles.",
+          "reference": "physics-em-les01 step 4; les06 step 2"
+        },
+        {
+          "cmd": "cross(a,b)   # -> vector; zero iff parallel; BxA = -(AxB)",
+          "comment": "Right-hand-rule operator, anticommutative trap",
+          "why": "Torque today, magnetic force (F = qv x B) later. Degenerate cases (parallel inputs give zero) are where designs lose function or leak information — degenerate-spotting is shared interview currency across motor design and security thinking.",
+          "reference": "physics-em-les01 step 6"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-coulomb-and-fields",
+      "commands": [
+        {
+          "cmd": "coulomb_force(q_src, pos_src, q_t, pos_t)   # -> (Fx, Fy) N",
+          "comment": "Pair force on a target charge from one source",
+          "why": "The atom of every Unit 1 computation: unit conversion + inverse-square scalar + direction by inspection. Direction REPORTING (not just magnitude) is what interviewers watch for.",
+          "reference": "physics-em-les02 step 7"
+        },
+        {
+          "cmd": "e_field_at(charges, p)   # -> (Ex, Ey) V/m == N/C",
+          "comment": "Superposed field at a point — coulomb sim promoted by dividing out q_test",
+          "why": "E = F/q is the pivot of the course: one field computation answers the force question for EVERY charge (F = qE). Field zeros are neutral points for any test charge — field language collapses whole families of problems.",
+          "reference": "physics-em-les03 step 7"
+        },
+        {
+          "cmd": "# sign-flip scan: (prev < 0) != (ex < 0)  -> E=0 lives between",
+          "comment": "Mechanized continuity argument for locating field nulls",
+          "why": "Lewin's 'the field can't flip without passing through zero' argument in 5 lines. The same scan-for-sign-change pattern locates nulls in probe surveys and side-channel leakage maps.",
+          "reference": "physics-em-les03 step 7; les03 step 3"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-potential-and-voltage",
+      "commands": [
+        {
+          "cmd": "V_pt = K*q/r   # scalar point-charge potential, V=0 at infinity",
+          "comment": "1/r falloff — NOT 1/r^2; potentials superpose ALGEBRAICALLY",
+          "why": "No components, signs carry everything: multi-charge potentials are plain sums. One power of r cancels the dr in the integral — knowing WHY the exponent differs from fields is interview filter material.",
+          "reference": "physics-em-les04 step 4"
+        },
+        {
+          "cmd": "delta_V = -E*d   # uniform field, straight path along E",
+          "comment": "Line integral collapsed to multiplication; V DECREASES along E",
+          "why": "The minus sign is the physics: charges 'fall' toward lower potential. This special case is the workhorse for plate gaps, gate oxides, and every V/gap field estimate you'll ever sanity-check.",
+          "reference": "physics-em-les04 step 2"
+        },
+        {
+          "cmd": "# DMM reading = potential(red tip) - potential(black tip)",
+          "comment": "The multimeter's secret: black lead is the CHOSEN reference",
+          "why": "Moving the black lead translates every node reading by a constant; currents and differences never change (bench-proven in the les04 reference-shift step). Floating 'ghost voltage' debugging starts here.",
+          "reference": "physics-em-les04 step 5, bench lab step 6"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-capacitance-and-rc",
+      "commands": [
+        {
+          "cmd": "C_pp = EPS0 * A / d   # farads; x kappa with a dielectric",
+          "comment": "Parallel-plate capacitance from geometry",
+          "why": "Area up, gap down — every practical cap (rolled electrolytic foil, nanometer oxide films) hacks these dials plus kappa. Also the estimator for every ACCIDENTAL capacitor (adjacent traces, probe-to-board) you'll ever curse at.",
+          "reference": "physics-em-les05 step 2"
+        },
+        {
+          "cmd": "U = 0.5 * C * V**2   # joules; field density = 0.5*EPS0*E^2",
+          "comment": "Stored energy — quadratic in V",
+          "why": "300 V on 100 microF is 3600x the energy of 5 V on the same part (4.5 J — welding-class). This is the bleed-the-cap-before-teardown ritual's justification: ½CV² is why mains-side teardown starts with a resistor and a DMM check.",
+          "reference": "physics-em-les05 step 4"
+        },
+        {
+          "cmd": "tau = R * C   # ohms*farads = seconds; kohm*uF -> ms",
+          "comment": "The RC time constant and its units shortcut",
+          "why": "Milestones 63.2/86.5/95.0/98.2/99.3% at 1-5 tau; 90% = ln(10) ~ 2.3 tau. The decoupling-vs-glitch arms race is tau arithmetic on both sides — the number your ChipWhisperer attacks and defends.",
+          "reference": "physics-em-les05 step 6, drill 2"
+        },
+        {
+          "cmd": "python3 rc_euler.py   # Euler vs exact exponential, DT sweep",
+          "comment": "Numerical ODE integration of dq/dt = (Vs - q/C)/R",
+          "why": "Your world's smallest SPICE: watch step-size error shrink with DT — and remember that error-by-step-size is on the suspect list every time 'the sim disagrees with the board.'",
+          "reference": "physics-em-les05 step 9"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-gauss-and-flux",
+      "commands": [
+        {
+          "cmd": "Phi = Q_enc / EPS0   # closed-surface flux, ANY shape",
+          "comment": "Gauss's law: only ENCLOSED charge counts; exterior nets to zero",
+          "why": "True for all distributions, USEFUL only under symmetry — the four recipe questions (direction? constant magnitude? E parallel to normal? enclosed charge?) decide whether it's a shortcut or a tautology.",
+          "reference": "physics-em-les06 step 3, step 5"
+        },
+        {
+          "cmd": "E_line = lam / (2*pi*EPS0*r); E_sheet = sigma / (2*EPS0)",
+          "comment": "The two non-spherical canonical results: 1/r and CONSTANT",
+          "why": "Line: two spreading dimensions, 1/r. Sheet: no spreading, constant — until 'infinite' stops being true. Two opposite sheets stacked rebuild the parallel-plate capacitor field (sigma/eps0 between, zero outside) — les05's asserted results, now derived.",
+          "reference": "physics-em-les06 step 5"
+        },
+        {
+          "cmd": "python3 flux_counter.py   # flux through rings at 4 radii + exterior-charge extension",
+          "comment": "Numerical Gauss: constant flux across 64x area growth",
+          "why": "Verifies size-independence AND the exterior-charge cancellation by code you own. Percent-level error is deliberate numerical honesty — shrinking it with more rings is the Euler lesson wearing a new hat.",
+          "reference": "physics-em-les06 step 8"
+        },
+        {
+          "cmd": "# coax invisibility: exterior Gaussian cylinder encloses (+Q) + (-Q) = 0 -> E_out = 0",
+          "comment": "Shield argument in one line",
+          "why": "Static invisibility both directions — with the three honest caveats: braid apertures (flux leaks through holes), finite shield resistance, time-varying induction. Gauss tells you WHERE the design money goes: seams, apertures, bonding.",
+          "reference": "physics-em-les06 drill 2, step 7"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-bench-workflow",
+      "commands": [
+        {
+          "cmd": "python3 -m json.tool <file>.json > /dev/null && echo VALID",
+          "comment": "The gate — nothing stages if this fails",
+          "why": "Earned twice the hard way this balloon (les04, les05): the validator catches what confident generators miss. THE GATE only works if the hand on the keyboard honors it — no commit after a failed check, ever.",
+          "reference": "physics-em repo ritual (les04/les05 defect history)"
+        },
+        {
+          "cmd": "# PSU discipline: output OFF while wiring; one change at a time; re-verify with DMM",
+          "comment": "Kill-switch habit from the les04/les05 bench labs",
+          "why": "At 5 V it's politeness; the SAME motions at 300 V are the difference between a lab and an incident. Muscle memory is rehearsed at safe voltage precisely so it holds at dangerous voltage.",
+          "reference": "physics-em-les04 step 8; les05 step 8"
+        },
+        {
+          "cmd": "# teardown: locate big electrolytic -> bleed through resistor -> verify 0 V with DMM",
+          "comment": "Capacitor discharge ritual before touching any victim device",
+          "why": "Half of ½CV²: a mains-side cap holds welding-class energy for minutes after unplug. The Fun Print teardown and every future mains-powered victim owes this ritual before the screwdriver moves.",
+          "reference": "physics-em-les05 step 4, step 8"
+        }
+      ]
+    }
+  ]
+}
