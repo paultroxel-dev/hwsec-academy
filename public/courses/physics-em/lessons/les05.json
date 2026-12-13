@@ -143,8 +143,7 @@
           {
             "type": "text",
             "heading": "The two experiments, again (Drill 1's pattern returns)",
-            "text": "With dielectric inserted and PSU ATTACHED: V fixed, weaker net field means... C = kappa*epsilon-0*A/d rose, so Q = CV rose — the PSU pumped MORE charge in. With PSU DETACHED: Q fixed, net field dropped, so V = Ed dropped — you got the same charge at LOWER voltage, i.e., more capacitance. Either way the dielectric increases C by kappa; the fixed variable decides whether you SEE it as extra charge or reduced voltage. Lewin runs both live; watch the ammeter respond (or pointedly not).",
-          },
+            "text": "With dielectric inserted and PSU ATTACHED: V fixed, weaker net field means... C = kappa*epsilon-0*A/d rose, so Q = CV rose — the PSU pumped MORE charge in. With PSU DETACHED: Q fixed, net field dropped, so V = Ed dropped — you got the same charge at LOWER voltage, i.e., more capacitance. Either way the dielectric increases C by kappa; the fixed variable decides whether you SEE it as extra charge or reduced voltage. Lewin runs both live; watch the ammeter respond (or pointedly not)."},
           {
             "type": "text",
             "heading": "Dielectric strength — the breakdown sequel",
