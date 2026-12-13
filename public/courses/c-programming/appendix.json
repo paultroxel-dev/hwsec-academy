@@ -1,0 +1,187 @@
+{
+  "course": "c-programming",
+  "entries": [
+    {
+      "id": "c-programming_apx_d01",
+      "title": "The Optimizer Ate My Variable — Diffing -O0 Against -O2 Assembly",
+      "type": "drill",
+      "est_minutes": 25,
+      "equipment": [
+        "System76 laptop, Pop!_OS, gcc"
+      ],
+      "hardware_status": "host-side only — no bench gear required",
+      "instructions": "Write opt_test.c with: (1) a local variable computed but never used, (2) a loop that sums 1..100 into a variable that IS printed, (3) a calculation on two constants. Compile twice: 'gcc -std=c17 -O0 -S opt_test.c -o o0.s' and 'gcc -std=c17 -O2 -S opt_test.c -o o2.s'. Diff the two assembly files ('diff o0.s o2.s') and classify every difference you find: dead-code elimination (the unused variable), constant folding (the constant math), and loop transformation (the sum may collapse to almost nothing at -O2). Finish by answering in writing: why do debug builds use -O0, and why does a variable disappearing at -O2 under -O2 assumptions explain why embedded code must mark peripheral accesses volatile? That last question is the ChipWhisperer connection: glitch attacks land in exactly the window where the optimizer's assumptions and the silicon's reality disagree.",
+      "beginner_steps": [
+        "Write the three-part test program; keep each part clearly commented so you can find it in the assembly",
+        "Generate both .s files and open them side by side; find <main> in each first",
+        "Diff the files; for each hunk, name the optimization responsible before moving on",
+        "Check whether the summation loop survived at all in o2.s — if the answer was computed at compile time, say why that is legal",
+        "Write the three-sentence volatile answer; keep it — it becomes interview material when the keyword formally arrives"
+      ],
+      "hints": [
+        "The unused variable produces loads/stores at -O0 and simply does not exist at -O2 — count its appearances in each file",
+        "Constant folding means 2*50+8 can become a single immediate value in one instruction; look for the number 108 as a literal",
+        "If diff output feels overwhelming, diff smaller programs — one feature per .c file — until classification feels automatic"
+      ],
+      "resources": [
+        {
+          "label": "GCC online documentation — official manuals index (flag options including -O levels, documented per release)",
+          "url": "https://gcc.gnu.org/onlinedocs/"
+        }
+      ],
+      "skills_reinforced": [
+        "reading gcc -S assembly output",
+        "optimization-level awareness",
+        "compiler-assumption mental model",
+        "volatility motivation (embedded/ChipWhisperer tie-in)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "c-programming_apx_c01",
+      "title": "Two Files Walk Into a Linker — Create, Break, and Fix an Undefined Reference",
+      "type": "challenge",
+      "est_minutes": 30,
+      "equipment": [
+        "System76 laptop, Pop!_OS, gcc"
+      ],
+      "hardware_status": "host-side only — no bench gear required",
+      "instructions": "Build a two-file project: main.c calls 'uint32_t checksum(const uint8_t *buf, size_t len)' which is defined in util.c, with util.h carrying the prototype and both .c files including it. First make it work: 'gcc -std=c17 -Wall -Wextra main.c util.c -o tool'. Then break it three ways, fixing each and recording the EXACT error text: (1) omit util.c from the compile line — undefined reference at link; (2) delete the prototype from util.h and keep -Wall -Wextra on — observe the implicit-declaration warning and what it teaches about why prototypes are mandatory hygiene; (3) rename the definition in util.c to checksum2 — the linker cannot find checksum even though 'everything compiles'. Close by writing the one-line law each failure demonstrates: the compiler checks types per translation unit, the linker checks existence per program.",
+      "beginner_steps": [
+        "Create the three files with the cleanest structure you can: prototype in util.h, definition in util.c, call in main.c",
+        "Build it correctly first — you need a known-good baseline before breaking things",
+        "Breakage 1: drop util.c from the command; read the error verbatim and name the stage that produced it",
+        "Breakage 2: remove the prototype; note that the WARNING and the eventual behavior differ — warnings are not optional noise",
+        "Breakage 3: rename the definition; see that 'it compiles' still holds while the link still fails, then restore everything and rebuild clean"
+      ],
+      "hints": [
+        "Keep -Wall -Wextra on for every single build in this challenge — breakage 2 is nearly silent without them",
+        "The undefined-reference error names the missing symbol and the object files searched — read the whole message, not just the first line",
+        "If tempted to 'fix' by deleting the call instead of restoring the definition, don't — the exercise is watching the linker complain, not silencing it"
+      ],
+      "resources": [
+        {
+          "label": "King — Programs from the Book (free source listings; see the multi-file programs around Chapter 15 for professionally structured examples)",
+          "url": "http://knking.com/books/c2/programs/index.html"
+        }
+      ],
+      "skills_reinforced": [
+        "declaration vs definition discipline",
+        "link-time vs compile-time error triage",
+        "multi-file project hygiene",
+        "reading linker errors verbatim"
+      ],
+      "videos": []
+    },
+    {
+      "id": "c-programming_apx_s01",
+      "title": "From Tigard to Text — Meet the Pipeline Artifacts on Your Own Bench",
+      "type": "case_study",
+      "est_minutes": 40,
+      "equipment": [
+        "Tigard debug tool (IN HAND)",
+        "W25Q32 SPI flash module from your module pack (IN HAND)",
+        "System76 laptop, Pop!_OS, flashrom, xxd or hexdump"
+      ],
+      "hardware_status": "bench gear IN HAND per hardware.json: Tigard + W25Q32 module pack; the SOIC8 clip is NOT needed (the module has header pins)",
+      "instructions": "Connect the W25Q32 module to the Tigard, read the chip with your established flashrom invocation ('sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=4 -r dump.bin'), and then study dump.bin as a pipeline artifact: (1) 'xxd dump.bin | head -40' — read the offset column and hex bytes aloud until the addressing feels natural; (2) 'file dump.bin' and note why a raw flash image often reports as 'data'; (3) try 'strings dump.bin | head -20' and hunt for any plaintext fragments. Write up: what stage-artifact is this file analogous to (object file? linked executable? neither?), and what would you need to turn bytes back into structure (exact-width types, fixed offsets, and — arriving in later units — structs). This is the capstone connection of Unit 1: the file you just read is the OUTPUT end of the same pipeline you operate at the INPUT end every lab night.",
+      "beginner_steps": [
+        "Wire the module to the Tigard per your established pinout; verify the chip answers with a flashrom probe read before committing to a full read",
+        "Read the full dump to dump.bin and record the byte count; verify it matches the W25Q32's capacity expectation",
+        "Walk the dump with xxd — practice reading the offset column in hex; it is hexadecimal from byte zero, always",
+        "Run strings and note anything legible; firmware images often contain readable tables, banners, or error strings",
+        "Write the short analogy paragraph: which pipeline artifact does a raw flash dump resemble, and what is missing to make it structured data"
+      ],
+      "hints": [
+        "A raw flash dump has no ELF header, so 'file' calling it 'data' is honest, not an error — executables are wrapped, flash images often are not",
+        "Offsets in xxd are hexadecimal — if you find yourself counting in decimal, slow down and convert on paper until it clicks",
+        "If flashrom can't see the chip, recheck 3.3V/VCC and GND first, then the SPI pin pairing — your established divisor and port settings have worked before"
+      ],
+      "resources": [],
+      "skills_reinforced": [
+        "flashrom + Tigard workflow",
+        "hex offset fluency",
+        "raw-binary vs executable distinction",
+        "flash-dump reconnaissance habits"
+      ],
+      "videos": []
+    },
+    {
+      "id": "c-programming_apx_d02",
+      "title": "The Width Table — Predict, Probe, and Record Across ABIs",
+      "type": "drill",
+      "est_minutes": 20,
+      "equipment": [
+        "System76 laptop, Pop!_OS, gcc"
+      ],
+      "hardware_status": "host-side only; the ESP32-S3 and STM32F446 columns are predictions to verify when cross-compilation arrives in a later unit — record them now, cash them in later",
+      "instructions": "Extend les01's width_probe.c into a complete table: sizeof for char, short, int, long, long long, size_t, a pointer, and the stdint.h types uint8_t through uint64_t. Before running, write a three-column prediction sheet on paper: x86-64 host (measured tonight), ESP32-S3/STM32F446 ILP32 (predicted), and 'guaranteed by the standard' (minimums only). Run the probe, fill the host column with measured values, and mark every cell where your prediction was wrong — those are the ABI lessons. Keep the sheet; the cross-compile unit settles the middle column and turns predictions into measurements.",
+      "beginner_steps": [
+        "Write the prediction sheet FIRST — three columns, every type listed, before any code runs",
+        "Extend width_probe.c to print the full type set, one line per type with %zu",
+        "Compile with the course-standard flags and run; record measured host values next to predictions",
+        "Mark mismatches and write one sentence per mismatch naming the ABI rule responsible (LP64 vs ILP32)",
+        " Staple this into your notes — it is the reference table every parser you write leans on"
+      ],
+      "hints": [
+        "size_t exists precisely so array sizes and sizeof results never depend on int's width — check what it measures on the host",
+        "The stdint.h types should be identical across BOTH columns — that is the entire point of exact-width types",
+        "If your predicted column matched the host exactly, you predicted conservatively — try stating WHY each width exists before accepting your own sheet"
+      ],
+      "resources": [
+        {
+          "label": "Jacob Sorber — Learning C: Basic Types (numbers, arrays, structs, pointers)",
+          "url": "https://www.youtube.com/watch?v=mib3ahMbq_0"
+        }
+      ],
+      "skills_reinforced": [
+        "type-width intuition",
+        "ABI vs standard guarantees",
+        "prediction-before-measurement habit",
+        "stdint.h discipline"
+      ],
+      "videos": [
+        {
+          "video_id": "mib3ahMbq_0",
+          "title": "Jacob Sorber — Learning C: Basic Types — verified live 2026-12-13, C I seeds pour"
+        }
+      ]
+    },
+    {
+      "id": "c-programming_apx_c02",
+      "title": "hexdump.c — Build Your First Real CLI Tool",
+      "type": "challenge",
+      "est_minutes": 45,
+      "equipment": [
+        "System76 laptop, Pop!_OS, gcc"
+      ],
+      "hardware_status": "host-side only — but bring a real flash dump (e.g., the Tigard W25Q32 read from the case study) as input data if you have one",
+      "instructions": "Write hexdump.c: a program that takes a filename via argv, reads the file into a uint8_t buffer with fopen/fread, and prints 16 bytes per row in the xxd style — 8-digit hex offset, 16 hex bytes, then an ASCII column with non-printables shown as dots. Validate against the real thing: run 'xxd somefile | head' and your './hexdump somefile | head' side by side and diff mentally. Requirements that make it professional: reject a missing argument with a usage message and exit code 1 (not 0); print an error to stderr rather than stdout; handle fopen failure cleanly. This tool is a pre-les04 appetizer — it uses only types, control flow, and stdio from Units 1's early material, but it is simultaneously the seed of every flash-dump parser you will ever write for the Tigard and CH341A.",
+      "beginner_steps": [
+        "Start with the skeleton: open the file, read it, close it — print only the byte count until the I/O is trusted",
+        "Print rows of 16 with an offset counter; use %08x for the offset column to match xxd's format",
+        "Add the ASCII column: a second pass over each row's bytes, printable range 0x20-0x7E, dot otherwise",
+        "Add the professional requirements last: usage message, stderr, exit code 1 on bad input — these are the parts interviewers actually notice",
+        "Feed it a real flash dump and compare against xxd output; celebrate quietly when they match"
+      ],
+      "hints": [
+        "fread returns the number of items read — check it against your request rather than assuming success",
+        "Build the offset with arithmetic inside the loop (row * 16) rather than a second counter variable — fewer moving parts",
+        "The ASCII test is a range check: byte >= 0x20 && byte <= 0x7E; everything else becomes '.'"
+      ],
+      "resources": [
+        {
+          "label": "GCC online documentation — official manuals index (stdio errors and exit conventions live in the libc docs your toolchain links against)",
+          "url": "https://gcc.gnu.org/onlinedocs/"
+        }
+      ],
+      "skills_reinforced": [
+        "argv and exit-code contracts",
+        "stderr vs stdout discipline",
+        "buffer-based file reading",
+        "xxd-format output formatting"
+      ],
+      "videos": []
+    }
+  ]
+}
