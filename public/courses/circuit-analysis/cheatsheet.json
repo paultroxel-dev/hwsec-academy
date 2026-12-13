@@ -1,0 +1,187 @@
+{
+  "course": "Circuit Analysis",
+  "page_intro_addendum": "Circuit Analysis sections below. The why field carries the judgment behind each formula \u2014 when it applies, when it lies, and which bench mistake it prevents. Formulas are written in plain ASCII arithmetic so they paste anywhere.",
+  "sections": [
+    {
+      "name": "Core definitions and sign bookkeeping (Circuit Analysis)",
+      "commands": [
+        {
+          "cmd": "i = dq/dt   [A = C/s]        v = dw/dq   [V = J/C]",
+          "comment": "current = rate of charge flow; voltage = work per unit charge between two points",
+          "why": "Definitions that survive interviews must be non-circular: never define voltage with the word 'potential' or 'voltage.' Voltage is ALWAYS between two points \u2014 'the voltage at this wire' silently means 'relative to ground.'",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        },
+        {
+          "cmd": "p = v x i = v^2 / R = i^2 x R        w = p x t   (1 kWh = 3.6 MJ)",
+          "comment": "power trio and energy accumulation",
+          "why": "The power trio solves half of all practical sizing questions. v^2/R converts a rating into a max safe voltage: a 1/4 W part at 100 ohm tolerates 5 V (125 mW) and dies near 7.9 V; at 1 kOhm the budget is 15.8 V. Sizing resistors for power is the most common novice burnout, literally.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-2/power-in-electric-circuits/"
+        },
+        {
+          "cmd": "PASSIVE SIGN CONVENTION: arrow ENTERS the + terminal -> p = v x i > 0 means ABSORBbing; < 0 means DELIVERing",
+          "comment": "the industry power-bookkeeping standard",
+          "why": "If the arrow enters the minus terminal, flip exactly ONE sign (i or v), never both. Negative power is bookkeeping, not impossibility \u2014 a source shows up as negative p. This convention is why any engineer on Earth reads your schematic identically.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-1/voltage-current-resistance/"
+        },
+        {
+          "cmd": "SUM(absorbed powers) = 0  (delivered counted negative)   <- Tellegen's theorem",
+          "comment": "the power-balance audit every solution must close",
+          "why": "When a big circuit or a sim result looks wrong, power accounting is the fastest lie detector: a nonzero sum means a dropped element, a sign slip, or a mislabeled arrow. A 35 mV loop residual is contact resistance; a 35 W power residual is a bookkeeping bug.",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        },
+        {
+          "cmd": "p(nano)=1e-9  u(micro)=1e-6  m(milli)=1e-3  k=1e3  M(mega)=1e6  G=1e9   (mantissa 1-999)",
+          "comment": "engineering notation, steps of 10^3",
+          "why": "Prefix conversion should cost zero working memory at the bench \u2014 every datasheet assumes it. THE SPICE EXCEPTION: M means MILLI in SPICE (mega is MEG). Both fluencies live side by side in this course.",
+          "reference": "https://learn.sparkfun.com/tutorials/resistors"
+        }
+      ]
+    },
+    {
+      "name": "Kirchhoff bookkeeping (Circuit Analysis)",
+      "commands": [
+        {
+          "cmd": "KCL: sum of currents INTO a node = 0  (charge conservation)",
+          "comment": "pick into-positive (or out-positive), then never flip mid-equation",
+          "why": "Convention choice changes ink, never physics \u2014 both give the same current with the same sign relative to the drawn arrow. n nodes give n-1 independent KCL equations.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/kirchhoffs-current-law-kcl/"
+        },
+        {
+          "cmd": "KVL: sum of voltages AROUND a loop = 0  (energy conservation)",
+          "comment": "walk once, tally rises (+, source - to +) and drops (- through resistors in walk direction)",
+          "why": "KVL is a lie detector, not just a solver: when numbers do not close to zero, something in the RIG or the problem statement is wrong \u2014 never the law, within the lumped discipline.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/kirchhoffs-voltage-law-kvl/"
+        },
+        {
+          "cmd": "independent equations: KCL = n - 1;  KVL = b - (n - 1)",
+          "comment": "branch/node census before writing anything",
+          "why": "Extra equations are not wrong, they are REDUNDANT \u2014 which is why big-circuit analysis is organized (nodal, mesh) instead of brute-forced. The census tells you the size of the honest system before you commit to solving it.",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        },
+        {
+          "cmd": "negative answer = magnitude stands, assumed direction was WRONG",
+          "comment": "signs are bookkeeping, not physics",
+          "why": "Getting i = -2.1 A does not mean re-solve; it means 2.1 A flows opposite the drawn arrow. Novices re-solve and lose exam time; professionals annotate the arrow and move on.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/kirchhoffs-current-law-kcl/"
+        },
+        {
+          "cmd": "the entire breadboard ground rail is ONE node; a wire joining two points makes them ONE node",
+          "comment": "lumped-circuit topology, the debugging superpower",
+          "why": "'Same node' thinking is the single biggest breadboard-debugging upgrade: grounding mistakes light up the whole circuit at once BECAUSE one node touched everything. Also the crowbar mechanism: a 0-ohm path parallels any element and dominates it.",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        }
+      ]
+    },
+    {
+      "name": "Real sources and load lines (Circuit Analysis)",
+      "commands": [
+        {
+          "cmd": "V_terminal = E - i x r        i = E / (r + R_load)        I_short = E / r",
+          "comment": "the practical source model: ideal EMF in series with internal resistance",
+          "why": "Every source you will ever touch \u2014 battery, PSU, USB port, regulator, GPIO pin \u2014 wears a series resistor it cannot remove. 'A battery is 1.5 V' is only true unloaded; 'dead' batteries keep their EMF but grow enormous r.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/"
+        },
+        {
+          "cmd": "r = (V_oc - V_load) / I_load     where I_load = V_load / R_load",
+          "comment": "backward extraction: two measurements characterize any unknown source",
+          "why": "The ancestor of black-box characterization: Th\u00e9venin extraction (Les 11), pin-driver profiling, and judging whether a rail is glitch-resistant all reduce to this one division. Verify by re-predicting V_load with the extracted model \u2014 closure within 1% proves it.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/"
+        },
+        {
+          "cmd": "load line: V-intercept = E, slope = -r, I-intercept = E/r; operating point = where the load lands",
+          "comment": "one graph contains a source's entire personality",
+          "why": "'A load chooses a point; the source chooses the line.' At R = r exactly half the EMF appears at the terminals (the maximum-power point preview of Les 12). Steep line = weak source; flat = stiff. The 2.5 V-at-R=r midpoint is not luck.",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        },
+        {
+          "cmd": "PSU: R_crossover = V_set / I_limit;  above = CV (holds V), below = CC (folds V down to I x R)",
+          "comment": "the two-segment foldback load line, predictable before wiring",
+          "why": "5 V / 30 mA crosses at 167 ohm: any smaller load pulls the supply into CC and the terminal voltage folds to I_limit x R. Protection is Ohm's law with a policy attached \u2014 and the same arithmetic bounds fault energy on first power-up of a prototype.",
+          "reference": "https://digilent.com/reference/test-and-measurement/waveforms/voltmeter"
+        },
+        {
+          "cmd": "LDO load regulation (mV/A) IS internal resistance in datasheet clothing: r = dV/dI",
+          "comment": "datasheet archaeology for rail stiffness",
+          "why": "Two sentences relating the spec to this model qualify you to compare regulators on the spec that matters for whether a rail survives a current transient \u2014 the anti-glitch question in one datasheet line.",
+          "reference": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html"
+        }
+      ]
+    },
+    {
+      "name": "Reduction, dividers, and loading (Circuit Analysis)",
+      "commands": [
+        {
+          "cmd": "series: R_eq = R1 + R2 + ... (same current)   |   parallel: 1/R_eq = 1/R1 + 1/R2 ... (same voltage)",
+          "comment": "the two collapse rules",
+          "why": "Test by TOPOLOGY, not drawing: series = no junction between them offers an escape; parallel = same node pair on both ends. Then collapse innermost/farthest first \u2014 laders always reduce from the far end backward toward the source.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-7/series-parallel-combination-circuits/"
+        },
+        {
+          "cmd": "two in parallel: R1 x R2 / (R1 + R2)   |   n equal in parallel: R / n",
+          "comment": "product-over-sum and the equal-values shortcut",
+          "why": "Note the dominance asymptote: 1 kOhm // 1 ohm = 0.999 ohm \u2014 parallel combos are ruled by the smallest member. That is how bypass paths, solder bridges, and crowbar shorts hide in plain sight.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-5/simple-parallel-circuits/"
+        },
+        {
+          "cmd": "V_x = V_total x R_x / R_sum    (voltage divider)",
+          "comment": "each resistor's voltage share equals its resistance share",
+          "why": "The most-used formula in practical electronics: pots, sensor interfaces, bias networks, feedback taps, level shifters \u2014 all dividers in disguise. ALWAYS apply with the loading question: what parallels the bottom leg when this is connected to anything?",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/divider-circuits-and-kirchhoffs-laws/"
+        },
+        {
+          "cmd": "I_1 = I_total x R2 / (R1 + R2)   (current divider \u2014 OPPOSITE resistor on top)",
+          "comment": "lower resistance hogs MORE current; the formula encodes the inversion",
+          "why": "The opposite-resistor numerator is the most-missed detail on exams. Physically: same V across both, so CONDUCTANCE shares the current \u2014 1/R is doing the sharing, and R2/(R1+R2) is 1/R1 divided by the sum of conductances in disguise.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/divider-circuits-and-kirchhoffs-laws/"
+        },
+        {
+          "cmd": "loading error by RATIO: load 10x leg = ~9% low | 100x = ~1% | 1000x = ~0.1%",
+          "comment": "the universal loaded-diver table \u2014 ratio, not absolute value, governs",
+          "why": "A 10:1 loading ratio costs ~9% whether the resistors are ohms or megohms. That is why datasheets spec source impedance, why ADC inputs list max source resistance, and why megohm dividers bought for battery life read wrong on every meter that touches them. Design divider legs against the WORST load they will ever face.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/voltmeter-usage/"
+        }
+      ]
+    },
+    {
+      "name": "Measurement and sim survival (Circuit Analysis)",
+      "commands": [
+        {
+          "cmd": "OHMS mode: NEVER on a powered circuit | VOLTS: ~10 MOhm input | AMPS: ~0 ohm, IN SERIES or it becomes a fuse",
+          "comment": "what each DMM mode does TO the circuit",
+          "why": "The meter is a circuit element with a model, never an oracle. Volts mode barely loads (until it meets megohm nodes); amps mode IS a near-short and the A-jack fuse exists because everyone wires it in parallel exactly once. Continuity mode is for rails and jumpers, not precision.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/what-is-a-meter/"
+        },
+        {
+          "cmd": "burden: V_burden = I x R_meter_internal (mA range ~0.5-2 ohm; uA range: hundreds+)",
+          "comment": "the price the circuit pays for being current-measured",
+          "why": "Same circuit, two ranges, two answers \u2014 the uA range reads LOW because its bigger internal resistance loads the branch. Reconciliation arithmetic reverse-engineers the meter: R_m = V_source/I_reading - R_rest, the Les 04 backward-extraction applied to your own instrument.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/ammeter-impact-on-measured-circuit/"
+        },
+        {
+          "cmd": "shunt method: I = V_shunt / R_shunt  (sense voltage with the 10 MOhm meter; never break the circuit)",
+          "comment": "the professional current measurement \u2014 and the side-channel front end",
+          "why": "Sizing is a computable trade: R_max = V_budget / I_peak, but smaller shunt = smaller signal = closer to ADC noise floor; larger shunt = rail violation on spikes (10 ohm at 100 mA spike eats 1 V of a 3.3 V rail). ChipWhisperer rigs brown out boards exactly when students ignore this line.",
+          "reference": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/ammeter-impact-on-measured-circuit/"
+        },
+        {
+          "cmd": "PREDICT BY HAND FIRST, then .op; agreement proves both, disagreement is the richest diagnostic you get",
+          "comment": "the course sim law",
+          "why": "SPICE is Kirchhoff industrialized (nodes + KCL + matrix solve) \u2014 it knows exactly what you know, no more; its authority is patience, not hidden physics. Never quietly adjust the hand answer to match the sim: hunt the missed junction or the bad suffix instead.",
+          "reference": "https://www.eevblog.com/2013/09/07/eevblog-516-ltspice-tutorial-dc-operating-point-analysis"
+        },
+        {
+          "cmd": "SPICE suffixes: k = 1e3 | M = MILLI (trap!) | MEG = mega | m = milli | case-insensitive",
+          "comment": "4.7M is 4.7 MILLI-OHM \u2014 silent, simulation-valid, catastrophically wrong",
+          "why": "The #1 source of bogus first simulations. Everyone is bitten once; the goal is that the bite happened on a worksheet, not a project. Also: every schematic needs exactly one ground (node 0), and zoom in to verify junction dots \u2014 wires that look connected and are not are the second-most-common sim bug.",
+          "reference": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html"
+        },
+        {
+          "cmd": "defense rings by RESPONSE TIME: decoupling (ns) -> regulator loop (us) -> PSU current limit (ms)",
+          "comment": "the protection-layering model for glitch-aware bench work",
+          "why": "A CC limit protects against YOUR mistakes and slow faults, not nanosecond adversaries: the glitch disturbance completes before the loop reacts. Local caps are the first responder because proximity IS speed. Ordered-by-time thinking is the professionally mature formulation \u2014 it separates candidates who have thought about protection from those who have read about it.",
+          "reference": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        }
+      ]
+    }
+  ]
+}
