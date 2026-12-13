@@ -1,0 +1,131 @@
+{
+  "course": "Logic Design",
+  "entries": [
+    {
+      "id": "ld_apx_d01", "type": "drill",
+      "title": "Timed truth-table-to-canonical conversion drill",
+      "hardware_status": "in_hand",
+      "skills_reinforced": [],
+      "instructions": "Lesson 5's timed builder as a repeatable drill: ten random 4-variable truth tables per session, extract Sigma-m and Pi-M lists in under 10 minutes each by the weekend. The conversion is the muscle every later lesson assumes.",
+      "beginner_steps": [
+        "Open ~/logic-design-labs/canonical.py (Lesson 5 Lab B) and use its random-table generator mode, or write truth tables by hand from coin flips - four coin flips per row's inputs, one more for the output.",
+        "Convert table 1 to Sigma-m by listing the 1-rows' indices; convert to Pi-M by listing the 0-rows' indices.",
+        "Self-check with the machine: canonical.py reconstructs the function from each list and confirms Sigma-m list A equals Pi-M list (complement of A) - the partition theorem, every session.",
+        "Log your time. Under 10 minutes per 16-row table is the pass line; under 5 is interview-ready.",
+        "Repeat for all ten tables, three separate days this week - the spacing IS the drill."
+      ],
+      "equipment": ["Laptop with Pop!_OS (IN HAND)", "paper and pencil", "timer"],
+      "est_minutes": 45,
+      "hints": [
+        "Order matters: declare variable order (A MSB) BEFORE extracting indices - Lesson 5's variable-order contract is the trap being drilled.",
+        "If Sigma-m and Pi-M lists overlap on any index, you made an extraction error - a number is a 1-row or a 0-row, never both.",
+        "Speed comes from pattern recognition (half the table 0 = easy partition), not from rushing the reads."
+      ],
+      "videos": [],
+      "resources": [
+        { "label": "UCR minterms reference sheet (Lesson 5's primary citation)", "url": "https://www.cs.ucr.edu/~ehwang/courses/cs120a/minterms.pdf", "citation_type": "PDF" }
+      ]
+    },
+    {
+      "id": "ld_apx_d02", "type": "drill",
+      "title": "Seven-segment digit atlas from memory",
+      "hardware_status": "in_hand",
+      "skills_reinforced": [],
+      "instructions": "Draw the seven-segment figure-eight and all ten digit patterns from memory, twice: once labeling active segments, once writing each segment's Sigma-m list (digits 0-9). Then machine-verify against Lesson 8's atlas in your lab files.",
+      "beginner_steps": [
+        "From memory: draw the segment skeleton, label a through g.",
+        "Sketch digits 0 through 9, shading active segments.",
+        "Write segment b's off-list (two digits) and segment c's off-list (one digit) - the tiny 0-sets are the memory anchors.",
+        "Verify all seven Sigma-m lists against the atlas data in ~/logic-design-labs (Lesson 8 Lab B's tables).",
+        "Any mismatch: redraw THAT digit only, don't restart - targeted correction sticks better."
+      ],
+      "equipment": ["Paper and pencil", "Laptop with Pop!_OS (IN HAND) for verification"],
+      "est_minutes": 20,
+      "hints": [
+        "Digits 6 and 9 have designer-dependent segments (tail on 6, tail on 9) - the Wikipedia atlas is the course's chosen convention; match it.",
+        "The B-curve: b is off for 5 and 6 only. The C-curve: c is off for 2 only.",
+        "Digit 1 lighting b and c only is why '1' costs two segments - and why seven-segment 1s look skeletal."
+      ],
+      "videos": [],
+      "resources": [
+        { "label": "Wikipedia: Seven-segment display (the atlas)", "url": "https://en.wikipedia.org/wiki/Seven-segment_display", "citation_type": "reference" }
+      ]
+    },
+    {
+      "id": "ld_apx_c01", "type": "challenge",
+      "title": "The one-MUX function generator",
+      "hardware_status": "in_hand",
+      "skills_reinforced": [],
+      "instructions": "Novel problem, Lesson 9 skills: build a single 8:1 MUX realization of F(A,B,C) that produces DIFFERENT functions based on one spare data pin - a two-function programmable gate. Deliverable: the wiring diagram, both truth tables, and machine verification.",
+      "beginner_steps": [
+        "Choose two functions of three variables that differ on exactly two rows (so one data pin toggles between them - think about WHY the row-difference count matters before building).",
+        "Compute both functions' 8-row outputs; identify which data pin differs between them.",
+        "Wire the 8:1 with selects A, B, C and the seven agreeing pins fixed; the differing pin becomes your program input P.",
+        "Machine-verify with mux.py: P=0 must match function 1's atlas, P=1 function 2's - all 16 P-and-input combinations.",
+        "Falstad it (two configurations, one screenshot each) and note: you have built a 1-bit configuration SRAM cell's worth of programmability - the LUT idea, miniaturized."
+      ],
+      "equipment": ["Laptop with Pop!_OS (IN HAND)", "browser for Falstad"],
+      "est_minutes": 40,
+      "hints": [
+        "Functions differing in exactly one row = single data pin; more rows differing = more program pins - that ratio IS the reconfigurability economics of Lesson 9's homework 3.",
+        "Pick functions where the differing row is not row 0 - row-index thinking is the point.",
+        "This challenge rung ladders to Unit 4: the same structure in Verilog is a parameterized module."
+      ],
+      "videos": [
+        { "title": "Neso: 8x1 Multiplexer and MUX trees (the construction being extended)", "video_id": "b0z7YKKCCyY" }
+      ],
+      "resources": []
+    },
+    {
+      "id": "ld_apx_cs01", "type": "case_study",
+      "title": "Reading a real decoder datasheet: the 74HC138",
+      "hardware_status": "in_hand",
+      "skills_reinforced": [],
+      "instructions": "Reading with a purpose: pull the 74HC138 (3-to-8 decoder) datasheet from any manufacturer (Nexperia, TI, onsemi all publish them freely) and answer with datasheet page citations: 1) What are the THREE enable inputs and what combination activates the chip? 2) Logic levels: what are VIH/VIL at 3.3V supply - and do they match the Tang Nano's LVCMOS outputs (Lesson 1's noise-margin math applies)? 3) Propagation delay typical and worst case - how many of these delays fit in one cycle of a 10 MHz clock? Write your answers as a one-page datasheet-extraction note.",
+      "beginner_steps": [
+        "Find the datasheet via the Resources page's reference sites or any manufacturer's product page - VERIFY you are reading the HC variant, not LS or HCT (supply ranges differ).",
+        "Locate the truth table; transcribe the three-enable activation logic and explain WHY three enables (hint: two are inverted - cascade and bus-sharing from Lesson 8's homework).",
+        "Pull VIH/VIL at VCC = 3.3V from the DC characteristics table; compute noise margins against typical LVCMOS VOH/VOL and compare with Lesson 1's numbers.",
+        "Pull tpHL/tpLH max; divide 100 ns (one 10 MHz cycle) by it; that quotient is how deep a chain of 138s a 10 MHz system tolerates.",
+        "Format as a note: every claim cites the table and page it came from. Citation discipline is the exercise, not just the answers."
+      ],
+      "equipment": ["Laptop with Pop!_OS (IN HAND)"],
+      "est_minutes": 35,
+      "hints": [
+        "Three enables: G1 active-high, G2A and G2B active-low - the datasheet writes them with overbars; the all-enabled combination is G1=1, G2A=0, G2B=0.",
+        "HC-series VIH is typically 3.15V at 3.3V supply - note how close that sits to the 74HC's reputation for marginal 3.3V logic-level compatibility with LVCMOS drivers; Lesson 1's margin math quantifies the reputation.",
+        "Datasheets vary slightly by manufacturer; the truth table never does. Answers must cite YOUR copy's page numbers."
+      ],
+      "videos": [],
+      "resources": [
+        { "label": "Nexperia 74HC138 product page (datasheet PDF, free)", "url": "https://www.nexperia.com/products/74hc138/", "citation_type": "datasheet" },
+        { "label": "TI SN74HC138 product page (alternate copy)", "url": "https://www.ti.com/product/SN74HC138", "citation_type": "datasheet" }
+      ]
+    },
+    {
+      "id": "ld_apx_cs02", "type": "case_study",
+      "title": "Bitstreams as truth tables: auditing your own Lesson 7 bitstream",
+      "hardware_status": "waiting",
+      "skills_reinforced": [],
+      "instructions": "WAITING on the full toolchain evening (Lesson 7's gate) - pre-written so the day Yosys lands, this study is ready. Using Yosys, synthesize les07.v and interrogate the INTERMEDIATE outputs rather than the final bitstream: read the synthesized netlist (write_json or show), find where B-bar D-bar + B-bar C-bar + BD became LUT cells, and confirm each LUT's init data matches the term's truth table by hand. This is Lesson 9's 'logic is data' claim, verified from inside your own toolchain.",
+      "beginner_steps": [
+        "Run the Lesson 7 synthesis with an added stage: yosys -p 'read_verilog les07.v; synth_gowin -top les07; write_json les07_net.json' - the netlist in readable JSON.",
+        "Open les07_net.json and locate the LUT cells (Gowin LUT4/LUT6 class) with their INIT parameters.",
+        "Decode one INIT hex value into its truth table (the bits are the function's output vector, LSB first) - write the 16 rows out.",
+        "Compare against your Lesson 6 expression evaluated by hand: the decoded table IS your algebra. Any mismatch means you decoded the bit order wrong - retry before doubting the synthesizer.",
+        "One-paragraph conclusion: what a reader of your BITSTREAM (not netlist) would additionally need to recover your design, per Lesson 9's security bridge."
+      ],
+      "equipment": ["Laptop with Pop!_OS (IN HAND)", "Tang Nano 20K (IN HAND)", "Yosys toolchain (WAITING on install evening)"],
+      "est_minutes": 45,
+      "hints": [
+        "INIT parameters pack the truth table as hex - decode 16'h____ as 16 output bits, input row 0 in the LSB.",
+        "A 4-input expression may synthesize to one LUT with three LUT inputs unused - the INIT still encodes all 16 rows of a table your function never varies on.",
+        "This exercise previews Lesson 26's bitstream security topic - you are doing, in miniature, what extraction attackers do to unencrypted designs."
+      ],
+      "videos": [],
+      "resources": [
+        { "label": "Yosys command reference (write_json, show)", "url": "https://yosyshq.readthedocs.io/projects/yosys/en/latest", "citation_type": "docs" }
+      ]
+    }
+  ]
+}
