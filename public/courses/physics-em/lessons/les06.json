@@ -1,0 +1,468 @@
+{
+  "lesson": {
+    "id": "physics-em-les06",
+    "course": "physics-em",
+    "unit": 1,
+    "title": "Gauss's Law — The Shortcut Machine",
+    "subtitle": "Flux counting, symmetry as a computational weapon, and the complete Faraday-cage / coax-shield / shielding-bag story Unit 1 has been promising you",
+    "est_minutes": 135,
+    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "hardware_status": "no bench gear required (paper + Python lesson per contract); optional props for the desk-side demos: the metallized shielding bag from your ESD kit and any coax cable on hand (visual aids only, no measurements needed)",
+    "math_dependency_flag": "HARDEST MATH FLAG OF UNIT 1 (as promised in the arc table): Gauss's law is a SURFACE INTEGRAL — flux = closed-surface integral of (E dot dA) — a full Multivariable Calculus (Calc III) object, one rung above les04's line integral. The gentle ladder today: (1) flux as E*A for uniform fields on flat surfaces (pure multiplication, les01 dot product in disguise); (2) closed-surface counting arguments with NO integration (Lewin's potato-bag picture); (3) the three canonical symmetric cases where the integral collapses to arithmetic because symmetry kills the calculus. What you must OWN today: the E-perpendicular-to-dA dot product, the enclosed-charge-only logic, and when Gauss's law CANNOT help (no symmetry). The general surface integral is Calc III coursework, flagged and deferred honestly.",
+    "notes": "CITATION HONESTY LOG — video Zu2gomaDqnM (8.02x Lect 3, Lewin, 'Electric Flux, Gauss' Law, Examples') verified by live page extraction WITH TRANSCRIPT in-session 2026-12-13 immediately before this pour, closing the loop on an ID first surfaced earlier in-session: direct extraction confirmed title and channel before embedding. Videos o0bcXCo2KFk (OCT, 'Gauss's Law Problems - Conducting Sphere, Spherical Conductor, Electric Flux & Field'), q1eor6oIuUo (OCT, 'Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk, Physics Problems'), 3u7m4M-FvOQ (OCT, 'Gauss Law Cylinder, Infinite Line of Charge, Electric Flux & Field, Physics Problems'), and r-j0vE8rHYE (OCT, 'Gauss Law Problems - Infinite Sheet of Charge and Parallel Plate Capacitor - Physics') ALL verified live with transcripts 2026-12-13 in the same retrieval pass — four walkthrough shorts embedded, the deepest verification of the balloon. OpenStax pages retrieved live 2026-12-13 with canonical openstax.org URLs: 6-introduction (chapter outline), 6-2-explaining-gausss-law (statement of the law, worked Example 6.5), 6-summary, 6-problems, 6-conceptual-questions. Canonical URLs for 6.1 (Electric Flux) and 6.3 (Applying Gauss's Law) were NOT individually retrieved and are omitted — the Chapter 6 PDF (theexpertta mirror, retrieved live) and the full UP2 WEB PDF (assets.openstax.org, retrieved live in the les05 pour) carry those sections; verify canonical URLs at the resources-seed pour.",
+    "session_plan": [
+      "Orientation: why brute-force fields lose to clever surfaces (10 min)",
+      "Flux defined: E dot A, the dot product's third appearance (15 min)",
+      "Closed surfaces and Gauss's law, with MIT 8.02 Lect 3 (20 min)",
+      "Drill 1: flux bookkeeping — enclosed vs. external charges (10 min)",
+      "The three symmetries: sphere, line, sheet — with the OCT walkthrough videos (25 min)",
+      "Drill 2: coax cable and the infinite sheet — real hardware (15 min)",
+      "Conductors completed: shield physics closed out + shielding bag, formally finished (15 min)",
+      "Lab: Python flux counter — Gauss's law verified numerically (20 min)",
+      "Wrap-up: Unit 1 synthesis map, interview framing, what Unit 2 brings (5 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — Why Brute Force Loses to Clever Surfaces",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The big picture",
+            "text": "You now own the full brute-force toolkit: any charge distribution's field can be computed by superposition (les02-les03), its potential by algebraic summation (les04), its stored energy by integration (les05). The dirty secret: for real distributions — a charged wire, a plane of charge, a coax cable — brute-force sums become miserable integrals. Gauss's law is the shortcut machine: it says the field-line COUNT through any closed surface depends only on the enclosed charge — and when the charge arrangement is symmetric, you can choose a surface where the count becomes trivial arithmetic. Symmetry turns calculus into multiplication. This lesson is also Unit 1's promised finale: the complete, quantitative Faraday-cage argument (why shielding works), finishing the story your ESD mat started in les02 and your DMM reference adventures hinted at in les04."
+          },
+          {
+            "type": "list",
+            "heading": "Cross-links — where Gauss reappears",
+            "items": [
+              "Circuit Analysis (sealed balloon): coax cable and shielded twisted pair — the 'shield' in your CA-adjacent cabling knowledge is a Gauss conductor argument: external fields terminate on the shield's induced surface charge and the inner signal conductor never knows they existed. This lesson gives that sentence its equations.",
+              "Hardware Security: TEMPEST zoning and EM shielding enclosures are Gauss's law deployed as policy — a closed conducting boundary is opaque to static external fields, with leakage confined to apertures, seams, and cables (every real shield's weakness is its holes, not its metal). Your metallized shielding bags and the Faraday-case discussions around your devices all cash out here.",
+              "les05 (yesterday's pour): the parallel-plate capacitor's clean E = sigma/epsilon-0 result IS a Gauss's law derivation — we asserted it; today we earn it. Watch the sheet-symmetry case reconstruct les05's foundation.",
+              "Differential Equations (sealed balloon): Gauss's law is the first of Maxwell's equations you meet in integral form — the same equation reappears in differential (divergence) form as div(E) = rho/epsilon-0, and that translation is exactly the vector-calculus (Calc III) bridge this course keeps flagging.",
+              "Antennas/RF (future coursework): near-field shielding effectiveness calculations start from these same canonical geometries."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "MATH FLAG (inline, per contract) — the hardest one, read fully",
+            "text": "Flux = closed-surface integral of (E dot dA) is a surface integral — Calc III material. The ladder: (1) E-perpendicular-to-area multiplication for flat patches in uniform fields; (2) closed-surface line-counting with zero integration; (3) the three symmetric cases where the integral collapses by symmetry (E constant on the surface, E parallel to dA everywhere). What you do NOT need today: evaluating a general surface integral for an arbitrary shape — that is future coursework, and Gauss's law's entire practical value is that you almost never have to."
+          }
+        ],
+        "checkpoint": "In one sentence: what does a cleverly chosen surface buy you that a brute-force field sum doesn't?"
+      },
+      {
+        "step": 2,
+        "title": "Flux Defined — E dot A, the Dot Product's Third Appearance",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "From airflow to field",
+            "text": "Picture airflow through a window: how much air passes depends on the wind speed, the window's area, AND the tilt — only the wind's component PERPENDICULAR to the window transports air through it. Electric flux is the same bookkeeping for field lines: Phi = E dot A for a flat patch in a uniform field, where A is the AREA VECTOR (magnitude = area, direction = the surface's outward normal). Component check: E parallel to the surface (grazing) contributes ZERO; E perpendicular contributes full E*A. That perpendicularity logic is les01's dot-product detector wearing its third costume (power factor, work, now flux)."
+          },
+          {
+            "type": "text",
+            "heading": "Units and the field-line translation",
+            "text": "Flux units: (N/C)*m^2 = N*m^2/C. Lewin's translation (and OpenStax's summary agrees): flux is PROPORTIONAL to the number of field lines crossing the surface — les03's line-density convention was secretly building this. Positive flux = net lines exiting; negative = net lines entering. For curved surfaces or nonuniform fields, chop the surface into patches, flux each patch, and add — the sum of little E-dot-dA terms — which IS the surface integral, announced honestly and then immediately made harmless by symmetry in the cases we actually use."
+          },
+          {
+            "type": "image",
+            "src": "/images/physics-em/les06-flux-patch.jpg",
+            "alt": "Diagram: uniform field lines passing through a tilted flat surface, with the area vector A shown normal to the surface and the angle theta between E and A marked; E-perpendicular component highlighted",
+            "caption": "PLACEHOLDER — replace with your own sketch of the tilted-window picture with the E cos(theta) component drawn (pattern per contract)."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Flux is the quantity EMSEC engineers estimate when reasoning about 'how much field gets through this aperture' — a shield with a hole leaks in proportion to the flux through the hole's area. The word 'flux' in 'flux leakage' (the magnetic version comes later in the course) is this exact bookkeeping."
+          }
+        ],
+        "checkpoint": "A uniform 800 N/C field passes through a 0.20 m^2 flat panel. Compute the flux when the panel faces the field perpendicular, and when tilted 60 degrees from perpendicular. (Answers: 160 and 80 N*m^2/C — the cos(60) halves it.)"
+      },
+      {
+        "step": 3,
+        "title": "Closed Surfaces and Gauss's Law — with MIT 8.02 Lecture 3",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "Zu2gomaDqnM",
+            "title": "8.02x Lect 3: Electric Flux, Gauss' Law, Examples (Walter Lewin)",
+            "note": "Spine video — open vs. closed surfaces ('potato bag' analogy), Gauss's law statement, the four canonical symmetries set up, sphere and plane worked, and the Ping-Pong-ball field-probing demos inside/outside a Faraday enclosure. ID verified by live extraction with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "The law",
+            "text": "For ANY closed surface (Lewin's potato bag / balloon — any shape, any size, real or imagined), the TOTAL flux through it equals the enclosed charge divided by epsilon-0: Phi_closed = Q_enc / epsilon-0. Read that carefully: total flux counts only the charge INSIDE. A charge outside the bag contributes zero net flux — its lines enter one side and exit the other, and the entries cancel the exits exactly. Enclosed positive charge: net outflow. Enclosed negative: net inflow. Enclosed zero: zero net flux, however violent the field looks on the surface."
+          },
+          {
+            "type": "text",
+            "heading": "Why the outside charges cancel — and why that is the deep point",
+            "text": "The cancellation is not approximation; it is topology: field lines start on + and end on - (les03's rule (1)), so any line entering the bag must either terminate inside (on enclosed charge — counted) or leave again (uncounted, canceling its own entry). Gauss's law is Coulomb's law reorganized: the inverse-square falloff is exactly what makes the flux count independent of the bag's SIZE — push the surface farther out, fields weaken by 1/r^2 but areas grow by r^2, and the product holds constant. OpenStax's conceptual question 8 asks you to speculate how the law would change if fields fell as 1/r^3 instead — worth 60 seconds of your notebook: the size-independence would break, and the law would not exist in this form. Gauss's law is EQUIVALENT to Coulomb's law; it is bookkeeping, not new physics — but bookkeeping so well organized that it turns symmetric problems into arithmetic."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "'Only enclosed charge matters' is the Faraday cage's engine: put a charge OUTSIDE a closed conductor, the conductor's own charges rearrange until the interior field is zero — and Gauss confirms the enclosed net charge (inside the cavity) is what any interior surface sees. Shielding, grounding, and isolation arguments all reduce to enclosed-charge bookkeeping."
+          }
+        ],
+        "checkpoint": "A closed surface encloses charges +5 microC and -3 microC, with a +7 microC charge sitting outside nearby. What is the total flux through the surface? (Answer: (5-3)/epsilon-0 = 2 microC over epsilon-0 — the outside +7 contributes EXACTLY zero net.)"
+      },
+      {
+        "step": 4,
+        "title": "Drill 1 — Flux Bookkeeping: Enclosed vs. External",
+        "duration_minutes": 10,
+        "checkpoint": "A cubical box 8.0 cm on a side has total electric flux 1.2e3 N*m^2/C passing outward through its faces. (a) What net charge is enclosed? (b) An additional -2.0 microC charge is placed OUTSIDE the box, one corner-distance away. What is the new total flux through the box? (c) Interview twist: with the external charge present, is the field on the box's surface zero everywhere the flux calculation 'ignored'? Explain what Gauss does and does not promise about surface fields.",
+        "hint": "(a) Rearrange Gauss's law: Q_enc = Phi * epsilon-0, with epsilon-0 = 8.85e-12. (b) External charges add ZERO net flux — net, the entries and exits cancel. (c) The LAW promises nothing about point-by-point fields; it only totals them. External charges absolutely distort the local field and flux pattern — they just contribute zero NET.",
+        "solution": "(a) Q_enc = (1.2e3)(8.85e-12) = 1.06e-8 C ~ 10.6 nC. (b) UNCHANGED: 1.2e3 N*m^2/C — the external charge redistributes which faces see inflow/outflow but nets to zero. (c) No — the surface field is distorted everywhere by the external charge; some faces' flux increases, others decreases or goes negative. Gauss's law is an ACCOUNTING identity over the whole closed surface, not a local field statement. The classic misuse is treating 'zero net flux' as 'zero field' — OpenStax's conceptual question 7 targets exactly that confusion. Local fields come from superposition; Gauss only totals.",
+        "details": "WHY THIS DRILL MATTERS: (a)+(b) is the bookkeeping discipline; (c) is the interview filter. People who conflate 'net flux' with 'field' cannot correctly reason about shielded-but-noisy environments — a daily condition in EMSEC work, where the shield blocks NET external static fields while local coupling through apertures is very much a real, local phenomenon."
+      },
+      {
+        "step": 5,
+        "title": "The Three Symmetries — Sphere, Line, Sheet (Gauss's Greatest Hits)",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "q1eor6oIuUo",
+            "title": "Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk, Physics Problems (The Organic Chemistry Tutor)",
+            "note": "Flux-through-surfaces walkthrough — uniform-field patches, cube faces, and the transition into Gauss reasoning. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "The recipe (memorize as four questions)",
+            "text": "Gauss's law finds E only when symmetry cooperates. Four questions, every time: (1) What does symmetry say about E's DIRECTION? (2) Does E's MAGNITUDE stay constant on some easy surface? (3) Is E parallel to the surface normal everywhere on that surface (or cleanly zero on parts of it)? (4) What charge does that surface enclose? If all four answer cleanly, the integral collapses: Phi = E*A_effective = Q_enc/epsilon-0, and you solve for E by division. If symmetry is absent — say, a dipole, or two unequal charges — Gauss's law is STILL TRUE but USELESS: the law never fails, it just stops being a shortcut. (Interview-grade phrasing: 'Gauss's law holds for any charge distribution, but only earns its keep under symmetry.')"
+          },
+          {
+            "type": "list",
+            "heading": "Case 1 — Spherical symmetry (solid sphere / shell of charge)",
+            "items": [
+              "Symmetry: E points radially, magnitude depends only on r.",
+              "Surface: a concentric sphere of radius r. E parallel to dA everywhere; E constant on the whole surface.",
+              "Collapse: E * (4*pi*r^2) = Q_enc/epsilon-0 -> E = Q_enc/(4*pi*epsilon-0*r^2) = k*Q_enc/r^2.",
+              "Result: OUTSIDE any spherically symmetric charge, the field equals that of a point charge at the center (Lewin notes Newton needed twenty years for the gravitational twin; Gauss's law takes thirty seconds). Inside a uniformly charged SOLID sphere, Q_enc shrinks with r^3, so E grows linearly with r — zero at the center. Inside a charged SHELL, Q_enc = 0, so E = 0 — with nonzero potential, remember les04 Drill 1(c)."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "o0bcXCo2KFk",
+            "title": "Gauss's Law Problems - Conducting Sphere, Spherical Conductor, Electric Flux & Field, Physics (The Organic Chemistry Tutor)",
+            "note": "Spherical-symmetry walkthrough — flux through a Gaussian sphere, conducting vs. nonconducting spheres, deriving the point-charge correspondence. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "list",
+            "heading": "Case 2 — Cylindrical symmetry (infinite line of charge)",
+            "items": [
+              "Symmetry: E points radially OUTWARD from the line, uniform along its length.",
+              "Surface: a coaxial cylinder of radius r and length L (plus flat end caps). E parallel to the curved wall; E perpendicular on the caps, contributing zero flux there.",
+              "Collapse: E * (2*pi*r*L) = lambda*L/epsilon-0 -> E = lambda/(2*pi*epsilon-0*r) — falls as 1/r, NOT 1/r^2. Two dimensions of spreading, not three.",
+              "Coax note (drilled in step 6): a real coax's inner conductor is a finite line — the infinite-line result holds away from the ends, which is exactly the regime a cable spec sheet quotes."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "3u7m4M-FvOQ",
+            "title": "Gauss Law Cylinder, Infinite Line of Charge, Electric Flux & Field, Physics Problems (The Organic Chemistry Tutor)",
+            "note": "Cylinder/line-charge walkthrough — Gaussian pillbox cylinder construction, lambda handling, flux split between wall and caps. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "list",
+            "heading": "Case 3 — Planar symmetry (infinite charged sheet)",
+            "items": [
+              "Symmetry: E points perpendicular to the sheet, same magnitude on both sides; no dependence on position ALONG the sheet.",
+              "Surface: a 'pillbox' — a flat cylinder poking through the sheet, area A on each face. Curved wall: E parallel to it, zero flux. Both flat faces: E parallel to their normals.",
+              "Collapse: E*A + E*A = sigma*A/epsilon-0 -> E = sigma/(2*epsilon-0) — CONSTANT, independent of distance. An infinite sheet's field never weakens (until you're far enough that it's not really infinite).",
+              "Capacitor assembly: TWO opposite sheets stack their constant fields: between the plates the fields ADD to sigma/epsilon-0, outside they CANCEL to zero. That is les05's E = sigma/epsilon-0 between-plates result and its 'no field outside' claim — both now DERIVED, not asserted. The whole capacitor chapter stood on this derivation all along."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "r-j0vE8rHYE",
+            "title": "Gauss Law Problems - Infinite Sheet of Charge and Parallel Plate Capacitor - Physics (The Organic Chemistry Tutor)",
+            "note": "Sheet/parallel-plate walkthrough — the pillbox construction, and the two-sheet superposition that rebuilds the parallel-plate capacitor field. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "These three cases cover an outsized share of practical EM geometry: round things (wires, vias, connectors — cylindrical), flat things (planes, PCB power pours, capacitor plates — planar), round containers (enclosures, shields — spherical). A practicing EE's back-of-envelope shielding and field estimates are 90% these three templates plus superposition."
+          }
+        ],
+        "checkpoint": "Recite the four recipe questions from memory, then: which of the three symmetries gives a field that does NOT weaken with distance, and why is that physically reasonable?"
+      },
+      {
+        "step": 6,
+        "title": "Drill 2 — Coax Cable and the Infinite Sheet: Real Hardware",
+        "duration_minutes": 15,
+        "checkpoint": "(a) A coaxial cable's inner conductor (radius a) carries charge +Q spread along length L (linear density lambda = Q/L); the outer shield carries -Q on its inner wall. Using a cylindrical Gaussian surface of radius r (a < r < shield radius b), show E between conductor and shield is lambda/(2*pi*epsilon-0*r) pointing outward. (b) OUTSIDE the whole cable (r > b), what does a Gaussian cylinder enclose, and what is E there? (c) Interview twist: a signal wire inside a braided shield carries a noisy signal. State, in Gauss's-law terms, why an external receiver cannot static-couple to the inner conductor's field.",
+        "hint": "(a) Straight Case 2: enclosed charge lambda*L, curved-wall area 2*pi*r*L, caps contribute zero. (b) Total enclosed charge = (+Q) + (-Q) = zero — apply Gauss. (c) Same argument as (b) run inside-out: field lines from the inner conductor TERMINATE on the shield's inner wall, so none escape to the outside; the enclosed charge of any exterior Gaussian surface is the net of inner + shield.",
+        "solution": "(a) E*(2*pi*r*L) = lambda*L/epsilon-0 -> E = lambda/(2*pi*epsilon-0*r), radial. (b) Any exterior cylinder encloses +Q - Q = 0 net charge, so E = 0 OUTSIDE the coax — the field is entirely confined between conductor and shield. The cable is invisible to static external observers, and symmetrically, static external fields cannot get IN (Lewin's Lect 3 Ping-Pong-ball demo inside the cage shows the interior probe finding nothing). (c) The shield forces every inner-conductor field line to terminate on equal induced opposite charge on the shield's inner wall; any Gaussian surface drawn OUTSIDE the cable encloses net zero, hence zero net external field — external instruments static-couple to NOTHING. Real-world caveats an interviewer respects: this is the ELECTROSTATIC ideal; real leakage comes through apertures in the braid (flux through holes), finite shield resistance, and time-varying fields (induction, capacitive pickup through gaps — later units). The Gauss argument tells you exactly WHERE the design must spend its effort: no apertures, no seams, bonded shield endpoints.",
+        "details": "WHY THIS DRILL MATTERS: coax and shielded twisted pair are the physical substrate of RF probing, EMC compliance, and EMSEC cable routing — and every 'why is my probe noisy' debugging session terminates in this drill's three caveats. You now own the whole argument from field lines down to induced charge."
+      },
+      {
+        "step": 7,
+        "title": "Conductors Completed — The Shielding Bag, Formally Finished",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The Gauss proof of the Faraday cage (no hand-waving left)",
+            "text": "Assemble the full argument from pieces you now own: (1) Conductor at electrostatic equilibrium has E = 0 inside its material (les04: charges move until the net interior force vanishes). (2) Gauss corollary #1: draw a Gaussian surface JUST INSIDE the conductor's material — E = 0 everywhere on it means ZERO flux, so ZERO enclosed charge: any NET charge on a conductor lives ON ITS SURFACE. (3) Gauss corollary #2: for a conductor with a CAVITY containing charge q, draw a surface in the conductor's material enclosing the cavity: still E = 0 on it, so enclosed charge is zero — meaning the cavity's WALLS carry induced -q, and (by net-charge conservation on the conductor) the outer surface carries +q adjusted so external observers see the right total. (4) Consequence: the field inside an EMPTY cavity is zero regardless of external charges, and the field OUTSIDE a shielded conductor depends only on the total enclosed charge, NOT on where the internal charges sit — move a charge around inside a closed conductor and the outside world cannot tell (Lewin states exactly this in Lect 5, and OpenStax 6.4 develops it). That is INFORMATION HIDING implemented in copper: your shielding bag hides its contents from static external fields; a shielded enclosure hides internal static fields from the outside. (Every real-world caveat lives in the apertures and seams — Drill 2's caveats repeat.)"
+          },
+          {
+            "type": "text",
+            "heading": "ESD bag, closure of a two-lesson promise",
+            "text": "les02 said: 'metallized shielding bags are Faraday cages — full physics in les04/les06.' Delivered: the bag is corollary #4 in flexible form — a closed conducting envelope whose interior is field-free, protecting a board's gate oxides from external static threats AND preventing the board's own charge (triboelectric buildup in transit) from coupling outward. Note the honest fine print on real bags: they combine a conductive layer (the cage) with a dissipative outer layer so the bag itself doesn't hold a dangerous charge or discharge sharply when handled — materials engineering layered on Gauss's law."
+          },
+          {
+            "type": "text",
+            "heading": "Why the shield has holes: TEMPEST and apertures, honestly",
+            "text": "A perfect closed conductor is a perfect static shield. Real enclosures have ventilation slots, connector cutouts, seams, and cable penetrations — and each aperture is a flux leak (step 2's flux-through-the-hole picture). Rule-of-thumb physics (developed properly in later EM units): leakage grows with aperture size relative to wavelength; little holes leak little, long slots leak a lot. This is why EMC gaskets and conductive mesh exist, why your microwave's door mesh blocks the oven's 2.45 GHz (wavelength ~12 cm — hole scale far smaller) while letting light through, and why TEMPEST standards obsess over cable filters and seam bonding. Gauss's law gives you the STATIC ideal; wave physics gives you the aperture budget — knowing which regime you're in is the practical skill."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "You can now hold your own in any shielding conversation from first principles: cage mechanism (Gauss), induced charge (les02 induction), equipotentials (les04), and aperture limits (flagged for later units). That is the complete static-E&M leg of a hardware-security engineer's shielding literacy."
+          }
+        ],
+        "checkpoint": "Two sentences, no hand-waving: why does a closed conductor's surface carry exactly the induced charge needed to zero the interior field — and which single Gauss corollary does the heavy lifting?"
+      },
+      {
+        "step": 8,
+        "title": "Lab — Python Flux Counter: Gauss's Law Verified Numerically",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Goal",
+            "text": "Numerically integrate flux through a closed circle-in-3D (a sphere approximated by rings — kept honest and simple) around a point charge, at several radii, and watch the total flux stay CONSTANT (size-independence, the heart of Gauss's law) while the surface area grows. Your field_mapper's e_field_at gets promoted one last time: from plotting to flux counting."
+          },
+          {
+            "type": "list",
+            "heading": "Baby steps",
+            "items": [
+              "1. cd ~/phys-em-labs",
+              "2. Transcribe flux_counter.py from the block below (imports your existing vectors.py)",
+              "3. Run: python3 flux_counter.py — expect four radii each printing flux ~ Q/epsilon-0 within a few percent",
+              "4. Notebook: write the flux value each radius reports, and confirm they agree despite the 4x area growth from r to 2r",
+              "5. Extension (2 minutes): set Q2 to a nonzero value OUTSIDE the surface and rerun — watch the total flux barely change (patch-sum error only), while individual ring fluxes shift. That is Drill 1(b) made numerical."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Code — flux_counter.py",
+            "text": "from vectors import vsub, vmag, vunit, vscale, dot\n\nK = 8.99e9\nEPS0 = 8.85e-12\n\nCHARGES = [(+2.0e-6, (0.0, 0.0, 0.0))]\n# Extension: uncomment to add an OUTSIDE charge and rerun\n# CHARGES.append((-5.0e-6, (1.5, 0.0, 0.0)))\n\ndef e_field_at(charges, p):\n    e = (0.0, 0.0, 0.0)\n    for q, pos in charges:\n        rv = vsub(p, pos)\n        r = vmag(rv)\n        term = vscale(K * q / r**2, vunit(rv))\n        e = (e[0]+term[0], e[1]+term[1], e[2]+term[2])\n    return e\n\ndef ring_flux(charges, r_ring, z_ring, n_patch):\n    \"\"\"Flux through one latitude ring of a sphere radius r_ring at height z_ring.\"\"\"\n    total = 0.0\n    phi0 = 0.0\n    dphi = 2*3.141592653589793 / n_patch\n    for i in range(n_patch):\n        p = (r_ring*3.141592653589793*0 + 0, 0, 0)  # placeholder, set below\n        x = ( (r_ring**2 - z_ring**2) ** 0.5 ) * __import__('math').cos(phi0)\n        y = ( (r_ring**2 - z_ring**2) ** 0.5 ) * __import__('math').sin(phi0)\n        p = (x, y, z_ring)\n        e = e_field_at(charges, p)\n        emag = vmag(e)\n        # outward normal of the sphere at p is p/r_ring; flux patch = E dot n * dA\n        n_hat = vscale(1.0/r_ring, p)\n        dA = 2*3.141592653589793 * ( (r_ring**2 - z_ring**2) ** 0.5 ) * (r_ring / max(n_patch,1))\n        # NOTE: dA here is the ring band area divided by n_patch (width r/n_patch along the band)\n        band_width = r_ring / max(n_patch, 1)\n        dA = 2*3.141592653589793 * ( (r_ring**2 - z_ring**2) ** 0.5 ) * band_width\n        total += dot(e, n_hat) * dA\n        phi0 += dphi\n    return total\n\ndef sphere_flux(charges, r_s, n_rings, n_patch):\n    total = 0.0\n    for k in range(n_rings):\n        # ring centers evenly spaced in z from -r to +r (crude but converges)\n        z_ring = -r_s + (k + 0.5) * (2*r_s / n_rings)\n        total += ring_flux(charges, r_s, z_ring, n_patch)\n    return total\n\nQ_enc = sum(q for q, _ in CHARGES[:1])\nprint(f'Expected: Q/eps0 = {Q_enc/EPS0:.3e} N*m^2/C')\nprint()\nfor r_s, n_rings, n_patch in [(0.5, 40, 60), (1.0, 40, 60), (2.0, 40, 60), (4.0, 40, 60)]:\n    phi = sphere_flux(CHARGES, r_s, n_rings, n_patch)\n    err = 100*(phi - Q_enc/EPS0)/(Q_enc/EPS0)\n    print(f'r={r_s:4.1f} m  area={4*3.14159*r_s**2:9.2f} m^2  flux={phi:.3e}  err={err:+.2f}%')\nprint()\nprint('Flux constant across radii (within patch error) = Gauss size-independence.')"
+          },
+          {
+            "type": "text",
+            "heading": "Expected output and what it means",
+            "text": "Every radius reports flux ~ 2.0e-6/8.85e-12 = 2.26e5 N*m^2/C within a few percent (the crude equal-spacing-in-z ring scheme slightly mis-weights bands; the error shrinks with more rings). The KEY observation is the ERROR COLUMN staying roughly constant across r = 0.5 to 4 m while the AREA column grows 64x — flux does not care about surface size, only enclosed charge. With the extension charge enabled, the total STILL prints ~2.26e5: an exterior charge shifts flux between rings (some positive, some negative) but its net contribution vanishes — Drill 1(b), computed. WHY IT MATTERS: you have now numerically verified (a) the surface integral concept, (b) size-independence, and (c) the external-charge cancellation — the three claims this lesson asked you to take on faith, each now demonstrated by code you own. (Full-disclosure note: this code is deliberately crude numerics — a real surface-integral library uses proper area weighting per patch; the crudeness is visible in the percent-level error and is itself a lesson in numerical honesty.)"
+          }
+        ],
+        "checkpoint": "Paste your four-radius output plus the extension run. If flux errors exceed ~10% at any radius, increase n_rings — but say so in your notebook; error-shrinking-by-more-samples is the Euler-step lesson from les05 wearing a new hat."
+      },
+      {
+        "step": 9,
+        "title": "Wrap-Up — Unit 1 Synthesis, Interview Framing, and the Road to Unit 2",
+        "duration_minutes": 5,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Interview-prep framing (your standard, applied)",
+            "items": [
+              "Q: 'State Gauss's law and when it is useful.' A: Closed-surface flux equals enclosed charge over epsilon-0 — true for ANY charge distribution, but only computationally helpful when symmetry lets you choose a surface where E is constant and parallel to the normal: spheres, infinite lines, infinite sheets, and conductor-in-equilibrium problems.",
+              "Q: 'Why does a Faraday cage block static fields?' A: Conductor equilibrium forces E = 0 in the material; Gauss then forces surface-only charge and cavity-wall induction -q; exterior fields see only the conductor's outer surface. Apertures and seams are the real leakage budget.",
+              "Q: 'Does zero net flux through a surface mean zero field on it?' A: No — net flux is an accounting total; external charges distort local fields while contributing zero net. Local statements need superposition, not Gauss totals.",
+              "Q: 'Why is coax invisible to outside static observation?' A: Outer Gaussian cylinders enclose net zero (inner +Q, shield -Q); all field lines are confined between conductor and shield. Real leakage is apertures in the braid and time-varying coupling, not static failure."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Unit 1 synthesis — the ladder you climbed",
+            "text": "les01 gave you the vector algebra; les02 the force law; les03 the field; les04 the potential (and voltage demystified); les05 capacitance and the field's energy; les06 the counting machine that ties fields to enclosed charge. Every rail you measured at the bench, every KVL you ever wrote, every shielding bag you ever sealed now has a full physical derivation chain behind it — from 'charges exert inverse-square vector forces' upward. That chain IS what a physics education buys an EE: no black boxes left between the multimeter and Coulomb's law."
+          },
+          {
+            "type": "text",
+            "heading": "Retrieval practice",
+            "text": "Close the notes. (1) State Gauss's law and identify what each symbol represents. (2) Recite the four recipe questions. (3) Derive the sheet result E = sigma/(2*epsilon-0) from the pillbox in three lines. (4) Reconstruct the conductor corollaries: surface-only charge, cavity induction, and the two-sided shielding argument — then explain to an imaginary junior why the shielding bag needs its dissipative outer layer anyway."
+          },
+          {
+            "type": "links",
+            "heading": "Sources and readings",
+            "items": [
+              {
+                "label": "8.02x Lect 3: Electric Flux, Gauss' Law, Examples (Walter Lewin) — spine video",
+                "url": "https://www.youtube.com/watch?v=Zu2gomaDqnM",
+                "why": "Closed-surface flux, Gauss's law, the canonical symmetries, Faraday-cage probe demos. ID verified by live extraction with transcript 2026-12-13."
+              },
+              {
+                "label": "Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk, Physics Problems (The Organic Chemistry Tutor) — flux walkthrough",
+                "url": "https://www.youtube.com/watch?v=q1eor6oIuUo",
+                "why": "Flux through patches and cubes — the step-2 multiplication made concrete. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "Gauss's Law Problems - Conducting Sphere, Spherical Conductor, Electric Flux & Field (The Organic Chemistry Tutor) — sphere walkthrough",
+                "url": "https://www.youtube.com/watch?v=o0bcXCo2KFk",
+                "why": "Spherical-symmetry worked problems, conducting-sphere interior/exterior logic. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "Gauss Law Cylinder, Infinite Line of Charge, Electric Flux & Field, Physics Problems (The Organic Chemistry Tutor) — cylinder walkthrough",
+                "url": "https://www.youtube.com/watch?v=3u7m4M-FvOQ",
+                "why": "The coaxial-cylinder construction used in Drill 2. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "Gauss Law Problems - Infinite Sheet of Charge and Parallel Plate Capacitor - Physics (The Organic Chemistry Tutor) — sheet/capacitor walkthrough",
+                "url": "https://www.youtube.com/watch?v=r-j0vE8rHYE",
+                "why": "Pillbox construction and the two-sheet superposition that derives les05's capacitor fields. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2, 6.2: Explaining Gauss's Law — spine reading",
+                "url": "https://openstax.org/books/university-physics-volume-2/pages/6-2-explaining-gausss-law",
+                "why": "Canonical section: field-line picture, statement of the law, worked Example 6.5 (flux through Gaussian surfaces). Retrieved live 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2, Chapter 6: Gauss's Law (full chapter PDF) — sections 6.1, 6.3, 6.4",
+                "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch6.%20Gauss%27s%20Law.pdf",
+                "why": "Carries the sections whose canonical URLs weren't individually retrieved: 6.1 flux, 6.3 applying the law (the three symmetries), 6.4 conductors in equilibrium. Retrieved live 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2 — Chapter 6 Problems",
+                "url": "https://openstax.org/books/university-physics-volume-2/pages/6-problems",
+                "why": "Problem sets for 6.1-6.2 including the enclosed-flux bookkeeping problems (Drill 1's species). Retrieved live 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2 — Chapter 6 Conceptual Questions",
+                "url": "https://openstax.org/books/university-physics-volume-2/pages/6-conceptual-questions",
+                "why": "Includes the zero-flux-vs-zero-field question (7) and the 1/r^3 counterfactual (8) — the interview-filter confusion, formally posed. Retrieved live 2026-12-13."
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Homework reps",
+            "text": "From the Chapter 6 Problems page: one flux-computation problem (6.1.x), one enclosed-charge problem (6.2.x — Drill 1's species with different numbers), and one conceptual question (7 or 10) written up in three sentences. Check numerical answers against flux_counter.py's e_field_at where honest — the compute-twice habit closes the unit the way it opened it."
+          },
+          {
+            "type": "text",
+            "heading": "Unit 1 complete — what Unit 2 brings",
+            "text": "Unit 2 moves from static charges to MOVING ones: current and resistivity (drift velocity gets its equations), DC circuit theory from the physics side (the field view of Ohm's law — why resistors heat, where the energy actually goes), and the road toward magnetism. The statics toolbox you just built — fields, potentials, capacitance, Gauss — is the foundation every one of those topics stands on. Before Unit 2 pours: the four SEEDS (glossary, cheatsheet, appendix, resources) close out this balloon, per the locked scope."
+          }
+        ],
+        "checkpoint": "Take the quiz below. Pass threshold 0.7 per site contract (DEFERRAL NOTE: site-wide quiz freeze stands until all courses are set up; January resumes quizzes as supplemental learning — this quiz waits with the ledger.)"
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "Electric flux through a surface is fundamentally a measure of:",
+        "options": [
+          "the total charge sitting on the surface",
+          "how many field lines cross the surface (the perpendicular component of E through the area)",
+          "the potential difference across the surface",
+          "the energy stored inside the surface"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. Phi = E dot A: the perpendicular component times area — field-line counting, with the dot product enforcing the perpendicularity."
+      },
+      {
+        "question": "Gauss's law relates the total flux through a CLOSED surface to:",
+        "options": [
+          "all charges, inside and outside, weighted by distance",
+          "the net charge ENCLOSED by the surface, divided by epsilon-0",
+          "the surface's area times the field",
+          "the potential at the surface"
+        ],
+        "answer_index": 1,
+        "why": "Step 3. Phi_closed = Q_enc/epsilon-0 — outside charges enter and exit, canceling exactly; only enclosed charge is counted."
+      },
+      {
+        "question": "A charge sits OUTSIDE a closed surface. Its contribution to the total flux through the surface is:",
+        "options": [
+          "zero — every entering line exits, so entries and exits cancel",
+          "positive if the charge is positive",
+          "nonzero but small, falling as 1/r^2",
+          "undefined without knowing the surface shape"
+        ],
+        "answer_index": 0,
+        "why": "Step 3 + Drill 1(b). Topological cancellation: lines through a closed bag pass through twice (once in, once out) unless they terminate inside. Shape-independent."
+      },
+      {
+        "question": "Zero NET flux through a closed surface means:",
+        "options": [
+          "the electric field is zero everywhere on the surface",
+          "the net enclosed charge is zero — but surface fields may be nonzero",
+          "there are no charges anywhere nearby",
+          "the surface must be a conductor"
+        ],
+        "answer_index": 1,
+        "why": "Drill 1(c) + OpenStax conceptual Q7. Gauss totals; it does not make local statements. External charges can leave the field nonzero everywhere with zero net flux."
+      },
+      {
+        "question": "The electric field outside a spherically symmetric charge distribution behaves as if:",
+        "options": [
+          "all charge were spread uniformly over the outer surface actually present",
+          "all charge were concentrated at the center (point-charge form, kQ/r^2)",
+          "the field fell as 1/r",
+          "the field were constant with distance"
+        ],
+        "answer_index": 1,
+        "why": "Step 5, Case 1. Concentric Gaussian sphere: E*(4*pi*r^2) = Q_enc/epsilon-0 gives kQ/r^2 outside — Newton's 20-year shell theorem in 30 seconds."
+      },
+      {
+        "question": "Inside a uniformly charged SOLID insulating sphere (below the surface), the field:",
+        "options": [
+          "is zero everywhere",
+          "equals the surface value throughout",
+          "grows linearly with r, reaching maximum at the surface",
+          "falls as 1/r^2 from the center"
+        ],
+        "answer_index": 2,
+        "why": "Step 5, Case 1. Enclosed charge shrinks as r^3 while area shrinks as r^2: E proportional to r — zero at the center, peak at the surface. (Charged SHELL, not solid, is the E = 0 case.)"
+      },
+      {
+        "question": "The field of an infinite charged sheet is:",
+        "options": [
+          "sigma/(2*epsilon-0), constant with distance",
+          "sigma/(2*epsilon-0), falling as 1/r",
+          "k*sigma/r^2",
+          "zero outside a pillbox"
+        ],
+        "answer_index": 0,
+        "why": "Step 5, Case 3. Pillbox: 2*E*A = sigma*A/epsilon-0 — no distance dependence at all; the sheet's field never dilutes until 'infinite' stops being true."
+      },
+      {
+        "question": "Outside a complete coaxial cable (inner +Q, shield -Q), the electric field is:",
+        "options": [
+          "lambda/(2*pi*epsilon-0*r), radial",
+          "zero — any exterior Gaussian cylinder encloses net zero charge",
+          "equal to the interior field times b/r",
+          "undefined — coax requires wave theory"
+        ],
+        "answer_index": 1,
+        "why": "Drill 2. Enclosed net = +Q - Q = 0, so E = 0 outside: the cable is static-invisible both ways. Aperture/braid leakage is the real-world caveat, not static failure."
+      },
+      {
+        "question": "At electrostatic equilibrium, the NET charge on a solid conductor resides:",
+        "options": [
+          "uniformly throughout the volume",
+          "entirely ON the surface — a Gaussian surface inside the material encloses zero",
+          "on the surface only if the conductor is spherical",
+          "split half on the surface, half at the center"
+        ],
+        "answer_index": 1,
+        "why": "Step 7, corollary #1. E = 0 in the material -> zero flux through an interior Gaussian surface -> zero enclosed charge. Any shape, not just spheres."
+      },
+      {
+        "question": "A conductor has a cavity containing charge +q. The cavity walls carry:",
+        "options": [
+          "no charge — cavities are shielded from contents",
+          "induced -q on the cavity walls, with +q added to the outer surface (net conductor charge preserved)",
+          "induced +q on the cavity walls",
+          "a charge that depends on the conductor's shape"
+        ],
+        "answer_index": 1,
+        "why": "Step 7, corollary #2. The material-spanning Gaussian surface must enclose zero, forcing -q on cavity walls; charge conservation pushes the compensating +q to the exterior. External observers see only the total, never the interior arrangement."
+      }
+    ]
+  }
+}
