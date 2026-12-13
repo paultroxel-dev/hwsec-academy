@@ -1,0 +1,191 @@
+{
+  "course": "c-programming",
+  "page_intro_addendum": "Unit 1 (Foundations: the compile pipeline through pointers). Every command below lives in a lab you already transcribed — nothing here is decoration. Cheatsheet syntax is C compiled with gcc on Pop!_OS, with the ABI/type honesty that embedded work demands: byte counts are quoted for the x86-64 host, and wherever a width is ABI-dependent, the ESP32-S3/STM32F446 (ILP32) value differs and the entry says so. From the arrays lesson onward every compile in the course adds -fsanitize=address,undefined — the flags appear here once, at the top, because they're the course-wide habit.",
+  "sections": [
+    {
+      "name": "c-programming-pipeline",
+      "commands": [
+        {
+          "cmd": "gcc -std=c17 -Wall -Wextra -fsanitize=address,undefined prog.c -o prog",
+          "comment": "The course-standard compile line: modern dialect, all warnings, ASan+UBSan baked in",
+          "why": "This exact invocation appears in every lab from the arrays lesson onward. The flags are load-bearing: -std=c17 keeps you on a modern standard, -Wall -Wextra surfaces identifier typos and type slips that become production bugs, and the sanitizers turn silent memory corruption into a loud, traced error the moment it happens — not three months later in a customer device.",
+          "reference": "c-programming-les04"
+        },
+        {
+          "cmd": "gcc -std=c17 -E prog.c -o prog.i   # stage 1: preprocess (still C text)",
+          "comment": "Halts after preprocessing: headers pasted, macros expanded, comments stripped",
+          "why": "Watching a 5-line file become thousands of lines proves #include is copy-paste, not import — and the same .i artifact is what you diff against when a firmware build's preprocessing diverges. This is stage-bisecting practice: when a build breaks, name the stage before you touch anything.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "gcc -std=c17 -S prog.i -o prog.s   # stage 2: compile to assembly (text)",
+          "comment": "Halts after compilation: C translated to assembly for the host ISA",
+          "why": "The single most demystifying command in C education. Read the .s file and assembly stops being exotic — it is C unpacked. The same species of artifact is what you read in Ghidra when you disassemble firmware; this flag is where that skill starts.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "gcc -c prog.s -o prog.o   # stage 3: assemble (binary + symbol table)",
+          "comment": "Halts after assembly: object file with machine code and unresolved symbols",
+          "why": "The object file is the unit the linker reasons about. Compile-errors-live-here vs link-errors-live-there is the four-stage model in action: 'undefined reference' means this file exists and is fine, but its dance partner is missing from the link line.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "gcc prog.o -o prog   # stage 4: link → executable",
+          "comment": "Welds object files + standard library + startup code into the executable",
+          "why": "Linking is per program — the only stage that sees all translation units together. In embedded, linker scripts additionally decide which physical memory (flash vs RAM) each section lands in; firmware layout mysteries are usually linker mysteries.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "objdump -d prog | head -40   # disassemble the linked executable",
+          "comment": "Peek at machine code; find <main>: and the .text section",
+          "why": "You already do this in Ghidra; doing it by command line on your own build connects the two worlds. The gap between your C source and this listing is exactly the distance a reverse engineer travels in reverse when reading dumped firmware.",
+          "reference": "c-programming-les01"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-types",
+      "commands": [
+        {
+          "cmd": "printf(\"sizeof(char)=%zu, sizeof(short)=%zu, sizeof(int)=%zu\\n\", sizeof(char), sizeof(short), sizeof(int));   /* 1, 2, 4 on host */",
+          "comment": "Probe type widths — char 1 byte is the only true constant",
+          "why": "The C standard guarantees minimums only (char ≥ 8 bits, int ≥ 16) and exact widths for nothing before C23's _Bit(N). Whether long is 8 (laptop, LP64) or 4 (ESP32-S3/STM32F446, ILP32) is decided by the ABI — which is why wire-format and flash-dump parsing code uses uint32_t/uint8_t from stdint.h and lets the platform decide nothing.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "#include <stdint.h>   then: uint8_t byte; uint32_t reg_val;",
+          "comment": "Exact-width types for any layout-sensitive code",
+          "why": "The firmware-security lingua franca: register definitions, struct overlays on captured buffers, and wire formats all speak stdint.h. Undefined-width int in a parser is a genuine, recurring embedded-security bug class — this line is the habit that keeps you out of it.",
+          "reference": "c-programming-les01"
+        },
+        {
+          "cmd": "REG |= (1u << n);   REG &= ~(1u << n);   REG ^= (1u << n);   if (REG & (1u << n))",
+          "comment": "Set / clear / toggle / test bit n of a peripheral register",
+          "why": "Every peripheral-configuration line in STM32/ESP32 firmware is these four idioms. They're bitwise operators on exact-width values — and knowing them cold is entry-level embedded fluency; interviewers use them as shorthand for 'has actually touched registers.'",
+          "reference": "c-programming-les02"
+        },
+        {
+          "cmd": "int x = 5; if (x & 1) { /* odd */ }   /* bitwise AND, not == */",
+          "comment": "Bitwise masks for parity/state checks — mind the precedence: & binds looser than ==",
+          "why": "x & 1 == 0 parses as x & (1 == 0) — parenthesize deliberately. Bitwise thinking is where C meets Logic Design: the mask idioms are logic gates applied to register contents, and the precedence trap is a classic interview question.",
+          "reference": "c-programming-les02"
+        },
+        {
+          "cmd": "unsigned char c = 250; c = c + 10;   /* c == 4: modular wraparound */",
+          "comment": "Unsigned arithmetic wraps modulo 2^N — defined, explorable behavior",
+          "why": "Unsigned overflow is DEFINED behavior (wraparound) while signed overflow is UNDEFINED — the distinction is fundamental. Wraparound is used legitimately for hash/checksum stepping, and exploited illegitimately when length checks wrap; both sides of your future career live in this line.",
+          "reference": "c-programming-les02"
+        },
+        {
+          "cmd": "printf(\"%d, %u, %x, %c, %s, %f, %p, %zu\\n\", ...);",
+          "comment": "Format-specifier crib: signed, unsigned, hex, char, string, float, pointer, size_t",
+          "why": "Each specifier consumes a matching-typed argument — mismatches are undefined behavior, not warnings. %s reading past a missing null terminator is a historic overflow class; specifier discipline is type discipline in miniature, and %n is banned outright in any code you'll ever audit.",
+          "reference": "c-programming-les02"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-functions-make",
+      "commands": [
+        {
+          "cmd": "int checksum(const uint8_t *buf, size_t len);   /* in util.h */",
+          "comment": "Header prototype: declaration without definition",
+          "why": "Headers declare; .c files define; the linker demands exactly one definition. This prototype is the whole multi-file contract in one line — and nearly every 'undefined reference' build error is this line crossed, which is why the habit is 'prototype in the header, definition in the .c, keep them synchronized by discipline alone.'",
+          "reference": "c-programming-les03"
+        },
+        {
+          "cmd": "static uint32_t crc_step(uint32_t state, uint8_t byte);   /* at file scope */",
+          "comment": "static linkage: name invisible outside this translation unit",
+          "why": "static at file scope restricts the symbol to its translation unit — the compiler enforces privacy. It's how multi-file firmware avoids symbol collisions, and it teaches the scope-linkage distinction interviewers probe with 'what does static mean in C?' (answer: linkage at file scope, storage duration at block scope — two different effects, one keyword).",
+          "reference": "c-programming-les03"
+        },
+        {
+          "cmd": "make   # or: make clean && make",
+          "comment": "Rebuild only what changed, per the dependency graph",
+          "why": "make turns the four-stage pipeline into a dependency graph and rebuilds only stale targets. Every firmware SDK (ESP-IDF, STM32Cube) scales the same idea up. The economics: with two files, retyping gcc is a nuisance; with fifty, make is the only sane way to live.",
+          "reference": "c-programming-les03"
+        },
+        {
+          "cmd": "CC=gcc CFLAGS='-std=c17 -Wall -Wextra -fsanitize=address,undefined' make",
+          "comment": "Override build variables from the command line",
+          "why": "Variables and implicit rules are make's dial panel: same Makefile, different flag sets for sanitized-debug versus optimized-release builds. Understanding variable expansion and what make's implicit rules do behind your back is the boundary between using make and fearing it.",
+          "reference": "c-programming-les03-les04 labs"
+        },
+        {
+          "cmd": "./tool && echo OK || echo FAIL:$?   # honor meaningful exit statuses",
+          "comment": "Exit codes are a contract with the shell: 0 = success, nonzero = information",
+          "why": "Every CLI tool you respect honors the protocol — gcc, flashrom, make. Scripts that ignore return codes chain errors silently. Professional habit: check $? after every build step, and make your own tools speak the same protocol.",
+          "reference": "c-programming-les01"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-arrays-strings-sanitizers",
+      "commands": [
+        {
+          "cmd": "int buf[8]; buf[8] = 1;   /* UB: no bounds check, no error, maybe silence */",
+          "comment": "C does not bounds-check array writes — ever",
+          "why": "This single line is why the course front-loads sanitizers: without ASan, an out-of-bounds write lands in adjacent stack variables and may 'work' for months before detonating — 'it worked on my machine' has a body count in embedded security. Buffer overflows through unchecked indices and unbounded copies are the industry's most classic memory-corruption bug class.",
+          "reference": "c-programming-les04"
+        },
+        {
+          "cmd": "const char *s = \"adc\"; size_t len = strlen(s);   /* 3 — the terminator isn't counted */",
+          "comment": "strlen walks until the null terminator; length is never stored",
+          "why": "Strings are conventions, not types: every string routine rescans for \\0. That's the efficiency choice that made C fast and unsafe in the same stroke — and unbounded copies into fixed buffers (strcpy, sprintf, gets) are the overflow story of the last fifty years. Length-checked string work begins here and never stops.",
+          "reference": "c-programming-les04"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-pointers",
+      "commands": [
+        {
+          "cmd": "uint32_t reg_val = *(volatile uint32_t *)0x40020000;",
+          "comment": "Read a memory-mapped peripheral register at a fixed address",
+          "why": "A pointer to a literal address, cast, and dereferenced — this IS the pointer lesson's hardware payoff, straight from CMSIS-style device headers. volatile tells the compiler not to optimize away the access; peripherals are addressed exactly like this on the STM32F446 targets you glitch on the ChipWhisperer.",
+          "reference": "c-programming-les05"
+        },
+        {
+          "cmd": "int arr[4] = {1,2,3,4}; int *p = arr;   p[2] == *(p+2) == arr[2]",
+          "comment": "Array-pointer duality: indexing is pointer arithmetic in disguise",
+          "why": "p[i] is defined as *(p+i) — that's the entire duality, and it means pointer arithmetic scales by element size, not bytes (p+1 on uint32_t advances 4 bytes). It also means bounds are your responsibility everywhere, always, forever.",
+          "reference": "c-programming-les06"
+        },
+        {
+          "cmd": "if (p != NULL && p->ready) { /* safe order, short-circuit */ }",
+          "comment": "NULL-guard before dereference, in that order, every time",
+          "why": "&& short-circuits: if p is NULL the right side never runs — safe precisely in this order. Getting it backwards (or substituting | for ||) is the classic beginner bug with security consequences. This idiom appears in every codebase you'll ever read; owning it is rite-of-passage C.",
+          "reference": "c-programming-les06"
+        },
+        {
+          "cmd": "size_t n = sizeof(arr) / sizeof(arr[0]);   /* element count, IF arr is a real array in scope */",
+          "comment": "The idiom for array length — which stops working the moment the array decays",
+          "why": "Inside the same function, sizeof(arr) is the whole array; passed to a function it is a POINTER of 8 bytes, and this idiom silently returns 2 on the host. The decay trap is the most-failed quiz question in the language, and in parsers it becomes a real bug: pass the length alongside, always.",
+          "reference": "c-programming-les06"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-debug-workflow",
+      "commands": [
+        {
+          "cmd": "gcc -g -std=c17 -Wall -Wextra -fsanitize=address,undefined prog.c -o prog   # note -g",
+          "comment": "-g embeds source-level debug info; sanitizer and gdb traces key off it",
+          "why": "The debug workflow flag. gdb (Unit 2's opener) and sanitizer traces both key off -g's symbol tables. You already live this on the bench — this is the same discipline you bring to flash dumps and Ghidra sessions, pointed at your own build.",
+          "reference": "c-programming-les01"
+        }
+      ]
+    },
+    {
+      "name": "c-programming-hardware-lens",
+      "commands": [
+        {
+          "cmd": "// framework idiom, not copy-paste: parse a captured SPI flash dump",
+          "comment": "struct overlay on uint8_t *dump: header fields at fixed offsets",
+          "why": "The capstone synthesis: exact-width types + struct overlays + pointer arithmetic = firmware image parsing. This is the professional path from your Tigard/CH341A dumps to readable fields, and it's where Unit 1's habits cash out into hardware-security work. Details land with structs in Unit 2; the glossary already speaks the vocabulary.",
+          "reference": "c-programming-les04"
+        }
+      ]
+    }
+  ]
+}

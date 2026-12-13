@@ -1,0 +1,53 @@
+{
+  "course": "c-programming",
+  "note": "Unit 1 resource spine for the C I track (first course of the C I-II-III sequence). Citation honesty: every URL below was live-verified by web search in-session (2026-12-13) before entering this file; K&R 'The C Programming Language' is deliberately absent because no URL for it was retrieved this session — source the print book separately; its chapter readings are assigned inside the lessons themselves. Physics-em followed this convention (it has no resources.json yet either); C I restores the four-seed standard. Quiz status for this course: quizzes ship inside each lesson (10 questions, pass_threshold 0.7) but are deferred for taking until January under Deferral #2 (site-wide quiz freeze until all course sites are set up).",
+  "sections": [
+    {
+      "name": "Core textbooks (three-book blend, per course contract)",
+      "items": [
+        {
+          "label": "K.N. King — C Programming: A Modern Approach, 2nd ed. (official author page; the course's structured backbone — best exercise sets for repetition-based study; publisher W.W. Norton)",
+          "url": "http://knking.com/books/c2"
+        },
+        {
+          "label": "King — Programs from the Book (free downloadable source for every listing in the 2nd edition, keyed to chapter and page; type them yourself first, then diff)",
+          "url": "http://knking.com/books/c2/programs/index.html"
+        },
+        {
+          "label": "Jens Gustedt — Modern C, 2nd edition (free CC-licensed full text via Internet Archive; the modern-standard lens on every topic; code examples linked from the book's own pages)",
+          "url": "https://archive.org/details/modern-c-second-edition-2019-10-10"
+        },
+        {
+          "label": "Gustedt — The C23 edition of Modern C (the author's announcement of the newest free edition; retrieved via a Web Archive snapshot, so the link is the archived copy, not the live page)",
+          "url": "https://web.archive.org/web/20260207112127/https://gustedt.wordpress.com/2024/10/15/the-c23-edition-of-modern-c/"
+        }
+      ]
+    },
+    {
+      "name": "Toolchain references (the gcc-and-friends manual shelf)",
+      "items": [
+        {
+          "label": "GCC online documentation — official GNU manuals index (current development manuals plus per-release versions; your installed gcc also ships the same docs locally via 'info gcc')",
+          "url": "https://gcc.gnu.org/onlinedocs/"
+        }
+      ]
+    },
+    {
+      "name": "Video spine (every ID live-verified this session)",
+      "items": [
+        {
+          "label": "CS50x 2024 — Lecture 1: C (Harvard's free open course; the university backbone of the course's video mix)",
+          "url": "https://www.youtube.com/watch?v=cwtpLIWylAw"
+        },
+        {
+          "label": "Jacob Sorber — Learning C: Basic Types, numbers/arrays/structs/pointers (embedded-leaning beginner series; assigned with the types lesson)",
+          "url": "https://www.youtube.com/watch?v=mib3ahMbq_0"
+        },
+        {
+          "label": "Jacob Sorber — Problems with Pointer Arithmetic (the pointer lesson's short; offsets into blocks of memory, done the way firmware people do it)",
+          "url": "https://www.youtube.com/watch?v=SKa6d9bUlO0"
+        }
+      ]
+    }
+  ]
+}
