@@ -1,0 +1,240 @@
+{
+  "course": "Circuit Analysis",
+  "terms": [
+    {
+      "course": "Circuit Analysis",
+      "term": "Ammeter fuse",
+      "definition": "The protective fuse inside a DMM's A (amps) jack. Blows when the meter, in its near-zero-resistance amps mode, is accidentally placed across a source instead of in series — the classic wiring mistake. A blown fuse reads as zero current in every subsequent amps measurement and is the first thing to suspect when a series-connected circuit shows no current. Checking 'is the fuse intact?' before debugging the circuit is professional triage order."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Ampere (A)",
+      "definition": "SI unit of current: one coulomb of charge passing a point per second (1 A = 1 C/s). Defined as i = dq/dt. Typical bench anchors: an LED indicator draws 20 mA, a phone charges at ~2 A, a house circuit carries 15-20 A. Named for Andre-Marie Ampere."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Branch",
+      "definition": "A single two-terminal element (or unbroken series run) in a circuit. Counting facts: a circuit with b branches and n nodes supports n-1 independent KCL equations and b-(n-1) independent KVL equations — the census that tells you how many equations a brute-force solution needs before you write a single one."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Burden voltage",
+      "definition": "The voltage a current-measuring instrument develops across its own internal series resistance while measuring. Spec'd in mV/mA on DMM datasheets (typically ~0.5-2 ohms on the mA range, hundreds of ohms on the uA range). Burden is why the same circuit can read different currents on different meter ranges, and why the shunt method (voltage across a known resistor) is the professional current-sensing technique — and the front end of every power side-channel capture rig."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Charge (Q, q)",
+      "definition": "The fundamental electrical quantity, measured in coulombs; one coulomb is about 6.24e18 elementary charges. Quantized in nature but treated as continuous in circuit analysis — the first abstraction of the discipline. Conserved everywhere (behind KCL) and the thing voltage moves: current is charge in motion, voltage is energy per charge moved."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Conventional current direction",
+      "definition": "The agreed convention that current arrows point in the direction positive charge would move — opposite to actual electron drift. A historical accident from before electron discovery, permanently embedded in every schematic symbol and sign convention. Internalize it once: all analysis directions are bookkeeping choices, and a negative answer simply means the true flow opposes the drawn arrow."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Coulomb (C)",
+      "definition": "SI unit of charge: 6.24e18 elementary charges. One ampere moves one coulomb per second, so a 5 mA branch moves about 18 coulombs per hour — charge accounting that connects current (rate) to total transferred quantity via q = integral of i dt (multiplication when constant)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Current (i)",
+      "definition": "Rate of charge flow past a point: i = dq/dt, measured in amperes. THE quantity of side-channel analysis: a chip's current draw varies with its secret-dependent computations, and sensing i(t) — via a shunt — is the basis of power analysis attacks (and of the ChipWhisperer's entire premise)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Current divider rule",
+      "definition": "For two parallel branches R1 and R2 sharing total current I: I_1 = I x R2/(R1+R2). Note the OPPOSITE resistor in the numerator — the branch with LOWER resistance takes MORE current, and the formula encodes that inversion. The most-missed detail on exams. Physically: same voltage across both, so conductance (1/R) shares the current."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Current limiting (PSU)",
+      "definition": "A bench supply's CC mode: enforces a set maximum current by letting voltage fold down (V = I_limit x R_load). Doubles as lab safety — bounding the fault energy a wiring mistake can deliver into a board — and as protection philosophy: the limit loop reacts in microseconds, so it guards against operator error and slow faults, not nanosecond glitch attacks (that job belongs to local decoupling and on-die sensors). Setting a conservative limit before first power-up is professional hygiene."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "CV mode (constant voltage)",
+      "definition": "The PSU regime where the supply holds the programmed voltage and delivers whatever current the load demands (within the limit). A regulated supply's flat-top load-line segment is synthesized by a feedback loop continuously correcting — appearing as milliohm-class output impedance, orders of magnitude better than any passive source's internal resistance."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "CC mode (constant current)",
+      "definition": "The PSU regime reached when the load would demand more than the programmed limit: the supply holds current at the limit and lets terminal voltage fall to V = I_limit x R_load. Switchover point is predictable arithmetic: R_crossover = V_set / I_limit. In CC, the supply behaves like a current source — a different animal with huge effective parallel output resistance."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Decoupling capacitor (preview)",
+      "definition": "A capacitor placed near a chip's supply pins that acts as a momentary, local, low-impedance energy reservoir — a small 'source' that can answer nanosecond-scale current demands the regulator loop (microseconds) and bench supply (slower) cannot. First responder in the defense-ring-by-response-time model, and a deliberate complication in voltage-glitch design. Full treatment arrives with Unit 5; the word appears in Units 1-2 for the defense-ring discussion."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "EMF (electromotive force, E)",
+      "definition": "A source's open-circuit voltage — the ideal internal source value in the practical source model. Measured as terminal voltage with zero current flowing (no sag through internal resistance). 'EMF' survives in physics and datasheets as 'electromotive force,' a misleading historical name: it is a per-charge energy, not a force. V_oc = E always, under no load."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Energy (w)",
+      "definition": "Integral of power over time, in joules: w = integral of p dt. Household-billed in kWh (1 kWh = 3.6 MJ); a phone battery stores roughly 10-15 Wh. The conserved quantity behind KVL: a charge completing a loop and returning to its starting point can have gained no net energy per unit charge."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Engineering notation / prefixes",
+      "definition": "Decimal shorthand in steps of 10^3: p (pico, 1e-12), n (nano, 1e-9), u (micro, 1e-6), m (milli, 1e-3), k (kilo, 1e3), M (mega, 1e6), G (giga, 1e9). 'Natural form' keeps the mantissa between 1 and 999 (4.7 kOhm, never 0.0047 MOhm). Fluency is assumed on every datasheet and in every lab; conversion should cost zero working memory. Beware SPICE: M is MILLI there — mega is MEG."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Equivalent resistance (R_eq)",
+      "definition": "The single resistance that replaces a network while presenting identical terminal behavior. Series: resistances add (same forced current). Parallel: conductances add, so R_eq is always SMALLER than the smallest member (same forced voltage). Reduction is orderly demolition: collapse the innermost/farthest identifiable pair, redraw, repeat — ladders always collapse from the far end backward toward the source."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Foldback / two-segment load line",
+      "definition": "The polygonal voltage-vs-current characteristic of a protected source: flat at the set voltage (CV) until the current limit, then dropping along the CC segment. A real bench PSU's load line is two straight segments meeting at R_crossover = V_set/I_limit. Protected outputs in commercial hardware (USB ports, PoE) exhibit the same shape — recognizing it on a curve tells you what protection a port has."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Ground (node 0)",
+      "definition": "The designated reference node all voltages are measured against. In SPICE it is literal node 0, and a schematic without it cannot solve. On a breadboard, the entire ground rail is ONE node electrically — points joined by near-zero-ohm conductors are the same node, which is why grounding mistakes affect the whole circuit at once. Voltage is always BETWEEN two points; ground names the second point."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Internal resistance (r)",
+      "definition": "The series resistance hidden inside every real source, stealing terminal voltage in proportion to current: V_terminal = E - i*r. Fresh alkaline AA: 0.1-0.5 ohm. Li-ion cell: tens of milliohms — low enough that a short can dump hundreds of amps. Aged battery: EMF survives but r balloons, rotating the load line until practical loads see nothing. Extract r from two measurements: r = (V_oc - V_load)/I_load — the black-box characterization skill behind Thévenin extraction and pin-driver profiling."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "KCL (Kirchhoff's current law)",
+      "definition": "The algebraic sum of currents entering a node is zero — charge conservation at a junction. Exact, always, within the lumped discipline. The law SPICE industrializes: nodal analysis (Les 08) is KCL written systematically at every node, and every .op simulation you run is this law stamped into a matrix."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "KVL (Kirchhoff's voltage law)",
+      "definition": "The algebraic sum of voltages around any closed loop is zero — energy conservation for a charge completing a round trip. Also exact and always. Mechanically: walk the loop once, tallying rises (+, traversing a source - to +) and drops (- through resistors in the walk direction). When measured voltages fail to close a loop, suspect instruments, contacts, or bookkeeping — never the law. It doubles as a lie detector on the bench."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Ladder network",
+      "definition": "A repeating series-then-parallel chain topology. Collapses only from the far end backward: reduce the last rung, redraw, and the newly exposed structure repeats. Punishes top-down glances because side-by-side resistors in a ladder often connect DIFFERENT node pairs and are not parallel. The recurring topology of attenuators and transmission-line models; the canonical 'can you reduce circuits?' interview shape."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Load line",
+      "definition": "The straight-line I-V contract a source offers any load: voltage axis intercept at E (no load), slope -r, current axis intercept at E/r (short circuit). Every load is just a point chosen on that line; stiff sources have flat lines, weak ones steep. The graph unifies Units 1-2: sag, regulation, crossover, maximum-power (the R = r midpoint), and probe loading are all regions of one picture. Extends to two segments (foldback) for protected supplies, and to nonlinear device curves in later units."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Load regulation",
+      "definition": "A regulator datasheet's spec for how much output voltage sags from no-load to full-load, in mV/A (or mV over a stated load range) — internal resistance dressed as a datasheet line. Reading it correctly (as r = delta-V/delta-I) qualifies you to compare regulators on the spec that matters for rail stiffness, and to judge whether a rail is glitch-resistant."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Loading effect",
+      "definition": "The shift in a circuit's behavior caused by connecting anything to it — a load, a meter, a probe — because the connection parallels resistance onto whatever node it touches. Governed by RATIO, not absolute value: a load 10x the divider leg costs ~9% error, 100x costs ~1%, 1000x costs ~0.1%. The megohm divider read by a 10 MOhm DMM is the canonical trap. Design rule: pick divider legs against the WORST load they will ever face. The observer effect, quantified."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Loop",
+      "definition": "Any closed path traced through a circuit without retracing. KVL applies around every loop; only b-(n-1) loops give independent equations. Distinct from a MESH, which is a loop containing no other loops ('window' of a planar circuit)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Lumped matter discipline",
+      "definition": "The founding agreement of circuit analysis: treat charge and electromagnetic effects as concentrated inside discrete 'elements' connected by equipotential wires — ignoring propagation delays and field interactions — provided circuit dimensions are small compared to the wavelengths involved./licenses all of KVL/KCL/Ohm as exact, and names the frontier where they fail (high-speed digital, RF). Deliberately VIOLATED by nanosecond glitch attacks, which exploit the gap between the ideal element model and physical propagation. MIT 6.002's opening abstraction (Les 01's video)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Mesh",
+      "definition": "A loop of a planar circuit containing no other loops inside it — a 'window'. Meshes are the natural independent KVL set (mesh analysis, Les 09): the number of windows equals the number of independent loop equations b-(n-1), and each mesh gives one clean KVL walk."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Node",
+      "definition": "A junction where two or more elements connect — electrically ONE point however far it sprawls (an entire breadboard ground rail is one node). n-1 independent KCL equations exist for n nodes (reference node excluded). Node-counting is the first step of any systematic analysis, and the single biggest breadboard-debugging upgrade is internalizing 'same node' thinking."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Ohm's law",
+      "definition": "v = i x R for a LINEAR resistor: current proportional to voltage, resistance constant. Real resistors honor this excellently at low voltages, moderate temperatures, and rated power; outside that envelope things bend (tempco, voltage coefficient). Power forms: p = v*i = v^2/R = i^2*R — the trio behind most practical sizing decisions. In side-channel work, the shunt applies Ohm's law as a transducer: v_shunt = i_chip x R_shunt."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Passive sign convention",
+      "definition": "The industry-standard bookkeeping: current arrow drawn ENTERING the + terminal of an element, so p = v x i > 0 means absorbing (load) and < 0 means delivering (source). Makes power arithmetic mechanical and schematics portable between any two engineers. Mixed arrows are fine — flip exactly one sign, never both. The first professional habit of the course."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Power (p)",
+      "definition": "Rate of energy transfer, in watts: p = v x i (1 W = 1 J/s). Resistor forms v^2/R and i^2 R govern part sizing — exceeding a resistor's rating cooks it (the 1 kOhm at 30 V example: 900 mW into a 250 mW part). ChipWhisperer premise: a chip's p(t) fluctuates with its computations, and those fluctuations are the side channel."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Product-over-sum",
+      "definition": "Two-resistor parallel shortcut: R_eq = R1 x R2 / (R1 + R2). Worth memorizing; the case where the general reciprocal-sum formula is slower than necessary. Note the asymptote: when R2 >> R1, the answer approaches R1 — parallel combinations are dominated by the smallest member (1 kOhm // 1 ohm = 0.999 ohm)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Resistor color code",
+      "definition": "4-band: digit, digit, multiplier, tolerance (gold 5%, silver 10%, none 20%); 5-band adds a third significant digit. Mnemonic spine: black-brown-red-orange-yellow-green-blue-violet-gray-white = 0-9. Decoding plus DMM verification is the audit loop that catches mis-binned or counterfeit parts. Dim-light color traps: brown/red/orange; practice until under 15 seconds per part."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Series",
+      "definition": "Connection where the SAME current is forced through each element — one path, no junction offering alternatives. Resistances add; voltage divides in proportion. Test: leaving one element, MUST you pass through the next with no side exit? Then series. Neither layout on the page nor side-by-side drawing position defines it — topology does."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Parallel",
+      "definition": "Connection where elements share BOTH terminal nodes — same voltage forced across each. Conductances add, so R_eq is smaller than the smallest member; current divides inversely to resistance (lower R hogs). Test: same node pair on both ends? Then parallel — even if drawn far apart. A plain wire joining two points makes them ONE node and can parallel anything with a 0-ohm path (the solder-bridge/crowbar mechanism)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Shunt",
+      "definition": "A small known resistance deliberately placed in a current path so that measuring the voltage across it reveals the current: I = V_shunt / R_shunt. The professional current-sensing method (avoids burden voltage by sensing with the ~10 MOhm voltmeter instead of the low-impedance ammeter) and the core transducer of power side-channel capture — the shunt converts the chip's current story into the voltage signal an ADC drinks. Sizing is a design trade: too big starves the target (rail violation on spikes), too small buries the signal in noise."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Short-circuit current",
+      "definition": "The current a real source delivers into zero load: I_sc = E/r — the rightmost point of the load line, where the entire EMF is lost internally. For a low-r source this point is enormous (Li-ion: hundreds of amps) — the reason shorting any source is a bench firing offense and why low internal resistance is a fire hazard as much as a feature."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "SPICE",
+      "definition": "Simulation Program with Integrated Circuit Emphasis — the circuit-solver family (Berkeley, 1970s; ngspice is open-source, LTspice is AD's free flavor). Internally: label nodes, write KCL at each (nodal analysis), stamp element equations into a matrix, solve. Not an oracle — an infinitely patient application of Kirchhoff's laws. Course law: predict by hand first, then sim; agreement proves both, disagreement is the richest diagnostic event you get. Both anti-glitch power-grid design and glitch weapons are designed in SPICE-family tools first."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Tolerance (resistor)",
+      "definition": "The manufacturer's guaranteed band on a resistor's value: +/- percent of nominal (5% gold, 10% silver, 1% for precision metal film). The predicted acceptance band is nominal +/- (tolerance x nominal); a DMM measurement outside the band (after cleaning contacts and re-reading) retires the part. Verified-vs-nominal arithmetic uses MEASURED values in lab calculations — the habit that keeps predictions within a few percent on the bench."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Terminal voltage",
+      "definition": "The voltage actually measurable across a source's terminals under load: V = E - i*r, always at or below EMF, sagging linearly with demand. A battery's nameplate voltage is terminal-ish at a specified load, never a promise for all loads. 'Dead' batteries fail here — EMF intact, r enormous."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Voltage (v)",
+      "definition": "Work per unit charge moved between two points: 1 V = 1 J/C. Always a DIFFERENCE — 'the voltage at this wire' silently means 'relative to ground.' The multi-instrument cross-check (DMM vs ADS voltmeter on one node) is free calibration practice. Interview armor: define it without circularity ('potential' and 'voltage' do not define each other)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Voltage divider rule",
+      "definition": "In a series chain, each resistor's voltage share equals its resistance share: V_x = V_total x R_x / R_sum. The most-used formula in practical electronics — every pot, sensor interface, bias network, feedback tap, and level shifter is a divider in disguise. Must be applied with loading in mind: whatever reads the divider's output parallels the bottom leg and drags it down (the loading-effect trap)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "Watt (W)",
+      "definition": "SI unit of power: 1 J/s = 1 V x 1 A. Resistor ratings (1/4 W typical through-hole) are heat-dissipation budgets; p = v^2/R converts a voltage and a rating into a maximum safe operating voltage (the 1/4 W table: 5 V for 100 ohm, 15.8 V for 1 k, 50 V for 10 k, 158 V for 100 k)."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": ".op (DC operating point)",
+      "definition": "The SPICE analysis that solves the static DC solution: all node voltages and branch currents with capacitors open and inductors shorted (effectively absent). First LTspice exercise (Les 05): predict, run .op, click nodes for voltages and hover components for currents, reconcile. The other analyses (.tran, .ac, .dc sweep) build on it in later units."
+    },
+    {
+      "course": "Circuit Analysis",
+      "term": "M vs MEG (SPICE suffix trap)",
+      "definition": "In SPICE syntax, M means MILLI (4.7M = 4.7 milliohms) — not mega. Megaohms must be written MEG (case-insensitive: 4.7meg). Suffix slips are silent, simulation-valid, and utterly wrong: the #1 source of bogus first simulations. Everyone gets bitten once; the course's goal is that today's reading is your once."
+    }
+  ]
+}
