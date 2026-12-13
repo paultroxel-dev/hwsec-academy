@@ -1,0 +1,196 @@
+{
+  "course": "differential-equations",
+  "entries": [
+    {
+      "id": "de_apx_d01",
+      "title": "Calc Drill: Integration by Parts, the Load-Bearing Skill",
+      "type": "drill",
+      "est_minutes": 30,
+      "equipment": ["Laptop (Python 3 for the verify step)", "Notebook"],
+      "hardware_status": "None needed. Paper drill with a machine-check finale.",
+      "instructions": "By-parts carried Lesson 03's RL lab (twice in one integral) and will carry Unit 2's resonance work. Drill the pattern until 'exponential times trig/poly' triggers the tabular method on sight. Ten integrals, escalating, closed notebook. Verify your last three with sympy before declaring victory.",
+      "beginner_steps": [
+        "Write the by-parts identity from memory: integral of u dv = uv - integral of v du. If you cannot, derive it from the product rule (L03's warm-up in reverse).",
+        "SET 1 (poly times exponential): integral of x*e^x dx; integral of x*e^(-x) dx; integral of t*e^(2t) dt.",
+        "SET 2 (exponential times trig — the L03 pattern): integral of e^t*cos(t) dt. Hit it by parts twice; watch the original integral reappear; solve for it algebraically. That 'boomerang' is the trick — tabular shortcut optional.",
+        "SET 3 (mixed): integral of ln(t) dt (u = ln t, dv = dt — the classic where by-parts is the ONLY door); integral of t*sin(t) dt.",
+        "VERIFY the last three: python3 -c \"import sympy as sp; print(sp.integrate(sp.ln(sp.Symbol('t')), sp.Symbol('t')))\" — and equivalents for your SET 3 answers. Machine-check closes the drill the way the secrets audit closes a commit.",
+        "Log your miss count in the tracker. More than two misses out of ten: repeat tomorrow before touching Lesson 03's drill section again."
+      ],
+      "hints": [
+        "Choose u by LIATE order (Log, Inverse trig, Algebraic, Trig, Exponential) — the first-listed type becomes u.",
+        "In SET 2, both choices of u work; pick either and stay consistent — the boomerang appears either way.",
+        "ln(t) is its own best u because its derivative is trivial; that is the whole trick of SET 3's first item."
+      ],
+      "resources": [
+        { "label": "sympy.integrate — machine verification of every integral in this drill", "url": "https://docs.sympy.org/latest/modules/core.html" }
+      ],
+      "skills_reinforced": ["integration by parts", "tabular integration", "LIATE heuristic", "machine verification habit"],
+      "videos": []
+    },
+    {
+      "id": "de_apx_d02",
+      "title": "Calc Drill: Partial Derivatives and Clairaut, Pre-Flight for Exact Equations",
+      "type": "drill",
+      "est_minutes": 25,
+      "equipment": ["Laptop (Python 3 for the verify step)", "Notebook"],
+      "hardware_status": "None needed. Paper drill with a machine-check finale.",
+      "instructions": "Lesson 04's exactness test is Clairaut's theorem pointed at an ODE. This drill makes partial derivatives automatic so the exactness test feels like arithmetic instead of Calculus III. Eight functions, both partials each, mixed-partial verification on two of them.",
+      "beginner_steps": [
+        "BATCH 1 (warm hands): F = t*y^2; F = t^2 + y^2; F = sin(t)*y. Both partials each, remembering the freeze.",
+        "BATCH 2 (chain rule through the other variable — the hard mode): F = e^(t*y); F = sin(t*y). Both partials each.",
+        "BATCH 3 (products): F = t*y*e^(t+y). Both partials — product rule fires through BOTH variables here.",
+        "CLAIRAULT CHECK on two Batch 2/3 functions: compute d/dy of (dF/dt) and d/dt of (dF/dy), confirm identical. This is the exactness test's engine, rehearsed in isolation.",
+        "VERIFY one Batch 3 function: python3 -c \"import sympy as sp; t,y = sp.symbols('t y'); F = t*y*sp.exp(t+y); print(sp.diff(F,t), sp.diff(F,y), sp.diff(sp.diff(F,t),y) == sp.diff(sp.diff(F,y),t))\" — the final True IS Clairaut, machine-witnessed."
+      ],
+      "hints": [
+        "Freezing means treating the other variable as a NUMBER — y*e^(2y) has no t, so d/dt of it is zero contribution from that factor.",
+        "In Batch 2, the product rule and chain rule fire together: dF/dt of e^(ty) is y*e^(ty) — the exponent's t-derivative (y) comes down.",
+        "If a mixed-partial pair disagrees, you dropped a product-rule term — recompute the LONGER way first."
+      ],
+      "resources": [
+        { "label": "sympy.diff — machine verification of partials and Clairaut", "url": "https://docs.sympy.org/latest/modules/core.html" }
+      ],
+      "skills_reinforced": ["partial derivatives", "mixed partials", "Clairaut's theorem", "chain rule through multiple variables"],
+      "videos": []
+    },
+    {
+      "id": "de_apx_d03",
+      "title": "Lab: The Full RC Cycle — Derive, Solve, and Watch LTspice Agree",
+      "type": "challenge",
+      "est_minutes": 60,
+      "equipment": ["Laptop (LTspice XVII via Wine — you already run it)", "Notebook"],
+      "hardware_status": "None needed — simulation only. If LTspice/Wine misbehaves, the paper half stands alone.",
+      "instructions": "Close the unit's biggest loop: from component laws to ODE to closed-form solution to simulated waveform, all four agreeing. Do the paper half FIRST; the sim exists to be reconciled against a prediction, never to generate it.",
+      "beginner_steps": [
+        "PAPER HALF: derive the DISCHARGE ODE from i = v/R and i = C*dv/dt (L01's four baby steps, from memory), solve it by separation (L02's four moves), and write v(t) = V0*e^(-t/RC) with the IC substitution shown.",
+        "PAPER HALF 2: derive the CHARGING ODE (battery Vs in the loop), solve via the u = v - Vs shift, and write v(t) = Vs*(1 - e^(-t/RC)).",
+        "NUMBERS: pick R = 1k, C = 1 uF, V0 = Vs = 5 V. Compute tau, the value at t = tau, and the settling time to 1% (~5*tau). Write the three numbers down — they are your predictions.",
+        "LTSPICE: transient sim, 10 ms stop, of (a) a charged capacitor discharging through R, (b) the same circuit charging from a 5 V source. Probe the capacitor voltage.",
+        "RECONCILE: cursor the sim at t = tau — it must read ~1.84 V (a) and ~3.16 V (b). If sim and paper disagree by more than rounding, trust NEITHER until you find the discrepancy (L03's commandment — the habit that transfers to hardware debugging).",
+        "EXTRA CREDIT: change C to 10 uF, predict the new tau BEFORE simulating, then confirm. Prediction-first is the whole discipline."
+      ],
+      "hints": [
+        "In LTspice, the switch event is easiest as a PWL source or a step voltage with a small delay — set the delay comfortably past t = 0 so you can see the pre-step flat line.",
+        "Sim resolution: set maximum timestep to tau/50 or finer, or the curve will look faceted — ironically, because SPICE is stepping exactly like Euler (L06).",
+        "If (b)'s curve looks like (a)'s reflected: correct — charging IS discharge toward Vs instead of toward 0. Same tau, shifted equilibrium (L03's shift-invariance)."
+      ],
+      "resources": [
+        { "label": "Separable First-Order Differential Equations — Professor Dave (the solve you're reproducing)", "url": "https://www.youtube.com/watch?v=lbAX_LDjV5o" },
+        { "label": "Separable First Order Differential Equations — The Organic Chemistry Tutor (second worked view)", "url": "https://www.youtube.com/watch?v=C7nuJcJriCM" }
+      ],
+      "skills_reinforced": ["modeling from component laws", "separation of variables", "shift-and-solve substitution", "simulation-vs-analysis reconciliation", "prediction-first discipline"],
+      "videos": ["lbAX_LDjV5o"]
+    },
+    {
+      "id": "de_apx_d04",
+      "title": "Lab: The Overflowing Tank — Variable Volume Under the Microscope",
+      "type": "drill",
+      "est_minutes": 45,
+      "equipment": ["Laptop (Python 3 — sympy optional)", "Notebook"],
+      "hardware_status": "None needed.",
+      "instructions": "Lesson 02's checkpoint cracked the standard mixing model when the outflow pipe narrows: V(t) = 100 + t ruined the constant-volume assumption and the ODE became dy/dt = 100 - y/(100+t). This drill finishes what that checkpoint opened: solve the messy version, discover it is STILL separable, and chart exactly when modeling assumptions die.",
+      "beginner_steps": [
+        "SET UP: inflow 2 L/min at 50 g/L (100 g/min in); outflow 1 L/min; V(0) = 100 L; y(0) = y0 grams. Confirm the outflow concentration is y/(100+t), not y/100 — say aloud WHY (the volume assumption is the thing that broke).",
+        "CLASSIFY: first-order, linear (yes — y appears linearly), nonautonomous (explicit t in the coefficient), nonhomogeneous. Route: could go integrating factor — but check separation first (L04's cost-ordered routing).",
+        "SOLVE: rewrite as dy/dt + y/(100+t) = 100. Integrating factor: mu = e^(integral dt/(100+t)) = 100 + t. Then d/dt[(100+t)y] = 100(100+t): integrate, apply IC, simplify.",
+        "CHECK LIMITS: as t grows, y/(100+t) behavior — does the solution track toward inflow balance or diverge? Compare with the constant-volume steady state 5000 g from L02. The gap between the two answers IS the cost of the broken assumption.",
+        "VALIDITY WINDOW: the model dies when the tank overflows. If the tank holds 200 L, find WHEN (V(t) = 200), then evaluate your solution's prediction there. State the model's domain of honesty in one sentence — the deliverable of this drill.",
+        "VERIFY with dsolve: python3 -c \"import sympy as sp; y,t = sp.symbols('y t'); f = sp.Function('f'); print(sp.dsolve(sp.Eq(f(t).diff(t) + f(t)/(100+t), 100), f(t), ics={f(0): 500}))\" — reconcile against your hand answer before moving on."
+      ],
+      "hints": [
+        "mu = 100 + t, not t — the integral of dt/(100+t) is ln(100+t). Watch the offset; dropping the 100 is this drill's signature error.",
+        "After integrating, the left side is (100+t)y — expand nothing. Applying the IC at t = 0 means multiplying y0 by exactly 100.",
+        "If dsolve returns something uglier than your hand answer, try sp.simplify on it — CAS output needs grooming the way raw grep output needs reading."
+      ],
+      "resources": [
+        { "label": "First Order Linear Differential Equations — The Organic Chemistry Tutor (the standard-form machinery this drill runs)", "url": "https://www.youtube.com/watch?v=gd1FYn86P0c" }
+      ],
+      "skills_reinforced": ["modeling-assumption auditing", "integrating factor with t-dependent coefficients", "validity windows", "CAS verification habit"],
+      "videos": ["gd1FYn86P0c"]
+    },
+    {
+      "id": "de_apx_d05",
+      "title": "Case Study: The Source-Step — One Switch, Two Steady States, One Transient",
+      "type": "case_study",
+      "est_minutes": 40,
+      "equipment": ["Laptop (Python 3 or LTspice for the optional check)", "Notebook"],
+      "hardware_status": "None needed. Paper case study; the sim is an optional epilogue.",
+      "instructions": "Lesson 03's checkpoint posed it in one line (V jumps to 2V); this case study builds the full engineering narrative around it — the same analysis structure you would present in an interview when asked 'what happens electrically when a supply rail transitions.' Three acts: predict, decompose, generalize.",
+      "beginner_steps": [
+        "ACT 1 — THE SETUP: RC circuit at steady state under source Vs1 = 3.3 V. At t = 0 the source steps to Vs2 = 5.0 V. WRITE, before any algebra: what is v(0^-), what is the new target, what dies, what persists.",
+        "ACT 2 — THE DECOMPOSITION: solve dv/dt = -(1/RC)v + Vs2/RC with v(0) = Vs1. Assemble v(t) = Vs2 + (Vs1 - Vs2)*e^(-t/RC) and LABEL each piece: steady-state 5.0 V (new target, set by the drive), transient (Vs1 - Vs2)e^(-t/RC) (the bridge from old to new, sized by the MISMATCH, killed at the system's own tau).",
+        "ACT 3 — GENERALIZE: write the one-sentence law this case study earns: 'a source step resets the steady-state target; the transient is the relaxation from the old state to the new one, with amplitude equal to the step mismatch and lifetime set by the system alone.' Then answer the interview variant cold: what if the source steps DOWN (5 to 3.3)? Say it in five seconds without algebra.",
+        "SETTLING SPEC: recompute in absolute terms — after how long is v within 1% of 5 V? Express as a multiple of tau, and note the answer generalizes to ANY step (the 5*tau rule is mismatch-independent — say why).",
+        "OPTIONAL EPILOGUE: LTspice the step (PWL or pulse source), cursor at 5*tau, confirm 1% settlement. One sim, one number, one match."
+      ],
+      "hints": [
+        "v(0^-) = Vs1 = 3.3 V is the IC; the capacitor cannot jump (finite current) — that continuity is WHY a transient must exist at all.",
+        "Transient amplitude Vs1 - Vs2 is NEGATIVE for an upward step — the bridge is drawn below the target and decays upward. Sign comes free from the formula if you do not drop it.",
+        "The 1%-settling question is really e^(-n) < 0.01: n = 5 (within rounding) regardless of every other parameter in the problem. That independence is the punchline."
+      ],
+      "resources": [
+        { "label": "First Order Linear Differential Equations — The Organic Chemistry Tutor", "url": "https://www.youtube.com/watch?v=gd1FYn86P0c" },
+        { "label": "MIT OCW 18.03 Lecture 3: Solving First-order Linear ODEs (steady-state/transient vocabulary)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/" }
+      ],
+      "skills_reinforced": ["transient/steady-state decomposition", "switching-event analysis", "settling-time reasoning", "interview-grade narrative structure"],
+      "videos": ["gd1FYn86P0c"]
+    },
+    {
+      "id": "de_apx_d06",
+      "title": "Challenge: Generalize the Solver — Convergence Table on an Unsolvable Equation",
+      "type": "challenge",
+      "est_minutes": 60,
+      "equipment": ["Laptop with Python 3 (primary tool)", "Notebook"],
+      "hardware_status": "None needed. Pure software challenge.",
+      "instructions": "Lesson 06 measured convergence on the RC equation — where you KNEW the exact answer. The professional situation is harsher: no closed form exists, so there is nothing to compare against. This challenge builds the exact-answer-free verification workflow and applies it to the logistic equation, whose solution involves an integral (partial fractions) you can optionally bypass entirely.",
+      "beginner_steps": [
+        "TARGET: y' = y(1-y), y(0) = 0.5. No exact solution available in this challenge (the closed form y/(1-y) = e^t exists — you may NOT use it as ground truth; that is the point).",
+        "BUILD: write euler() generalized to ACCEPT any f (L06's Lab A solver, unchanged) plus a convergence harness: run h = 0.4, 0.2, 0.1, 0.05 and print y(2) for each.",
+        "PREDICT WITHOUT TRUTH: the ratios of successive differences follow Richardson's idea: for a first-order method, y_exact ≈ y_h + (y_h - y_(h/2)) — extrapolate the limit from your four runs. Write the estimate BEFORE looking up anything.",
+        "QUALITATIVE CROSS-CHECK: L05 gave you the exact behavior for free — y(0.5) sits between the equilibria 0 and 1, arrows up, so y(2) must lie in (0.5, 1) and climb toward 1. Reject any run violating this. This is the verification channel when no formula exists: THEOREM-BOUNDED COMPUTATION.",
+        "SANITY-SWEEP: compute err_ratios between successive estimates; they should approach 2 as h shrinks (fixed point of the shrink). If they do not, suspect a solver bug — ratios diagnose before you debug blindly (L06's professional move).",
+        "REFLECT (tracker, 3 sentences): what does 'converged' mean when you can never see the exact answer? Your answer should mention Richardson extrapolation, qualitative bounds, and the existence-uniqueness license."
+      ],
+      "hints": [
+        "Richardson for first order: y_exact ≈ 2*y_(h/2) - y_h. Two runs, one improved estimate — the cheapest accuracy doubling in numerical analysis.",
+        "The logistic RHS is autonomous — your f ignores t, same as the RC case. The solver does not care.",
+        "If y drifts above 1, your h is too coarse to resolve the approach to the stable equilibrium — shrink h and watch the violation vanish (that sensitivity to step size near slow manifolds is a sneak preview of 'stiffness')."
+      ],
+      "resources": [
+        { "label": "Euler's Method Differential Equations — The Organic Chemistry Tutor (the machinery being generalized)", "url": "https://www.youtube.com/watch?v=ukNbG7muKho" },
+        { "label": "MIT OCW 18.03 Lecture 2: Euler's Numerical Method and its Generalizations", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/" }
+      ],
+      "skills_reinforced": ["generalized numerical solver", "Richardson extrapolation", "theorem-bounded verification", "convergence diagnosis from ratios"],
+      "videos": ["ukNbG7muKho"]
+    },
+    {
+      "id": "de_apx_d07",
+      "title": "Case Study: Rail Recovery as a Stability Problem — The Glitcher's Phase Line",
+      "type": "case_study",
+      "est_minutes": 45,
+      "equipment": ["Laptop (Python 3 for the optional phase-line render)", "Notebook"],
+      "hardware_status": "None needed. This case study is deliberately bench-free: it builds the ANALYSIS you would bring to the Husky, not the capture itself. No equipment is pretended to be present.",
+      "instructions": "The unit's hw-sec thread (L01's tie-in, L03's threshold question, L05's basin vocabulary) lands here. Analyze a simplified power-rail recovery as an autonomous ODE, draw its phase line, and derive — on paper — the condition a voltage glitch must beat to corrupt logic. This is the exact reasoning structure behind glitch-width tuning, done with zero hardware.",
+      "beginner_steps": [
+        "MODEL: rail voltage V relaxes toward its regulation target Vdd under a first-order law dV/dt = -k*(V - Vdd), k = 1/tau_rail. STATE the assumption out loud (single-pole rail, lumped model — real rails are messier; say so, that honesty is the professional register).",
+        "PHASE LINE: equilibria at V = Vdd; classify stability by the sign of f(V) = -k(V - Vdd) on either side (below Vdd arrows up, above arrows down — attracting). One equilibrium, one basin, everything flows home. Draw it.",
+        "THE GLITCH EVENT: an injected pulse displaces the rail to Vdd - delta at t = 0. WRITE the recovery trajectory: V(t) = Vdd - delta*e^(-t/tau_rail) (it is L02's solution in different clothes — say that sentence).",
+        "THE CORRUPTION CONDITION: logic misbehaves when V(t) is below the threshold Vth for longer than the critical window Tcrit (the clock edge). Derive the attack-success inequality: delta*e^(-Tcrit/tau_rail) > Vdd - Vth. Solve for the minimum glitch depth: delta_min = (Vdd - Vth)*e^(Tcrit/tau_rail).",
+        "READ IT LIKE THE ATTACKER AND THE DEFENDER: attacker — deeper glitch OR faster rail decay (large tau_rail HELPS the attacker's shallow glitch; slow recovery is exploitable); defender — decoupling capacitors raise effective tau (survive the edge), higher Vth margin raises delta_min. Two paragraphs, both viewpoints.",
+        "OPTIONAL RENDER: adapt the cheatsheet's phase-line snippet to f(V) = -k*(V - Vdd) with your chosen numbers; visually confirm the arrows your hand drew."
+      ],
+      "hints": [
+        "delta_min = (Vdd - Vth)*e^(Tcrit/tau_rail) — sanity-check the limits: Tcrit = 0 gives delta_min = Vdd - Vth (any dip past the margin corrupts immediately — correct); tau_rail to infinity gives e^0 = 1, same answer — a rail that never recovers is as bad as no recovery at all. Both limits behaving is the check.",
+        "The exponential e^(Tcrit/tau_rail) is GREATER than 1: time helps the defender. That asymmetry is the entire reason glitch attacks fight for width AND depth simultaneously.",
+        "Keep every claim tied to the single-pole assumption — in an interview, naming the model's limitation BEFORE being asked is the credibility move (L04's modeling-assumption discipline, now aimed at security)."
+      ],
+      "resources": [
+        { "label": "Slope Fields — The Organic Chemistry Tutor (the field/phase-line machinery this study uses)", "url": "https://www.youtube.com/watch?v=Wr9VOum9Co0" },
+        { "label": "MIT OCW 18.03 Lecture 1: The Geometrical View of y'=f(x,y) (direction fields and qualitative reading)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-1-the-geometrical-view-of-y-f-x-y" }
+      ],
+      "skills_reinforced": ["qualitative security analysis", "phase-line construction", "attack-condition derivation", "assumption-scoped modeling", "two-sided (attacker/defender) reasoning"],
+      "videos": ["Wr9VOum9Co0"]
+    }
+  ]
+}
