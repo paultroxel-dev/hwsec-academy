@@ -1,0 +1,101 @@
+{
+  "course": "differential-equations",
+  "note": "VERIFY-ALL convention: every URL below was retrieved or directly corroborated during the 2026-12-13 balloon session. Honesty ledger for this file's own history: an earlier draft asserted six URLs from memory before verification ran; on actual verification, four survived (Lebl landing page, Lebl PDF, Wiley Boyce 12th edition page, SymPy tutorial) and two were dropped for lack of exact confirmation (a Lebl single-page HTML URL and a SymPy API-reference deep link). The pattern from the whole session applies: a citation claim is only true when the retrieval backs it — this note records that the rule was enforced, including against the file itself.",
+  "sections": [
+    {
+      "name": "de-textbooks",
+      "items": [
+        {
+          "label": "Lebl — Notes on Diffy Qs (project landing page)",
+          "url": "https://www.jirka.org/diffyqs/",
+          "note": "The course's freely linkable open text — a first course on differential equations for engineers, originated as the author's UIUC Math 286 class notes. Current edition 6.11 (May 2026). Dual-licensed CC BY-NC-SA 4.0 / CC BY-SA 4.0. The web (HTML) edition is linked from this page. Corroborated this session via multiple retrieved listings referencing the site as the book's home."
+        },
+        {
+          "label": "Lebl — full PDF download (edition 6.11)",
+          "url": "https://www.jirka.org/diffyqs/diffyqs.pdf",
+          "note": "Retrieved directly this session (~4 MB). For offline reading on the laptop or phone (Termux-friendly size). Chapter 1 (First Order ODEs) is the Unit 1 spine reading."
+        },
+        {
+          "label": "Boyce, DiPrima & Meade — Elementary Differential Equations, 12th Edition (Wiley)",
+          "url": "https://www.wiley.com/en-us/Elementary+Differential+Equations%2C+12th+Edition-p-00099330",
+          "note": "Page retrieved this session: Boyce/DiPrima/Meade, 12th Edition, December 2021, 528 pages, ISBN 978-1-119-77773-1. The problem-picking authority per the course contract — source a print or e-text copy yourself per your textbook habit. Zill's 'A First Course in Differential Equations' (Cengage) is the gentle-worked-examples companion; no canonical publisher URL was verified this session, so none is asserted — find it via any bookseller or library search."
+        }
+      ]
+    },
+    {
+      "name": "de-mit-spine",
+      "items": [
+        {
+          "label": "MIT OCW 18.03 (Spring 2010) — video lecture index",
+          "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/",
+          "note": "The spine's master index, retrieved this session. Correlation table on the page maps the 2003-recorded Mattuck videos to the 2010 course numbering. Unit 1 pulls Lectures 1-5; bookmark this page — every future unit starts here."
+        },
+        {
+          "label": "MIT OCW 18.03 — Lecture 1: The Geometrical View of y'=f(x,y)",
+          "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-1-the-geometrical-view-of-y-f-x-y",
+          "note": "Retrieved this session. Direction fields, integral curves, isoclines — the qualitative backbone of les01 and les05, with transcript and notes shipped on the page."
+        },
+        {
+          "label": "MIT OCW 18.03SC (Fall 2011) — Scholar version syllabus",
+          "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/syllabus",
+          "note": "Retrieved this session. The OCW Scholar edition — designed for independent learners, with problem sets, recitation videos, and exams with solutions. Use it when you want structured practice problems beyond Boyce's."
+        },
+        {
+          "label": "MIT OCW 18.03SC — Unit I: Geometric Methods",
+          "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/geometric-methods/",
+          "note": "Retrieved this session. Worked geometric-methods problems with solutions — the natural homework source for les05's material, fully solved so self-grading is possible."
+        }
+      ]
+    },
+    {
+      "name": "de-short-topic-videos",
+      "items": [
+        {
+          "label": "Introduction to Differential Equations — Professor Dave Explains",
+          "url": "https://www.youtube.com/watch?v=QbkWlNf2Xtw",
+          "note": "les01's embedded video, URL retrieved this session. Big-picture tour: what ODEs are, where they live, classification vocabulary."
+        },
+        {
+          "label": "Separable First-Order Differential Equations — Professor Dave Explains",
+          "url": "https://www.youtube.com/watch?v=lbAX_LDjV5o",
+          "note": "les02's embedded video and appendix lab d03's reference, URL retrieved this session. The g(y)dy = f(t)dx machinery with worked examples."
+        },
+        {
+          "label": "Separable First Order Differential Equations — The Organic Chemistry Tutor",
+          "url": "https://www.youtube.com/watch?v=C7nuJcJriWM",
+          "note": "URL retrieved this session. Second worked view of separation — appendix d03 pairs it with Professor Dave's for the two-angle pattern you prefer."
+        },
+        {
+          "label": "First Order Linear Differential Equations — The Organic Chemistry Tutor",
+          "url": "https://www.youtube.com/watch?v=gd1FYn86P0c",
+          "note": "les03's embedded video, URL retrieved this session. Standard form, integrating factor, worked IVPs end to end."
+        },
+        {
+          "label": "Exact First-Order Differential Equations — Professor Dave Explains",
+          "url": "https://www.youtube.com/watch?v=sJQIH4m0L_c",
+          "note": "les04's embedded video, URL retrieved this session. Exactness test, potential functions, worked nontrivial examples."
+        },
+        {
+          "label": "Slope Fields — The Organic Chemistry Tutor",
+          "url": "https://www.youtube.com/watch?v=Wr9VOum9Co0",
+          "note": "les05's embedded video, URL retrieved this session. Field-drawing from tables and threading solution curves — the hand skill before the Python check."
+        },
+        {
+          "label": "Euler's Method Differential Equations — The Organic Chemistry Tutor",
+          "url": "https://www.youtube.com/watch?v=ukNbG7muKho",
+          "note": "les06's embedded video, URL retrieved this session. Table-driven Euler stepping with several IVPs — the paper version of the lab before the code."
+        }
+      ]
+    },
+    {
+      "name": "de-verification-tools",
+      "items": [
+        {
+          "label": "SymPy — introductory tutorial",
+          "url": "https://docs.sympy.org/latest/tutorials/intro-tutorial/index.html",
+          "note": "Retrieved this session. Narrative-form tutorial covering exactly the operations the cheatsheet and appendix lean on (the page's own goals: 'read like a book', logical order, good practices). Start here if dsolve syntax fights you. The rest of the SymPy docs serve as the API reference — linked from this page's navigation; no deep API URL is asserted because none was individually verified."
+        }
+      ]
+    }
+  ]
+}
