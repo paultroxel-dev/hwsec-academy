@@ -1,0 +1,111 @@
+{
+  "course": "Circuit Analysis",
+  "note": "VERIFY-ALL: click every link once before trusting it. Section names carry the course prefix so they sort distinctly from hardware-security and logic-design sections on the merged Resources page.",
+  "sections": [
+    {
+      "name": "Circuit Analysis - core textbooks",
+      "items": [
+        {
+          "label": "Alexander & Sadiku \u2014 Fundamentals of Electric Circuits (primary anchor; example-driven, matches repetition-based study)",
+          "url": "https://www.mheducation.com/highered/product/fundamentals-electric-circuits-alexander-sadiku/M9781260226759.html",
+          "note": "the course blends three texts per lesson; A&S carries the worked-example load for Units 1-2"
+        },
+        {
+          "label": "Hayt & Kemmerly \u2014 Engineering Circuit Analysis (rigorous alternate voice)",
+          "url": "https://www.mheducation.com/highered/product/engineering-circuit-analysis-hayt-kemmerly-durbin/M9781260267936.html",
+          "note": "denser derivations; best as the second opinion when a topic refuses to stick from A&S alone"
+        },
+        {
+          "label": "Nilsson & Riedel \u2014 Electric Circuits (methodical third voice; common ABET text)",
+          "url": "https://www.pearson.com/en-us/subject-catalog/p/electric-circuits/P200000003399",
+          "note": "worth checking against your future SCU syllabus; if a course adopts it, promote it to primary for that term"
+        }
+      ]
+    },
+    {
+      "name": "Circuit Analysis - video libraries",
+      "items": [
+        {
+          "label": "MIT OCW 6.002 Circuits and Electronics (Agarwal) \u2014 the free backbone lecture series",
+          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/",
+          "note": "Lectures 1-3 map directly to Les 01-04; problem sets and exams on the same page are free homework ammunition; videos embedded per-lesson are drawn from this series"
+        },
+        {
+          "label": "The Organic Chemistry Tutor \u2014 electric circuits playlist (drill-style worked problems)",
+          "url": "https://www.youtube.com/@TheOrganicChemistryTutor",
+          "note": "same presenter as the Les 02 and Les 05 embedded videos; the repetition-friendly format for prefix drills, color codes, and series-parallel speedruns"
+        },
+        {
+          "label": "EEVblog \u2014 LTspice tutorial series (Jones)",
+          "url": "https://www.eevblog.com/2013/09/07/eevblog-516-ltspice-tutorial-dc-operating-point-analysis/",
+          "note": "#516 is embedded in Les 05; later episodes cover the analyses (tran, ac) that arrive with Units 5-8"
+        },
+        {
+          "label": "Udemy \u2014 circuit analysis and electronics courses (optional paid supplement, per the blended contract)",
+          "url": "https://www.udemy.com/courses/teaching-academics/science/electrical-engineering/",
+          "note": "browse-only pointer: evaluate specific courses against the syllabus before enrolling; your subscription makes sampling cheap"
+        }
+      ]
+    },
+    {
+      "name": "Circuit Analysis - free reference and problem sites",
+      "items": [
+        {
+          "label": "All About Circuits \u2014 Vol. I DC (the free online textbook of record for Units 1-2)",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/",
+          "note": "chapters 1-9 cover everything through practical sources; cited throughout the glossary and cheatsheet"
+        },
+        {
+          "label": "SparkFun tutorials \u2014 resistors, series/parallel, and multimeter basics",
+          "url": "https://learn.sparkfun.com/tutorials",
+          "note": "practical, photo-heavy; strongest for bench technique and component literacy"
+        },
+        {
+          "label": "HyperPhysics \u2014 electricity and magnetism concept maps",
+          "url": "http://hyperphysics.phy-astr.gsu.edu/hbase/electric/elecir.html",
+          "note": "the concept-map format is excellent AuDHD-friendly just-in-time physics; click sideways when a definition needs backing"
+        }
+      ]
+    },
+    {
+      "name": "Circuit Analysis - tool and instrument docs",
+      "items": [
+        {
+          "label": "Analog Devices \u2014 official LTspice page (download, docs, FAQ)",
+          "url": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html",
+          "note": "also covers the MEG suffix rule and simulation command reference"
+        },
+        {
+          "label": "Digilent \u2014 WaveForms documentation (the ADS software suite)",
+          "url": "https://digilent.com/reference/test-and-measurement/waveforms/",
+          "note": "Voltmeter docs cover Les 03; the Oscilloscope and Impedance Analyzer pages are parked for Units 5-8 labs"
+        },
+        {
+          "label": "ngspice \u2014 open-source SPICE manual (the appendix sidebar)",
+          "url": "https://ngspice.sourceforge.io/docs.html",
+          "note": "same solver physics as LTspice, CLI-first; the bridge between course sims and your hw-sec scripted flows"
+        }
+      ]
+    },
+    {
+      "name": "Circuit Analysis - datasheet and hardware hunting grounds",
+      "items": [
+        {
+          "label": "Microchip MCP1700 LDO datasheet (representative load-regulation / current-limit specimen for the appendix case study)",
+          "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf",
+          "note": "the datasheet-archaeology homework in Les 04 and appendix case study ca_apx_s01 both use it"
+        },
+        {
+          "label": "DigiKey product pages (datasheet aggregation for jellybean parts)",
+          "url": "https://www.digikey.com/",
+          "note": "the fast way to pull a datasheet when a lab needs an op-amp or regulator spec; Mouser works identically"
+        },
+        {
+          "label": "LCSC / JLCPCB components (the deep catalog for parts that go end-of-life at DigiKey)",
+          "url": "https://www.lcsc.com/",
+          "note": "backup sourcing; always cross-check a found part against a datasheet PDF, not a marketplace blurb"
+        }
+      ]
+    }
+  ]
+}
