@@ -1,0 +1,235 @@
+{
+  "course": "c-programming",
+  "terms": [
+    {
+      "term": "ABI (application binary interface)",
+      "definition": "The platform's binding contract about data widths, alignment, calling conventions, and binary format. It — not the C standard — is why long is 8 bytes on your x86-64 laptop (LP64) and 4 bytes on the ESP32-S3/STM32F446 (ILP32). Every wire-format parser you write should pin layout with stdint.h types so the ABI can't decide it for you.",
+      "course": "c-programming"
+    },
+    {
+      "term": "address",
+      "definition": "A number identifying a byte of memory. Pointers hold addresses; memory-mapped peripherals live at fixed addresses the chip's datasheet documents; flash dumps from your Tigard or CH341A are just long sequences of bytes at addresses waiting to be interpreted.",
+      "course": "c-programming"
+    },
+    {
+      "term": "argument",
+      "definition": "An expression passed into a function call. C copies argument values into parameters (pass-by-value); the classic beginner shock is that a function can't change the caller's variable through its copy — the escape hatch (passing an address) is the pointer lesson.",
+      "course": "c-programming"
+    },
+    {
+      "term": "array",
+      "definition": "A contiguous block of same-type elements indexed from 0. Contiguity is the superpower: address math replaces slow lookups, and hardware buffers, DMA regions, and captured SPI traces are all arrays at heart. C never bounds-checks array access for you — that's a security fact, not a footnote.",
+      "course": "c-programming"
+    },
+    {
+      "term": "ASan (AddressSanitizer)",
+      "definition": "A compiler-instrumented memory-error detector (-fsanitize=address) that catches out-of-bounds accesses, use-after-free, and leaks at runtime with detailed traces. Joins every lab in this course from the arrays lesson onward — memory bugs are loud and immediate with it, silent and lethal without it.",
+      "course": "c-programming"
+    },
+    {
+      "term": "assembler",
+      "definition": "Stage 3 of the pipeline: translates assembly text into an object file of raw machine code plus a symbol table. First stage whose output is no longer human-editable text — the boundary between 'source' and 'binary' in gcc -E/-S/-c staging.",
+      "course": "c-programming"
+    },
+    {
+      "term": "assembly",
+      "definition": "Human-readable spellings of a CPU's machine instructions, one line per instruction (mov, ldr, str, add). Reading a compiler's -S output demystifies it: assembly is just C unpacked. The language of Ghidra listings you read in firmware analysis is this layer.",
+      "course": "c-programming"
+    },
+    {
+      "term": "bitwise operators",
+      "definition": "AND (&), OR (|), XOR (^), NOT (~), and shifts (<< >>) operating on individual bits. The daily toolkit of register work: setting a bit is REG |= (1<<n), clearing is REG &= ~(1<<n), toggling is REG ^= (1<<n), testing is REG & (1<<n). Every peripheral configuration line in STM32/ESP32 firmware is these four idioms.",
+      "course": "c-programming"
+    },
+    {
+      "term": "buffer",
+      "definition": "A region of memory (usually an array or heap block) holding data in transit — bytes arriving from UART, samples from an ADC, a chunk of a flash dump. The word you'll use most in hardware-security work; most real-world CVEs in C code are buffer handling gone wrong.",
+      "course": "c-programming"
+    },
+    {
+      "term": "char",
+      "definition": "The smallest C integer type — one byte on every platform you'll touch. Used both for characters and, in embedded work, as the go-to raw byte type; signedness of plain char is implementation-defined, so byte-oriented parsing code uses uint8_t/int8_t explicitly.",
+      "course": "c-programming"
+    },
+    {
+      "term": "compiler",
+      "definition": "Stage 2 of the pipeline: translates one translation unit of C into assembly for the target ISA, applying type checking and optimization along the way. Per translation unit — 'it compiles' says nothing about whether the whole program links.",
+      "course": "c-programming"
+    },
+    {
+      "term": "const",
+      "definition": "A qualifier promising the program won't modify the object through this name. Protects data from accidental writes, enables placement of constants in read-only memory (firmware loves this), and documents intent — but it's a compile-time promise, not a hardware fence: a cast or a stray pointer can still violate it, which is exactly the kind of memory-safety story side-channel and fault attacks exploit.",
+      "course": "c-programming"
+    },
+    {
+      "term": "control flow",
+      "definition": "The constructs deciding which statements run: if/else, switch, while, do-while, for, break/continue, and the humble goto (rare, occasionally legitimate in kernel error paths). At machine level it's all branches; the C constructs exist to keep branch logic readable and provable.",
+      "course": "c-programming"
+    },
+    {
+      "term": "cross-compilation",
+      "definition": "Building on host A a binary for target B — arm-none-eabi-gcc or xtensa-esp-elf-gcc running on your x86-64 laptop emitting ARM/Xtensa code. The embedded norm: the same four-stage pipeline with a different back end; output runs on the target, never on the host.",
+      "course": "c-programming"
+    },
+    {
+      "term": "declaration vs. definition",
+      "definition": "A declaration announces a name's type (headers are full of these); a definition provides the actual function body or storage. The compiler needs declarations per translation unit; the linker needs exactly one definition per name across the program. Almost every 'undefined reference' build error is this line crossed.",
+      "course": "c-programming"
+    },
+    {
+      "term": "escape sequence",
+      "definition": "A backslash pair in source or string literals representing a special character: \\n newline, \\t tab, \\\\ backslash, \\0 null. Matters doubly in C because '\\0' doubles as the string terminator — and in security because escaping (or failing to) is the heart of injection bugs in command and format strings.",
+      "course": "c-programming"
+    },
+    {
+      "term": "executable",
+      "definition": "The final linked binary — machine code organized into sections (.text code, .data initialized data, .bss zero-initialized data) with a loader-readable header. The file Ghidra calls 'ELF' on your laptop is one; a firmware image is essentially the same sections flattened for flash.",
+      "course": "c-programming"
+    },
+    {
+      "term": "format specifier",
+      "definition": "The % codes in printf/scanf format strings: %d, %u, %x, %c, %s, %f, %p, %zu. Each consumes an argument of a matching type — mismatches are undefined behavior, not warnings, and string-directed %s/%n specifiers are a historic overflow class. Type discipline starts here.",
+      "course": "c-programming"
+    },
+    {
+      "term": "function",
+      "definition": "A named, reusable unit of code with a return type and parameter list: int checksum(uint8_t *buf, size_t len). C's whole organizational principle — and the place where the discipline of prototypes (declare in headers, define in .c files, keep them in sync) is learned or lost.",
+      "course": "c-programming"
+    },
+    {
+      "term": "gcc",
+      "definition": "The GNU Compiler Collection — the C compiler (really the driver program coordinating preprocessor, compiler proper, assembler, and linker) that builds your Pop!_OS system, the Linux kernel, and most firmware you'll ever meet. Flag literacy (-std=c17 -Wall -Wextra -fsanitize=...) is a course-wide habit from les01.",
+      "course": "c-programming"
+    },
+    {
+      "term": "header file",
+      "definition": "A .h file of declarations shared across translation units, pasted in textually by #include. Headers declare; .c files define. Firmware lives in this division of labor — CMSIS device headers, ESP-IDF components — and nearly every 'declared but never defined' build bug traces back to this seam.",
+      "course": "c-programming"
+    },
+    {
+      "term": "identifier",
+      "definition": "A programmer-chosen name for a variable, function, or type. C distinguishes case, reserves leading underscores for the implementation, and grants no protection against typos beyond compiler warnings — which is why -Wall -Wextra is non-negotiable: it's your identifier hygiene.",
+      "course": "c-programming"
+    },
+    {
+      "term": "ILP32 / LP64",
+      "definition": "The two data models you'll live between: ILP32 (int, long, pointer = 32 bits — ESP32-S3, STM32F446) versus LP64 (long, pointer = 64 bits, int stays 32 — your x86-64 laptop). The concrete reason the same width-probe program prints different numbers on different boards.",
+      "course": "c-programming"
+    },
+    {
+      "term": "ISA (instruction set architecture)",
+      "definition": "A CPU's documented instruction vocabulary and programmer-visible state — ARMv8 on your Pixel, ARMv7-M Thumb on the STM32F446, Xtensa LX7 on the ESP32-S3, x86-64 on the laptop. The contract between silicon and software; C compiles down to it, and disassemblers reconstruct it.",
+      "course": "c-programming"
+    },
+    {
+      "term": "linker",
+      "definition": "Stage 4: welds object files together, resolving cross-file symbol references into final addresses and laying out sections. The only stage that sees the whole program — hence 'compilation is per translation unit; linking is per program.' In embedded, linker scripts additionally dictate where flash/RAM regions begin; firmware layout bugs are often linker bugs.",
+      "course": "c-programming"
+    },
+    {
+      "term": "loop",
+      "definition": "while, do-while, and for — C's repetition constructs, each a different answer to 'when do we test the condition?' Microcontroller firmware spends most of its life inside one giant loop; knowing which loop construct expresses your intent cleanly is a quiet signal of C maturity.",
+      "course": "c-programming"
+    },
+    {
+      "term": "machine code",
+      "definition": "Raw binary instructions the CPU decodes and executes — what assembly spells out and what object files and executables contain. What your ChipWhisperer glitches in flight and what flash dumps deliver: numbers that only mean something once you know the ISA.",
+      "course": "c-programming"
+    },
+    {
+      "term": "make / Makefile",
+      "definition": "The build automation tool: rules of target, prerequisites, and recipe that rebuild only what changed. Translates the four-stage pipeline into a dependency graph — the same idea scaled up by ESP-IDF and every firmware SDK. Introduce it once your project has more than one .c file and it pays for itself forever.",
+      "course": "c-programming"
+    },
+    {
+      "term": "null terminator",
+      "definition": "The '\\0' byte marking a C string's end. Strings are conventions, not types: every strcpy, strlen, and printf %s scans until it finds this byte — and every missing one is a buffer overflow waiting for a security researcher to find (or an attacker to use). The single most security-loaded byte in C.",
+      "course": "c-programming"
+    },
+    {
+      "term": "object file",
+      "definition": "The .o output of the assembler: machine code for one translation unit plus a symbol table — the table of contents the linker stitches together. The atoms that make up static libraries (.a files) and every intermediate of a firmware build.",
+      "course": "c-programming"
+    },
+    {
+      "term": "operator precedence",
+      "definition": "The rules deciding which operator binds first (multiplication before addition; == binds tighter than &&). Pitfalls are famous: x & 1 == 0 parses as x & (1 == 0). Parenthesize for clarity, memorize the exam table, and expect interview traps around bitwise-vs-equality precedence.",
+      "course": "c-programming"
+    },
+    {
+      "term": "pointer",
+      "definition": "A variable holding a memory address. C's defining instrument of power: direct access to any address, including memory-mapped peripheral registers, DMA buffers, and (in security work) the exact memory a target uses. Declared as type *p; dereferenced as *p. Everything in embedded and hardware security eventually passes through pointers.",
+      "course": "c-programming"
+    },
+    {
+      "term": "preprocessor",
+      "definition": "Stage 1: a pure text engine running before real compilation — pastes #includes, expands #defines, strips comments. Understands directives, not C semantics, which is both its simplicity and its danger; #define register-address magic numbers are the firmware idiom you'll see in every CMSIS header.",
+      "course": "c-programming"
+    },
+    {
+      "term": "return code (exit status)",
+      "definition": "The 0-or-nonzero value a process exits with — how gcc, make, flashrom, and every CLI tool report success or failure to the shell and to scripts chaining them. Nonzero codes are real information: $? reveals them, and scripts that ignore them are scripts lying to themselves.",
+      "course": "c-programming"
+    },
+    {
+      "term": "sanitizer",
+      "definition": "Compiler instrumentation that detects bug classes at runtime: ASan (memory errors), UBSan (undefined behavior), TSan (data races). The modern C answer to 'the bug hides silently' — run them in debug/test builds, ship without them; hardware-security professionals treat sanitizer-clean code as a professionalism floor.",
+      "course": "c-programming"
+    },
+    {
+      "term": "scope",
+      "definition": "The region of program text where a name is visible — block scope, function scope, file scope, and prototype scope. Separated compilation plus scope discipline is how multi-file firmware avoids naming chaos; the static keyword extends and constrains scope/linkage in ways Unit 2 of this course formalizes.",
+      "course": "c-programming"
+    },
+    {
+      "term": "short-circuit evaluation",
+      "definition": "&& and || stop evaluating as soon as the result is decided: p != NULL && p->ready is safe in precisely this order — if p is NULL the right side never runs. Idiomatic and load-bearing C; getting it backwards (or assuming it elsewhere, e.g., with | instead of ||) is a classic beginner bug with security consequences.",
+      "course": "c-programming"
+    },
+    {
+      "term": "sizeof",
+      "definition": "Operator yielding a type's or object's size in bytes (type size_t). The only guaranteed per-platform source of data layout truth; the width-probe's measuring stick — and the tool whose pointer/array confusion (sizeof a pointer to a decayed array) bites everyone once.",
+      "course": "c-programming"
+    },
+    {
+      "term": "stdint.h",
+      "definition": "The standard header of exact-width integer types: uint8_t, int32_t, uint32_t, and friends — fixed by the platform to exact bit counts regardless of the int/long mess. The firmware-security lingua franca: register definitions, struct overlays on captured buffers, and wire formats all speak stdint.h.",
+      "course": "c-programming"
+    },
+    {
+      "term": "stdio.h",
+      "definition": "The standard input/output header: declares printf, scanf, putchar, getchar, puts, and friends. Your first #include — and a good example of the declare-here/define-there split between headers and the C runtime library.",
+      "course": "c-programming"
+    },
+    {
+      "term": "string",
+      "definition": "By convention only: a char array terminated by '\\0'. C has no string type — the terminator plus pointer arithmetic IS the string abstraction. Lengths are never stored; every string function rescans for the terminator, which is why unbounded copies into fixed buffers are the overflow story of the last fifty years.",
+      "course": "c-programming"
+    },
+    {
+      "term": "translation unit",
+      "definition": "One .c file after preprocessing, headers spliced in — the unit C actually compiles. The program is translation units welded by the linker; build errors classify by which unit-vs-program stage they belong to. From les01 forward, the professional's mental model of every multi-file project.",
+      "course": "c-programming"
+    },
+    {
+      "term": "type",
+      "definition": "A contract about size, representation, and permitted operations — char, int, unsigned, double, and the derived types (arrays, pointers, structs). C's type system is famously permissive (implicit conversions abound), so the types you write down are the only documentation the machine gets: strong typing in C is a personal habit, not a language guarantee.",
+      "course": "c-programming"
+    },
+    {
+      "term": "type conversion (casting)",
+      "definition": "Changing a value's type: implicit conversions C performs silently (int to double, anything to anything via assignment) versus explicit casts ((uint32_t)x). Truncation, sign extension, and float-to-int rounding all happen here — silent data-mangling territory where uint8_t roll-overs in firmware and integer-overflow CVEs are born.",
+      "course": "c-programming"
+    },
+    {
+      "term": "undefined behavior",
+      "definition": "Actions the C standard places outside all guarantees: signed overflow, out-of-bounds access, dereferencing NULL, reading uninitialized variables. The optimizing compiler is ALLOWED to assume UB never happens — meaning UB doesn't crash reliably, it lies. ASan/UBSan exist to surface it; 'the standard doesn't say' is the most important sentence in this glossary.",
+      "course": "c-programming"
+    },
+    {
+      "term": "variable",
+      "definition": "A named object: a piece of memory with a type and lifetime (automatic on the stack, static for the program's duration, allocated on the heap for malloc's reign). Where a variable lives determines what can reach it — the stack frame's layout is the reason buffer overflows corrupt adjacent variables, i.e., the anatomy behind the exploits you'll study.",
+      "course": "c-programming"
+    }
+  ]
+}
