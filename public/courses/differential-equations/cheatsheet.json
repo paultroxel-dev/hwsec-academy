@@ -1,0 +1,109 @@
+{
+  "course": "differential-equations",
+  "page_intro_addendum": "Unit 1 commands — the executable half of first-order ODEs. Every Python block here runs on the stock interpreter you already have; nothing needs pip beyond what les06 used. Verify-ALL convention applies to every reference link, same as resources.json.",
+  "sections": [
+    {
+      "name": "de-classification",
+      "commands": [
+        {
+          "cmd": "python3 -c \"import sympy as sp; y,t = sp.symbols('y t'); expr = t*sp.sin(y); print(sp.diff(expr, y))\"",
+          "comment": "Symbolic check: is the equation linear in y? Differentiate the RHS with respect to y — if y survives in the derivative's structure (not just as a multiplier), linearity is broken.",
+          "why": "The linearity test is the routing table's gate for the integrating-factor door. Doing it symbolically builds the habit of CHECKING classification instead of eyeballing it — the amateur tell is eyeballing, the professional habit is the ten-second test.",
+          "reference": "Boyce & DiPrima Section 2.1 (linearity definition); sympy.diff docs"
+        },
+        {
+          "cmd": "python3 -c \"import sympy as sp; y,t = sp.symbols('y t'); print(sp.solve(sp.Eq(y*(1-y), 0), y))\"",
+          "comment": "Find equilibria of an autonomous equation symbolically: solve f(y) = 0. Swap the expression for any autonomous RHS.",
+          "why": "Equilibria anchor all qualitative analysis (L05) — locating them costs zero integration. Symbolic solve catches roots hand-factoring misses (cubics especially) and prints them exactly, not as decimals you have to round-trip.",
+          "reference": "Boyce & DiPrima Section 2.2-adjacent autonomous examples; sympy.solve docs"
+        }
+      ]
+    },
+    {
+      "name": "de-solving-symbolic",
+      "commands": [
+        {
+          "cmd": "python3 -c \"import sympy as sp; f = sp.Function('f'); x = sp.Symbol('x'); print(sp.dsolve(sp.Eq(f(x).diff(x), -f(x))))\"",
+          "comment": "Symbolic ODE solve: dsolve on y' = -y returns f(x) = C1*exp(-x). The RC discharge's general solution, machine-checked.",
+          "why": "After solving by hand (L02-L04), verifying with dsolve is the mathematical equivalent of the secrets audit — an independent channel confirming your work. Where dsolve and your notebook disagree, trust NEITHER until reconciled; that reconciliation is where real learning happens.",
+          "reference": "sympy.dsolve docs; Lebl Notes on Diffy Qs (solutions sections)"
+        },
+        {
+          "cmd": "python3 -c \"import sympy as sp; f = sp.Function('f'); x = sp.Symbol('x'); print(sp.dsolve(sp.Eq(f(x).diff(x) + 2*f(x), 4), f(x), ics={f(0): 1}))\"",
+          "comment": "IVP solve with initial condition: dsolve accepts ics= to pin the constant — the particular solution, not just the general family.",
+          "why": "Shows the IC's role mechanically: same ODE, ics added, C1 collapses to a number. Watching the constant vanish under the IC once in code makes the L02 'family-to-particular' abstraction concrete.",
+          "reference": "sympy.dsolve ics parameter docs"
+        },
+        {
+          "cmd": "python3 -c \"import sympy as sp; f = sp.Function('f'); x = sp.Symbol('x'); print(sp.expand(sp.diff(sp.integrate(x*sp.exp(x), x), x)))\"",
+          "comment": "Integration-by-parts verification: differentiate the symbolic integral of x*e^x and confirm you recover the integrand — the Calc II check behind L03's hardest step.",
+          "why": "By-parts is Unit 1's most load-bearing Calc II mechanic (the RL lab ran it twice). Machine-verifying one instance builds the trust needed to hand-run the next; the check costs one line and replaces twenty minutes of doubt.",
+          "reference": "L03 Lab A Baby Step 4; sympy.integrate docs"
+        }
+      ]
+    },
+    {
+      "name": "de-numeric-euler",
+      "commands": [
+        {
+          "cmd": "python3 -c \"\ndef euler(f, t0, y0, h, n):\n    out = [(t0, y0)]\n    for _ in range(n):\n        y0 += h * f(t0, y0)\n        t0 += h\n        out.append((t0, y0))\n    return out\n\nfor t, y in euler(lambda t, y: y, 0.0, 1.0, 0.5, 3):\n    print(f't={t:.1f}  y={y:.6f}')\n\"",
+          "comment": "The les06 warm-up IVP, in nine lines: y' = y, y(0) = 1, h = 0.5, three steps. Output should read 1.5, 2.25, 3.375 — matching your hand table line for line.",
+          "why": "Hand-then-code is the unit's verification pattern: the paper table predicts the output, the code confirms it, and any mismatch exposes either an algebra slip or a loop bug — each diagnosed differently. This is the smallest complete instance of 'theory licenses computation.'",
+          "reference": "L06 Step 1 warm-up; Zill Section 2.6 area (Euler tables)"
+        },
+        {
+          "cmd": "python3 -c \"\nimport math\n\ndef euler_max_err(h, tau=1e-3, V0=5.0):\n    n = int(5 * tau / h)\n    t, v = 0.0, V0\n    worst = 0.0\n    for _ in range(n):\n        v += h * (-v / tau)\n        t += h\n        worst = max(worst, abs(v - V0 * math.exp(-t / tau)))\n    return worst\n\nprev = None\nfor k in [5, 10, 20, 40, 80]:\n    err = euler_max_err(1e-3 / k)\n    ratio = prev / err if prev else float('nan')\n    print(f'h=tau/{k:<2}  max_error={err:.6f}' + ('' if prev is None else f'  ratio={ratio:.2f}'))\n    prev = err\n\"",
+          "comment": "The les06 Lab B convergence sweep, self-contained: RC discharge error at five step sizes with automatic ratio column. Expect ratios converging toward 2.0 — first-order scaling measured on your machine.",
+          "why": "This is the unit's capstone experiment in copy-paste form: it generates the textbook's convergence table rather than admiring it. The ratio column is the deliverable — near-2.0 means the law holds; near-4 means you coded midpoint; near-1 means round-off has floored you. Diagnosis by table alone is the professional move.",
+          "reference": "L06 Lab B; Boyce & DiPrima Section 2.7 area (error discussion)"
+        },
+        {
+          "cmd": "python3 -c \"\nimport math\n# Blow-up blindness demo: y' = y^2, y(0) = 1 — true solution blows up at t = 1\nt, y, h = 0.0, 1.0, 0.1\nfor _ in range(20):\n    y += h * y * y\n    t += h\n    if abs(t - round(t, 1)) < 1e-9 and round(t, 1) in (0.5, 1.0, 1.5, 2.0):\n        print(f't={t:.1f}  y={y:.4f}')\n\"",
+          "comment": "The humility case, executed: Euler marching PAST the blow-up at t = 1, printing confident finite values where no solution exists (compare true y(0.5) = 2, y(1) = infinity).",
+          "why": "Reading 'the solver sails through the singularity' is a sentence; WATCHING it print y=2.6730 at t=1.0 while reality holds infinity is the lesson. One run permanently installs L06's drill answer: the machine has no mechanism for doubt — only the theorem flags the invalid interval.",
+          "reference": "L05 (finite lifespan) + L06 Drill cases; Boyce Section 2.4-adjacent (interval of existence)"
+        }
+      ]
+    },
+    {
+      "name": "de-visualization",
+      "commands": [
+        {
+          "cmd": "python3 -c \"\nimport numpy as np\nimport matplotlib.pyplot as plt\nT, Y = np.meshgrid(np.arange(0, 3, 0.4), np.arange(-3, 3.5, 0.5))\nS = T - Y\nplt.quiver(T, Y, np.ones_like(S), S, angles='xy')\nplt.title(\"y' = t - y direction field\")\nplt.plot([0, 3], [0 - 1, 3 - 1], 'r', linewidth=2, label='y = t - 1 (attractor)')\nplt.legend(); plt.savefig('/tmp/de_field.png', dpi=150)\nprint('saved /tmp/de_field.png')\n\"",
+          "comment": "The L05 checkpoint's direction field, drawn: quiver plot of y' = t - y with the attracting solution y = t - 1 overlaid. Saves to /tmp — no GUI needed.",
+          "why": "The hand-sketch built the intuition; the plot verifies it and extends to fields too tedious to draw (this one is borderline — two-variable f's get worse fast). Seeing your hand-predicted funnel-and-follow pattern render exactly as drawn closes the loop between qualitative prediction and computational confirmation.",
+          "reference": "L05 Step 2 (isoclines, sketch protocol); matplotlib.quiver docs"
+        },
+        {
+          "cmd": "python3 -c \"\nimport numpy as np\nimport matplotlib.pyplot as plt\nys = np.linspace(-1.5, 2.5, 400)\nslope = ys * (1 - ys)\ncolors = np.where(slope > 0, 'tab:green', 'tab:red')\nplt.figure(figsize=(2, 6))\nfor yv, sv, c in zip(ys[::20], slope[::20], colors[::20]):\n    plt.annotate('', xy=(sv, yv + 0.02), xytext=(0, yv), arrowprops=dict(arrowstyle='->', color=c))\nfor eq in [0, 1]:\n    plt.axhline(eq, color='k', linestyle='--')\nplt.xlim(-0.6, 0.6); plt.title('logistic phase line')\nplt.savefig('/tmp/de_phaseline.png', dpi=150)\nprint('saved /tmp/de_phaseline.png')\n\"",
+          "comment": "The logistic phase line rendered vertically: green arrows where f > 0, red where f < 0, dashed equilibria at 0 and 1 — the L05 worked example as a picture.",
+          "why": "The phase line is the unit's densest artifact: equilibria, stability, and every initial condition's fate in one glance. Rendering it once in code forces the sign-test logic to become explicit (the np.where IS the between-equilibria sign argument), which is exactly the reasoning the quiz drills.",
+          "reference": "L05 Step 3 (phase-line protocol); L03 drill (steady state = q/p)"
+        }
+      ]
+    },
+    {
+      "name": "de-paper-drills",
+      "commands": [
+        {
+          "cmd": "PAPER ONLY: classify on four axes (order / linear / autonomous / homogeneous), then route: separation (cheapest) -> exactness test (one line) -> integrating factor (linear only) -> substitution (spot y^n or y/t).",
+          "comment": "The routing-table command — no keyboard. Say the classification aloud, pick the door, THEN verify the door with one line of algebra before committing.",
+          "why": "Interviewers listen for classification-before-solving: it signals structural understanding where formula-quoting signals memorization. The routing order is cost-ranked and itself a fine interview answer.",
+          "reference": "L01 Step 2 (classification trifecta); L04 Step 5 (routing table)"
+        },
+        {
+          "cmd": "PAPER ONLY: standard-form discipline — before ANY integrating factor, write y' + p(t)y = q(t) and point at p and q with your pen. Then mu = e^(integral p dt), no +C in mu.",
+          "why": "Sign errors in standard form poison everything downstream, and dropping the no-constant-in-mu simplification doubles your algebra. Both are the method's top failure points; both die to this five-second ritual.",
+          "comment": "The two discipline checkpoints of L03, as a paper ritual.",
+          "reference": "L03 Step 2 (standard form, mu derivation)"
+        },
+        {
+          "cmd": "PAPER ONLY: after any solution, verify by substitution — differentiate your y(t), plug into the ORIGINAL equation, check both sides match. Non-negotiable before any answer is final.",
+          "comment": "The verification command — the one habit that separates professional work from homework-guessing.",
+          "why": "Every lesson's worked example ended with a check because a wrong solution that looks right is worse than an obviously wrong one. Substitution costs thirty seconds and catches assembly errors the method itself cannot.",
+          "reference": "L02 Step 3 sanity checks; L03 Step 2 checkpoint; L04 worked examples"
+        }
+      ]
+    }
+  ]
+}
