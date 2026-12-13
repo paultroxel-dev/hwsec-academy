@@ -2,6 +2,7 @@
   "courseId": "differential-equations",
   "lessons": [
     "les01",
-    "les02"
+    "les02",
+    "les03"
   ]
 }
