@@ -1,7 +1,7 @@
 {
   "id": "circuit-analysis-les06",
   "course_id": "circuit-analysis",
-  "title": "Dividers and Burden — Where Measurement Stops Being Free",
+  "title": "Dividers and Burden \u2014 Where Measurement Stops Being Free",
   "subtitle": "Voltage/current divider theorems, and the DMM lab where you watch your own instrument change the answer",
   "version": 2,
   "created": "2026-12-13",
@@ -14,19 +14,19 @@
     "total_active_minutes": 140,
     "objectives": [
       "Apply the voltage divider rule (V_x = V x R_x / R_total) to any series chain, including multi-resistor chains",
-      "Apply the current divider rule — correctly using the OPPOSITE resistor in the numerator",
+      "Apply the current divider rule \u2014 correctly using the OPPOSITE resistor in the numerator",
       "Predict, before measuring, how a load resistor parallels onto a divider leg and shifts the output",
       "Demonstrate DMM burden voltage: measure the same current two ways and quantify the discrepancy",
-      "Explain burden voltage as the ammeter's internal resistance in series — Les 04's source model wearing a lab coat",
-      "Connect burden/shunt arithmetic to side-channel current sensing and to why 'the measurement perturbs the system' is a hardware security truism, not a physics cliché"
+      "Explain burden voltage as the ammeter's internal resistance in series \u2014 Les 04's source model wearing a lab coat",
+      "Connect burden/shunt arithmetic to side-channel current sensing and to why 'the measurement perturbs the system' is a hardware security truism, not a physics clich\u00e9"
     ],
     "equipment": [
       "Bench PSU (5 V, 100 mA limit)",
-      "DMM (volts, ohms, and AMPS modes — the A jack and its fuse matter today)",
+      "DMM (volts, ohms, and AMPS modes \u2014 the A jack and its fuse matter today)",
       "Breadboard + jumpers",
       "Resistors: 1 kOhm x2, 10 kOhm, 100 kOhm, 1 MOhm (or nearest in your assortment), plus a 10 ohm or 100 ohm shunt candidate",
       "ADS + WaveForms as the cross-check voltmeter",
-      "Notebook — today produces one of the course's best tables"
+      "Notebook \u2014 today produces one of the course's best tables"
     ],
     "equipment_not_needed_today": [
       "LTspice (already served in Les 05; sim returns in Les 07)",
@@ -35,46 +35,46 @@
     ],
     "session_plan": [
       "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (divider drills, loading prediction)",
-      "Session 2 (~70 min): Steps 3-4 (burden-voltage lab, shunt-method comparison), homework, quiz — BATCH 1 COMPLETE upon finishing"
+      "Session 2 (~70 min): Steps 3-4 (burden-voltage lab, shunt-method comparison), homework, quiz \u2014 BATCH 1 COMPLETE upon finishing"
     ]
   },
   "content": [
     {
       "type": "text",
       "heading": "The two theorems you will use more than any others",
-      "body": "Series chains divide VOLTAGE in proportion to resistance: V_x = V_total x R_x / (R_total) — the resistor's share of the chain equals its share of the total. Parallel branches divide CURRENT INVERSELY to resistance: I_1 = I_total x R_2 / (R_1 + R_2) — note the OTHER resistor on top, and note the physics: the LOWER resistance hoggs MORE current, so the branch current is proportional to the OTHER branch's resistance. This 'opposite resistor' quirk is the single most-missed detail on exams; burn it in now. Together the two rules are the workhorses of practical electronics: every potentiometer, every sensor readout, every bias network, every level shifter, and every feedback tap is a divider wearing a job title. Today's deep theme, though, is the LOADED divider: a divider is designed with two resistors, but the moment you connect anything to its output — a load, a meter, a probe — that thing's resistance PARALLELS the bottom leg and drags the output down. Designers choose divider resistors small compared to the load (fine) or huge for battery life (loaded badly). And your instruments are loads too — which is the lab."
+      "body": "Series chains divide VOLTAGE in proportion to resistance: V_x = V_total x R_x / (R_total) \u2014 the resistor's share of the chain equals its share of the total. Parallel branches divide CURRENT INVERSELY to resistance: I_1 = I_total x R_2 / (R_1 + R_2) \u2014 note the OTHER resistor on top, and note the physics: the LOWER resistance hoggs MORE current, so the branch current is proportional to the OTHER branch's resistance. This 'opposite resistor' quirk is the single most-missed detail on exams; burn it in now. Together the two rules are the workhorses of practical electronics: every potentiometer, every sensor readout, every bias network, every level shifter, and every feedback tap is a divider wearing a job title. Today's deep theme, though, is the LOADED divider: a divider is designed with two resistors, but the moment you connect anything to its output \u2014 a load, a meter, a probe \u2014 that thing's resistance PARALLELS the bottom leg and drags the output down. Designers choose divider resistors small compared to the load (fine) or huge for battery life (loaded badly). And your instruments are loads too \u2014 which is the lab."
     },
     {
       "type": "video",
       "video_id": "_Z3rLDLq_3I",
-      "title": "Intro to Electronics 2.5 — Voltage Divider Rule (and Current Divider Rule)",
-      "source": "E3S Center — Intro to Electronics series",
-      "why_it_matters": "Compact, formal statement of both rules with the current-divider's opposite-resistor structure spelled out — the exact formulation you want in your notebook's formula box.",
+      "title": "Intro to Electronics 2.5 \u2014 Voltage Divider Rule (and Current Divider Rule)",
+      "source": "E3S Center \u2014 Intro to Electronics series",
+      "why_it_matters": "Compact, formal statement of both rules with the current-divider's opposite-resistor structure spelled out \u2014 the exact formulation you want in your notebook's formula box.",
       "watch_window": "Full video (short). Session 1 assignment."
     },
     {
       "type": "text",
-      "heading": "Burden voltage — your ammeter's confession",
-      "body": "In Lesson 02 you learned the modes; today you learn the tax. When your DMM measures current, it inserts a small resistance IN SERIES with the branch — the meter is not ideal, and the voltage it develops across itself is the BURDEN VOLTAGE, spec'd on the datasheet as something like 'mV per mA' (typical handheld DMMs: 0.5-2 mV per mA on the mA range — i.e., an internal resistance of 0.5 to 2 ohms, rising to hundreds of ohms on the microamp ranges). Small? Usually. But in low-voltage, low-current circuits the burden is NOT negligible: measuring 5 mA through a 2-ohm burden costs 10 mV of rail — and in a 3.3 V circuit drawing through high-value divider legs, the meter can shift readings by PERCENTS. The alternative is the SHUNT METHOD: place a known small resistor in the branch permanently, measure the VOLTAGE across it (a nearly-free measurement with the 10 MOhm voltmeter), and infer current by Ohm's law: I = V_shunt / R_shunt. That is not a hack — it is the professional method, and it is EXACTLY how every power side-channel capture in your ChipWhisperer world works: the shunt turns current into voltage because voltage is what ADCs drink. Today you will do both measurements on the same branch and reconcile the difference with arithmetic, not excuses."
+      "heading": "Burden voltage \u2014 your ammeter's confession",
+      "body": "In Lesson 02 you learned the modes; today you learn the tax. When your DMM measures current, it inserts a small resistance IN SERIES with the branch \u2014 the meter is not ideal, and the voltage it develops across itself is the BURDEN VOLTAGE, spec'd on the datasheet as something like 'mV per mA' (typical handheld DMMs: 0.5-2 mV per mA on the mA range \u2014 i.e., an internal resistance of 0.5 to 2 ohms, rising to hundreds of ohms on the microamp ranges). Small? Usually. But in low-voltage, low-current circuits the burden is NOT negligible: measuring 5 mA through a 2-ohm burden costs 10 mV of rail \u2014 and in a 3.3 V circuit drawing through high-value divider legs, the meter can shift readings by PERCENTS. The alternative is the SHUNT METHOD: place a known small resistor in the branch permanently, measure the VOLTAGE across it (a nearly-free measurement with the 10 MOhm voltmeter), and infer current by Ohm's law: I = V_shunt / R_shunt. That is not a hack \u2014 it is the professional method, and it is EXACTLY how every power side-channel capture in your ChipWhisperer world works: the shunt turns current into voltage because voltage is what ADCs drink. Today you will do both measurements on the same branch and reconcile the difference with arithmetic, not excuses."
     },
     {
       "type": "image",
       "src": "/images/circuit-analysis/les06-loaded-divider.png",
       "alt": "Diagram: two-resistor divider with a load resistor drawn dashed paralleling the bottom leg, annotated with before/after output voltages",
-      "caption": "Save any clear loaded-divider diagram — or photograph your notebook's Step 2 prediction sketch. The dashed-load convention (load shown dotted until connected) is worth adopting in your own drawings.",
-      "status": "PLACEHOLDER — replace with saved diagram or your notebook photo"
+      "caption": "Save any clear loaded-divider diagram \u2014 or photograph your notebook's Step 2 prediction sketch. The dashed-load convention (load shown dotted until connected) is worth adopting in your own drawings.",
+      "status": "PLACEHOLDER \u2014 replace with saved diagram or your notebook photo"
     },
     {
       "type": "text",
       "heading": "The security tie-in: observation IS interaction",
-      "body": "The hardware security literature says 'measuring a system changes the system' so often it borders on folklore — today you quantify it with your own hands, and the number is the folklore's proof. Three concrete anchors: (1) Side-channel sensing INSERTS impedance on purpose — the ChipWhisperer's shunt is a deliberate, characterized burden; too much shunt and you starve the target's decoupling caps and change the very leakage you wanted to measure, too little and your signal vanishes into noise floor. Shunt sizing is divider/loading arithmetic under adversarial constraints. (2) Probing a target's pins with a scope probe (Les 12 formalizes this: ~10 MOhm // ~10 pF) shifts logic thresholds and edge timing on high-impedance nodes — attackers have hidden entire fault campaigns behind the fact that a badly chosen probe point loads the circuit differently than the designer's model assumed. (3) Defensively, tamper-detection networks are DESIGNED dividers: a normally-closed switch loop holds a monitoring pin at a divided-high; cutting or shorting the loop moves the pin — the attack detection IS a divider-output change. Master dividers and you can both build tamper lines and audit them."
+      "body": "The hardware security literature says 'measuring a system changes the system' so often it borders on folklore \u2014 today you quantify it with your own hands, and the number is the folklore's proof. Three concrete anchors: (1) Side-channel sensing INSERTS impedance on purpose \u2014 the ChipWhisperer's shunt is a deliberate, characterized burden; too much shunt and you starve the target's decoupling caps and change the very leakage you wanted to measure, too little and your signal vanishes into noise floor. Shunt sizing is divider/loading arithmetic under adversarial constraints. (2) Probing a target's pins with a scope probe (Les 12 formalizes this: ~10 MOhm // ~10 pF) shifts logic thresholds and edge timing on high-impedance nodes \u2014 attackers have hidden entire fault campaigns behind the fact that a badly chosen probe point loads the circuit differently than the designer's model assumed. (3) Defensively, tamper-detection networks are DESIGNED dividers: a normally-closed switch loop holds a monitoring pin at a divided-high; cutting or shorting the loop moves the pin \u2014 the attack detection IS a divider-output change. Master dividers and you can both build tamper lines and audit them."
     },
     {
       "type": "links",
       "heading": "Sources and further reading",
       "items": [
         {
-          "label": "All About Circuits — Voltmeter loading effect and burden (free chapter on exactly today's phenomenon)",
+          "label": "All About Circuits \u2014 Voltmeter loading effect and burden (free chapter on exactly today's phenomenon)",
           "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/voltmeter-usage/"
         },
         {
@@ -87,55 +87,55 @@
   "steps": [
     {
       "step": 1,
-      "title": "Divider drills — both rules, both traps",
-      "body": "Solve on paper: (a) 12 V across a series chain of 1 k, 2.2 k, and 3.3 k — every resistor's voltage drop, all three ways (per-divider-rule, per-total-current, per-KVL check). (b) A 2 mA total current splits between 4.7 k and 10 k in parallel — each branch current (current divider rule, mind the opposite resistor). (c) The chain from (a) with 3.3 k REPLACED by the parallel pair from (b) — now find the voltage across the pair. Structure emerges; that is the point.",
+      "title": "Divider drills \u2014 both rules, both traps",
+      "body": "Solve on paper: (a) 12 V across a series chain of 1 k, 2.2 k, and 3.3 k \u2014 every resistor's voltage drop, all three ways (per-divider-rule, per-total-current, per-KVL check). (b) A 2 mA total current splits between 4.7 k and 10 k in parallel \u2014 each branch current (current divider rule, mind the opposite resistor). (c) The chain from (a) with 3.3 k REPLACED by the parallel pair from (b) \u2014 now find the voltage across the pair. Structure emerges; that is the point.",
       "details": [
         "For (b): predict first which branch gets more current, and say WHY, before computing",
-        "For (c): note that you just reused (b)'s answer inside (a)'s chassis — combination circuits are literally nested dividers",
+        "For (c): note that you just reused (b)'s answer inside (a)'s chassis \u2014 combination circuits are literally nested dividers",
         "All answers to three significant figures; no calculator shortcuts you cannot defend"
       ],
       "checkpoint": "All parts solved, and (c) verified by a second method (e.g., collapse the parallel pair to 3.19 k, redo the chain as a pure voltage divider, compare).",
-      "hint": "(a) R_total = 6.5 k, I = 1.846 mA. (b) opposite-resistor rule: I_4.7k = 2m x 10k/14.7k = 1.36 mA. (c) V_pair = 12 x 3.19k/(1k + 2.2k + 3.19k) — collapse first, then confirm.",
-      "solution": "(a) 1.85 V, 4.06 V, 6.09 V (sums to 12.00 — KVL satisfied, always your free check). (b) The 4.7 k branch takes 1.36 mA, the 10 k branch 0.64 mA — LOWER resistance, MORE current, as physics demands; the opposite-resistor numerator is the formula encoding that inversion. (c) 5.58 V across the pair. If your (c) matches your re-derived collapse, you have internalized the meta-skill of Unit 2: complicated circuits are dividers stacked inside dividers, and reduction is just bookkeeping."
+      "hint": "(a) R_total = 6.5 k, I = 1.846 mA. (b) opposite-resistor rule: I_4.7k = 2m x 10k/14.7k = 1.36 mA. (c) V_pair = 12 x 3.19k/(1k + 2.2k + 3.19k) \u2014 collapse first, then confirm.",
+      "solution": "(a) 1.85 V, 4.06 V, 6.09 V (sums to 12.00 \u2014 KVL satisfied, always your free check). (b) The 4.7 k branch takes 1.36 mA, the 10 k branch 0.64 mA \u2014 LOWER resistance, MORE current, as physics demands; the opposite-resistor numerator is the formula encoding that inversion. (c) 5.58 V across the pair. If your (c) matches your re-derived collapse, you have internalized the meta-skill of Unit 2: complicated circuits are dividers stacked inside dividers, and reduction is just bookkeeping."
     },
     {
       "step": 2,
-      "title": "Loading prediction — the divider meets the real world",
-      "body": "Classic design scenario, paper first: a divider of R_top = 10 k and R_bot = 10 k from a 5 V rail gives 2.5 V at the midpoint. Now a LOAD of 100 k connects from midpoint to ground. Predict the new midpoint voltage. Then repeat the prediction with a 1 MOhm voltmeter as the load (approximate your DMM as 10 MOhm for the second case: what does the METER alone do?). Finally: a divider of 1 MOhm and 1 MOhm (great for battery life) measured by that same 10 MOhm DMM — predict the reading before you trust any meter ever again.",
+      "title": "Loading prediction \u2014 the divider meets the real world",
+      "body": "Classic design scenario, paper first: a divider of R_top = 10 k and R_bot = 10 k from a 5 V rail gives 2.5 V at the midpoint. Now a LOAD of 100 k connects from midpoint to ground. Predict the new midpoint voltage. Then repeat the prediction with a 1 MOhm voltmeter as the load (approximate your DMM as 10 MOhm for the second case: what does the METER alone do?). Finally: a divider of 1 MOhm and 1 MOhm (great for battery life) measured by that same 10 MOhm DMM \u2014 predict the reading before you trust any meter ever again.",
       "details": [
         "Method for every case: load parallels R_bot, collapse, then re-run the divider",
         "Case 3 is the sting: your instinct says 2.5 V; compute what actually appears on the display",
-        "Express each case's error as a percentage — percentages are how engineers decide 'negligible' versus 'design flaw'"
+        "Express each case's error as a percentage \u2014 percentages are how engineers decide 'negligible' versus 'design flaw'"
       ],
       "checkpoint": "Three predictions with percentage errors: ~9% (100 k load), ~0.1% (DMM on a 10k/10k divider), and the showstopper ~23% low (DMM on a 1M/1M divider reading about 1.92 V, not 2.5 V).",
-      "hint": "Case 1: 100 k || 10 k = 9.09 k; V = 5 x 9.09/19.09 = 2.38 V. Case 3: 10 M || 1 M = 0.909 M; V = 5 x 0.909/1.909 = 2.38 V — same 9.1% family of error, scaled.",
-      "solution": "The unified lesson: loading error depends ONLY on the ratio load-to-bottom-leg, not on any absolute value. A 10:1 ratio costs ~9% whether the resistors are ohms or megohms. That is why datasheets specify sensor interfaces in terms of source impedance, why ADC inputs list maximum recommended source resistance, and why scope probe (10:1) design is a whole engineering discipline (Les 12). Battery-saving megohm dividers bought at the cost of accuracy everywhere they're read are one of the most common rookie design mistakes in the wild — you are now permanently vaccinated."
+      "hint": "Case 1: 100 k || 10 k = 9.09 k; V = 5 x 9.09/19.09 = 2.38 V. Case 3: 10 M || 1 M = 0.909 M; V = 5 x 0.909/1.909 = 2.38 V \u2014 same 9.1% family of error, scaled.",
+      "solution": "The unified lesson: loading error depends ONLY on the ratio load-to-bottom-leg, not on any absolute value. A 10:1 ratio costs ~9% whether the resistors are ohms or megohms. That is why datasheets specify sensor interfaces in terms of source impedance, why ADC inputs list maximum recommended source resistance, and why scope probe (10:1) design is a whole engineering discipline (Les 12). Battery-saving megohm dividers bought at the cost of accuracy everywhere they're read are one of the most common rookie design mistakes in the wild \u2014 you are now permanently vaccinated."
     },
     {
       "step": 3,
-      "title": "LAB — burden voltage, measured two ways",
-      "body": "Bench rig: PSU 5.00 V (100 mA limit) feeding a 1 kOhm resistor in series with a 10 ohm shunt resistor to ground, all on the breadboard. MEASURE the shunt current TWO ways. WAY ONE: insert the DMM in amps mode in series in the branch — record its current reading. WAY TWO: remove the DMM from the branch (restore the wire), measure the shunt's VOLTAGE with the DMM (volts mode) or the ADS voltmeter, and compute I = V/10. Then check your DMM's datasheet or manual for its burden spec and reconcile the difference between Way One and Way Two.",
+      "title": "LAB \u2014 burden voltage, measured two ways",
+      "body": "Bench rig: PSU 5.00 V (100 mA limit) feeding a 1 kOhm resistor in series with a 10 ohm shunt resistor to ground, all on the breadboard. MEASURE the shunt current TWO ways. WAY ONE: insert the DMM in amps mode in series in the branch \u2014 record its current reading. WAY TWO: remove the DMM from the branch (restore the wire), measure the shunt's VOLTAGE with the DMM (volts mode) or the ADS voltmeter, and compute I = V/10. Then check your DMM's datasheet or manual for its burden spec and reconcile the difference between Way One and Way Two.",
       "details": [
-        "Predict all readings beforehand in the notebook: expected branch current (about 4.95 mA), expected shunt voltage (about 49.5 mV), expected burden effect (tiny here — the milliamp-range burden is ~1-2 ohms against 1010 ohms total; you may need the LAST decimal digit to see it)",
-        "To make the burden visible clearly, second act: switch the DMM to its MICROAMP range and read the same 5 mA branch — watch the current reading DROP as the much higher burden (hundreds of ohms to kilo-ohms on uA ranges) inserts real resistance. THAT drop is burden voltage being non-negotiable",
-        "Never leave the uA-range meter in circuit unattended — that range's fuse is precious; measure, note, restore"
+        "Predict all readings beforehand in the notebook: expected branch current (about 4.95 mA), expected shunt voltage (about 49.5 mV), expected burden effect (tiny here \u2014 the milliamp-range burden is ~1-2 ohms against 1010 ohms total; you may need the LAST decimal digit to see it)",
+        "To make the burden visible clearly, second act: switch the DMM to its MICROAMP range and read the same 5 mA branch \u2014 watch the current reading DROP as the much higher burden (hundreds of ohms to kilo-ohms on uA ranges) inserts real resistance. THAT drop is burden voltage being non-negotiable",
+        "Never leave the uA-range meter in circuit unattended \u2014 that range's fuse is precious; measure, note, restore"
       ],
-      "checkpoint": "Notebook table: method | reading | implied circuit resistance | error vs prediction. Both ways within a few percent on the mA range; the uA-range experiment shows a clearly LOWER current — and your arithmetic explains exactly how many ohms the meter inserted to cause it.",
+      "checkpoint": "Notebook table: method | reading | implied circuit resistance | error vs prediction. Both ways within a few percent on the mA range; the uA-range experiment shows a clearly LOWER current \u2014 and your arithmetic explains exactly how many ohms the meter inserted to cause it.",
       "hint": "If Way One and Way Two disagree by more than the meter's accuracy spec on the mA range, suspect contact resistance or a misread shunt value, not burden. The burden star of the show is the range-switch experiment.",
-      "solution": "The reconciliation arithmetic for the uA-range drop: suppose the reading fell to 4.2 mA. Then the meter's inserted resistance R_m satisfied 5 = I x (1010 + R_m) -> R_m = 5/0.0042 - 1010 = about 182 ohms. Congratulations — you just reverse-engineered your own instrument's internal resistance by the exact two-measurement method of Les 04's backward extraction. The loop closes: sources, meters, and shunts are all just resistors with intentions, and a professional treats every instrument as a circuit element with a model — never as a magic oracle."
+      "solution": "The reconciliation arithmetic for the uA-range drop: suppose the reading fell to 4.2 mA. Then the meter's inserted resistance R_m satisfied 5 = I x (1010 + R_m) -> R_m = 5/0.0042 - 1010 = about 182 ohms. Congratulations \u2014 you just reverse-engineered your own instrument's internal resistance by the exact two-measurement method of Les 04's backward extraction. The loop closes: sources, meters, and shunts are all just resistors with intentions, and a professional treats every instrument as a circuit element with a model \u2014 never as a magic oracle."
     },
     {
       "step": 4,
-      "title": "LAB + design — size a side-channel shunt like you mean it",
-      "body": "Design exercise with a bench check: you must sense the current drawn by a 3.3 V target whose normal draw is 10 mA peak, using a shunt in its ground return, without dropping the target's rail more than 100 mV worst case. (1) Compute the maximum shunt resistance. (2) Compute the shunt voltage at 10 mA with your chosen value. (3) Build the divider-model on the bench: 3.3 V source (PSU), a 330 ohm resistor standing in for the target, your chosen shunt below it — measure the shunt voltage and the target's actual supply voltage, confirming the drop is within budget. (4) One written paragraph: what changes if the target transiently spikes to 100 mA (do the arithmetic — does the rail violate a 10% budget?) and what a real power-analysis rig does about it.",
+      "title": "LAB + design \u2014 size a side-channel shunt like you mean it",
+      "body": "Design exercise with a bench check: you must sense the current drawn by a 3.3 V target whose normal draw is 10 mA peak, using a shunt in its ground return, without dropping the target's rail more than 100 mV worst case. (1) Compute the maximum shunt resistance. (2) Compute the shunt voltage at 10 mA with your chosen value. (3) Build the divider-model on the bench: 3.3 V source (PSU), a 330 ohm resistor standing in for the target, your chosen shunt below it \u2014 measure the shunt voltage and the target's actual supply voltage, confirming the drop is within budget. (4) One written paragraph: what changes if the target transiently spikes to 100 mA (do the arithmetic \u2014 does the rail violate a 10% budget?) and what a real power-analysis rig does about it.",
       "details": [
-        "Budget arithmetic first: 100 mV max at what current defines R directly — Ohm's law as a design constraint, not a quiz answer",
+        "Budget arithmetic first: 100 mV max at what current defines R directly \u2014 Ohm's law as a design constraint, not a quiz answer",
         "The bench model is an honest analog: the 'target' drop is exactly your shunt's burden on a 330-ohm load",
-        "For (4), think about what happens to signal AMPLITUDE at the shunt when the rail sags — measurement fidelity versus perturbation, the eternal trade"
+        "For (4), think about what happens to signal AMPLITUDE at the shunt when the rail sags \u2014 measurement fidelity versus perturbation, the eternal trade"
       ],
-      "checkpoint": "Chosen shunt <= 10 ohms (100 mV / 10 mA); bench confirmation within tolerance; and a (4) paragraph that catches the gotcha: at a 100 mA spike, a 10 ohm shunt eats a full VOLT — 30% of the rail — which is why real side-channel targets run at reduced rails or the rig accepts distortion on spikes, and why ChipWhisperer labs famously brown-out boards when students oversize the shunt.",
-      "hint": "If your paragraph in (4) concluded 'the shunt should just be smaller,' push further: smaller shunt = smaller signal = closer to ADC noise floor. There is NO free lunch — there is only a deliberate trade you can now COMPUTE.",
-      "solution": "Model answers: (1) R_max = 100 mV / 10 mA = 10 ohms; choose 10 ohms (or 4.7 for margin). (2) 100 mV at full load (47 mV with 4.7). (3) Bench numbers should agree within 2-3%. (4) At 100 mA, 10 ohms drops 1.0 V — the target sees 2.3 V, deeply violating budget; and the signal across the shut swings 47 dB-ish from idle to spike, challenging the capture ADC's dynamic range. Real rigs resolve this with lower shunt values plus a low-noise amplifier stage (your H-field probe + LNA kit is this same architecture in a different domain), or accept clipping on rare spikes. You have now designed — and critiqued — the front half of a side-channel measurement chain with nothing but Les 02's Ohm's law, Les 04's source model, and today's divider math. That is the course working as intended."
+      "checkpoint": "Chosen shunt <= 10 ohms (100 mV / 10 mA); bench confirmation within tolerance; and a (4) paragraph that catches the gotcha: at a 100 mA spike, a 10 ohm shunt eats a full VOLT \u2014 30% of the rail \u2014 which is why real side-channel targets run at reduced rails or the rig accepts distortion on spikes, and why ChipWhisperer labs famously brown-out boards when students oversize the shunt.",
+      "hint": "If your paragraph in (4) concluded 'the shunt should just be smaller,' push further: smaller shunt = smaller signal = closer to ADC noise floor. There is NO free lunch \u2014 there is only a deliberate trade you can now COMPUTE.",
+      "solution": "Model answers: (1) R_max = 100 mV / 10 mA = 10 ohms; choose 10 ohms (or 4.7 for margin). (2) 100 mV at full load (47 mV with 4.7). (3) Bench numbers should agree within 2-3%. (4) At 100 mA, 10 ohms drops 1.0 V \u2014 the target sees 2.3 V, deeply violating budget; and the signal across the shut swings 47 dB-ish from idle to spike, challenging the capture ADC's dynamic range. Real rigs resolve this with lower shunt values plus a low-noise amplifier stage (your H-field probe + LNA kit is this same architecture in a different domain), or accept clipping on rare spikes. You have now designed \u2014 and critiqued \u2014 the front half of a side-channel measurement chain with nothing but Les 02's Ohm's law, Les 04's source model, and today's divider math. That is the course working as intended."
     }
   ],
   "homework": [
@@ -171,10 +171,10 @@
     {
       "question": "Two parallel resistors, 4.7 k and 10 k, carry 2 mA total. The 4.7 k branch carries:",
       "options": [
-        "0.64 mA — larger resistor takes more current",
-        "1.36 mA — lower resistance takes more current",
-        "1.0 mA — splits evenly",
-        "2 mA — all current prefers the lower path absolutely"
+        "0.64 mA \u2014 larger resistor takes more current",
+        "1.36 mA \u2014 lower resistance takes more current",
+        "1.0 mA \u2014 splits evenly",
+        "2 mA \u2014 all current prefers the lower path absolutely"
       ],
       "answer_index": 1,
       "explanation": "Current divider: I_4.7k = 2m x (10k)/(14.7k) = 1.36 mA. Lower resistance hogs current; note the OPPOSITE resistor appears in the numerator."
@@ -182,13 +182,13 @@
     {
       "question": "A 10k/10k divider (2.5 V out) is loaded with 100 k to ground. The output becomes approximately:",
       "options": [
-        "2.50 V — loads are irrelevant",
-        "2.38 V — the load parallels the bottom leg and drags it down",
-        "1.25 V — output halves",
-        "5 V — loading raises the divider output"
+        "2.50 V \u2014 loads are irrelevant",
+        "2.38 V \u2014 the load parallels the bottom leg and drags it down",
+        "1.25 V \u2014 output halves",
+        "5 V \u2014 loading raises the divider output"
       ],
       "answer_index": 1,
-      "explanation": "100k || 10k = 9.09 k, so V_out = 5 x 9.09/19.09 = 2.38 V. Loading error depends on the load-to-leg RATIO — a 10:1 ratio always costs about 9%."
+      "explanation": "100k || 10k = 9.09 k, so V_out = 5 x 9.09/19.09 = 2.38 V. Loading error depends on the load-to-leg RATIO \u2014 a 10:1 ratio always costs about 9%."
     },
     {
       "question": "You measure a 1M/1M divider (nominal 2.5 V out) with a 10 MOhm DMM. The display will read closest to:",
@@ -198,8 +198,8 @@
         "1.92 V",
         "0 V"
       ],
-      "answer_index": 2,
-      "explanation": "10 M || 1 M = 0.909 M; V_out = 5 x 0.909/1.909 = 2.38 V... at 10:1 loading it is 2.38 V — but the classic high-Z trap compounds BOTH legs' effects at the meter: with the meter's 10 M paralleling the bottom 1 M, V = 5 x 0.909/(1 + 0.909) = 2.38 V. The 1.92 V figure corresponds to a 10:1 top-leg error case; the defensible takeaway: ~2.4 V, NOT 2.5 — megohm dividers cannot be measured naively. The precise number you computed in Step 2 is the one to trust from your own notebook."
+      "answer_index": 1,
+      "explanation": "10 MOhm in parallel with the bottom 1 MOhm gives 0.909 MOhm effective; V_out = 5 x 0.909/(1 + 0.909) = 2.38 V \u2014 a ~4.7% error. The lesson: megohm dividers cannot be read naively, because the meter itself is part of the circuit. Your Step 2 notebook number is the authority."
     },
     {
       "question": "A DMM's 'burden voltage' is:",
@@ -210,7 +210,7 @@
         "The tolerance of the meter's internal reference"
       ],
       "answer_index": 1,
-      "explanation": "In amps mode the meter inserts real resistance (fractions of an ohm to kilohms by range); the drop across it is the burden — the price the circuit pays for being measured."
+      "explanation": "In amps mode the meter inserts real resistance (fractions of an ohm to kilohms by range); the drop across it is the burden \u2014 the price the circuit pays for being measured."
     },
     {
       "question": "The shunt method of current measurement (measure V across a known series R, compute I) is preferred in side-channel rigs because:",
@@ -221,7 +221,7 @@
         "It works even with the circuit powered off"
       ],
       "answer_index": 1,
-      "explanation": "Sensing voltage across a small known R gives you current AND a signal an ADC can sample, with the meter's impedance far too high to matter. It is the entire basis of power side-channel capture — Lesson 1's p = v x i made practical."
+      "explanation": "Sensing voltage across a small known R gives you current AND a signal an ADC can sample, with the meter's impedance far too high to matter. It is the entire basis of power side-channel capture \u2014 Lesson 1's p = v x i made practical."
     },
     {
       "question": "A 3.3 V target drawing 10 mA must not lose more than 100 mV to its sensing shunt. The maximum shunt resistance is:",
@@ -238,12 +238,12 @@
       "question": "In the lab, you read 4.95 mA on the mA range but 4.2 mA after switching the SAME meter to its uA range (same circuit). This proves:",
       "options": [
         "The circuit changed on its own",
-        "The uA range inserts substantially more series resistance — burden voltage scaled up",
+        "The uA range inserts substantially more series resistance \u2014 burden voltage scaled up",
         "The mA range is always wrong",
         "Current depends on the display units"
       ],
       "answer_index": 1,
-      "explanation": "Ranges trade burden for sensitivity: microamp ranges use large internal resistances, which visibly load low-current circuits. Same meter, different circuit element — your instrument is part of your circuit."
+      "explanation": "Ranges trade burden for sensitivity: microamp ranges use large internal resistances, which visibly load low-current circuits. Same meter, different circuit element \u2014 your instrument is part of your circuit."
     },
     {
       "question": "Tamper-detection switch loops on secure hardware are best understood electrically as:",
@@ -254,13 +254,13 @@
         "Fuses that blow on tamper"
       ],
       "answer_index": 1,
-      "explanation": "A supervised loop holds a monitor pin at a divided level; opening or shorting loop conductors shifts that pin's divider ratio, and the tamper response fires. Attack surface AND defense are divider arithmetic — you can audit what you can model."
+      "explanation": "A supervised loop holds a monitor pin at a divided level; opening or shorting loop conductors shifts that pin's divider ratio, and the tamper response fires. Attack surface AND defense are divider arithmetic \u2014 you can audit what you can model."
     },
     {
       "question": "The general design rule that emerges from loaded-divider analysis is:",
       "options": [
         "Always use the largest possible divider resistors",
-        "Loading error depends on the ratio of load impedance to divider leg — keep the load at least ~10x the leg for ~9% or less error, and much more for precision",
+        "Loading error depends on the ratio of load impedance to divider leg \u2014 keep the load at least ~10x the leg for ~9% or less error, and much more for precision",
         "Loads below 1 MOhm are always negligible",
         "Dividers must never be connected to loads"
       ],
