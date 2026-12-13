@@ -1,0 +1,315 @@
+{
+  "lesson": {
+    "id": "c-programming-les03",
+    "course": "c-programming",
+    "unit": 1,
+    "title": "Functions, Scope, and make — From One File to a Real Project",
+    "subtitle": "Function anatomy and pass-by-value, scope and static linkage, prototypes and header hygiene, and the make dependency graph — building your first multi-file C project the way firmware teams do",
+    "est_minutes": 115,
+    "equipment": [
+      "System76 laptop running Pop!_OS, gcc, make",
+      "Reference context: how ESP-IDF and STM32Cube wrap the same concepts at scale"
+    ],
+    "hardware_status": "host-side only — the multi-file project built tonight is the exact skeleton later units reuse for cross-compiled firmware; no bench gear required",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: no new math; the bitwise idioms from les02 are exercised in the checksum lab, so bring them warm",
+    "notes": "CITATION HONESTY LOG — video IDs MCVa1ZhQaqI (Jacob Sorber, How arguments are passed to functions in C), 2YfM-HxQd_8 (Jacob Sorber, Compiling C programs with Multiple Files), and AmufL4HW_z0 (SoftPrayog, How to build programs using the make command — Makefile Tutorial) were all live-verified by web search in this session, 2026-12-13, before entering this file. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "session_plan": [
+      "Orientation: why one-file programs stop scaling at about the second function (10 min)",
+      "Function anatomy: prototypes, definitions, return values, void — with Sorber pass-by-value video (20 min)",
+      "Drill 1: the pass-by-value ambush, with hint and solution (10 min)",
+      "Scope, visibility, and the static keyword's two jobs (15 min)",
+      "Multi-file projects: headers, translation units in action — with Sorber multi-file video (20 min)",
+      "Lab: build a two-file checksum project and give it a Makefile (30 min)",
+      "Drill 2: why make rebuilt the file you didn't touch, with hint and solution (10 min)",
+      "Wrap-up: flashcards, cross-connections, and what les04 brings (5 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — Why One File Stops Scaling",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The problem functions solve, and the problem they create",
+            "text": "Functions are C's unit of reuse and testing: name a computation, parameterize it, call it from anywhere. The moment a program holds its second or third function, two pressures appear: name collisions (two helpers both called 'checksum'?) and re-testing (you cannot unit-test what is welded inside main). The answer is separation — separate functions, then separate FILES — and separate files create a coordination problem your tools must solve: which files exist, which depend on which, and which need rebuilding. Tonight: functions first, then the file-splitting, then the tool that manages it."
+          },
+          {
+            "type": "text",
+            "heading": "Interview framing up front",
+            "text": "Three screening questions live right here: What is the difference between a declaration and a definition? What does pass-by-value mean for a function that tries to modify its argument? What does static mean in C? By the end of tonight you can field all three without hesitation — and the lab's project IS the evidence."
+          }
+        ],
+        "checkpoint": "Name the two pressures that push functions out of main, and the coordination problem that file-splitting creates."
+      },
+      {
+        "step": 2,
+        "title": "Function Anatomy — Prototypes, Definitions, Return Values, void",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The three-part contract",
+            "text": "A function is a contract: name, parameter types, return type. The PROTOTYPE ('uint32_t checksum(const uint8_t *buf, size_t len);') is the declaration — a promise the function exists with that signature. The DEFINITION is the body that fulfills it. The prototype is what goes in headers; the definition in a .c file. The compiler checks every CALL against the prototype (type checking per translation unit — les01); the linker checks that exactly one definition exists per program (existence checking per program). Get the prototype wrong and the compiler catches it at the call site; get the definition's signature wrong after declaring elsewhere and you learn about it at link time, less gracefully."
+          },
+          {
+            "type": "text",
+            "heading": "void, return paths, and honesty",
+            "text": "'void' as a return type means 'returns nothing.' Every non-void function must return a value on EVERY path — falling off the end of a non-void function is undefined behavior if the caller uses the result (a classic UB source the sanitizers will flag from les04). 'return;' bare terminates a void function early. Good signatures document intent: 'int parse_header(const uint8_t *buf, size_t len, header_t *out);' says read-only buffer, exact length, output-by-pointer, success/failure by return code — the CLI-tool contract from les01, now applied to function design. And a function that answers 'did it work?' with 0/nonzero plugs DIRECTLY into shell-style composability inside larger programs."
+          },
+          {
+            "type": "video",
+            "video_id": "MCVa1ZhQaqI",
+            "title": "Jacob Sorber — How arguments are passed to functions in C (and most other languages)",
+            "note": "Pass-by-value explained with a live example of a function trying and failing to modify its caller's variables — the exact misconception Drill 1 ambushes. ~6 minutes. Video ID live-verified by web search this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "Which tool checks a call against the prototype, and which checks that a definition exists — and which one produces 'undefined reference'?"
+      },
+      {
+        "step": 3,
+        "title": "Drill 1 — The Pass-by-Value Ambush",
+        "duration_minutes": 10,
+        "checkpoint": "Given 'void bump(int n) { n++; }' and 'int x = 41; bump(x); printf(\"%d\\n\", x);': (a) what prints? (b) exactly where did the increment land? (c) Interview twist: name TWO mechanisms a C function CAN use to change a caller's variable, and what each costs.",
+        "hint": "The function received a COPY. Where do copies live, and what happens to them at return? The escape hatches are les05's headline act — one of them appears tonight as the lab's output parameter.",
+        "solution": "(a) 42 does NOT print — 41 does. (b) The increment landed in n, the function's private COPY of x, allocated in the function's own stack frame; the return discarded the entire frame, increment and all. (c) Mechanism 1: pass the ADDRESS of the caller's variable — the function writes through it (pointers, les05; the lab tonight already uses 'header_t *out' style, i.e., output via address). Mechanism 2: return the new value and have the caller assign it (x = bump(x)) — clean but only one value per return. Cost accounting: returning is simplest but limited to one value and copies data; addresses avoid copies and enable multiple outputs, at the price of aliasing bugs and NULL checks. Firmware overwhelmingly uses addresses — buffers, register structs, descriptor tables are all 'out parameters.'",
+        "details": "WHY THIS DRILL MATTERS: pass-by-value is the misunderstanding beneath half of all beginner pointer confusion — les05's pointers will land instantly for you because tonight you FELT the wall that pointers were invented to go through."
+      },
+      {
+        "step": 4,
+        "title": "Scope, Visibility, and the static Keyword's Two Jobs",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Scope: where a name means something",
+            "text": "BLOCK scope: declared inside braces, alive only there — loop counters, temporaries. FILE scope: declared outside all functions, visible from its declaration point to the end of the file — the connective tissue of multi-file projects. Shadowing: an inner declaration hides an outer one ('int i;' inside a loop hides the file-scope i) — legal, occasionally useful, usually a bug magnet; -Wshadow exists for this and lives in some team builds. Prototype scope: parameter names in a prototype are pure documentation; only the TYPES bind. C has no 'nested' functions in standard form — helpers are file-scope functions, period, and their names compete in one global namespace per program."
+          },
+          {
+            "type": "text",
+            "heading": "static: one keyword, two distinct jobs",
+            "text": "Job 1 — static at FILE scope on a function or variable restricts its LINKAGE: the name is invisible to other translation units. Your private helpers stay private; the exported API is exactly what the header promises. Job 2 — static at BLOCK scope on a variable changes its STORAGE DURATION: it persists for the program's lifetime but stays visible only inside the block — a counter that survives calls without being global. Interview answer, verbatim-ready: 'static on a file-scope name gives internal linkage; static on a block-scope variable gives static storage duration — two different effects, one keyword.' Firmware uses both heavily: internal linkage keeps driver internals out of the global namespace, and persistent locals hold state between interrupt invocations."
+          },
+          {
+            "type": "text",
+            "heading": "Header hygiene: the include guard pattern",
+            "text": "One header included twice in a translation unit re-pastes its declarations twice — a redefinition error. The industry-standard fix is the include guard: '#ifndef UTIL_H / #define UTIL_H / ...declarations... / #endif'. Every header you write gets one, from tonight onward, non-negotiable. (The '#pragma once' variant exists; guards are the portable canonical form this course uses.)"
+          }
+        ],
+        "checkpoint": "A helper function should be invisible outside its own .c file, and a counter should persist across calls without becoming global — write both declarations."
+      },
+      {
+        "step": 5,
+        "title": "Multi-File Projects — Translation Units in Action",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The canonical three-file layout",
+            "text": "main.c calls library code in util.c; both include util.h, which carries the prototypes. Layout rules that scale to firmware teams: the header is the CONTRACT (what the module offers); the .c is the IMPLEMENTATION (how it delivers); nobody #includes a .c, ever — they include the .h and link the .o. When main.c includes util.h, the compiler checks main's calls against util's prototypes; when you compile both files and link, the linker welds main's calls to util's definitions. Miss util.c at link time and you get les01 Drill 1's error, live: 'undefined reference to checksum.'"
+          },
+          {
+            "type": "text",
+            "heading": "Why this is how ALL firmware is organized",
+            "text": "CMSIS device headers, ESP-IDF components, HAL drivers — every embedded SDK you will ever open is this pattern scaled up: contracts in headers, implementations in translation units, internal helpers static, public APIs minimal. The discipline you build tonight (guard, prototype, include the .h not the .c) is identical to what an STM32CubeMX-generated project demands. Hardware-security relevance: when you extract a vendor SDK for analysis, the header files are your map of the ATTACK SURFACE — what functions exist is often more interesting than how they are implemented."
+          },
+          {
+            "type": "video",
+            "video_id": "2YfM-HxQd_8",
+            "title": "Jacob Sorber — Compiling C programs with Multiple Files",
+            "note": "Multi-file compilation demonstrated: why we split, how gcc takes multiple sources, and how reusing a linked-list module across projects works — the exact motivations and mechanics of tonight's lab, from an embedded professor. ~10 minutes. Video ID live-verified by web search this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "Why does nobody #include a .c file? Answer in terms of what the compiler and linker each need."
+      },
+      {
+        "step": 6,
+        "title": "Lab — The Checksum Project, Then the Makefile",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Setup",
+            "text": "mkdir -p ~/c-lab/les03 && cd ~/c-lab/les03. Course-standard flags throughout: -std=c17 -Wall -Wextra. (Sanitizers become standard next lesson, les04; tonight, raw.)"
+          },
+          {
+            "type": "list",
+            "heading": "Part A — the three-file project (15 min)",
+            "items": [
+              "util.h: include guard, prototype 'uint32_t xor_checksum(const uint8_t *buf, size_t len);', and '#include <stdint.h>' plus '<stddef.h>' (for size_t). Buffers arrive by address — pass-by-value's escape hatch, used as output/input parameters.",
+              "util.c: '#include \"util.h\"' plus the definition — XOR-fold every byte into an accumulator with a for loop, return it. Add a second STATIC helper 'static uint8_t rotate_left(uint8_t v);' used internally — internal linkage in action, invisible to main.",
+              "main.c: a hardcoded 8-byte test buffer, prints the checksum in hex, returns 0. Compile and link all files: 'gcc -std=c17 -Wall -Wextra main.c util.c -o checksum_tool' and verify the value by hand-XOR-ing the buffer on paper.",
+              "Sabotage run (5 min of the 15): omit util.c from the command line and read the linker error verbatim; then rename the definition and watch the linker complain again with everything else intact. Restore, rebuild, commit the error texts to memory — those are the two faces of 'it compiled but won't build.'"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Part B — the Makefile (15 min)",
+            "text": "Write Makefile in the same directory: variables CC=gcc and CFLAGS=-std=c17 -Wall -Wextra; a link rule 'checksum_tool: main.o util.o' with recipe '$(CC) $(CFLAGS) main.o util.o -o checksum_tool'; a pattern rule '%.o: %.c util.h' with recipe '$(CC) $(CFLAGS) -c $< -o $@'; and 'clean:' with 'rm -f *.o checksum_tool' marked .PHONY. Build with plain 'make'; touch util.h and rebuild — note BOTH objects rebuild (they all depend on the header); touch only util.c and note ONLY util.o rebuilds, then the link runs. That asymmetry IS the dependency graph at work. The automatic variables decoded: $@ is the target, $< the first prerequisite — write those two meanings on your wall until the syntax stops looking alien."
+          },
+          {
+            "type": "video",
+            "video_id": "AmufL4HW_z0",
+            "title": "SoftPrayog — How to build programs using the make command (Makefile Tutorial)",
+            "note": "Targets, prerequisites, recipes, implicit rules, and the CC/CFLAGS/LD flags make uses behind the scenes — watch after finishing Part B so its concepts attach to YOUR Makefile, not to a stranger's. Video ID live-verified by web search this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "In your own words: what did 'touch util.h' prove about the Makefile that 'touch util.c' proved differently?"
+      },
+      {
+        "step": 7,
+        "title": "Drill 2 — Why make Rebuilt the File You Didn't Touch",
+        "duration_minutes": 10,
+        "checkpoint": "You edit only main.c, run make, and watch util.o NOT rebuild — then you edit only util.h and watch BOTH rebuild. (a) What timestamp comparison is make performing in each case? (b) What would break if the pattern rule's prerequisite 'util.h' were omitted? (c) Interview twist: in one sentence, why does 'make' need timestamps at all — what is it minimizing?",
+        "solution": "(a) make compares each TARGET's file mtime against each PREREQUISITE's mtime: main.o is newer than main.c after the first rebuild, so it sleeps; but both objects list util.h as a prerequisite, so a newer header makes both objects 'stale.' (b) Omitted header dependencies = the classic SILENT DESYNC bug: change util.h, make sees fresh-enough .o files, skips the rebuild, and your binary mixes old and new definitions — intermittent, confusing, and a real-world firmware killer (autogenerated dependency files exist precisely to prevent it; make's -MM flag derives them). (c) It minimizes RECOMPILE WORK: rebuild exactly the stale nodes of the dependency graph and nothing else — with fifty translation units, that is the difference between a one-second incremental build and a full forty-second rebuild every time. ESP-IDF's and STM32Cube's build systems scale this same graph to hundreds of files.",
+        "hint": "make knows nothing about C — it is purely TARGET vs PREREQUISITE mtimes. For (b), think about what the Makefile would and would not KNOW about.",
+        "details": "WHY THIS DRILL MATTERS: incremental-build correctness is invisible until it fails — and when it fails, it presents as inexplicable behavior differences, not build errors. 'Clean rebuild fixes it, but I don't know why' is a sentence you should never have to say; after tonight, you know why, and you also know that stale-header desync is the first suspect when it happens anyway."
+      },
+      {
+        "step": 8,
+        "title": "Wrap-up — Flashcards, Cross-Connections, and What les04 Brings",
+        "duration_minutes": 5,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Flashcards — tonight's eight terms",
+            "items": [
+              "PROTOTYPE — the declaration; the contract the compiler checks calls against",
+              "DEFINITION — the body; the single implementation the linker demands",
+              "PASS-BY-VALUE — arguments are copies in the callee's frame; modifications die at return",
+              "OUTPUT PARAMETER — passing an address so the callee can write the caller's storage; firmware's dominant pattern",
+              "INTERNAL LINKAGE — static at file scope: the name is invisible outside its translation unit",
+              "STATIC STORAGE DURATION — static at block scope: persistent lifetime, block-local visibility",
+              "INCLUDE GUARD — #ifndef/#define/#endif; every header, every time",
+              "DEPENDENCY GRAPH — make's model: targets, prerequisites, timestamps; rebuild exactly the stale nodes"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connections",
+            "text": "Les01's four-stage pipeline is the THEORY this lab practiced — you watched compilation happen per translation unit and linking weld the program, by hand, then automated it with make. Circuit Analysis connects through composition: cascade two-port blocks, cascade two functions — the discipline of 'define the interface, trust the internals' is identical. The static-storage-duration concept previews Diff Eq's steady-state thinking: state that persists across invocations like initial conditions persist across solution intervals. And for hardware security: the header file as attack-surface map is a genuine recon technique when you extract vendor SDKs — util.h told you tonight exactly what a module exposes, and it will tell you the same thing about a device's firmware next year."
+          },
+          {
+            "type": "text",
+            "heading": "What les04 brings",
+            "text": "Arrays and strings — contiguity, the null terminator, and why C's refusal to bounds-check IS the buffer-overflow story. Sanitizers (ASan/UBSan) go standard from that lesson onward, and the drills turn toward captured-buffer parsing: the habits that will read your Tigard dumps. Homework before then: King chapter 9 (Functions) and chapter 10 (Program Organization), K&R sections 4.1-4.5, and re-run tonight's sabotage drill once from memory — the linker errors should feel like old friends by now."
+          }
+        ],
+        "checkpoint": "Field the three interview questions from Step 1 cold: declaration vs definition, pass-by-value, and static's two jobs. Any hesitation marks your review list."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What is the difference between a function's prototype and its definition?",
+        "options": [
+          "The prototype declares the signature (name, parameter types, return type); the definition provides the body the linker later welds to calls",
+          "The prototype allocates the function's stack frame; the definition fills it in",
+          "They are synonyms — the terms differ by era of C",
+          "The prototype goes in the .c file; the definition in the header"
+        ],
+        "answer_index": 0,
+        "why": "Steps 2 and 5. Prototype = contract in the header, checked by the compiler per translation unit; definition = implementation in a .c file, checked for existence by the linker. Reversed in the last option, deliberately."
+      },
+      {
+        "question": "'void bump(int n) { n++; }' is called with x=41. Afterward, x is:",
+        "options": [
+          "Still 41 — the increment landed in the callee's private copy, which died with its stack frame",
+          "42 — the caller's variable was updated through the parameter",
+          "Undefined — modifying parameters is unspecified behavior",
+          "41 or 42 depending on optimization level"
+        ],
+        "answer_index": 0,
+        "why": "Drill 1. Pass-by-value: n is a copy in bump's frame; return discards the frame. Changing the caller's variable requires passing its address (les05) or returning a new value."
+      },
+      {
+        "question": "What does 'static' mean when applied to a file-scope function?",
+        "options": [
+          "Internal linkage — the name is invisible outside this translation unit",
+          "The function is compiled into the executable even if never called",
+          "The function's local variables persist across calls",
+          "The function cannot be inlined by the optimizer"
+        ],
+        "answer_index": 0,
+        "why": "Step 4. Static at file scope restricts LINKAGE — the compiler-enforced privacy that keeps module helpers out of the global namespace. Option 3 is static's OTHER job, which applies at block scope to VARIABLES: two effects, one keyword."
+      },
+      {
+        "question": "What does 'static' mean for a block-scope variable?",
+        "options": [
+          "Static storage duration — it persists for the program's lifetime while staying visible only inside the block",
+          "The variable is placed in read-only memory",
+          "The variable is shared across all translation units",
+          "The variable cannot be modified after initialization"
+        ],
+        "answer_index": 0,
+        "why": "Step 4. Block-scope static = persistent lifetime, block-local visibility — a call counter without a global. Contrast with file-scope static's linkage effect; both answers together are the complete interview response."
+      },
+      {
+        "question": "Why does every header get an include guard?",
+        "options": [
+          "Because a header pasted twice into one translation unit declares its contents twice — a redefinition error the guard prevents",
+          "Because the linker refuses duplicated symbol names in the final binary",
+          "Because gcc cannot find headers without a unique identifier",
+          "It is stylistic only; compilation succeeds either way"
+        ],
+        "answer_index": 0,
+        "why": "Step 4. #include is textual pasting (les01); two pastes = two declaration sets = error. '#ifndef UTIL_H / #define UTIL_H / #endif' makes the second paste a no-op. Non-negotiable course habit."
+      },
+      {
+        "question": "In the Makefile rule 'checksum_tool: main.o util.o', what are the target and prerequisites?",
+        "options": [
+          "Target: checksum_tool; prerequisites: main.o and util.o — the file built, versus the files it needs fresh",
+          "Target: main.o; prerequisites: checksum_tool and util.o",
+          "Target: the gcc command; prerequisites: all three filenames",
+          "There are no prerequisites — the rule is a plain command list"
+        ],
+        "answer_index": 0,
+        "why": "Step 6. Rule syntax is 'target: prerequisites' then the recipe on indented lines. The target is rebuilt when any prerequisite is newer than it — the timestamp comparison Drill 2 traced."
+      },
+      {
+        "question": "In a pattern rule recipe, what do $@ and $< expand to?",
+        "options": [
+          "$@ is the target name; $< is the first prerequisite",
+          "$@ is the compiler; $< is the linker",
+          "$@ is the output file extension; $< is the input file extension",
+          "They are labels for build stages, like $E and $C for compile and link"
+        ],
+        "answer_index": 0,
+        "why": "Step 6, Part B. '$(CC) $(CFLAGS) -c $< -o $@' reads: compile the source prerequisite into the object target. Those two automatic variables are the daily vocabulary of every Makefile you will read."
+      },
+      {
+        "question": "You change util.h but your Makefile's object rules don't list headers as prerequisites. What happens?",
+        "options": [
+          "The stale objects get linked — the binary silently mixes old and new declarations, presenting as inexplicable behavior, not a build error",
+          "make detects the header change anyway by scanning #include lines",
+          "The linker rejects the mismatched binary",
+          "Nothing can go wrong — headers contain no executable code"
+        ],
+        "answer_index": 0,
+        "why": "Drill 2. Without header prerequisites, make's timestamp graph is blind to the change — the silent-desync bug. Real projects autogenerate dependency files (gcc -MM) for exactly this reason."
+      },
+      {
+        "question": "Why does make minimize recompile work, and on what information is that minimization based?",
+        "options": [
+          "It rebuilds only graph nodes whose prerequisites are newer (mtime comparison) — turning full rebuilds into incremental ones",
+          "It hashes file contents and rebuilds on any difference",
+          "It recompiles only files edited in the current git commit",
+          "It skips compilation entirely by caching binaries remotely"
+        ],
+        "answer_index": 0,
+        "why": "Drill 2(c). Targets versus prerequisites, compared by modification time — nothing about C at all. That graph model is what ESP-IDF and STM32Cube scale to hundreds of files."
+      },
+      {
+        "question": "A firmware module wants to expose init() and read() to other files while keeping repair() private. What is the correct construction?",
+        "options": [
+          "init and read prototyped in the header and defined without static; repair defined WITH static and absent from the header",
+          "All three functions prototyped in the header; privacy enforced by naming convention only",
+          "repair marked inline; init and read marked extern",
+          "Put all three in the header with guards — the linker enforces module privacy"
+        ],
+        "answer_index": 0,
+        "why": "Steps 4-5. The header IS the published contract; static implements internal linkage — the compiler refuses any other translation unit's reference to repair. Visibility by convention (option 2) is exactly what static exists to replace."
+      }
+    ]
+  }
+}

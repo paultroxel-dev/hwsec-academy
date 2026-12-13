@@ -1,4 +1,8 @@
 {
   "courseId": "c-programming",
-  "lessons": ["les01"]
+  "lessons": [
+    "les01",
+    "les02",
+    "les03"
+  ]
 }
