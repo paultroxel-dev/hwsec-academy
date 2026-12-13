@@ -1,0 +1,237 @@
+{
+  "course": "physics-em",
+  "entries": [
+    {
+      "id": "physics-em_apx_d01",
+      "title": "Field-Map Sketching Reps — Five Configurations in Fifteen Minutes",
+      "type": "drill",
+      "est_minutes": 20,
+      "equipment": ["notebook", "pencil"],
+      "hardware_status": "paper-only drill (no gear honest)",
+      "instructions": "Sketch field-line maps AND equipotential overlays for five configurations, self-checking each against the five rules from les03 and the perpendicularity rule from les04. This is the whiteboard interview skill, built by reps: (1) single +Q; (2) equal +/+ pair (mark the null midpoint); (3) physical dipole +/-; (4) +2q/-q pair (unequal — more lines from the bigger charge); (5) two parallel plates (uniform between, nothing outside). For each: 3-5 field lines minimum, one equipotential curve per field line region, and every crossing at right angles. Finish by annotating ONE region per map where the field is strongest and one where it is weakest, justified by line density.",
+      "beginner_steps": [
+        "Draw each charge with its sign; decide line DIRECTION first (out of +, into -), count second",
+        "Start lines near each charge where you can see radial symmetry, then let them bend",
+        "For the pairs, check the midline: equal-charge pairs have a null or saddle there — say which in the margin",
+        "Overlay equipotentials AFTER the field lines: curves crossing every line at right angles, crowded where lines are crowded",
+        "Self-audit with the five rules: starts/ends? directions? density? crossings? proportional counts? Any violation = redraw that map, don't patch it"
+      ],
+      "hints": [
+        "Unequal pair (+2q/-q): the number of lines leaving +2q should be visibly twice those entering -q; extras run off to infinity",
+        "The plate pair is les03's Drill 2 picture inverted: you were given the map and inferred charges; now you generate the map",
+        "If an equipotential wants to cross a field line at a shallow angle, the field line is wrong, not the rule"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2, Chapter 5: Electric Charges and Fields (PDF, sections 5.5-5.7)",
+          "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf"
+        }
+      ],
+      "skills_reinforced": ["field-line conventions", "equipotential perpendicularity", "qualitative field reasoning", "interview sketching"],
+      "videos": [
+        { "video_id": "AtbaYUYTawg", "title": "How To Draw Electric Field Lines of Point Charges (OCT) — verified live 2026-12-13, les03 pour" },
+        { "video_id": "V9RLc9EX1so", "title": "Electric Field Due To Point Charges (OCT) — verified live 2026-12-13, les03 pour" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d02",
+      "title": "The E=0 Hunt — Continuity Argument by Hand, Then by Code",
+      "type": "challenge",
+      "est_minutes": 45,
+      "equipment": ["notebook", "laptop", "python3 terminal"],
+      "hardware_status": "paper + Python challenge (no gear honest)",
+      "instructions": "Lewin's continuity argument, executed end-to-end: for charges +3 microC at the origin and -1 microC at (0.30, 0) m, FIRST prove on paper that a field zero MUST exist on the x-axis beyond the smaller charge (no algebra — regions + flip + continuity), THEN estimate its location by hand-sketching field strengths at two trial points, THEN find it to two decimals with your field_mapper.py sign-flip scan, and FINALLY verify with the symmetric-balance equation k*3/x^2 = k*1/(x-0.30)^2 solved by hand or with Python. Four independent routes to one number — the compute-twice habit at its most muscular.",
+      "beginner_steps": [
+        "Paper, step 1: very close to the -1, which charge's field wins and which way does E point?",
+        "Paper, step 2: very far out on +x, who wins and which way? There must be a flip in between — write the sentence",
+        "Hand-estimate: evaluate E_x at x = 0.5 m and x = 0.7 m by pair-computations; bracket the flip",
+        "Code: run your field_mapper.py x-axis scan between the bracket points; report the flip cell to two decimals",
+        "Close the loop: solve 3/x^2 = 1/(x-0.30)^2 (expandable to a quadratic — or do it numerically in 3 lines of Python) and compare all four answers in a table"
+      ],
+      "hints": [
+        "The far-field winner is always the LARGER total-configuration charge viewed from infinity — but the near-field winner is whoever is CLOSEST: that asymmetry IS the existence proof",
+        "The quadratic gives an extraneous root between the charges (check sign conventions); the physical zero is the one beyond -1",
+        "If code and algebra disagree past the second decimal, check your code is scanning with fine enough steps (0.01 or better near the flip)"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2 — Chapter 5 Problems (field-zero location problems in 5.4)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/5-problems"
+        }
+      ],
+      "skills_reinforced": ["continuity arguments", "superposition computation", "multi-method verification", "bracketing and scanning"],
+      "videos": [
+        { "video_id": "Pd9HY8iLiCA", "title": "8.02x Lect 2: Field Lines, Superposition (Lewin) — the E=0 continuity argument source; verified live 2026-12-13, les03 pour" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d03",
+      "title": "Case Study: Audit Your Own Bench Against the ESD Failure Chain",
+      "type": "case_study",
+      "est_minutes": 40,
+      "equipment": ["notebook", "ESD mat and wrist strap (owned)", "metallized shielding bag (owned)", "cellphone camera"],
+      "hardware_status": "case study uses owned ESD gear (tracked in public/data/hardware.json); no measurements required — inspection and documentation only",
+      "instructions": "Turn the les02 ESD failure chain into a professional audit report of your own workstation. Walk the five-step chain (triboelectric buildup -> discharge path -> oxide damage -> countermeasures -> latent-defect risk) for YOUR actual bench: photograph or document each defense you own, classify each defense by its physics mechanism (conduction-to-ground, equipotential bonding, Faraday enclosure, humidity, or distance), identify the WEAKEST link (the unguarded moment: reaching for the board before clipping in? sliding a chair? a bag left open?), and write three concrete remediation actions in priority order. Deliverable: a one-page audit memo — the same document a hardware-security lab SOP would ask you for, which is the point.",
+      "beginner_steps": [
+        "Walk the bench in the order you actually work: where do you sit, where do boards land, when does the strap go on?",
+        "For each ESD item you own, write its mechanism in one sentence using this unit's vocabulary (conductor, equipotential, induction, Faraday)",
+        "Find the gap: a step in your real workflow where a charged you touches unprotected silicon — most benches have exactly one",
+        "Check the shielding bag's actual construction: conductive layer inside, dissipative outside? Say why that order protects both the board and the handler",
+        "Write the memo: findings, mechanisms, weakest link, three prioritized fixes — memo format, not essay format"
+      ],
+      "hints": [
+        "Bay Area winter is your threat season: dry air raises triboelectric buildup; note humidity as an environmental factor in the memo",
+        "Latent defects are the security angle: a gate that passes test today and fails in the field is indistinguishable from sabotage in some threat models — say so in one sentence",
+        "The wrist strap is a CONDUCTION defense; the bag is an ENCLOSURE defense; the mat is BONDING — a mature audit names mechanisms, not products"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2, Chapter 5 PDF (5.2 conductors/insulators, charging by induction)",
+          "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf"
+        }
+      ],
+      "skills_reinforced": ["ESD mechanism literacy", "threat-model thinking on physical processes", "professional memo writing", "defense-in-depth reasoning"],
+      "videos": [
+        { "video_id": "x1-SibwIPM4", "title": "8.02x Lect 1: Charges, Forces, Coulomb's Law, Polarization (Lewin) — induction and charging demos; verified live 2026-12-13, les02 pour" },
+        { "video_id": "79xMsqRp6dE", "title": "Lec 05: Conductors, Electrostatic Shielding (Lewin) — Faraday-cage mechanism for the bag entry; verified live in-session 2026-12-13" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d04",
+      "title": "Node-Potential Bookkeeping Under Fire — Negative Rails and Moved Grounds",
+      "type": "drill",
+      "est_minutes": 30,
+      "equipment": ["notebook", "calculator (or 5 lines of Python)"],
+      "hardware_status": "paper drill (bench optional to re-run the les04 divider if you want physical confirmation)",
+      "instructions": "Six rapid-fire node-potential problems in the OCT style, escalating: (1) V_A = 50 V, V_B = 20 V, R = 5 ohm — current direction and magnitude; (2) V_A = -30 V, V_B = -12 V, R = 3 ohm — same questions, negative-node trap; (3) raise BOTH nodes of problem 2 by +30 V — prove the current is unchanged; (4) a 3-node ladder with potentials +12, 0, -12 V and two equal resistors — find both currents; (5) move the declared ground to the MIDDLE node of problem 4 and restate all three node potentials — no currents may change; (6) your bench PSU set to 5 V, measured with the black lead on the PSU's MINUS (reads 5.0 V) versus on the DIVIDER MIDPOINT of les04's lab (predict the + node reading before recomputing — then say what the minus node reads). Answers with directions stated in words, always.",
+      "beginner_steps": [
+        "Problem 1-2: compare potentials (higher to lower = conventional current direction through the resistor), THEN subtract in that order for a positive-valued delta-V",
+        "Problem 3: write the new potentials, recompute the difference — same difference, same current; write the one-sentence principle",
+        "Problem 4: two independent Ohm's-law steps, one per resistor; the 0 V node is just a bookkeeping label, not a physical special case",
+        "Problem 5: translate every node by -0? No: by subtracting the old middle value — every potential shifts by ONE constant, every DIFFERENCE survives",
+        "Problem 6: predict first (plus node should read ~+2.5 V relative to midpoint), then reason the minus node (~-2.5 V) — this is les04's reference-shift bench step from memory"
+      ],
+      "hints": [
+        "Negative nodes: the NUMBER LINE comparison is the whole trick — -12 is HIGHER than -30; current flows B to A",
+        "If any answer in 3 or 5 changes a current, you slipped into absolute-potential thinking; differences only",
+        "Problem 4's +/-12 V ladder is the bipolar-rail pattern on every op-amp schematic you will ever read"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2 — Chapter 7 Conceptual Questions (why voltages are always between two points)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-conceptual-questions"
+        }
+      ],
+      "skills_reinforced": ["potential-difference discipline", "reference-frame invariance", "bipolar-rail literacy", "DMM reading interpretation"],
+      "videos": [
+        { "video_id": "0Ckmt2QyeqQ", "title": "What Is Electric Potential Difference? (OCT) — the exact problem species, negative nodes included; verified live 2026-12-13, les04 pour" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d05",
+      "title": "Challenge: Predict, Measure, and Simulate an RC Time Constant",
+      "type": "challenge",
+      "est_minutes": 50,
+      "equipment": ["bench power supply", "multimeter (DMM)", "breadboard", "10 k-ohm resistor", "electrolytic capacitor (470-1000 microF)", "stopwatch function", "laptop with python3"],
+      "hardware_status": "BENCH CHALLENGE (owned gear, tracked in public/data/hardware.json): the les05 lab's big sibling — different values, predict-first discipline, and Euler cross-check",
+      "instructions": "The les05 bench lab, hardened: choose (or discover) a DIFFERENT cap value than les05 used (e.g., swap in 220 microF or 100 microF), predict tau and the full 5-tau settle time BEFORE touching the PSU, then measure the charging curve at 1-tau and 2-tau landmarks, extract tau both ways (63.2% crossing; 86.5% crossing), compute the printed-value vs measured-value discrepancy, and finally reproduce the whole experiment in silico with rc_euler.py adapted to your values (change VS/R/C constants). Deliverable: a three-way comparison table — predicted tau, measured tau, simulated milestones — plus one paragraph naming the largest error source and whether the cap's tolerance band explains it.",
+      "beginner_steps": [
+        "Read the cap's printed value and tolerance from the can; write tau_pred = R*C before wiring anything",
+        "Predict the settle time (5*tau) and decide your sampling interval BEFORE applying power — a plan is data you design",
+        "Repeat the les05 wiring ritual: PSU off while wiring, DMM across the cap, 5.0 V, then start the clock at output-ON",
+        "Capture at minimum: the 1-tau and 2-tau crossings; interpolate by stopwatch if between samples",
+        "Edit rc_euler.py's three constants; run at DT = 0.05; read the simulated 1-tau and 2-tau milestone voltages",
+        "Build the table; compute percent errors; write the paragraph — tolerance band vs measurement error vs reading latency, name the dominant one"
+      ],
+      "hints": [
+        "Small caps charge FAST: 10k x 100 microF = 1 s tau — sample every half-second or switch to a 47k series resistor to slow the show (tau = 4.7 s)",
+        "If both extraction methods disagree by more than ~15%, your sampling missed the steep early curve — that finding goes in the paragraph, not the trash",
+        "Electrolytic tolerance is commonly -20/+80%: a 'measured 30% high' cap is the PART lying, and your memo should say so"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2, 8.1: Capacitors and Capacitance (worked examples)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-1-capacitors-and-capacitance"
+        },
+        {
+          "label": "OpenStax UP2 Vol 2 — Chapter 8 Problems (energy and combination reps)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-problems"
+        }
+      ],
+      "skills_reinforced": ["predict-first measurement discipline", "time-constant extraction", "component tolerance skepticism", "numerical-vs-analytical agreement"],
+      "videos": [
+        { "video_id": "PLQrPqYlPmI", "title": "RC Circuits, Time Constant, Charging and Discharging (OCT) — milestone table source; verified live 2026-12-13, les05 pour" },
+        { "video_id": "qyP1xZCB62E", "title": "8.02x Lect 7: Capacitance, Electric Field Energy (Lewin) — verified live by extraction 2026-12-13, les05 pour" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d06",
+      "title": "Case Study: Coax and the Shielding Budget — Where the Holes Are",
+      "type": "case_study",
+      "est_minutes": 45,
+      "equipment": ["notebook", "any coax cable on hand (visual aid)", "metallized shielding bag (visual aid)", "cellphone with WiFi (for the live demo)"],
+      "hardware_status": "desk-side case study — visual aids and one live radio demo; no bench measurements required",
+      "instructions": "Write a shielding-budget analysis for three real enclosures, using les06's Gauss framework and its three honest caveats: (1) COAX: from memory, derive the interior field lambda/(2*pi*epsilon-0*r) and the exterior zero in les06 Drill 2 style, then list three ways a REAL braided shield betrays the ideal (apertures, shield resistance, termination/bonding) and rank them for a 1-meter probe cable; (2) SHIELDING BAG: inspect yours and identify the conductive layer, the dissipative layer, and the seal; state which Gauss corollary does the work and where the 'closed surface' fails when the bag is open; (3) LIVE DEMO: cup your phone (WiFi on) inside a metal pot lid arrangement or the shield bag if it is fully metallized and SEALED — note honestly what happens to signal (partial attenuation IS the aperture budget made visible; a mesh/slot behaves differently at 2.4 GHz than at DC, which is the wavelength-vs-hole physics les06 flagged for later units). Deliverable: three short paragraphs, each ending with the single highest-leverage fix for that enclosure.",
+      "beginner_steps": [
+        "Coax first, on paper: Gaussian cylinder between conductor and shield (interior field), Gaussian cylinder outside (net zero) — two pictures, four lines each",
+        "Rank the three betrayal modes for a SHORT cable: which one dominates at 1 m? (Hint: braid apertures scale with weave, termination faults scale with assembly quality)",
+        "Bag: identify layers by touch and appearance; write the sentence 'the closed conductor forces interior E = 0 BECAUSE (state the corollary)'",
+        "Phone demo: baseline signal bars first, THEN shield, THEN compare — one-variable experimentation, the same discipline as the bench labs",
+        "Write the three paragraphs; each fix must be a SPECIFIC action (bond both ends? smaller apertures? seal the flap?), not 'improve shielding'"
+      ],
+      "hints": [
+        "The bag's zip or fold seal is its aperture: a Faraday cage is only as closed as its worst seam",
+        "2.4 GHz wavelength ~12.5 cm: a pot lid's rim gap is a LARGE fraction of a wavelength — partial shielding expected, total blackout would be suspicious",
+        "Termination (bonding the shield to connector backshell) is where most REAL cables leak — assembly quality, not physics, is usually the weak link"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2, 6.2: Explaining Gauss's Law (worked Example 6.5)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-2-explaining-gausss-law"
+        },
+        {
+          "label": "OpenStax UP2 Vol 2, Chapter 6: Gauss's Law PDF (6.3 symmetries, 6.4 conductors)",
+          "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch6.%20Gauss%27s%20Law.pdf"
+        }
+      ],
+      "skills_reinforced": ["Gauss-based shield reasoning", "ideal-vs-real gap analysis", "wavelength-scale aperture awareness", "priority-ranked remediation"],
+      "videos": [
+        { "video_id": "Zu2gomaDqnM", "title": "8.02x Lect 3: Electric Flux, Gauss' Law (Lewin) — Faraday-cage probe demos inside/outside the enclosure; verified live by extraction 2026-12-13, les06 pour" },
+        { "video_id": "3u7m4M-FvOQ", "title": "Gauss Law Cylinder, Infinite Line of Charge (OCT) — the coax construction; verified live 2026-12-13, les06 pour" }
+      ]
+    },
+    {
+      "id": "physics-em_apx_d07",
+      "title": "Challenge: Dipole Flux — The Zero That Isn't Nothing",
+      "type": "challenge",
+      "est_minutes": 40,
+      "equipment": ["laptop", "python3 terminal", "notebook"],
+      "hardware_status": "Python challenge extending owned flux_counter.py (no gear honest)",
+      "instructions": "Extend your flux_counter.py to a DIPOLE inside the Gaussian sphere: enable a second charge of OPPOSITE sign at a small offset inside the surface. Predict first (paper): what does Gauss's law say the total flux MUST be, and what will the RING-BY-RING fluxes look like as the dipole rotates relative to the sphere? Then run it: confirm the total matches Q_enc/epsilon-0 (which is now... what? — think before you type), observe that individual rings swing wildly positive and negative while the SUM holds, and finally write the two-sentence answer to the interview question hiding inside this challenge: 'A dipole has zero net charge — is its external field zero? Is its flux through a containing sphere zero? Are those the same question?'",
+      "beginner_steps": [
+        "Paper prediction 1: with +q and -q both inside the sphere, Q_enc = 0 — so total flux MUST be zero regardless of dipole orientation",
+        "Paper prediction 2: sketch the dipole's field lines — they LEAVE the + and ENTER the - ; through a containing sphere, every line that exits must re-enter; ring fluxes will NOT be zero individually",
+        "Code: uncomment/extend the CHARGES list in flux_counter.py with (+1e-6 at (-0.1,0,0)) and (-1e-6 at (+0.1,0,0)) inside your r = 0.5 m sphere",
+        "Run: read the total (should be ~0 within patch error) and scan the per-ring printout — find the most positive and most negative ring",
+        "Rotate the dipole (swap which axis the offset sits on) and rerun: does the TOTAL move? Do the rings?",
+        "Write the two sentences: field is NOT zero (superposition of two nonzero fields), flux IS zero (net enclosed charge), and they are DIFFERENT statements — Drill 1(c) of les06, now proven by your own code"
+      ],
+      "hints": [
+        "This is les06 Drill 1(c) made physical: zero NET flux with violently nonzero LOCAL flux — the accounting identity in action",
+        "Patch error: with cancellations, your crude integrator's error may be a LARGER fraction of a near-zero total; shrink it with more rings and say so",
+        "The dipole's external field is why antennas radiate (later units) while radiating zero net charge — this challenge is that story's electrostatic overture"
+      ],
+      "resources": [
+        {
+          "label": "OpenStax UP2 Vol 2 — Chapter 6 Conceptual Questions (zero-flux-vs-zero-field, Q7)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-conceptual-questions"
+        }
+      ],
+      "skills_reinforced": ["Gauss on multi-charge interiors", "net-vs-local distinction", "numerical error awareness near cancellations", "dipole intuition"],
+      "videos": [
+        { "video_id": "q1eor6oIuUo", "title": "Electric Flux, Gauss's Law & Electric Fields (OCT) — flux bookkeeping walkthrough; verified live 2026-12-13, les06 pour" },
+        { "video_id": "JSa7_pEVdpA", "title": "Lec 02: Electric Field and Dipoles (Lewin) — dipole field pictures; verified live 2026-12-13, les03 pour" }
+      ]
+    }
+  ]
+}
