@@ -1,0 +1,333 @@
+{
+  "lesson": {
+    "id": "c-programming-les05",
+    "course": "c-programming",
+    "unit": 1,
+    "title": "Pointers — Addresses as First-Class Values",
+    "subtitle": "The & and * operators, pass-by-reference fixing les03's ambush, NULL discipline, and the hardware payoff: reading a memory-mapped register with *(volatile uint32_t *)0x40020000",
+    "est_minutes": 120,
+    "equipment": [
+      "System76 laptop running Pop!_OS, gcc (sanitizers standard since les04)",
+      "Reference silicon for the MMIO reasoning: STM32F446 peripheral map context"
+    ],
+    "hardware_status": "host-side only — real register reads land when cross-compilation arrives in a later unit; tonight builds the exact code pattern, verified on host memory",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: hexadecimal address fluency (from Logic Design and reinforced by les04's offsets) is the only math tonight's work leans on",
+    "notes": "CITATION HONESTY LOG — video ID F9-yqoS7b8w (CS50x 2024, Lecture 4: Memory, CS50 verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; its swap/pass-by-reference arc matches this lesson's steps 3-4. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "session_plan": [
+      "Orientation: addresses as the half of the story les03 bumped into (10 min)",
+      "The two operators — & takes an address, * follows one — and the declaration syntax's asterisk ambiguity (20 min)",
+      "Drill 1: predict the swap, with hint and solution (10 min)",
+      "Pass by reference: fixing bump() at last; output parameters vindicated (15 min)",
+      "NULL, pointer sizes across ABIs, a first look at void*, and const discipline (15 min)",
+      "The hardware payoff: memory-mapped I/O, volatile, and decoding the CMSIS idiom — with CS50 Lecture 4's swap arc (20 min)",
+      "Lab: pointer-ize the register driver, write a real swap, take addresses of everything (20 min)",
+      "Drill 2: decode *(volatile uint32_t *)0x40020000, with hint and solution (10 min)",
+      "Wrap-up: flashcards, cross-connections, and what les06 brings (10 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — The Half of the Story You Already Bumped Into",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The wall, remembered",
+            "text": "les03's Drill 1 ended at a wall: bump() received a COPY of x and could never change it. les04's parser took 'const uint8_t *pkt' and worked — but the * in that type was unexplained hand-wave. Both moments were pointing at tonight's subject, because the missing capability in each is the same: HOLDING AN ADDRESS AS A VALUE — passing it, storing it, following it back to the object. A pointer is exactly that: a variable whose value is an address, plus a type saying what kind of object lives there. That is the entire definition. Everything else in C's reputation for difficulty is consequences of that one idea meeting les04's fact that C checks nothing."
+          },
+          {
+            "type": "text",
+            "heading": "Why this is THE embedded lesson",
+            "text": "Every hardware interaction you will ever code is pointer work: peripheral registers are objects at fixed addresses (read via pointer), DMA moves buffers by address, driver APIs hand buffers around as pointers-plus-lengths, and the UART packet from les04 arrived as exactly such a pair. And every exploitation technique you will ever study is pointer abuse: overwriting a pointer to redirect a write, forging addresses, jumping through corrupted function pointers. Same mechanism; opposite intentions. Understanding it from both seats is the hardware-security position."
+          }
+        ],
+        "checkpoint": "Define a pointer in one sentence — value plus type — without using the word 'points'."
+      },
+      {
+        "step": 2,
+        "title": "The Two Operators — & Takes, * Follows",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "& and *: a matched pair",
+            "text": "'&x' is the ADDRESS-OF operator: evaluates to the address where x lives. Applied to an int variable, it yields an 'int *' value (pointer to int). '*p' is the INDIRECTION (dereference) operator: given a pointer, follow it to the object and use THAT — '*p = 5;' stores 5 where p points; 'n = *p + 1;' reads the object and adds one. They are inverses: '*&x == x' and '&*p == p' (up to type pedantry). Mental model, hardware-flavored: '&' writes down a mailbox number; '*' walks to that mailbox and opens it."
+          },
+          {
+            "type": "text",
+            "heading": "The declaration asterisk — same symbol, different job",
+            "text": "In 'int *p;' the asterisk is NOT the dereference operator — it is part of the DECLARATION, announcing that p is a pointer-to-int. This is the syntax ambiguity that confuses everyone exactly once: 'int *p, x;' declares one pointer and one plain int — the asterisk binds to the NAME, not the type. House style (and most firmware codebases): declare one variable per line; write 'int *p' and read it aloud as 'p is a pointer to int' — declaration read right-to-left through the asterisk. Initialization pattern to burn in: 'int n = 50; int *p = &n;' — take an address, hold it, and you now have a second name route to n: *p IS n."
+          },
+          {
+            "type": "text",
+            "heading": "What you can and cannot take the address of",
+            "text": "& works on objects: variables, array elements, struct members. It does NOT work on literals or expressions: '&42' and '&(x+y)' are illegal — an address must identify storage that EXISTS. Arrays are already addresses-in-effect: 'arr' in most contexts decays to a pointer to its first element ('&arr[0]'); '&arr' is the address of the whole array — same numeric address, different TYPE (its +1 advances by the whole array's size; that distinction becomes real in les06). Function names likewise decay toward pointers, which is why the checksum function from les03 could be passed around — the machinery arrives later in the track, but the seed is here."
+          }
+        ],
+        "checkpoint": "Declare x, a pointer to x, and demonstrate that *ptr gives you x back — then say why 'int *p, x;' makes x a plain int."
+      },
+      {
+        "step": 3,
+        "title": "Drill 1 — Predict the Swap",
+        "duration_minutes": 10,
+        "checkpoint": "Version A: 'void swap(int a, int b) { int t = a; a = b; b = t; }' called 'swap(x, y)' — what happens to x and y in the caller? Version B: 'void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }' called 'swap(&x, &y)' — now what? For B, narrate each line's mailbox operation. Interview twist: in one sentence, why does passing VALUES lose and passing ADDRESSES win?",
+        "hint": "Version A is les03's bump() ambush with a costume change. For B: &x and &y are the mailbox numbers; *a and *b are openings of those mailboxes — track WHERE each write lands.",
+        "solution": "A: NOTHING changes in the caller — a and b are copies in swap's frame; the three-line dance permutes the copies and dies at return. B: x and y genuinely swap. Narration: t = *a walks to x's mailbox and copies out 1; *a = *b walks to y's mailbox, reads 2, writes it INTO x's mailbox; *b = t writes the saved 1 into y's mailbox. Three crossings of the pointer, zero wasted frames. Twist answer: values are PRIVATE COPIES (callee-frame storage); addresses ROUTE to the caller's storage — and only routed writes persist past return. CS50's lecture frames exactly this as 'give the function a treasure map instead of a copy.'",
+        "details": "WHY THIS DRILL MATTERS: swap is the minimal complete demonstration of pass-by-reference — every output parameter, every buffer argument, every register driver write, and most exploit primitives reduce to 'hold an address, write through it.' If you can narrate swap's three lines in mailbox terms, you have the whole mechanism."
+      },
+      {
+        "step": 4,
+        "title": "Pass by Reference — Fixing bump() and Vindicating the Output Parameters",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The fix, three ways",
+            "text": "les03's bump becomes 'void bump(int *n) { (*n)++; }' called 'bump(&x);' — the caller lends the address; the callee writes through it. Note the parentheses: (*n)++ increments the POINTED-TO INT, while *n++ (postfix binds tighter, les02) advances the POINTER and dereferences the OLD address — the single most dangerous spacing distinction in C. Second form: return the new value ('x = bump(x);') — clean, but only one output per call. Third form, the firmware-standard: output parameters — 'int parse_header(const uint8_t *in, size_t len, uint32_t *out_len);' returns a STATUS CODE while delivering data through the address. That two-channel design (status by return, data by pointer) is the embedded API idiom; you have already CALLED it in les04's parser shape and will WRITE it in tonight's lab."
+          },
+          {
+            "type": "text",
+            "heading": "const discipline for pointer parameters",
+            "text": "'const uint8_t *pkt' means: pointer to const bytes — you promise not to modify through it. Read right-to-left: 'pointer to uint8_t const.' Two more arrangements worth knowing NOW: 'uint8_t * const p' is a CONST POINTER (the pointer can't be reseated; the data can change), and 'const uint8_t * const p' is both. API rule of thumb, enforceable in review: buffers you READ get const-qualified pointers; buffers you WRITE get bare pointers; a const pointer parameter is a promise your callers can rely on for optimization AND safety reasoning. This rule, applied consistently, is a large fraction of what senior engineers mean by 'clean C interfaces.'"
+          },
+          {
+            "type": "video",
+            "video_id": "F9-yqoS7b8w",
+            "title": "CS50x 2024 — Lecture 4: Memory (Harvard)",
+            "note": "Watch the swap arc — the 'wrong' pass-by-value swap, the frames visualization, then the pointer fix — plus the Pointers and Pointer Arithmetic chapters. The heap/malloc material is a later unit of ours (we take the memory-model lesson in order); tonight, the swap-to-arithmetic arc is your spine. Video ID live-verified by web search this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "Write bump() so it genuinely increments the caller's variable, then give the two-channel parse_header idiom's split: what travels by return value, what by pointer?"
+      },
+      {
+        "step": 5,
+        "title": "NULL, Sizes Across ABIs, void*, and the Disciplines Around Them",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "NULL: the sentinel and its correct handling",
+            "text": "NULL is the pointer value meaning 'addresses no object' (on your systems: address 0, which is deliberately unmapped so touching it faults — defense in hardware AND convention). Discipline, course law: NEVER dereference without checking; ALWAYS check at trust boundaries — a function receiving a pointer parameter from an unknown caller validates 'if (!p) return -1;' before use. The les02 short-circuit idiom is the pointer age's bread and butter: 'if (p != NULL && p->ready)'. The fault when you skip the check, SEGV, is your OS's mercy — the same neglect on bare metal writes address 0 into a peripheral you didn't mean to touch (many ARM MCUs map real registers near 0, which is why firmware teams often map NULL to a fault handler deliberately)."
+          },
+          {
+            "type": "text",
+            "heading": "Pointer sizes: the ABI lesson again",
+            "text": "sizeof(int *) is 8 on your x86-64 host and 4 on the STM32F446/ESP32-S3 — because the ADDRESS SPACE is 64-bit versus 32-bit, regardless of what is pointed to. A pointer's TYPE is about how the pointed-to bytes are interpreted on DEREFERENCE; its SIZE is fixed by the platform's address width. Confirm tonight in the lab; this is les01's probe coming full circle — pointers are the type whose width the ABI controls most visibly."
+          },
+          {
+            "type": "text",
+            "heading": "void*: the anonymous envelope",
+            "text": "'void *' is a pointer to ANYTHING — no type attached. It CANNOT be dereferenced (interpret nothing) and cannot take pointer arithmetic (stride unknown — you saw Sorber flag exactly this in the pointer-arithmetic world; that video belongs to les06's viewing). Its job is transport: memcpy's src, malloc's return, and every callback-argument API carry void* because they must be type-agnostic. The receiver casts: 'uint8_t *b = (uint8_t *)v;' — a conversion of view, not of bytes. Notice casts now; understand their danger fully in a later unit (they are how type errors get silenced, which is why code review culture polices them)."
+          }
+        ],
+        "checkpoint": "Why can't you dereference a void*, and why does memcpy accept one anyway? What is the ABI-dependent width of any pointer on your host?"
+      },
+      {
+        "step": 6,
+        "title": "The Hardware Payoff — Memory-Mapped I/O and the CMSIS Idiom",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Registers are just addresses (the part datasheets whisper)",
+            "text": "On microcontrollers there is no 'read register' instruction — peripherals are MEMORY: each peripheral's control/status/data registers occupy FIXED addresses documented in the chip's reference manual (the STM32F446's GPIOA->MODER, for instance, lives at a published address like 0x40020000-family). Reading the peripheral means dereferencing its address; configuring it means writing there. The famous CMSIS line you met in les02's cheatsheet is exactly tonight's machinery: '*(volatile uint32_t *)0x40020000' — an address literal, viewed as a pointer to uint32_t, followed, with volatile supervising. les02's simulated 'uint32_t reg' becomes hardware by replacing the variable with this expression. THAT is the one-line delta promised since les02's lab."
+          },
+          {
+            "type": "text",
+            "heading": "volatile: the keyword that tells the compiler 'the world writes back'",
+            "text": "The optimizer (appendix drill d01's friend) assumes it is the only writer of memory: cache REG's value in a register, skip the reload it 'knows' is redundant. But a peripheral register CHANGES ITSELF — new UART bytes arrive, status bits flip, hardware does not file pull requests with your compiler. 'volatile uint32_t *' forbids those assumptions: every access goes to memory, every time. RULES: volatile on peripheral accesses, on shared-with-interrupt variables, on DMA-modified buffers' control words; volatile is NOT atomicity, NOT a mutex, NOT a memory barrier in general — it guarantees freshness of ACCESS, not ordering between threads. Misunderstanding that last sentence is a classic embedded interview sinkhole; you now know the boundary."
+          },
+          {
+            "type": "text",
+            "heading": "Decoding the idiom, token by token",
+            "text": "'*(volatile uint32_t *)0x40020000' — right to left: '0x40020000' is a plain integer; '(volatile uint32_t *)' casts it to a pointer-to-volatile-uint32_t (viewing an address, Drill 1's cast idea); the leading '*' follows the pointer. A read uses the expression as an rvalue; a write assigns through it: '*(volatile uint32_t *)0x40020000 = 0x555;' — which is REG-write with the address standing in for REG's name. Practically, firmware defines '#define GPIOA_MODER (*(volatile uint32_t *)0x40020000)' so the nasty cast happens once, and all later code reads 'GPIOA_MODER |= (1u<<3);' — les02's four idioms, wired to real hardware. In tonight's lab you cannot safely poke 0x40020000 on the HOST (it is not mapped), so you will practice the same pattern on real addresses you DO own: your own variables."
+          }
+        ],
+        "checkpoint": "Decode *(volatile uint32_t *)0x40020000 right-to-left in your own words, then state what volatile does and does NOT guarantee."
+      },
+      {
+        "step": 7,
+        "title": "Lab — Pointer-ize the Driver, Swap for Real, Take Addresses",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Setup",
+            "text": "mkdir -p ~/c-lab/les05 && cd ~/c-lab/les05. Sanitizers remain course-standard: -fsanitize=address,undefined on every compile. ASan becomes MORE valuable from today — pointer bugs are exactly its jurisdiction."
+          },
+          {
+            "type": "list",
+            "heading": "Drills 1-4",
+            "items": [
+              "Drill 1 — Pointer anatomy: declare 'int x = 50; int *p = &x;', print x, p (with %p), and *p; change *p to 60 and print x — two names, one object. Then print sizeof(p) and sizeof(*p): pointer width versus pointed-to width, the ABI lesson on your own machine.",
+              "Drill 2 — swap.c: implement BOTH swaps from Drill 1 (call them swap_by_value and swap_by_ptr), demonstrate in main that one fails and one works, and — the ASan moment — deliberately dereference a NULL once ('int *bad = NULL; *bad = 1;'), read the report, then fix the code to check-and-reject. Witnessing your own SEGV under ASan is worth ten lectures.",
+              "Drill 3 — The MMIO rehearsal: in one file, '#define MY_REG (*(volatile uint32_t *)&g_state)' where g_state is a plain uint32_t global. Now drive MY_REG with les02's four idioms (set/clear/toggle/test bit 3). This IS the CMSIS pattern with a safe address you own: cast, dereference, volatile supervising. Comment the correspondence to '#define GPIOA_MODER (*(volatile uint32_t *)0x40020000)' in your code.",
+              "Drill 4 — Two-channel API: upgrade parse_packet from les04 to 'int parse_packet(const uint8_t *pkt, size_t len, uint32_t *out_version, uint32_t *out_flags, uint32_t *out_length);' — status code by return (0 = OK, negative = named errors), data by pointer. Validate ALL THREE output pointers for NULL before writing. This is the embedded API idiom, completed."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "What you just built",
+            "text": "The complete pointer toolkit of embedded work: aliasing, address-passing, NULL-hardened interfaces, and the volatile-supervised register pattern — every later cross-compiled lab composes from exactly these four drills. When the STM32F446 target arrives on your bench for real, the delta is one header file of #defines with the reference manual's addresses, and your code barely changes: that was the plan from les02 onward."
+          }
+        ],
+        "checkpoint": "In Drill 4, why must out-pointer NULL checks happen before ANY validation of pkt — and what does the status-code return carry that the pointers cannot?"
+      },
+      {
+        "step": 8,
+        "title": "Drill 2 — Decode the CMSIS Idiom Cold",
+        "duration_minutes": 10,
+        "checkpoint": "Token by token: '*(volatile uint32_t *)0x40020000'. (a) What is 0x40020000 before the cast — and what after? (b) What does the leading * do, and what TYPE does the whole expression have? (c) Why is volatile present, given les01's -O0 vs -O2 appendix drill — name the specific optimizer behavior it forbids? (d) Interview twist: someone proposes '#define REG (*(uint32_t *)0x40020000)' — no volatile. What bug does the release build acquire at -O2 that the debug build at -O0 hides?",
+        "hint": "Work right to left, one token at a time. For (c) and (d): what does the optimizer do with a value it just read and 'knows' has not changed — and does a peripheral's status register honor that belief?",
+        "solution": "(a) Before: a plain integer (address NUMBER, no meaning); after the cast: a pointer to volatile uint32_t — an address VIEWED as pointing to one 32-bit volatile word. (b) The leading * follows the pointer: the expression is an lvalue of type volatile uint32_t — readable AND assignable, which is why both reads and 'REG = x' writes work. (c) volatile forbids exactly what the -O2 build does in appendix drill d01: caching the loaded value in a register and eliding 'redundant' reloads. A polling loop 'while (REG & READY);' compiles at -O2 without volatile to LOAD ONCE, TEST FOREVER — an infinite loop, since the compiler 'knows' the value cannot change. (d) The -O0 debug build works because unoptimized code re-reads memory mechanically — hiding the missing volatile; the -O2 release build elides reloads, so the driver hangs or reads stale status. It ships broken BECAUSE it tested clean. That asymmetry — debug passes, release fails — is the most expensive kind of firmware bug, and 'works-at-minus-O0' is a phrase that should now trigger you.",
+        "details": "WHY THIS DRILL MATTERS: this single expression is the daily currency of every firmware codebase on earth, and the volatile omission in (d) is one of the two most common real-world embedded defects (the other being the interrupt-shared-data race later in the track). Walking into an internship able to decode (a)-(d) fluently — including WHY the -O0/-O2 asymmetry bites — marks you as having actually studied, not skimmed."
+      },
+      {
+        "step": 9,
+        "title": "Wrap-up — Flashcards, Cross-Connections, and What les06 Brings",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Flashcards — tonight's nine terms",
+            "items": [
+              "POINTER — a variable whose value is an address, with a type stating what lives there",
+              "ADDRESS-OF (&) / INDIRECTION (*) — write down a mailbox number / walk to it and open it; inverses",
+              "DECLARATION ASTERISK — 'int *p' announces a pointer; binds to the NAME; one declaration per line",
+              "PASS BY REFERENCE — lend the address; writes through it persist past return (swap, output parameters)",
+              "TWO-CHANNEL API — status by return code, data by out-pointer; the embedded function idiom",
+              "NULL DISCIPLINE — check before dereference, at trust boundaries; short-circuit-guard idioms",
+              "CONST POINTERS — 'const T *p' (const data), 'T * const p' (const pointer); read buffers get const",
+              "VOID* — untyped transport pointer; no dereference, no arithmetic; receiver casts",
+              "VOLATILE — forbids load elision/elision-of-reload; for peripherals, interrupts, DMA words; NOT atomicity"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connections",
+            "text": "les01's width probe closes its loop here: pointers are the type whose width the ABI dictates (8 host, 4 MCU) — same address space that would overflow a 32-bit register map if a vendor was careless. les02's four register idioms are now FULLY armed: #define plus tonight's cast-and-volatile turns them from simulation into the CMSIS pattern verbatim — and the ChipWhisperer connection sharpens: side-channel glitch attacks on firmware are, mechanically, attempts to make the silicon disagree with the compiler's assumptions — volatile and fault injection are opposite corrections to the same trust problem. Physics E&M owns the analog side of why a register pin's data-sheet '0' and '1' are really voltage windows. And les04's parser graduates tonight from hand-me types to a proper two-channel, NULL-hardened, const-correct interface — the exact shape of a real SDK's public function."
+          },
+          {
+            "type": "text",
+            "heading": "What les06 brings",
+            "text": "Pointer arithmetic and the array-pointer duality: p+1 advances by ELEMENTS not bytes, arr decays to &arr[0], p[i] IS *(p+i), and the sizeof-decay trap claims its victims. Plus const-correctness applied to strings, and the stack-frame preview that gdb formalizes in les07. Homework before then: King chapter 11 (Pointers) — the keystone chapter, read slowly — K&R section 5.1-5.5 revisited (it will read completely differently after tonight), and Sorber's pointer-arithmetic video, queued for verification in les06's pour per the citation rule."
+          }
+        ],
+        "checkpoint": "Decode *(volatile uint32_t *)0x40020000 one more time from cold memory — then field the volatile/-O2 interview twist aloud, as if the interviewer just asked it."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What is a C pointer, precisely?",
+        "options": [
+          "A reference-counted handle to a heap object",
+          "A variable whose value is a memory address, with a type describing what object lives at that address",
+          "A special integer that the compiler never allows arithmetic on",
+          "An alias that always points at read-only memory"
+        ],
+        "answer_index": 1,
+        "why": "Step 1. Value (an address) plus type (what interpretation a dereference yields) — the entire definition from which everything else derives."
+      },
+      {
+        "question": "In 'int *p, x;' what is x?",
+        "options": [
+          "A pointer to int, like p",
+          "A compile error — mixed declarations are illegal",
+          "An int* const — a const pointer to int",
+          "A plain int — the asterisk binds to the name p, not the type"
+        ],
+        "answer_index": 3,
+        "why": "Step 2. The declaration asterisk binds per-NAME; 'int *p, x' declares one pointer and one int. Hence the house rule: one declaration per line."
+      },
+      {
+        "question": "Why does the pass-by-value swap fail while the pointer swap works?",
+        "options": [
+          "swap functions are inlined by the compiler, undoing the copies",
+          "Values become read-only inside functions",
+          "The pointer version never executes its body",
+          "By-value copies live in the callee's frame and die at return; only writes THROUGH a borrowed address land in the caller's storage"
+        ],
+        "answer_index": 3,
+        "why": "Drill 1, step 3. Copies versus routes: the callee's frame is temporary; addresses handed in persist. This is les03's bump() ambush, fully resolved."
+      },
+      {
+        "question": "'(*n)++' versus '*n++' — what is the difference?",
+        "options": [
+          "No difference; parentheses are optional decoration",
+          "The first increments the pointed-to int; the second advances the pointer (postfix binds tighter) and dereferences the OLD address",
+          "The first advances the pointer; the second increments the pointed-to value",
+          "Both are syntax errors in standard C"
+        ],
+        "answer_index": 1,
+        "why": "Step 4, with les02's precedence rows. (*n)++ modifies the object; *n++ walks the pointer — the most dangerous spacing distinction in C, and a permanent fixture in code-review comments."
+      },
+      {
+        "question": "In the two-channel API idiom 'int parse(const uint8_t *in, size_t len, uint32_t *out);', what travels by each channel?",
+        "options": [
+          "Data by return value; status by the out-pointer",
+          "Everything by return value; the pointers are decorative legacy",
+          "Status code by return value; the parsed data by the out-pointer",
+          "The input by pointer and the output by global variables"
+        ],
+        "answer_index": 2,
+        "why": "Step 4. Status-by-return, data-by-pointer: errors report uniformly regardless of payload size, and one call can deliver multiple outputs — the embedded API standard."
+      },
+      {
+        "question": "Why can a void* pointer not be dereferenced?",
+        "options": [
+          "Because void* is secretly a 64-bit integer with no pointer semantics",
+          "Because it is always NULL by definition",
+          "Because the compiler forbids all arithmetic on void* as well, by symmetry",
+          "Because it carries no type, so the dereference would not know how to interpret or size the bytes it found"
+        ],
+        "answer_index": 3,
+        "why": "Step 5. void* transports addresses but interprets nothing — no size, no stride; the receiver casts to a typed view first. (Its arithmetic being disallowed in standard C follows from the same missing size.)"
+      },
+      {
+        "question": "sizeof(int *) on the x86-64 host versus the STM32F446 is:",
+        "options": [
+          "8 versus 4 — a pointer's width is the address-space width, fixed by the ABI regardless of pointee",
+          "4 versus 4 — pointers are always int-sized",
+          "8 versus 8 — both platforms use 64-bit pointers",
+          "Depends on what the pointer points at, in both cases"
+        ],
+        "answer_index": 0,
+        "why": "Step 5. The ABI's most visible fingerprint: 64-bit address space gives 8-byte pointers, 32-bit gives 4. Pointee type affects interpretation, not pointer width — les01's probe comes full circle."
+      },
+      {
+        "question": "What SPECIFIC optimizer behavior does volatile forbid?",
+        "options": [
+          "Inlining of small functions",
+          "Elimination of 'dead' store instructions only",
+          "Register-allocation of variables to CPU registers entirely",
+          "Caching a loaded value and eliding subsequent reloads it deems redundant — the exact behavior -O2 exhibits in the appendix drill"
+        ],
+        "answer_index": 3,
+        "why": "Step 6, Drill 2. The compiler assumes sole ownership of memory; peripherals violate that assumption by changing themselves. volatile forces every access to reach memory."
+      },
+      {
+        "question": "The polling loop 'while (REG & READY);' compiled at -O2 WITHOUT volatile. What happens?",
+        "options": [
+          "It works, because -O2 optimizers respect loops",
+          "It reads REG once and loops forever on the cached value — the reload is elided because the compiler believes memory cannot change",
+          "It fails to compile",
+          "It busy-waits correctly but slower than at -O0"
+        ],
+        "answer_index": 1,
+        "why": "Drill 2(c)-(d). Load-once-test-forever: the peripheral flips READY, the register-level copy never notices, the driver hangs. Debug builds hide it by re-loading mechanically — the works-at-O0, breaks-at-O2 asymmetry."
+      },
+      {
+        "question": "What does volatile NOT guarantee?",
+        "options": [
+          "Fresh loads and stores on every access",
+          "Accesses pass through to memory",
+          "Visibility of hardware-initiated changes",
+          "Atomicity, mutual exclusion, or general ordering guarantees between threads — only freshness of access, one access at a time"
+        ],
+        "answer_index": 3,
+        "why": "Step 6. volatile guarantees access freshness, nothing more: not atomicity, not a mutex, not a barrier. Believing otherwise is the classic embedded interview sinkhole — and the interrupt-shared-data race later in the track exists precisely in that gap."
+      }
+    ]
+  }
+}

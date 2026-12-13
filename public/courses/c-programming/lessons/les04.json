@@ -1,0 +1,311 @@
+{
+  "lesson": {
+    "id": "c-programming-les04",
+    "course": "c-programming",
+    "unit": 1,
+    "title": "Arrays and Strings — Contiguity, the Terminator, and the Sanitizer Pact",
+    "subtitle": "Contiguous memory with zero bounds checking, strings as a convention rather than a type, and the day sanitizers become the course standard — the buffer-overflow story told from the inside",
+    "est_minutes": 125,
+    "equipment": [
+      "System76 laptop running Pop!_OS, gcc with ASan/UBSan support (standard gcc builds have it)"
+    ],
+    "hardware_status": "host-side only — the packet-parsing lab works on a synthetic byte array sized like a real flash-dump fragment; Tigard dumps plug in naturally once you have them",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: les02's bitwise idioms and hex fluency carry the packet-parsing lab; nothing new beyond them",
+    "notes": "CITATION HONESTY LOG — video ID 4vU4aEFmTSo (CS50x 2024, Lecture 2: Arrays, CS50 verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; its published chapters include Arrays (57:39) and Strings (1:13:59), matching this lesson's scope. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "session_plan": [
+      "Orientation: arrays as C's memory model, and why no bounds checking is a design stance (10 min)",
+      "Arrays: declaration, contiguity, indexing, initialization — with CS50 Lecture 2's Arrays chapter (25 min)",
+      "Drill 1: predict the out-of-bounds write, with hint and solution (10 min)",
+      "The sanitizer pact: ASan and UBSan go course-standard from today (20 min)",
+      "Strings: the null terminator, strlen/strcmp, and the copy functions' fine print (20 min)",
+      "Lab: catch an overflow red-handed with ASan; bounded reversal; parse a packet header (30 min)",
+      "Drill 2: the strncpy termination trap, with hint and solution (10 min)",
+      "Wrap-up: flashcards, cross-connections, and what les05 brings (10 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — Arrays as the Memory Model",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Everything is a byte array wearing a type",
+            "text": "Strip a C program of its syntax and what remains is operations on contiguous byte regions: a variable is a few bytes at an address; an array is many bytes at consecutive addresses; a captured SPI flash dump from your Tigard is 4 million bytes you treat as an array the moment you load it. Tonight's lesson is where C stops being a notation and becomes a MEMORY MODEL — and the design decision at its heart is the most consequential in the language: C does NOT bounds-check array accesses. The compiler will happily emit code writing buf[8] into an 8-element array. That decision made C fast enough to write operating systems in — and created the buffer-overflow vulnerability class your entire hardware-security career orbits. Tonight you meet it with the seatbelt ON (sanitizers), which is the professional way to meet it."
+          },
+          {
+            "type": "text",
+            "heading": "Interview framing up front",
+            "text": "Three staples live here: Why is C vulnerable to buffer overflows? What is a C string, really? What are AddressSanitizer and UBSan? By wrap-up you own all three at the 'explain it to a hiring manager' level."
+          }
+        ],
+        "checkpoint": "State the design trade C made by refusing bounds checks — what was gained, and what the cost is named."
+      },
+      {
+        "step": 2,
+        "title": "Arrays — Contiguity as the Whole Trick",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Declaration and indexing",
+            "text": "'int scores[3];' reserves three adjacent ints. 'int arr[4] = {1,2,3,4};' declares AND initializes. Indexing is zero-based: arr[0] is the first element — and the reason is beautiful: C defines arr[i] as *(arr + i), meaning 'start address, advance i ELEMENTS.' Zero-based indexing is not a style choice; it is what makes the address arithmetic work out with no offset correction. Under-specified initializers fill the remainder with zeros: 'int arr[4] = {1};' gives {1,0,0,0} — a convenient zeroing idiom for buffers and tables."
+          },
+          {
+            "type": "text",
+            "heading": "Contiguity: the superpower and the obligation",
+            "text": "Elements sit at consecutive addresses, one element apart (stride = sizeof(element)). That gives C its speed: touching arr[7] computes ONE address (base + 7*stride) — no traversal, no lookup structure. It also fixes the obligations ON YOU: the compiler does not check i against the length, does not warn for arr[8] in a loop with a variable bound, and does not store the length anywhere. THE LENGTH IS NOT IN THE ARRAY. It lives in your head, in a variable you pass alongside, or in the bug report. This is why nearly every C function taking a buffer takes its length too — 'memcpy(dst, src, len)', 'xor_checksum(buf, len)' from les03. Memorize the mantra: IN C, THE LENGTH IS A PARAMETER, NOT A PROPERTY."
+          },
+          {
+            "type": "text",
+            "heading": "Multidimensional arrays, briefly and honestly",
+            "text": "'uint8_t grid[4][8];' is 32 contiguous bytes — row-major: grid[2][5] is base + (2*8 + 5). A 2D array is an array of arrays; the row stride is the inner length times element size. Firmware relevance: framebuffer tiles, lookup tables (sine tables for that fixed-point DSP from les02), and register banks all lay out row-major. The classic footgun: passing a 2D array to a function REQUIRES the inner dimension in the parameter ('void f(uint8_t grid[][8])') because the address math needs that stride. Full generality (pointer-to-pointer) arrives later in the track; tonight, fixed-stride arrays."
+          },
+          {
+            "type": "video",
+            "video_id": "4vU4aEFmTSo",
+            "title": "CS50x 2024 — Lecture 2: Arrays (Harvard)",
+            "note": "Watch from the Memory chapter (47:27) through Strings (1:13:59) and String Length (1:33:12) — the memory-to-arrays-to-strings arc IS this lesson's first half. Compilation and debugging chapters are optional tonight (we built our own pipeline in les01). Video ID live-verified by web search this session (2026-12-13)."
+          }
+        ],
+        "checkpoint": "Compute the byte offset of grid[2][5] in 'uint8_t grid[4][8]' from the array's base address — show the arithmetic."
+      },
+      {
+        "step": 3,
+        "title": "Drill 1 — Predict the Out-of-Bounds Write",
+        "duration_minutes": 10,
+        "checkpoint": "Given 'int buf[3] = {10, 20, 30}; int x = 99;' and 'buf[3] = 42;': (a) Is this defined behavior? (b) WITHOUT running it, predict the two possible outcomes for x. (c) Interview twist: state precisely WHY the write can corrupt x at all, referencing how the compiler laid out the variables.",
+        "hint": "Where does the compiler have room to place buf's fourth nonexistent element? Adjacent variables are just bytes at nearby addresses — what does 'buf[3] = 42' translate to in address arithmetic?",
+        "solution": "(a) No — out-of-bounds access is undefined behavior, full stop; the standard imposes no requirements on what happens. (b) Likely outcomes: x becomes 42 (the write landed on it — the classic adjacent-smash), or the program appears fine (the write landed in padding/unused memory), or a crash (ASan, or an unlucky target region). 'Appears fine' is the worst outcome — it ships. (c) buf[3] means *(buf + 3): base address plus 3*sizeof(int). The compiler placed x SOMEWHERE near buf (stack frames pack locals tightly), and when that arithmetic lands on x's bytes, the store overwrites them. Nothing checks, because checking is exactly what C declined to do — the declaration of bounds is invisible in the compiled code.",
+        "details": "WHY THIS DRILL MATTERS: this is the buffer overflow, witnessed at its smallest scale. The identical mechanics scale up: an index off by one overwrites a flag; a length field trusted past the buffer overwrites a return address (exploitation's classic target — formal in a later course unit); a strncpy with a bad size overwrites a struct field. Sanitizers exist to catch this in the lab; audits exist to catch it in others' code. You now understand BOTH jobs."
+      },
+      {
+        "step": 4,
+        "title": "The Sanitizer Pact — ASan and UBSan Go Standard",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "What the tools actually are",
+            "text": "ASan (AddressSanitizer) instruments every memory access the compiler generates: it maintains shadow memory recording which bytes are valid to touch, and reports violations AT THE MOMENT OF ACCESS with the exact line, whether it was a read or write, and the offending address's relation to nearby objects ('12 bytes to the right of global buf'). UBSan (UndefinedBehaviorSanitizer) traps undefined behavior patterns: signed overflow, bad shifts, misaligned access, null dereferences. Neither changes your code's logic; both turn silent corruption into loud, located errors."
+          },
+          {
+            "type": "text",
+            "heading": "The pact, effective today",
+            "text": "From this lesson forward, EVERY lab and every drill in this course compiles with '-std=c17 -Wall -Wextra -fsanitize=address,undefined'. Costs: ~2x slower runtime, ~2-3x memory, larger binaries — acceptable everywhere except production and memory-constrained firmware. Rules of engagement: sanitizers are a DEBUG-ONLY tool; ASan does NOT catch everything (reads/writes far past the object can escape it); passing ASan is NECESSARY but not SUFFICIENT for correctness. Professional reality: companies run their fuzzing suites ASan-on; your ChipWhisperer world's software targets get audited the same way. Adopting them on day one of array work is what separates C education that sticks from C education that ends in segfault despair."
+          },
+          {
+            "type": "text",
+            "heading": "Reading an ASan report — a survival skill",
+            "text": "When ASan fires, it prints a stack trace ending in your faulting line, plus object-relative context ('located 4 bytes to the left of 12-byte region'). READ SLOWLY: the first line names the violation type (heap-buffer-overflow, stack-buffer-overflow, use-after-free), the trace names the line, the region description names the victim. In the lab tonight you will produce one deliberately — your first. Note the vocabulary in your tracker: 'shadow memory,' 'redzone,' 'stack-buffer-overflow.' Being able to narrate an ASan report is a genuine junior-engineer credibility marker."
+          }
+        ],
+        "checkpoint": "Why does ASan belong in debug builds but not in shipped firmware, and what does 'necessary but not sufficient' mean concretely?"
+      },
+      {
+        "step": 5,
+        "title": "Strings — A Convention, Not a Type",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The terminator is the type",
+            "text": "A C string is a char array whose last meaningful byte is '\\0' (the null terminator, value 0). That byte IS the string's type system: strlen(s) walks bytes counting until it finds \\0 — the length is recomputed EVERY call because it is stored NOWHERE. '\"adc\"' in source occupies 4 bytes: 'a','d','c','\\0'. Forgetting the terminator is not a cosmetic slip — printf %s, strlen, strcmp all keep scanning into whatever bytes follow: adjacent variables, padding, off the end of the object (ASan catches exactly this: 'string is not null-terminated within the region')."
+          },
+          {
+            "type": "text",
+            "heading": "The working set of string functions, with their fine print",
+            "text": "strlen(s): count to \\0. strcmp(s1,s2): compare byte-by-byte until difference — and NOT on first mismatch with a mistaken expectation: it compares as UNSIGNED char values, which is the char-signedness trap from les02 resurfacing. strcpy(dst,src): copy INCLUDING \\0 — fine print: NO length parameter; if src is longer than dst holds, that is Drill 1's overflow wearing a trenchcoat. strncpy(dst,src,n): bounded copy — the trap saved for Drill 2. strcat, strchr, strstr: concat (same unbounded risk as strcpy), search from front, search substring. snprintf(buf, n, fmt, ...): the SAFE formatting tool — bounded by construction, returns the length it WOULD have printed (useful for truncation detection). House rule starting now: sprintf and strcpy are BANNED in course code; snprintf and strncpy (with the Drill 2 discipline) are the standard. Not because the old functions cannot be used safely — but because 'safely' requires exactly the discipline you have not built yet, and bans build habits faster than warnings do."
+          },
+          {
+            "type": "text",
+            "heading": "scanf's %s and the recv trap",
+            "text": "'scanf(\"%s\", buf)' is an UNBOUNDED copy into buf — the same class of bug as strcpy, and historically one of the most-taught-wrong snippets in C education. The bounded form is a width specifier: 'scanf(\"%31s\", buf)' for a 32-byte buffer (31 chars + terminator). Every embedded UART receive routine faces the identical decision at the hardware boundary: fixed-size buffer, untrusted incoming bytes, so the receive code must enforce the width itself. Trust boundaries live at exactly these lines of code — that framing is the security intuition this course keeps earning."
+          }
+        ],
+        "checkpoint": "Why is 'the length is not in the string' the root fact behind every string bug, and which standard function is safe by construction?"
+      },
+      {
+        "step": 6,
+        "title": "Lab — Catch It Red-Handed, Then Do It Right",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Setup",
+            "text": "mkdir -p ~/c-lab/les04 && cd ~/c-lab/les04. From this lab onward, course-standard compile line INCLUDES the sanitizers: 'gcc -std=c17 -Wall -Wextra -fsanitize=address,undefined'. Type it until your fingers know it."
+          },
+          {
+            "type": "list",
+            "heading": "Drills 1-3",
+            "items": [
+              "Drill 1 — The deliberate overflow: recreate Drill 1's scenario on the stack ('int buf[3]; int guard_val = 99; buf[3] = 42;'), print guard_val, compiled WITH ASan. Read the full report: violation type, faulting line, 'stack-buffer-overflow WRITE of size 4'. Then comment out the bad line and note ASan's silence. Your first caught overflow, on purpose.",
+              "Drill 2 — Bounded string reversal: write reverse.c — 'void reverse_str(char *s)' using strlen and two index walkers swapping until they meet; a static test battery in main ('abc', '', 'x', a 31-char max test string for a 32-byte buffer). Run with ASan on; iterate until silent. Then break it ON PURPOSE: feed a 40-char string into a 20-byte buffer with strcpy and read THAT ASan report too — strcpy ban, witnessed.",
+              "Drill 3 — Packet header parse (the hardware payoff): hardcode a 16-byte 'captured packet' as uint8_t pkt[16] containing a synthetic header: bytes 0-1 magic 0xAA 0x55, byte 2 a version, byte 3 a flags field, bytes 4-7 a big-endian uint32 length, rest payload. Write parse_packet(const uint8_t *pkt, size_t len) that VALIDATES (magic match, length <= remaining bytes) and extracts fields into locals using shifts and masks — NO pointer casting yet (that arrives with structs in a later unit; tonight it is pure bit extraction, les02's idioms doing real work). Print a clean verdict: 'VALID v2 flags=0x05 len=10' or a named rejection reason."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "What you just built",
+            "text": "Drill 3's parser is the software skeleton of firmware analysis: magic-number identification (what file(1) does to your Tigard dumps), field extraction at fixed offsets, bounds validation BEFORE use — the validation-before-trust order is the entire discipline of parsing untrusted input, whether the input is a network packet or a flash image. When you extract a real vendor SDK's header formats later in this track, you will write precisely this function with different magic numbers."
+          }
+        ],
+        "checkpoint": "In Drill 3, why must the length-field validation happen BEFORE any payload access, and what bug class does that ordering prevent?"
+      },
+      {
+        "step": 7,
+        "title": "Drill 2 — The strncpy Termination Trap",
+        "duration_minutes": 10,
+        "checkpoint": "'char buf[8]; strncpy(buf, \"ABCDEFGHIJKL\", 8);' then 'printf(\"%s\\n\", buf);'. (a) Exactly what bytes land in buf? (b) What does the printf walk into? (c) Interview twist: state the correct two-step idiom for using strncpy safely.",
+        "hint": "strncpy copies AT MOST n bytes — but if the SOURCE has no terminator within those n bytes, what does it fail to copy? Read the manual's fine print about what fills the remainder when the source is SHORTER.",
+        "solution": "(a) 'A' through 'H' — 8 bytes, NO terminator. strncpy stopped at the count with the source exhausted for those bytes; nothing zero was appended. (b) printf's %s walks past buf's 8 bytes hunting for \\0 — reading adjacent stack bytes: garbage output at best, ASan stack-buffer-overflow at (honest) worst. (c) The safe idiom is two steps: strncpy(buf, src, sizeof(buf)-1) — reserve a byte — then buf[sizeof(buf)-1] = '\\0' — force the terminator unconditionally. strncpy's second fine print (padding with zeros when the source is SHORTER) does not rescue you in the truncation case; the unconditional terminator does.",
+        "details": "WHY THIS DRILL MATTERS: strncpy is MARKETED as the safe strcpy, and the truncation case silently drops the terminator — a bug that passes most casual tests and detonates only on long inputs, i.e., in the field, i.e., on the security news. 'Bounded copy' and 'null-terminated result' are TWO properties; strncpy guarantees only the first. Interviewers who have shipped firmware ask exactly this."
+      },
+      {
+        "step": 8,
+        "title": "Wrap-up — Flashcards, Cross-Connections, and What les05 Brings",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Flashcards — tonight's eight terms",
+            "items": [
+              "CONTIGUITY — array elements at consecutive addresses; base + i*stride addressing, no checks",
+              "THE LENGTH IS A PARAMETER, NOT A PROPERTY — C stores no lengths; every buffer API takes len",
+              "NULL TERMINATOR — \\0, the byte that IS the string type; scanned for, never stored-with",
+              "ADDRESSSANITIZER — shadow-memory instrumentation catching bad accesses AT runtime, with line numbers",
+              "UBSAN — undefined-behavior detector: signed overflow, bad shifts, misalignment",
+              "REDZONE — ASan's poisoned padding around objects; how it names '4 bytes to the left of'",
+              "STRNCPY TRAP — bounded copy that can drop the terminator; always reserve one byte and force \\0",
+              "VALIDATE-BEFORE-PARSE — magic, bounds, then extraction; the untrusted-input discipline"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connections",
+            "text": "Logic Design gave you the address decoders that MAKE contiguity work — base + offset is literally the adder feeding an address bus. les02's idioms returned tonight as real work: the packet parser is shift-and-mask extraction, and unsigned comparison reappeared in strcmp's byte semantics. Your Tigard flow connects directly: a 4MB W25Q32 dump is uint8_t[4194304] — an array, a length, and parse_packet's discipline away from becoming fields on a screen. Diff Eq's contribution is quieter but real: the ~2x slowdown sanitizer builds pay is the same engineering trade as oversampling in signal processing — spend redundancy to buy certainty about what would otherwise be noise (silent corruption)."
+          },
+          {
+            "type": "text",
+            "heading": "What les05 brings",
+            "text": "Pointers — the address AS a value you can hold, pass, and follow. Tonight's parser already took 'const uint8_t *pkt'; les05 explains why that IS the natural way to hand memory around, fixes les03's bump() ambush for good (pass-by-reference), and lands the hardware payoff this whole arc has been building: reading a real memory-mapped peripheral register with *(volatile uint32_t *)0x40020000. Homework before then: King chapter 8 (Arrays) and chapter 13 (Strings), K&R sections 5.3-5.5 (arrays and address arithmetic — the canonical treatment), and re-run Drill 3's parser once from memory, ASan on."
+          }
+        ],
+        "checkpoint": "Field the three interview questions from Step 1 cold — overflow cause, what a C string is, what the sanitizers do. Any wobble sends you back to the named step."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What does 'int arr[4] = {1};' initialize arr to?",
+        "options": [
+          "{1, 1, 1, 1} — the value replicates",
+          "{1, 4, 4, 4} — remaining elements get the length",
+          "{1, 0, 0, 0} — unspecified elements are zero-filled",
+          "{1} followed by three uninitialized elements"
+        ],
+        "answer_index": 2,
+        "why": "Step 2. Under-specified initializers zero-fill the remainder — a deliberate C guarantee that doubles as a buffer-zeroing idiom."
+      },
+      {
+        "question": "Why does the compiler not stop 'int buf[3]; ... buf[3] = 42;'?",
+        "options": [
+          "It does stop it — this is a compile error in all conforming compilers",
+          "Bounds are not recorded in the compiled code; arr[i] is defined as address arithmetic with no length knowledge, so nothing exists to check against",
+          "It is checked at runtime by the C standard library, not the compiler",
+          "Because the declaration must use 'const int buf[3]' for checks to activate"
+        ],
+        "answer_index": 1,
+        "why": "Steps 2-3. The array's declared extent is a compile-time fact the compiler does not encode into accesses; arr[i] is *(arr + i) — pure address math. The write is undefined behavior precisely because nothing guards it."
+      },
+      {
+        "question": "In 'uint8_t grid[4][8]', what is the byte offset of grid[2][5] from the array's base?",
+        "options": [
+          "13 — two rows of 8 plus 5, and uint8_t stride is 1",
+          "21 — row-major requires 2*8+5 but only if the array were uint32_t",
+          "2*5 = 10 — column index times row",
+          "Undefined — C does not define multidimensional array layout"
+        ],
+        "answer_index": 0,
+        "why": "Step 2. Row-major with uint8_t elements: offset = 2*8 + 5 = 13. Knowing the stride (inner length times element size) is what makes the later parameter rule ('[][8]') make sense."
+      },
+      {
+        "question": "What does an ASan 'stack-buffer-overflow' report tell you that a silent crash does not?",
+        "options": [
+          "Only that a crash occurred, but faster",
+          "The violation type, the exact faulting source line, read-or-write, and the address's relation to the victim object (e.g., '4 bytes to the right of buf')",
+          "The register values at the crash point only",
+          "Which other programs were affected"
+        ],
+        "answer_index": 1,
+        "why": "Step 4. Shadow memory plus redzones let ASan name WHAT, WHERE, and HOW FAR OUT — the information silent corruption destroys. Reading these reports slowly is a junior-engineer credibility marker."
+      },
+      {
+        "question": "Which statement about ASan is TRUE?",
+        "options": [
+          "It eliminates all memory bugs, so clean code needs no review",
+          "It cannot be used with gcc",
+          "Passing ASan is necessary but not sufficient — it misses accesses far outside objects, and it is a debug-build tool (~2x cost)",
+          "It is required in production firmware by the C standard"
+        ],
+        "answer_index": 2,
+        "why": "Step 4. The pact's honesty clause: ASan turns silent corruption into loud errors but has blind spots and real overhead — it lives in debug/fuzzing builds, never in memory-constrained production."
+      },
+      {
+        "question": "What is stored in a C string that records its length?",
+        "options": [
+          "A length field at the front of the array",
+          "A pointer to a length variable in a hidden header",
+          "Nothing — length is recomputed by scanning to the null terminator every time it is needed",
+          "The length is fixed at 255 bytes for all strings"
+        ],
+        "answer_index": 2,
+        "why": "Step 5. The length lives NOWHERE — '\\0' is the only boundary marker, so strlen rescans on every call. This root fact drives the entire string-function risk profile."
+      },
+      {
+        "question": "Why is 'scanf(\"%s\", buf)' on untrusted input equivalent to an unbounded strcpy?",
+        "options": [
+          "Because scanf validates the input first",
+          "Because scanf allocates the buffer dynamically to fit",
+          "Because %s only reads alphabetic characters, limiting the damage",
+          "Because %s with no width specifier copies as many bytes as arrive, with no bound — the buffer size never enters the format string"
+        ],
+        "answer_index": 3,
+        "why": "Step 5. No width means no limit: incoming bytes flow until whitespace, past the buffer's end. 'scanf(\"%31s\", buf)' is the bounded form for a 32-byte buffer — same discipline every UART receive routine owes its callers."
+      },
+      {
+        "question": "'char buf[8]; strncpy(buf, \"ABCDEFGHIJKL\", 8); printf(\"%s\\n\", buf);' — what went wrong?",
+        "options": [
+          "Nothing — strncpy appends a terminator in all cases",
+          "strncpy copied at most 8 bytes with no terminator among them, so printf walks past buf's 8 bytes hunting for \\0",
+          "The source string was too short for the count, causing a partial copy",
+          "printf cannot print arrays of 8 bytes"
+        ],
+        "answer_index": 1,
+        "why": "Drill 2. Truncation is the trap case: strncpy bounds the COPY but not the TERMINATION. Safe idiom: strncpy to sizeof(buf)-1, then force buf[n-1] = '\\0'."
+      },
+      {
+        "question": "In parse_packet, why validate the header's length field BEFORE touching payload bytes?",
+        "options": [
+          "Performance — validation is cheaper than extraction",
+          "Style — parsers traditionally validate last",
+          "Because extraction would overwrite the payload otherwise",
+          "Bounds-first ordering prevents trusting attacker-controlled sizes, so no access can be steered past the buffer by the length field itself"
+        ],
+        "answer_index": 3,
+        "why": "Step 6, Drill 3. A length field is untrusted data; using it as a loop bound before proving it fits hands the attacker the steering wheel. Validate-then-parse is the untrusted-input discipline at any trust boundary — network, USB, or flash dump."
+      },
+      {
+        "question": "Which pair best captures what made C both fast enough for operating systems and host to the buffer-overflow bug class?",
+        "options": [
+          "Garbage collection and exceptions",
+          "String objects with built-in lengths and reference counting",
+          "Unchecked contiguous memory with no bounds enforcement, traded for minimal per-access overhead",
+          "Mandatory bounds-checking hardware in all CPUs that ship with C"
+        ],
+        "answer_index": 2,
+        "why": "Steps 1-2. One design decision: no per-access checks bought speed that built UNIX — and the same absence created the overflow vulnerability class. Understanding it as a TRADE, not an oversight, is the interview-grade answer."
+      }
+    ]
+  }
+}
