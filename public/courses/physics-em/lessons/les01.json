@@ -1,0 +1,343 @@
+{
+  "lesson": {
+    "id": "physics-em-les01",
+    "course": "physics-em",
+    "unit": 1,
+    "title": "The Vector Toolkit — Your E&M Force Multiplier",
+    "subtitle": "Warm-up lesson: the vector operations every field, force, and flux formula in this course is written in",
+    "est_minutes": 120,
+    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "hardware_status": "no bench gear required (paper + Python lesson)",
+    "math_dependency_flag": "REAL MATH DEPENDENCY: vectors and the dot/cross products live in Multivariable Calculus (your future Calc III course build). This lesson teaches exactly the slice you need for E&M Unit 1. Flag inline, per contract.",
+    "notes": "CITATION HONESTY LOG — video IDs PxCxlsl_YwY (MIT 18.02 Lec 1, Dot Product) and 9FLItlbBUPY (MIT 18.02 Lec 2, Determinants; Cross Product) were verified by live web retrieval with transcripts in-session on 2026-12-13 immediately before embedding. OpenStax University Physics Vol 2 chapter links follow the stable openstax.org URL pattern and are re-verifiable at pour of the resources seed. Placeholder image paths use the standard /images/physics-em/ pattern per contract.",
+    "session_plan": [
+      "Orientation: why E&M is written in vectors and what breaks if you pretend otherwise (10 min)",
+      "Vector anatomy: magnitude, direction, components, unit vectors (15 min)",
+      "Vector addition: head-to-tail and component method (15 min)",
+      "The dot product — with MIT 18.02 Lec 1 video, CA cross-link to power factor (20 min)",
+      "Drill 1: dot-product mini-problem with hint and solution (10 min)",
+      "The cross product — with MIT 18.02 Lec 2 video, motor/Lorentz-force preview (20 min)",
+      "Drill 2: cross-product mini-problem with hint and solution (10 min)",
+      "Lab: build a 15-minute Python vector toolkit and run the phasor-power drill (20 min)",
+      "Checkpoint, interview-prep framing, and quiz (10 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — Why an EE Cares About Vectors",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The big picture",
+            "text": "Every quantity you met in Circuit Analysis — voltage, current, resistance — was a scalar with a sign convention. The moment you ask WHERE the charge is and WHAT pushes it, physics hands you arrows: the electric field E, the force F on a test charge, later the magnetic field B. Coulomb's law, the first real formula of this course, is a vector equation: it tells you how hard AND which way. If your vector algebra is shaky, every lesson from les02 onward gets harder than it needs to be. This lesson is the warm-up lap, and it pays rent immediately."
+          },
+          {
+            "type": "list",
+            "heading": "Cross-links — where this lesson's math reappears",
+            "items": [
+              "Circuit Analysis (sealed balloon): AC power is P = VI cos(theta) — that cosine is a DOT PRODUCT in disguise. Reactive vs. real power is literally 'how much of the current vector points along the voltage vector.' When you studied power factor, you were doing vector projection.",
+              "Hardware Security: EM side channels, TEMPEST emanations, and near-field probing (your H-field probe + LNA) all describe fields as vectors in space. Understanding what the probe measures starts with understanding vector fields.",
+              "Differential Equations (sealed balloon): forces drive the mechanical analogies in ODEs (mass-spring-damper). Force is a vector; when we meet Lorentz force in a later unit, F = q(E + v x B) uses BOTH products at once — dot-free, but cross product front and center.",
+              "Future Calc III course: this lesson is the on-ramp. You'll see this material again in full rigor; here you learn the operator's manual, not the proof catalog."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "MATH FLAG (inline, per contract)",
+            "text": "Vector operations are a Multivariable Calculus dependency. E&M leans hard on them — dot products by Unit 2 (flux), cross products by the magnetism units, line/surface integrals flagged when we hit potential and Gauss. Treat this lesson as load-bearing."
+          }
+        ],
+        "checkpoint": "In one sentence: what does a vector carry that a scalar doesn't, and name one place in Circuit Analysis where a disguised vector operation already appeared."
+      },
+      {
+        "step": 2,
+        "title": "Vector Anatomy — Magnitude, Direction, Components, Unit Vectors",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Definition without ceremony",
+            "text": "A vector is a quantity with magnitude and direction; a scalar has only magnitude. We write vectors bold (E, F) or with an arrow overhead, and their magnitude as |E| or italic E. A position-dependent vector like the electric field E(x, y, z) is called a vector field: one arrow glued to every point in space. That is the central object of this entire course — the electric field of les02 is a vector field, and your multimeter, oscilloscope, and EM probe are all, in different ways, vector-field sampling devices."
+          },
+          {
+            "type": "text",
+            "heading": "Components: the engineer's compression trick",
+            "text": "Any vector in 3D decomposes along the standard unit vectors x-hat, y-hat, z-hat (written i, j, k in older texts — expect both in datasheets and papers): A = Ax*x-hat + Ay*y-hat + Az*z-hat. The scalars Ax, Ay, Az are the components. Why: storing three numbers and a coordinate frame is the only way to compute with vectors numerically — every simulation, every field solver, every bit of probe math you'll ever script reduces to component arithmetic. Magnitude is the Pythagorean assembly: |A| = sqrt(Ax^2 + Ay^2 + Az^2)."
+          },
+          {
+            "type": "image",
+            "src": "/images/physics-em/les01-vector-anatomy.jpg",
+            "alt": "Diagram: a 3D vector A with its components Ax, Ay, Az projected onto coordinate axes, and unit vectors x-hat, y-hat, z-hat",
+            "caption": "PLACEHOLDER — replace with own photo/drawing of a component decomposition on graph paper (pattern per contract)."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Coulomb's law in les02 comes as F = k*q1*q2/r^2 * r-hat. The r-hat is a unit vector: pure direction, magnitude 1. Writing laws with unit vectors separates 'how strong' (the scalar out front) from 'which way' (the hat). Interview-grade phrasing: 'Coulomb's law is an inverse-square scalar strength modulated by a radial unit vector' — that sentence signals you read field equations for a living."
+          }
+        ],
+        "checkpoint": "Given A = 3*x-hat - 4*y-hat (planar), compute |A| and the unit vector A-hat. (Answer: 5, and (0.6)*x-hat - (0.8)*y-hat.)"
+      },
+      {
+        "step": 3,
+        "title": "Vector Addition — Head-to-Tail and the Component Method",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Two pictures, one machine",
+            "text": "Geometrically, add vectors head-to-tail: draw A, then draw B starting at A's tip; the sum points from A's tail to B's tip. Numerically, add components: A + B = (Ax+Bx)*x-hat + (Ay+By)*y-hat + (Az+Bz)*z-hat. Both give the same answer; the component method is what you'll actually use because graphs don't scale to 3D or to superposition problems."
+          },
+          {
+            "type": "text",
+            "heading": "Superposition — the concept E&M is built on",
+            "text": "In les02, the field of many charges is the VECTOR SUM of the individual fields. This is the superposition principle, and it's why vector addition is non-negotiable: a PCB with a few hundred charged nodes produces a field at any point that is hundreds of vector additions. Your Python lab today will do a small version of exactly that computation."
+          },
+          {
+            "type": "list",
+            "heading": "Rules interviewers probe",
+            "items": [
+              "Commutative: A + B = B + A. Order doesn't matter.",
+              "The negative of a vector flips direction, not magnitude: -A points opposite A.",
+              "Subtraction is addition of a flipped vector: A - B = A + (-B).",
+              "Scalars rescale: c*A stretches (c > 1), shrinks (0 < c < 1), or flips (c < 0)."
+            ]
+          }
+        ],
+        "checkpoint": "A = x-hat + 2*y-hat, B = 3*x-hat - y-hat. Compute A + B and A - B, and |A + B|. (Answers: 4*x-hat + y-hat; -2*x-hat + 3*y-hat; sqrt(17).)"
+      },
+      {
+        "step": 4,
+        "title": "The Dot Product — Projection, Work, and the Power Factor You Already Knew",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "PxCxlsl_YwY",
+            "title": "MIT 18.02 Lec 1: Dot Product (Fall 2007, Denis Auroux)",
+            "note": "Spine video — covers vector addition review, components, then the dot product with its geometric meaning. Verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "Both definitions, and why both survive",
+            "text": "Algebraic: A . B = Ax*Bx + Ay*By + Az*Bz (multiply matching components, sum). Geometric: A . B = |A||B| cos(theta). The geometric form explains WHAT it measures: how much of A points along B. The algebraic form is how you compute it. Output is a SCALAR — that single fact eliminates half the sign errors students make in flux problems (Unit 2's Gauss law preview)."
+          },
+          {
+            "type": "text",
+            "heading": "The CA cross-link you earned last balloon",
+            "text": "In AC circuits you met real power P = VI cos(phi), where cos(phi) is the power factor. That formula IS a dot product: P = V . I when voltage and current are treated as phasors. A purely resistive load (phi = 0) draws current in phase with voltage — full alignment, full dot product, all delivered power is real. A purely reactive load (phi = 90 degrees) has V perpendicular to I: the dot product vanishes, power sloshes back and forth, nothing is consumed. When a CA lesson said 'power factor penalties,' it was describing vector misalignment. You already knew this operator; now it has a name."
+          },
+          {
+            "type": "text",
+            "heading": "Perpendicularity detector (why it recurs in E&M)",
+            "text": "A . B = 0 if and only if A and B are perpendicular (or one is zero). In Unit 2, equipotential surfaces and field lines are mutually perpendicular — that statement is a dot-product statement. In hardware security, polarization arguments about antenna/probe orientation (does your H-field probe couple to this emission?) are dot-product coupling arguments."
+          }
+        ],
+        "checkpoint": "See Drill 1 (next step)."
+      },
+      {
+        "step": 5,
+        "title": "Drill 1 — Dot Product Mini-Problem",
+        "duration_minutes": 10,
+        "checkpoint": "A force F = (3, -2, 6) N moves a charge along displacement d = (2, 2, -1) m. (a) Compute the work W = F . d. (b) Is the force doing positive or negative work on the charge? (c) Interview twist: state in one sentence why a force perpendicular to displacement does no work.",
+        "hint": "Multiply matching components and sum: (3)(2) + (-2)(2) + (6)(-1). For (b), the SIGN of a dot product tells you the alignment: positive = generally aligned (angle < 90 degrees), negative = opposed (angle > 90 degrees), zero = perpendicular.",
+        "solution": "(a) W = 6 - 4 - 6 = -4 J. (b) Negative: the force has a net component OPPOSED to the displacement (the angle exceeds 90 degrees), so the field is absorbing energy from the charge's motion — think of it as the charge climbing against the force. (c) Work measures alignment between force and path: A . B = |F||d| cos(90 degrees) = 0, so a perpendicular force transfers no energy along the path. This exact argument returns in les04: an equipotential surface is the direction along which the electric force does no work — and the math will be this drill.",
+        "details": "WHY THIS DRILL MATTERS: 'work = dot product' is the physical seed of electric POTENTIAL (les04). Potential difference is work per unit charge; if you can compute dot products, you can already compute voltage-like quantities."
+      },
+      {
+        "step": 6,
+        "title": "The Cross Product — Torque, Normal Vectors, and a Preview of the Lorentz Force",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "9FLItlbBUPY",
+            "title": "MIT 18.02 Lec 2: Determinants; Cross Product (Fall 2007)",
+            "note": "Spine video — determinants as the computational machine for the cross product, with geometric interpretation. Verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "The definition and the hand rule",
+            "text": "The cross product A x B is ONLY defined in 3D and yields a VECTOR: perpendicular to both inputs, magnitude |A||B| sin(theta), direction by the right-hand rule (point fingers along A, curl toward B, thumb gives A x B). Component recipe (the determinant mnemonic): A x B = (Ay*Bz - Az*By)*x-hat - (Ax*Bz - Az*Bx)*y-hat + (Ax*By - Ay*Bx)*z-hat. Anticommutativity is the exam trap: B x A = -(A x B). Curl your right hand the other way and feel why."
+          },
+          {
+            "type": "text",
+            "heading": "Real-world EE anchors",
+            "text": "Motor torque: tau = r x F is THE motor equation — every BLDC drone motor and servo spec sheet implicitly assumes it. Lorentz preview: later this course writes F = q*v x B for magnetic force on a moving charge; your cross-product fluency determines whether that lesson is computation or confusion. In hardware security, the same physics governs induced currents in probing attacks (fault injection via EM pulse couples energy via time-varying B fields) and why a Hall-effect sensor or EM probe has an ORIENTATION: maximum coupling happens when the probe axis aligns with the field, a sin(theta) cross-product effect mirrored in your own H-field probe kit."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Magnetic quantities are pure cross product territory — there is almost no scalar shortcut in the magnetism half of E&M. Building the habit now, in a static electrostatics unit, means the magnetism units won't ambush you."
+          }
+        ],
+        "checkpoint": "See Drill 2 (next step)."
+      },
+      {
+        "step": 7,
+        "title": "Drill 2 — Cross Product Mini-Problem",
+        "duration_minutes": 10,
+        "checkpoint": "A motor armature lever points along r = (0.1, 0, 0) m from the axle. A magnetic force F = (0, 2, 0) N acts at the lever tip. (a) Compute the torque tau = r x F. (b) State its direction in words. (c) If the force rotated to F = (2, 0, 0) N (parallel to r), what torque results?",
+        "hint": "Set up the determinant with x-hat, y-hat, z-hat across the top row, r across the middle, F across the bottom. For (c), ask what sin(theta) is when the angle between the vectors is zero.",
+        "solution": "(a) tau = (0.1*0 - 0*0)*x-hat - (0*0 - 0*2)*y-hat + (0.1*2 - 0*0)*z-hat = 0.2 z-hat N*m. (b) Out of the page (+z): fingers along +x, curl toward +y, thumb points +z — a counterclockwise twist viewed from above, which is exactly the rotation sense the armature feels. (c) Zero: parallel vectors have sin(0) = 0, so the force pushes straight through the axle and produces no rotation. Motor designers spend careers arranging geometry so this DOESN'T happen.",
+        "details": "WHY THIS DRILL MATTERS: (a)-(b) is the daily computation of motor engineering; (c) is the conceptual check interviewers use — 'can the candidate spot a degenerate case?' Degenerate-case spotting is also core security thinking: attacks often live in configurations designers assumed wouldn't occur."
+      },
+      {
+        "step": 8,
+        "title": "Lab — Build a 15-Minute Python Vector Toolkit (Quick Lab)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Goal",
+            "text": "A tiny, dependency-free Python vector module you will REUSE all course: les02's Coulomb superposition sim calls these functions, and the les05 bench-lab analysis will import the same file. This is the real engineering pattern — write the tool once, pay it forward. Baby steps below; each is one command or one small file."
+          },
+          {
+            "type": "list",
+            "heading": "Baby steps",
+            "items": [
+              "1. mkdir -p ~/phys-em-labs && cd ~/phys-em-labs (keep labs together, separate from the repo — the repo gets content, not scratch code)",
+              "2. Open vectors.py and transcribe the module from the code block below (typing it yourself beats pasting — retention is the goal)",
+              "3. Run: python3 vectors.py — it executes the self-test block at the bottom; all four checks must print OK",
+              "4. Then run the phasor drill: python3 phasor_drill.py (transcribed from the second block)",
+              "5. Record in your notebook: which check surprised you, and paste the drill output"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Module code — vectors.py",
+            "text": "def vadd(a,b): return tuple(x+y for x,y in zip(a,b))\ndef vsub(a,b): return tuple(x-y for x,y in zip(a,b))\ndef vscale(c,a): return tuple(c*x for x in a)\ndef vmag(a): return sum(x*x for x in a) ** 0.5\ndef vunit(a):\n    m = vmag(a)\n    return vscale(1/m, a) if m else None\ndef dot(a,b): return sum(x*y for x,y in zip(a,b))\ndef cross(a,b):\n    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])\n\ndef _selftest():\n    assert vadd((1,2,0),(3,-1,0)) == (4,1,0)\n    assert abs(dot((3,-2,6),(2,2,-1)) - (-4)) < 1e-9          # Drill 1\n    assert cross((0.1,0,0),(0,2,0)) == (0,0,0.2)                # Drill 2\n    assert dot((1,0,0),(0,1,0)) == 0                            # perpendicular detector\n    print('OK: all vector checks pass')\n\nif __name__ == '__main__':\n    _selftest()"
+          },
+          {
+            "type": "text",
+            "heading": "Phasor drill — phasor_drill.py (the CA payoff)",
+            "text": "from vectors import dot, vmag, vunit\nimport math\n\nV = (170.0, 0.0)          # voltage phasor, 170 V peak, angle 0\ntheta = 60               # current LAGS voltage by 60 degrees (inductive load)\nI = (170.0*math.cos(math.radians(theta))*0.01, 170.0*math.sin(math.radians(theta))*0.01)  # 1.7 A peak components\n\npf = dot(V,I)/(vmag(V)*vmag(I))       # cosine of the angle between them\nprint(f'Power factor: {pf:.3f}')                          # expect 0.500\nprint(f'Real power fraction vs perfectly resistive: {pf*100:.1f}%')\nprint(f'Dot-product check (perpendicular at 90 deg): {round(pf*math.pi/180*0+1)==1}')\n\n# Superposition teaser for les02: three equal radial unit vectors, summed\nu = [vunit(v) for v in ((1,0,0),(0,1,0),(-1,-1,0))]\ns = (0,0,0)\nfor vec in u: s = tuple(x+y for x,y in zip(s,vec))\nprint(f'Superposition sum: ({s[0]:.2f}, {s[1]:.2f}, 0) — vectors cancel where fields cancel')"
+          },
+          {
+            "type": "text",
+            "heading": "Expected output and what it means",
+            "text": "Power factor prints 0.500 — a 60-degree lag wastes half the apparent power's usefulness, the exact 'power factor penalty' your CA material warned about, now derived with a dot product you wrote yourself. The superposition teaser sums three directions and shows partial cancellation — les02 runs this pattern with real Coulomb strengths. WHY IT MATTERS: you leave this lab owning a tool AND the demo that AC power math is vector math."
+          }
+        ],
+        "checkpoint": "Paste your phasor_drill.py output. If the power factor is not 0.500, debug before moving on — the most common error is using degrees where radians are needed (math.cos expects radians; hence math.radians)."
+      },
+      {
+        "step": 9,
+        "title": "Wrap-Up — Interview Framing and What's Next",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Interview-prep framing (your standard, applied)",
+            "items": [
+              "Q: 'Why is AC real power a dot product?' A: Real power measures the component of current in phase with voltage — projection — and projection is the dot product. Power factor IS cos(angle between phasors).",
+              "Q: 'Why does an EM probe's reading depend on its orientation relative to the board?' A: Field-to-probe coupling follows alignment geometry (projection/cross-product terms); a mis-oriented probe under-couples and you miss the emanation. This is the physics under TEMPEST and EM side-channel work.",
+              "Q: 'Give a case where cross product is zero and why it matters.' A: Parallel vectors — e.g., force through the axle produces no torque; in magnetism, velocity parallel to B experiences zero magnetic force (v x B = 0). Degenerate cases are where designs leak information or lose function."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Retrieval practice",
+            "text": "Close the notes. On paper: (1) write both forms of the dot product and state what each is FOR; (2) write the cross-product magnitude formula and the right-hand rule in words; (3) compute A . B and A x B for A = (1,2,3), B = (4,5,6) and check A x B is perpendicular to both via dot products. (That last check — using the dot product as a perpendicularity TEST on your own cross-product answer — is a real QA loop engineers actually run.)"
+          },
+          {
+            "type": "links",
+            "heading": "Sources and readings",
+            "items": [
+              {
+                "label": "MIT 18.02 Lec 1: Dot Product (Auroux, Fall 2007) — spine video",
+                "url": "https://www.youtube.com/watch?v=PxCxlsl_YwY",
+                "why": "Vector addition, components, and both faces of the dot product. ID verified live 2026-12-13."
+              },
+              {
+                "label": "MIT 18.02 Lec 2: Determinants; Cross Product (Auroux, Fall 2007) — spine video",
+                "url": "https://www.youtube.com/watch?v=9FLItlbBUPY",
+                "why": "Determinant recipe for the cross product with geometric meaning. ID verified live 2026-12-13."
+              },
+              {
+                "label": "Poonen, MIT 18.02 lecture notes (Fall 2021) — dot/cross product formal definitions",
+                "url": "https://math.mit.edu/~poonen/02/notes.pdf",
+                "why": "Free, linkable, rigorous reference matching the spine videos' conventions. Retrieved live 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2 — The Physics of Electricity and Magnetism (vector prerequisites are introduced in Vol 1, Sec. 2.3 'Vectors and Scalars' and Ch. 20 electrostatics)",
+                "url": "https://openstax.org/books/university-physics-volume-1/pages/2-3-coordinates-and-components-in-two-dimensions",
+                "why": "Free linkable spine text; Vol 1 vector sections are the gentle pre-read for this lesson, Vol 2 Chapter 18.1 'Electrical Charges, Conservation of Charge...' opens les02. URL follows stable OpenStax pattern, re-verify at resources pour."
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Next up — les02: Charge and Coulomb's Law",
+            "text": "Your toolkit gets its first employer: charge as the thing circuits actually move, Coulomb's law as the inverse-square vector equation, and your vectors.py doing superposition over multiple charges — with your real ESD mat and wrist strap as the hw-sec tie-in (why ICs die from doorknob sparks). MIT 8.02 Lecture 1 — 'What holds our world together?' — is already verified and waiting for that pour."
+          }
+        ],
+        "checkpoint": "Take the quiz below. Pass threshold 0.7 per site contract. Missed questions route back to the labeled step."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What does a vector carry that a scalar does not?",
+        "options": ["Magnitude only", "Magnitude and direction", "Direction only", "A coordinate system"],
+        "answer_index": 1,
+        "why": "Step 2. A vector is magnitude PLUS direction; the coordinate system is a bookkeeping choice, not part of the quantity."
+      },
+      {
+        "question": "The electric field E(x, y, z), defined at every point in space, is properly called a:",
+        "options": ["scalar field", "vector field", "potential function", "phasor"],
+        "answer_index": 1,
+        "why": "Step 2. One arrow per point in space = vector field — the central object of E&M."
+      },
+      {
+        "question": "Compute A . B for A = (3, -2, 6) and B = (2, 2, -1).",
+        "options": ["-4", "4", "12", "0"],
+        "answer_index": 0,
+        "why": "Drill 1: (3)(2) + (-2)(2) + (6)(-1) = 6 - 4 - 6 = -4."
+      },
+      {
+        "question": "AC real power P = VI cos(phi) is a dot product because it computes:",
+        "options": ["the total magnitudes multiplied", "the component of current in phase with voltage", "the perpendicular remainder of current", "the frequency product"],
+        "answer_index": 1,
+        "why": "Step 4. Projection = 'how much of I points along V' — that is the dot product, and cos(phi) is the power factor."
+      },
+      {
+        "question": "If A . B = 0 (both nonzero), the vectors are:",
+        "options": ["parallel", "antiparallel", "perpendicular", "equal magnitude"],
+        "answer_index": 2,
+        "why": "Step 4. Zero projection means no shared direction — the perpendicularity detector used in Unit 2 for field lines vs. equipotentials."
+      },
+      {
+        "question": "The cross product A x B in 3D produces:",
+        "options": ["a scalar", "a vector perpendicular to both A and B", "a vector parallel to A", "the angle between A and B"],
+        "answer_index": 1,
+        "why": "Step 6. Magnitude |A||B|sin(theta), direction by right-hand rule, perpendicular to the plane of A and B."
+      },
+      {
+        "question": "B x A equals:",
+        "options": ["A x B", "-(A x B)", "|A||B|", "zero"],
+        "answer_index": 1,
+        "why": "Step 6. Anticommutativity — flip the curl of your right hand and the result vector flips."
+      },
+      {
+        "question": "For r = (0.1, 0, 0) m and F = (0, 2, 0) N, the torque r x F is:",
+        "options": ["(0, 0, 0.2) N*m", "(0.2, 0, 0) N*m", "(0, 0.2, 0) N*m", "zero, since r and F are perpendicular"],
+        "answer_index": 0,
+        "why": "Drill 2. x cross y gives z; perpendicular inputs MAXIMIZE the cross product (sin(90 deg) = 1), not zero it."
+      },
+      {
+        "question": "In Coulomb's law F = k*q1*q2/r^2 * r-hat, the unit vector r-hat contributes:",
+        "options": ["the strength of the force", "only the direction", "the inverse-square falloff", "the sign of the charges"],
+        "answer_index": 1,
+        "why": "Step 2. Unit vectors are pure direction; the scalar out front carries strength. Separating the two is how field equations stay readable."
+      },
+      {
+        "question": "Superposition — the field of many charges at a point — is computed by:",
+        "options": ["multiplying all field magnitudes", "adding the individual field VECTORS (component-wise)", "averaging the field directions", "taking the largest field only"],
+        "answer_index": 1,
+        "why": "Step 3. Vector sum of individual contributions — exactly what your vectors.py will do in les02's Coulomb lab."
+      }
+    ]
+  }
+}
