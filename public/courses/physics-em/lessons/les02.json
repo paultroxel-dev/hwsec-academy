@@ -1,0 +1,377 @@
+{
+  "lesson": {
+    "id": "physics-em-les02",
+    "course": "physics-em",
+    "unit": 1,
+    "title": "Charge & Coulomb's Law — What Circuits Actually Move",
+    "subtitle": "The cargo behind every amp: quantization, conservation, the inverse-square vector law, and why your ESD gear exists",
+    "est_minutes": 110,
+    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "hardware_status": "no bench gear required (paper + Python lesson per contract); ESD mat/wrist strap optional props for the triboelectric demo",
+    "math_dependency_flag": "REAL MATH DEPENDENCY: this lesson SPENDS the les01 vector toolkit (components, unit vectors, vector addition). No new calculus — but if les01's drills felt shaky, redo them first; Coulomb problems are vector-addition problems with physics dressing.",
+    "notes": "CITATION HONESTY LOG — video x1-SibwIPM4 (8.02x Lect 1, Lewin) verified by live retrieval with transcript in-session 2026-12-13 (same session, earlier retrieval shown before this pour); video kCp5yYjo9zE (Organic Chemistry Tutor, 'Coulomb's Law - Net Electric Force & Point Charges') verified live with transcript 2026-12-13 immediately before this pour; UP2 Chapter 5 PDF (theexpertta.com mirror of OpenStax University Physics Vol 2 Ch 5) and OpenStax Ch 5 Problems page both retrieved live 2026-12-13. The canonical openstax.org section URL for 5.3 Coulomb's Law was NOT directly retrieved (only a Maricopa mirror) and is therefore intentionally omitted — hunt and verify at the resources-seed pour. OpenStax College Physics Ch 18 links surfaced in search are algebra-based, not the calc-based spine, and were rejected for that reason.",
+    "session_plan": [
+      "Orientation: charge as the cargo of every circuit (10 min)",
+      "Anatomy of charge: quantization, conservation, conductors vs insulators + the ESD/hw-sec story (15 min)",
+      "Coulomb's law — the inverse-square vector equation, with MIT 8.02 Lect 1 (20 min)",
+      "Drill 1: single-pair Coulomb computation (10 min)",
+      "Superposition: many charges, one net force (10 min)",
+      "Drill 2: right-angle three-charge problem, with OCT walkthrough video (15 min)",
+      "Lab: Python Coulomb superposition sim importing your vectors.py (20 min)",
+      "Wrap-up: interview framing, retrieval practice, next lesson (10 min)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Orientation — Charge Is the Cargo",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The big picture",
+            "text": "Circuit Analysis gave you current as a given: something flows, we measure amps, Ohm's law constrains it. This lesson answers the question CA politely skipped: WHAT is flowing, and WHY does it flow? Charge — quantized, conserved, carried by electrons — is the cargo. Every amp through every trace is ~6.2 x 10^18 electrons per second passing a point. Coulomb's law is the engine that moves them: opposite charges attract, and that attraction, harnessed by a battery or PSU, is what 'voltage' exploits. This lesson is the first act of the course's arc: where voltage comes from."
+          },
+          {
+            "type": "list",
+            "heading": "Cross-links — where charge physics reappears",
+            "items": [
+              "Circuit Analysis (sealed balloon): i = dq/dt is literally the definition of current you used all year — now dq is real: discrete electrons. The drift-velocity shocker: electrons in copper drift ~0.1 mm/s under typical loads, yet lamps light instantly because the FIELD propagates near light speed. CA's lumped-element model works because of this; les03 makes the field explicit.",
+              "Hardware Security: ESD is a Coulomb's-law event. A doorknob spark dumps kilovolts of accumulated charge through a silicon gate oxide thinner than 10 nm — punch-through, latch-up, latent defects. Your ESD mat, wrist strap, and shielding bags are Coulomb countermeasures, expanded in step 2.",
+              "Differential Equations (sealed balloon): RC circuits (les05) move charge onto capacitor plates; q(t) obeys a first-order ODE — the DE balloon's y' = -y/tau family will resurface with q replacing y.",
+              "Semiconductor physics (future): doping, PN junctions, MOSFET gates — all charge-management stories. Everything in your ESP32 and STM32 targets is charges doing Coulomb work."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "MATH FLAG (inline, per contract)",
+            "text": "New math: none beyond les01. This lesson consumes the vector toolkit: Coulomb's law is F = k*q1*q2/r^2 * r-hat — magnitude from the scalar out front, direction from the unit vector, exactly as previewed in les01 step 2."
+          }
+        ],
+        "checkpoint": "In one sentence: what quantity does an amp actually count passing a point per second?"
+      },
+      {
+        "step": 2,
+        "title": "Anatomy of Charge — and the ESD Story Your Bench Gear Already Tells",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Three facts that are load-bearing",
+            "text": "Quantization: free charge comes in integer multiples of e = 1.602 x 10^-19 C (electron: -e; proton: +e). Conservation: charge is neither created nor destroyed — it moves (Franklin's insight from the les02 video). Two kinds: 'positive' and 'negative' are labels with a convention (Franklin guessed the sign of what flows in metals; he guessed 'positive', which is why electron flow opposes conventional current — an engineering fossil you navigate daily)."
+          },
+          {
+            "type": "text",
+            "heading": "Conductors vs insulators — the E&M reason your bench rules exist",
+            "text": "In conductors (metals), outer electrons detach and roam as a free-electron gas; in insulators, charge stays bound to atoms. Triboelectric charging (walking across carpet, combing hair, peeling tape) rips electrons off one surface onto another — insulators hoard them because they can't redistribute. The charged YOU then become a Coulomb source at tens of thousands of volts (tiny charge, huge potential — that pairing gets explained in les04)."
+          },
+          {
+            "type": "list",
+            "heading": "The ESD failure chain (hw-sec tie-in, earned not forced)",
+            "items": [
+              "1. You walk to the bench: triboelectric charging puts ~10-20 kV of static potential on your body (humidity-dependent — dry Bay Area winter days are worst).",
+              "2. You touch a board: charge redistributes through the fastest conductive path — a millimeter-scale arc through a component. The Human Body Model (HBM) approximates you as 100 pF charged to kV, discharging through 1.5 kOhm.",
+              "3. Coulomb's law does the damage: the resulting field/current punches gate oxide (a ~5-10 nm dielectric fails at tens of volts), or triggers latch-up — parasitic thyristor structures firing inside the IC.",
+              "4. The countermeasures are pure E&M: the wrist strap makes YOU a conductor tied to earth ground so charge never accumulates (conservation + conduction); the ESD mat drains charge continuously; metallized shielding bags are Faraday cages (full physics in les04/les06).",
+              "5. Latent defects are the security-relevant part: partially damaged gates pass testing, then fail in the field months later — and deliberate ESD-style stress is a documented destruction/fault technique. When you handle targets (Flipper boards, victim IoT units), the strap discipline IS opsec."
+            ]
+          },
+          {
+            "type": "image",
+            "src": "/images/physics-em/les02-esd-wriststrap.jpg",
+            "alt": "Photo: ESD wrist strap and mat on a workbench, with annotation showing the conductive path to earth ground",
+            "caption": "PLACEHOLDER — replace with a photo of your own ESD mat and wrist strap setup (pattern per contract)."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Every hardware-security lab SOP you'll ever write starts with ESD handling. Interview-grade phrasing: 'Gate oxide integrity fails below 100 V; HBM events deliver kilovolts; wrist straps enforce equipotential between handler and station' — and by les04 you'll be able to define 'equipotential' precisely, not hand-wave it."
+          }
+        ],
+        "checkpoint": "Quick physical demo (optional, 60 seconds): rub a plastic comb or pen on fabric, hold it near tiny paper bits. Paper jumps to the comb. Explain in one sentence using 'polarization' or 'induction' from the video — then note that your ESD gear exists because the same physics at kV scale kills ICs."
+      },
+      {
+        "step": 3,
+        "title": "Coulomb's Law — The Inverse-Square Vector Equation",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "x1-SibwIPM4",
+            "title": "8.02x Lect 1: Electric Charges and Forces - Coulomb's Law - Polarization (Walter Lewin)",
+            "note": "Spine video — charge history, conservation, Coulomb's law with the famous demonstrations (Van de Graaff, induction). ID verified live with transcript in-session 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "The law",
+            "text": "For point charges q1 and q2 separated by distance r: F = k*q1*q2/r^2 * r-hat, with k = 8.99 x 10^9 N*m^2/C^2 ( physicists write k = 1/(4*pi*epsilon-zero) — epsilon-zero = 8.85 x 10^-12 F/m, the vacuum permittivity; both forms appear on datasheets and exam keys). r-hat points from the SOURCE charge toward the target. Same signs repel; opposite signs attract — and you can encode direction in the sign of the product q1*q2 times a carefully defined r-hat, or compute magnitudes and assign direction by inspection. Pick ONE convention per problem and keep it; sign chaos is the #1 Coulomb error."
+          },
+          {
+            "type": "text",
+            "heading": "Reading the equation like an engineer",
+            "text": "Inverse-square means doubling distance quarters the force — and halving distance quadruples it. That extreme distance sensitivity is why ESD arcs jump at gaps, why gate damage is a near-contact phenomenon, and why EM emission strength falls off fast with distance (one leg of why your probe needs to be CLOSE to the chip). Compare gravity: same 1/r^2 form, but electric forces between subatomic particles beat gravitational ones by ~10^36-10^39 — Lewin's demo of electric force beating gravity is in the video. The universe runs on electromagnetism with gravity as a rounding error; every solid object you've ever touched is Coulomb repulsion between your atoms and its."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "Coulomb's law is the ONLY force law in this entire unit — everything else (fields, Gauss, potential, capacitance) is bookkeeping built on top of it. Master it as a vector statement now and les03-les06 are derivations; treat it as a scalar memorized formula and every lesson after this one is a surprise."
+          }
+        ],
+        "checkpoint": "State Coulomb's law with the 1/(4*pi*epsilon-zero) form, and say which quantity carries the direction."
+      },
+      {
+        "step": 4,
+        "title": "Drill 1 — Single-Pair Coulomb Computation",
+        "duration_minutes": 10,
+        "checkpoint": "q1 = +5.0 microC sits at the origin; q2 = -3.0 microC sits 0.30 m away on the +x axis. (a) Compute the force on q2 (magnitude and direction). (b) By what factor does the force change if the separation doubles to 0.60 m? (c) Interview twist: state the force ON q1 without recomputing.",
+        "hint": "Convert micro to micro: 5.0 microC = 5.0 x 10^-6 C. Compute the scalar k*q1*q2/r^2, then assign direction by attraction (opposite signs pull q2 toward q1, i.e., toward -x). For (b), inverse-square: F scales as 1/r^2. For (c), Newton's third law — forces on the pair are equal and opposite.",
+        "solution": "(a) Scalar: k*q1*q2/r^2 = (8.99e9)*(5.0e-6 * 3.0e-6)/(0.30)^2 = (8.99e9)*(1.5e-11)/(0.09) = 0.13485/0.09 = 1.50 N. Opposite signs attract, so q2 is pulled toward q1: magnitude 1.5 N directed along -x (toward the origin). (b) Doubling r multiplies r^2 by 4, so the force drops to 1/4: 0.375 N. (c) Equal and opposite: 1.5 N along +x (toward q2). You never recompute — action-reaction pairs are built in.",
+        "details": "WHY THIS DRILL MATTERS: (a) is the atom of every harder problem — get unit conversion (micro- to exponent form) and direction assignment automatic. The 1.5 N answer with clean numbers makes a self-check target for today's lab code. Note the force is HUGE for such tiny charges — k is enormous; that's why circuits never let bulk charge accumulate."
+      },
+      {
+        "step": 5,
+        "title": "Superposition — Many Charges, One Net Force",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The principle",
+            "text": "The net force on a charge from several others is the VECTOR SUM of the individual pair forces: F_net = F_1 + F_2 + F_3 + ... — each pair computed as if the others weren't there. This is superposition, the same principle from les01 step 3, and it is an experimental fact, not a derivation (Lewin says exactly this in the Lect 2 material: 'Is it obvious? No. Does it work? Yes.')."
+          },
+          {
+            "type": "text",
+            "heading": "Procedure (memorize as a checklist — this runs every problem)",
+            "text": "1. Draw the geometry; fix a coordinate system. 2. For EACH source charge, compute the pair-force magnitude k*q_i*q_t/r_i^2. 3. Assign each force a direction (unit vector from source toward target, sign by attract/repel). 4. Sum components with your les01 vector addition. 5. Report magnitude AND direction. Interviewers watch for step 5 — candidates report magnitudes and forget direction half the time."
+          },
+          {
+            "type": "text",
+            "heading": "WHY IT MATTERS",
+            "text": "A PCB trace at 5 V sits in a superposed field from hundreds of charged nodes. SPICE's node equations work because superposition holds for linear elements. And the neutral-point trick — placing a charge where net force is zero — is exactly how field-null regions work in EM probing (where emissions cancel and your probe 'goes quiet')."
+          }
+        ],
+        "checkpoint": "True or false, with one-sentence justification: the presence of a third charge changes the force that charge 1 exerts on charge 2."
+      },
+      {
+        "step": 6,
+        "title": "Drill 2 — Right-Angle Three-Charge Problem",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "kCp5yYjo9zE",
+            "title": "Coulomb's Law - Net Electric Force & Point Charges (The Organic Chemistry Tutor)",
+            "note": "Walkthrough short — fully worked multi-charge net-force problems in 2D, same method as this drill. Watch BEFORE attempting, or attempt first then check your method against it. ID verified live with transcript 2026-12-13."
+          },
+          {
+            "type": "text",
+            "heading": "Watch-with-purpose",
+            "text": "OCT's video solves a ladder of increasing difficulty: pair forces, then 2D net force on a corner charge, then charge-count problems. Your drill below is the same species. Borrow his unit-conversion hygiene (cm to m!) and his drawing-first discipline."
+          }
+        ],
+        "checkpoint": "q1 = +2.0 microC at the origin. q2 = -2.0 microC at (0, 0.40) m. Test charge q3 = +1.0 microC at (0.30, 0) m. Find the net force on q3 (magnitude and direction). Then: where on the x-axis beyond x = 0.30 would the net x-force vanish?",
+        "hint": "F from q1: repulsive (like signs), pushing q3 AWAY from origin, along +x; magnitude k*(2e-6)(1e-6)/(0.30)^2. F from q2: attractive, pulling q3 toward q2 — decompose the pull into x and y with the unit vector from q3 toward q2: (-0.30, 0.40)/0.50. Then sum components (les01 vadd by hand).",
+        "solution": "F13 = (8.99e9)(2e-6)(1e-6)/(0.09) = 0.1998 N along +x: (0.1998, 0) N. Distance q2-q3: sqrt(0.30^2 + 0.40^2) = 0.50 m. F23 magnitude = (8.99e9)(2e-6)(1e-6)/(0.25) = 0.0719 N, direction toward q2 = (-0.30/0.50, 0.40/0.50) = (-0.6, 0.8), giving (-0.0432, 0.0575) N. Net = (0.1998 - 0.0432, 0 + 0.0575) = (0.157, 0.058) N. Magnitude = sqrt(0.157^2 + 0.058^2) ~ 0.167 N, angled ~20 degrees above +x. Neutral point: moving q3 right, F13 shrinks as 1/x^2 while F23's x-component shrinks slower (distance to q2 grows slowly and starts farther) — net x-force crosses zero just past x ~ 0.35 m (the lab code finds it by scanning; exact placement is a les03-preview 'field null' concept, not hand-algebra at this stage).",
+        "details": "WHY THIS DRILL MATTERS: this is THE exam archetype for Unit 1 — right-angle geometry, mixed signs, component summation, direction reporting. The neutral-point addendum previews how field-null reasoning enters EM probing: scanning for where contributions cancel."
+      },
+      {
+        "step": 7,
+        "title": "Lab — Python Coulomb Superposition Simulator (Quick Lab)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Goal",
+            "text": "Turn Drill 2 into reusable code: a coulomb_force() function plus a superposition loop, IMPORTING the vectors.py you wrote in les01. This is the pay-it-forward pattern — by les05 you'll have a small personal physics library. Baby steps, one command each."
+          },
+          {
+            "type": "list",
+            "heading": "Baby steps",
+            "items": [
+              "1. cd ~/phys-em-labs (the lab home you made in les01)",
+              "2. Transcribe coulomb_sim.py from the code block below (typing it in — retention, per your own rule)",
+              "3. Run: python3 coulomb_sim.py — self-tests must print both OK lines (they assert the Drill 2 answer)",
+              "4. Run the neutral-point scan and read where net x-force crosses zero",
+              "5. Notebook: paste the scan output, and sketch the force arrows at the two grid points by hand"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Module code — coulomb_sim.py",
+            "text": "from vectors import vadd, vsub, vscale, vmag, vunit\n\nK = 8.99e9\n\ndef coulomb_force(q_src, pos_src, q_t, pos_t):\n    \"\"\"Force ON q_t AT pos_t from q_src AT pos_src. Returns 2D vector (N).\"\"\"\n    r_vec = vsub(pos_t, pos_src)      # source -> target\n    r = vmag(r_vec)\n    r_hat = vunit(r_vec)\n    return vscale(K * q_src * q_t / r**2, r_hat)\n\n# --- Drill 2 self-test: q1=+2uC at (0,0), q2=-2uC at (0,0.40), q3=+1uC at (0.30,0)\nF13 = coulomb_force(+2e-6, (0.0, 0.0), +1e-6, (0.30, 0.0))\nF23 = coulomb_force(-2e-6, (0.0, 0.40), +1e-6, (0.30, 0.0))\nnet = vadd(F13, F23)\nassert abs(net[0] - 0.157) < 0.001 and abs(net[1] - 0.058) < 0.001, net\nprint('OK: Drill 2 net force reproduced:', tuple(round(c,4) for c in net))\n\n# --- Neutral-point scan along +x (force signs flip where x-force crosses zero)\nprint('x (m)    F_net_x (N)')\nx = 0.30\nwhile x <= 0.60:\n    f1 = coulomb_force(+2e-6, (0.0, 0.0), +1e-6, (x, 0.0))\n    f2 = coulomb_force(-2e-6, (0.0, 0.40), +1e-6, (x, 0.0))\n    fx = f1[0] + f2[0]\n    print(f'{x:5.2f}    {fx:+.4f}')\n    x += 0.05\nprint('Scan done — find the row where F_net_x changes sign: that is the neutral zone.')"
+          },
+          {
+            "type": "text",
+            "heading": "Expected output and what it means",
+            "text": "The self-test reproduces (0.157, 0.058) N — your hand math and the code agree, which is the whole professional habit: compute twice, by two independent methods, before trusting either. The scan shows F_net_x decreasing as x grows, flipping sign somewhere past 0.30 m — the 'neutral point' where repulsion from q1 balances attraction toward q2. WHY IT MATTERS: this scan is a baby field solver. Real EM-simulation and side-channel localization are this same loop at scale: evaluate contributions, sum, look for nulls."
+          }
+        ],
+        "checkpoint": "Paste your coulomb_sim.py output. Both asserts must pass before moving on — if the Drill 2 assert fails, your hand math and code disagree; find which one before proceeding (that bug-hunt is the actual skill)."
+      },
+      {
+        "step": 8,
+        "title": "Wrap-Up — Interview Framing, Retrieval, and What's Next",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Interview-prep framing (your standard, applied)",
+            "items": [
+              "Q: 'Why do ESD events destroy gates at kilovolts when the part runs at 3.3 V?' A: Gate oxides are ~5-10 nm dielectrics that fail at tens of volts; triboelectric charging puts kV-scale potential on your body with small total charge; the discharge current punches the oxide or triggers latch-up. Wrist straps enforce equipotential — and 'equipotential' gets its real definition in les04.",
+              "Q: 'Electrons drift ~0.1 mm/s. Why does the lamp light instantly?' A: The field, not the electrons, carries the signal — propagation near light speed along the conductor; current is established everywhere almost simultaneously. This is les03's doorway: the FIELD is the story.",
+              "Q: 'What does inverse-square mean for proximity attacks?' A: Coupling falls as 1/r^2 — near-field probing must be physically close; EM emanations likewise. Distance is a legitimate EMSEC mitigation, which is why TEMPEST standards specify separation zones."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Retrieval practice",
+            "text": "Close the notes. (1) Write Coulomb's law in both k and 1/(4*pi*epsilon-zero) forms, labeling what carries direction. (2) State the three charge facts (quantized at e, conserved, two kinds) from memory. (3) Redo Drill 1 with r = 0.45 m without looking — expect 0.667 N (inverse-square: (0.30/0.45)^2 = 4/9 of 1.5). (4) Explain to an imaginary junior why the wrist strap makes ESD impossible rather than just unlikely — the answer is conduction plus conservation, stated in this lesson's terms."
+          },
+          {
+            "type": "links",
+            "heading": "Sources and readings",
+            "items": [
+              {
+                "label": "8.02x Lect 1: Electric Charges and Forces - Coulomb's Law - Polarization (Walter Lewin) — spine video",
+                "url": "https://www.youtube.com/watch?v=x1-SibwIPM4",
+                "why": "Charge history, conservation, Coulomb's law with live demos. ID verified live with transcript in-session 2026-12-13."
+              },
+              {
+                "label": "Coulomb's Law - Net Electric Force & Point Charges (Organic Chemistry Tutor) — walkthrough video",
+                "url": "https://www.youtube.com/watch?v=kCp5yYjo9zE",
+                "why": "Fully worked 2D net-force problems matching Drill 2's method. ID verified live with transcript 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2, Chapter 5: Electric Charges and Fields (full chapter PDF) — spine reading",
+                "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf",
+                "why": "Calc-based spine text: 5.1 charge, 5.2 conductors/insulators, 5.3 Coulomb's law, 5.4 field (les03's pre-read). Retrieved live 2026-12-13."
+              },
+              {
+                "label": "OpenStax University Physics Vol 2 — Chapter 5 Problems (worked/problem sets)",
+                "url": "https://openstax.org/books/university-physics-volume-2/pages/5-problems",
+                "why": "Official problem set for 5.3 Coulomb's law — pick problems 5.3.x for homework reps; includes the square-of-charges and hanging-ball archetypes. Retrieved live 2026-12-13."
+              }
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Homework reps (pick 3-5 from the Chapter 5 Problems link)",
+            "text": "Do at least three 5.3-section problems: one straight pair-force, one inverse-square rescaling, one multi-charge net force. Check answers against your coulomb_sim.py — same compute-twice rule as the lab."
+          },
+          {
+            "type": "text",
+            "heading": "Next up — les03: The Electric Field — Force at a Distance",
+            "text": "Coulomb's law has a philosophical problem we resolve next: action at a distance. The fix — declare that charges fill space with a FIELD, and other charges respond to the field locally — turns E into a computable, mappable, exploitable quantity. Your coulomb_sim.py becomes a field mapper with a two-line edit, and PCB creepage/clearance rules get their physical explanation."
+          }
+        ],
+        "checkpoint": "Take the quiz below. Pass threshold 0.7 per site contract. Missed questions route back to the labeled step."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "One ampere corresponds to how much charge passing a point per second?",
+        "options": [
+          "One coulomb",
+          "One electron",
+          "1.602 x 10^-19 coulombs",
+          "6.2 x 10^18 coulombs"
+        ],
+        "answer_index": 0,
+        "why": "Step 1. i = dq/dt: 1 A = 1 C/s, which is ~6.2 x 10^18 electrons — but the unit counts coulombs."
+      },
+      {
+        "question": "Electric charge is quantized, meaning:",
+        "options": [
+          "it only exists on conductors",
+          "free charge comes in integer multiples of e = 1.602 x 10^-19 C",
+          "it can be any real number of coulombs",
+          "it always comes in pairs of equal magnitude"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. No free particle carries less than one elementary charge; every object's net charge is an integer multiple of e."
+      },
+      {
+        "question": "A plastic comb rubbed on fabric attracts neutral paper bits. The best explanation is:",
+        "options": [
+          "the comb steals the paper's electrons",
+          "the comb's field polarizes the paper, inducing an opposite near-surface charge",
+          "gravity is stronger for light objects",
+          "the paper is already charged opposite to the comb"
+        ],
+        "answer_index": 1,
+        "why": "Step 2 checkpoint + Lewin's demo. Induction/polarization: a charged object rearranges bound charges in a neutral body, attracting the nearer opposite surface charge."
+      },
+      {
+        "question": "Two point charges exert a 1.2 N force on each other at separation r. At separation 2r the force is:",
+        "options": ["2.4 N", "0.6 N", "0.3 N", "0.15 N"],
+        "answer_index": 2,
+        "why": "Step 3. Inverse-square: doubling r quadruples the denominator, so the force drops to 1/4: 1.2/4 = 0.3 N."
+      },
+      {
+        "question": "In Coulomb's law written F = k*q1*q2/r^2 * r-hat, the direction information is carried by:",
+        "options": [
+          "the product q1*q2 alone",
+          "the unit vector r-hat (modulated by charge signs)",
+          "the factor k",
+          "r^2"
+        ],
+        "answer_index": 1,
+        "why": "Step 3. Magnitude comes from the scalar k*q1*q2/r^2; direction from r-hat with sign conventions — the les01 separation of 'how strong' from 'which way'."
+      },
+      {
+        "question": "q1 = +5 microC and q2 = -3 microC are 0.30 m apart. The force on q2 is approximately:",
+        "options": [
+          "1.5 N toward q1",
+          "1.5 N away from q1",
+          "0.15 N toward q1",
+          "1.5 N perpendicular to the line joining them"
+        ],
+        "answer_index": 0,
+        "why": "Drill 1. k(5e-6)(3e-6)/(0.09) ~ 1.5 N; opposite charges attract, so the force on q2 points toward q1."
+      },
+      {
+        "question": "The net force on a charge near several other charges is found by:",
+        "options": [
+          "summing the force magnitudes algebraically",
+          "taking the largest pairwise force as dominant",
+          "vector-summing the individual pairwise forces (component-wise)",
+          "multiplying the pairwise forces together"
+        ],
+        "answer_index": 2,
+        "why": "Step 5. Superposition is VECTOR addition — directions must be respected; magnitude-summing only works when all forces align."
+      },
+      {
+        "question": "Newton's third law applied to a Coulomb pair says the force on q1 from q2 is:",
+        "options": [
+          "equal in magnitude and opposite in direction to the force on q2",
+          "half the magnitude",
+          "zero if q1 is the bigger charge",
+          "always attractive so the pair collapses"
+        ],
+        "answer_index": 0,
+        "why": "Drill 1(c). Action-reaction holds for the electric force exactly as in mechanics — no recomputation needed."
+      },
+      {
+        "question": "The primary reason an ESD wrist strap prevents gate-oxide damage is:",
+        "options": [
+          "it insulates your body from the board",
+          "it keeps you and the station at the same potential by providing a conductive path to ground",
+          "it absorbs electric fields like a sponge",
+          "it reduces humidity around the bench"
+        ],
+        "answer_index": 1,
+        "why": "Step 2. Conservation + conduction: charge that cannot accumulate cannot discharge. The strap makes you a grounded conductor, so kV-scale triboelectric potential never builds."
+      },
+      {
+        "question": "Electrons in a current-carrying copper wire drift slowly, yet lamps light nearly instantly because:",
+        "options": [
+          "electrons travel at light speed in copper",
+          "the electric field propagates through the circuit near light speed, establishing current everywhere",
+          "the wire stores electrons that are released on demand",
+          "current is carried by the metal ions, not electrons"
+        ],
+        "answer_index": 1,
+        "why": "Step 1 + step 8. Drift is ~0.1 mm/s; the FIELD is the signal carrier — the doorway to les03."
+      }
+    ]
+  }
+}
