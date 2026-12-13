@@ -1,0 +1,224 @@
+{
+  "course": "Circuit Analysis",
+  "entries": [
+    {
+      "id": "ca_apx_d01",
+      "title": "Unit-proofing: dimensional analysis and the prefix speedrun",
+      "type": "drill",
+      "est_minutes": 40,
+      "equipment": [
+        "Paper, pencil, timer (phone timer is fine)",
+        "Scientific calculator (IN HAND)"
+      ],
+      "hardware_status": "in_hand",
+      "instructions": "Two-part drill you can run anywhere, no bench needed. Part A (dimensional chains): prove each identity purely in SI base units, showing every intermediate step in the margin: (1) V x A = W; (2) J = W x s; (3) V = J/C; (4) A = C/s; (5) Ohm = V/A = kg x m^2 / (s^3 x A^2) — yes, the base-unit form of the ohm; seeing it once means you never fear unit algebra again. Part B (prefix speedrun): convert these to natural engineering notation, timed, two minutes for the whole list: 4700 ohm; 0.000000047 F; 2500000 Hz; 0.005 A; 33e-12 s; 2160000 W; 0.000330 A; 47000000 ohm (careful — natural form, and note what a SPICE file would need instead); 0.0000000015 V; 12300 ohm. Then swap lists with your future self: write ten fresh ones, do them tomorrow, compare hit rates.",
+      "beginner_steps": [
+        "Write the seven SI base units on a reference card: m, kg, s, A, K, mol, cd. Everything in this course is built from m, kg, s, A.",
+        "Prove V x A = W first (easiest chain), then build outward — each later identity should reuse an earlier one, the way real unit proofs work.",
+        "For the prefix speedrun: slide the decimal in steps of three. 'Natural form' means mantissa between 1 and 999.",
+        "The 47,000,000 ohm item is a deliberate trap with two answers: 47 MOhm in engineering notation, but 47MEG in any SPICE file — write both, and say why.",
+        "Score yourself honestly: under two minutes with 8+ correct is working fluency; anything less gets a repeat tomorrow."
+      ],
+      "hints": [
+        "If a dimensional chain stalls, convert everything to base units FIRST, then reassemble — intermediate derived units are where confusion multiplies.",
+        "The ohm in base units is the payoff of the drill: resistance is not primitive, it is J x s / C^2 rearranged — energy-per-charge-squared per second. One glance explains why R = V/I is a definition, not a physical law like charge conservation.",
+        "Prefix slips cluster at the boundaries (999 nF vs 1 uF). When a speedrun answer lands exactly on a boundary, write BOTH forms and move on."
+      ],
+      "resources": [
+        {
+          "label": "NIST SI base units reference (definitions of the seven units)",
+          "url": "https://www.nist.gov/pml/owm/metric-si/si-units"
+        },
+        {
+          "label": "All About Circuits — SI prefixes in engineering work",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-4/scientific-notation-metric-prefixes/"
+        }
+      ],
+      "skills_reinforced": [
+        "Lesson 01 prefix fluency",
+        "Unit consistency as an error detector",
+        "SPICE suffix awareness (M vs MEG)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "ca_apx_d02",
+      "title": "The hand-vs-sim duel protocol (LTspice, first blood)",
+      "type": "drill",
+      "est_minutes": 50,
+      "equipment": [
+        "System76 laptop with LTspice XVII via Wine (IN HAND, launches from ~/.wine/drive_c/Program Files/LTC/LTspiceXVII/XVIIx64.exe)",
+        "Notebook for hand predictions",
+        "Breadboard + bench gear (optional verification pass)"
+      ],
+      "hardware_status": "in_hand",
+      "instructions": "A repeatable protocol that turns every LTspice session into a duel between your understanding and the solver. Build this circuit from scratch: a 9 V source feeding R1 = 2.2 kOhm in series with a parallel pair R2 = 4.7 kOhm and R3 = 10 kOhm, with a further series resistor R4 = 1 kOhm below the pair to ground. PROTOCOL, in strict order: (1) hand-solve on paper first — R_eq, total current, and the voltage at every named node, showing the collapse order; (2) enter the schematic, placing net labels VTOP (source side of R1), VMID (junction of the parallel pair), and verifying every junction dot at zoom; (3) run .op; (4) click every labeled node and score your predictions — within 5% scores a point; (5) any miss gets a one-line autopsy naming WHICH stage of the hand-collapse failed. Then the twist rounds: change R3 to 40 ohm and re-predict BEFORE re-running (which node barely moves? which one collapses? why?); change the source to 3.3 V and re-predict total current mentally, no paper. The duel is won when three consecutive rounds score 5/5 including the twists.",
+      "beginner_steps": [
+        "Hand-first is not tradition, it is the diagnostic design: if you sim first you can never tell whether the answer surprised you.",
+        "Naming nets (right-click wire > label net) makes the .op report readable and makes your predictions checkable node-by-node instead of as a blob.",
+        "Zoom in and visually confirm a junction dot at EVERY intended intersection; wires that graze component bodies but miss pins are the #1 beginner bug.",
+        "One ground symbol, always. SPICE node 0 is the reference; no ground means no solution and an error dialog, not silence.",
+        "Score the duel in the notebook table: node | predicted | simulated | % error | autopsy. The table IS the learning object — keep old ones and watch your error column shrink over the course."
+      ],
+      "hints": [
+        "For the 40-ohm twist: the parallel pair collapses from 3.19 kOhm to about 39.9 ohm — dominated by the smallest member. VMID falls dramatically; VTOP barely moves because the total current change is bounded by the fixed R1 and R4. Predicting WHICH node moves is the skill; the exact number is arithmetic.",
+        "A surprise means one of three things: wrong build (missed junction, wrong value), wrong suffix (4.7M is 4.7 milliohm, remember), or wrong understanding — and the third one is the valuable one. Diagnose in that order.",
+        "If LTspice's window fails to appear under Wine, check it is running (pgrep -af XVIIx64) before assuming a crash — some window managers put it behind the terminal."
+      ],
+      "resources": [
+        {
+          "label": "EEVblog #516 — LTspice DC operating point tutorial (the video this drill operationalizes)",
+          "url": "https://www.eevblog.com/2013/09/07/eevblog-516-ltspice-tutorial-dc-operating-point-analysis"
+        },
+        {
+          "label": "Analog Devices — official LTspice documentation and download page",
+          "url": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html"
+        }
+      ],
+      "skills_reinforced": [
+        "Lesson 05 reduction and .op workflow",
+        "Prediction-under-confidence (the professional habit)",
+        "Node-labeling discipline",
+        "Suffix trap immunity"
+      ],
+      "videos": []
+    },
+    {
+      "id": "ca_apx_c01",
+      "title": "Black-box characterization: extract a mystery source's Thévenin model from the bench",
+      "type": "challenge",
+      "est_minutes": 60,
+      "equipment": [
+        "Bench PSU (IN HAND) — used only to CREATE the mystery, as the challenger",
+        "DMM, voltmeter mode (IN HAND)",
+        "Resistor assortment: known values spanning roughly 100 ohm to 10 kOhm, pre-measured",
+        "Breadboard + jumpers (IN HAND)",
+        "Opaque tape or a folded index card (to hide the mystery wiring)"
+      ],
+      "hardware_status": "in_hand",
+      "instructions": "This is Les 04's backward extraction run as a one-player game, and it is the direct ancestor of Les 11's Thévenin lab and the capstone's device profiling. SETUP (the challenger phase): set the PSU to some non-obvious voltage between 2 and 9 V, dial the current limit LOW (say 30 mA), and build a hidden series chain — PSU positive to a hidden resistor R_secret (choose something between 100 ohm and 2 kOhm) to a terminal strip node, then back to PSU negative. Cover the wiring with the index card so only the two output nodes are visible. You have just manufactured a mystery source: an EMF behind an unknown series resistance. THE CHALLENGE (the analyst phase): using only the DMM, two load resistors of known (pre-measured) value, and as much time as you need, determine (1) the EMF E, (2) the internal resistance r, (3) the short-circuit current the box could deliver, (4) the load resistance that would extract maximum power from it (R = r — Les 12 says why; here, just compute it). VERIFY (the referee phase): remove the card, compare your extracted E with the PSU setpoint (should match within the PSU's accuracy plus any load-induced sag, since the PSU in CV mode is a stiff source BEHIND your added secret resistor) and your r with the measured R_secret. Score yourself: E within 3% and r within 10% is a clean extraction; r within 10% on a first attempt is genuinely professional-grade."
+    ,
+      "beginner_steps": [
+        "Measurement one: open-circuit voltage across the mystery terminals with NOTHING connected — a 10 MOhm DMM draws negligible current, so V_oc = E. Write it down.",
+        "Measurement two: attach load R_A (pre-measured), record the loaded terminal voltage V_A. Compute I_A = V_A / R_A and sag_A = E - V_A.",
+        "First estimate: r = sag_A / I_A. Pause here and ask: why might this estimate be slightly off? (Clue: nothing is wrong with the arithmetic — think about what else carries current.)",
+        "Measurement three: swap to a very different load R_B (at least 5x smaller or larger than R_A) and repeat. Two load measurements give you two independent (V, I) points; the source model says they lie on ONE straight line.",
+        "Plot both points plus V_oc on a V-versus-I axis and draw the line through them — you are drawing the load line of a device you cannot see. Slope = -r; V-intercept = E. The graph is self-verifying: a third load measurement should land ON the line.",
+        "Compute the answers, uncover the box, referee yourself honestly."
+      ],
+      "hints": [
+        "The reason the single-load estimate is slightly crude: the DMM's burden and breadboard contact resistance also sit in the current path, and sag readings of tens of millivolts carry those few-milliohm errors. The two-point line method averages much of that noise away — one reason professionals always characterize with multiple points rather than one.",
+        "Choose loads that SAG the box measurably: a 10 kOhm load on a 500-ohm-r source barely moves the needle (0.05 V); a 470-ohm load moves it enough for the DMM's 3-digit certainty to matter. Good challenge design IS good measurement design.",
+        "If your two load points refuse to form a straight line with V_oc, suspect contact resistance at the terminal strip (wiggle and remeasure) or a load resistor not actually the value you believed — re-verify with the ohmmeter."
+      ],
+      "resources": [
+        {
+          "label": "All About Circuits — internal resistance and practical sources (the theory this challenge exercises)",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/"
+        },
+        {
+          "label": "MIT OCW 6.002 — Lecture 3: Superposition, Thévenin and Norton (the formal destination your extraction is heading toward)",
+          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        }
+      ],
+      "skills_reinforced": [
+        "Les 04 two-measurement extraction",
+        "Load-line reasoning on measured data",
+        "Measurement-noise awareness (contact resistance, burden)",
+        "Black-box mindset for hw-sec profiling work"
+      ],
+      "videos": []
+    },
+    {
+      "id": "ca_apx_s01",
+      "title": "Case study: defense rings by response time — why the PSU knob does not stop the glitch",
+      "type": "case_study",
+      "est_minutes": 45,
+      "equipment": [
+        "Notebook and the Les 04 notes",
+        "Datasheet access (any LDO regulator datasheet, e.g., MCP1700 or AMS1117 — free PDFs)",
+        "Optional bench: PSU + scope-less observation of CC-mode engagement"
+      ],
+      "hardware_status": "in_hand",
+      "instructions": "A written case study connecting every Unit 1-2 concept into the security-relevant skill of reasoning about protection IN TIME. Scenario: a prototype 3.3 V MCU board browned out during a firmware flash while the lab lights flickered; meanwhile, a hardware-security researcher with the same board glitches it deliberately and reliably using a $50 crowbar circuit. Both events are the SAME electrical mechanism — V_die = E - i x r collapsing below spec — yet your bench PSU's current limit stopped the first event and not the second. THE TASK: write a one-page analysis with four labeled sections. (1) TIMELINE: place on a single log-time axis the response horizons of: decoupling capacitors (ns), local linear regulator loop (us), bench PSU current limit (hundreds of us to ms), and a human operator (seconds). (2) MECHANISM: for each of the two events (firmware flash current surge; deliberate crowbar glitch), identify which defense ring responded and which was simply too slow — with numbers from your Les 03-04 work where possible. (3) DATASHEET ARCHAEOLOGY: from the LDO datasheet, find load regulation (convert to r via r = dV/dI) and any current-limit spec; state which ring that datasheet number belongs to on your timeline. (4) DESIGN VERDICT: one paragraph — given this timeline, what would you ADD to a real prototype to make the researcher's job harder, and in one sentence each, why does each addition work (or only partially work)? Self-grade against the key insight: defenses ordered by response time, with the gap between rings being the attack surface.",
+      "beginner_steps": [
+        "Start the timeline, not the prose — the whole case study hangs on the log-time axis, and drawing it first organizes everything else.",
+        "For the flash-surge event, estimate the surge current from a plausible capacitance charge event: charging 100 uF from 0 to 3.3 V through the board's source impedances — which ring physically holds the 100 uF charge, and how fast can it deliver?",
+        "For the crowbar event, the attacker discharges the rail deliberately in nanoseconds — compute roughly how much voltage a 1 nF-effective die decoupling network loses when a glitch shoves 1 A through it for 10 ns (delta-V = I x t / C), and you will see why local decoupling alone is not a complete answer either.",
+        "The datasheet section is deliberately a treasure hunt: load regulation, output impedance, current limit, and dropout each belong to different rings or different failure modes — misfiling them is the classic error.",
+        "Close with the layered verdict, not a single fix. If your final paragraph names ONE defense, reread (2): the entire point is that no single ring covers all timescales."
+      ],
+      "hints": [
+        "delta-V = I x t / C is the capacitor's finite-time honesty law, and it is the one formula in this case study you have not formally met yet — Unit 5 will derive it as i = C x dv/dt rearranged. Using it here forward-compatible is intentional: intuition first, derivation later.",
+        "The reason your PSU limit stopped the flash surge but not the crowbar is NOT that one event is 'legitimate' — the electrical difference is RISE TIME. The crowbar event completes entirely inside the PSU loop's reaction time; the limit never even observes it.",
+        "Strong design verdicts include: bulk + local decoupling tiers (faster rings closer to the die), a brownout-reset supervisor (turning a detected dip into a controlled restart rather than silent miscomputation), series impedance that slows attack edges (trades steady-state regulation), and firmware double-fetch defenses. Partial answers are honest answers here — this is an arms-race section, and knowing WHY each is partial is the maturity marker."
+      ],
+      "resources": [
+        {
+          "label": "MIT OCW 6.002 — Lecture 13: Digital circuit speed (the C, dv/dt, and timing material this study previews)",
+          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+        },
+        {
+          "label": "All About Circuits — power supply regulation and current limiting",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/practical-considerations-ammeters-voltmeters/"
+        },
+        {
+          "label": "Microchip MCP1700 LDO datasheet (representative: load regulation, current limit specs to hunt)",
+          "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+        }
+      ],
+      "skills_reinforced": [
+        "Les 04 source models under transients",
+        "Les 03 loop reasoning with time added",
+        "Datasheet literacy (load regulation as r)",
+        "Glitch-attack defense intuition for hw-sec coursework"
+      ],
+      "videos": []
+    },
+    {
+      "id": "ca_apx_c02",
+      "title": "Design challenge: build a current-sense shunt stage that respects the rail",
+      "type": "challenge",
+      "est_minutes": 55,
+      "equipment": [
+        "Bench PSU (IN HAND)",
+        "DMM (IN HAND)",
+        "ADS + WaveForms voltmeter (IN HAND) for cross-check",
+        "Breadboard + jumpers (IN HAND)",
+        "Resistors: 330 ohm (target stand-in), plus shunt candidates 4.7 / 10 / 47 / 100 ohm",
+        "Notebook for the design table"
+      ],
+      "hardware_status": "in_hand",
+      "instructions": "Les 06 Step 4 was a guided version; this appendix run makes you the designer with the numbers your own. DESIGN BRIEF: a 3.3 V target draws 12 mA typical, can spike to 80 mA for 200 us bursts, and must NEVER see its supply drop below 3.0 V. You must sense its current with a shunt in the ground return. DELIVERABLES, all in the notebook: (1) the maximum allowable total return-path resistance at the 80 mA spike (budget arithmetic); (2) your chosen shunt value with a one-sentence justification of the trade (signal amplitude vs rail violation); (3) the shunt voltage at both 12 mA and 80 mA; (4) a BENCH VALIDATION: model the target with the 330 ohm resistor (what steady current does that imply? does it fit your budget?) and the spike with a brief parallel load — measure the shunt voltage with the DMM and confirm the target-side voltage stayed above 3.0 V; (5) a final critique paragraph: given that a real capture ADC has a noise floor, is your signal at 12 mA comfortably measurable, and if not, what is the standard remedy (hint: Les 06's homework mentioned the architecture — small shunt plus a low-noise amplifier stage, the same architecture as your H-field probe + LNA kit)? GRADE: the design passes if the spike case keeps the target above 3.0 V AND the 12 mA signal is at least a few tens of millivolts (readable without special equipment). Those two constraints fight each other — that tension is the point.",
+      "beginner_steps": [
+        "Budget first: the entire allowed drop is 300 mV (3.3 to 3.0 V). At the WORST current (80 mA), what total resistance fits? R_max = 0.3/0.08. That single division caps everything else.",
+        "Now look at the signal side: at 12 mA, what shunt gives a reading your DMM resolves confidently? The DMM's mV range digit is 0.1 mV — you want at least 30-50x that for trust.",
+        "Notice the bind: the budget allows generous resistance, but 12 mA through small R gives small signal. Write the two inequalities side by side and shade the feasible band of shunt values.",
+        "Pick inside the band, then bench-validate: 330 ohm across a 3.3 V supply draws ~10 mA — conveniently close to the 12 mA typical case. For the spike, parallel a second resistor briefly (what value drops the total to near 80 mA of combined draw? work it out BEFORE touching the breadboard).",
+        "Measure, compare against prediction, and write the critique. If your numbers and predictions disagree by more than ~5%, the autopsy habit applies here too."
+      ],
+      "hints": [
+        "Feasible-band reasoning is the general form of every engineering trade: one constraint pushes a value up, another pushes it down, and the profession lives in between. If you cannot articulate BOTH inequalities, you do not yet understand the design.",
+        "The spike's 200 us duration does not relax the resistive budget in this exercise — but in a real design, LOCAL decoupling would ride through a 200 us transient faster than the shunt sees it. Noting that in your critique (a spike short enough to be invisible to the shunt but devastating to a digital pin) is bonus insight bridging to the appendix case study.",
+        "Remember the DMM's own burden is NOT in this path (you sense voltage, not current) — but if you cross-check total current with the ammeter in series, THAT measurement now adds the meter's burden, and your target-side voltage will sag accordingly. Observing the difference between the two measurement setups in action is Les 06's whole lesson wearing a lab coat."
+      ],
+      "resources": [
+        {
+          "label": "All About Circuits — ammeter impact on measured circuits (burden and shunt sensing)",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-8/ammeter-impact-on-measured-circuit/"
+        },
+        {
+          "label": "EEVblog #516 LTspice series — model the design before or after the bench pass to cross-check all three: hand, sim, reality",
+          "url": "https://www.eevblog.com/2013/09/07/eevblog-516-ltspice-tutorial-dc-operating-point-analysis"
+        }
+      ],
+      "skills_reinforced": [
+        "Les 06 shunt design arithmetic",
+        "Constraint-vs-constraint design (feasible bands)",
+        "Bench prediction discipline",
+        "Side-chain architecture intuition for ChipWhisperer work"
+      ],
+      "videos": []
+    }
+  ]
+}
