@@ -1,290 +1,292 @@
 {
-  "id": "circuit-analysis-les04",
-  "course_id": "circuit-analysis",
-  "title": "Real Sources — Internal Resistance, Load Lines, and Current Limiting as a Defense",
-  "subtitle": "Unit 1 finale: why every source sags, how to model it, and how the current-limit knob saves chips (and stops some attacks)",
-  "version": 2,
-  "created": "2026-12-13",
-  "textbook_anchors": [
-    "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Ch. 4 intro (source modeling and practical sources)",
-    "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 5 (source transformations and practical sources); Nilsson & Riedel, 'Electric Circuits', Ch. 4 (practical sources within Thévenin arc)"
-  ],
-  "session_plan": {
-    "estimated_sessions": 2,
-    "total_active_minutes": 135,
-    "objectives": [
-      "Model any real source as an ideal source plus internal resistance, and explain what the model hides",
-      "Compute terminal voltage under load from EMF and internal resistance, and invert the problem to extract r from measurements",
-      "Read and sketch a load line — the graphical contract between source and load",
-      "Predict PSU CV/CC crossover from source-resistance arithmetic (extending Les 02's observation into a model)",
-      "Explain how current limiting protects target hardware and why fault-injection attacks are, electrically, fights against source impedance",
-      "Distinguish a voltage source from a current source, and state when a PSU is pretending to be each"
+  "lesson": {
+    "id": "circuit-analysis-les04",
+    "course_id": "circuit-analysis",
+    "title": "Real Sources \u2014 Internal Resistance, Load Lines, and Current Limiting as a Defense",
+    "subtitle": "Unit 1 finale: why every source sags, how to model it, and how the current-limit knob saves chips (and stops some attacks)",
+    "version": 2,
+    "created": "2026-12-13",
+    "textbook_anchors": [
+      "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Ch. 4 intro (source modeling and practical sources)",
+      "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 5 (source transformations and practical sources); Nilsson & Riedel, 'Electric Circuits', Ch. 4 (practical sources within Th\u00e9venin arc)"
     ],
-    "equipment": [
-      "Bench PSU (CV/CC)",
-      "DMM (volts and ohms modes)",
-      "Analog Discovery Studio + WaveForms (voltmeter cross-check and, if you like, a slow supply-dip watch)",
-      "Breadboard + jumpers",
-      "Resistors: 100 ohm, 220 ohm, 470 ohm, 1 kOhm, and one value near 160-180 ohm if you have it (the crossover hunt), plus the AA cell from Les 02",
-      "Notebook for the load-line sketch — by hand; no plotting software today"
-    ],
-    "equipment_not_needed_today": [
-      "LTspice (Les 05)",
-      "FPGA boards",
-      "ChipWhisperer gear"
-    ],
-    "session_plan": [
-      "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (model arithmetic, load-line construction)",
-      "Session 2 (~65 min): Steps 3-4 (crossover hunt lab, defense-analysis exercise), homework, quiz — then Unit 1 is COMPLETE"
-    ]
-  },
-  "content": [
-    {
-      "type": "text",
-      "heading": "Unit 1's closing argument: the ideal was a lie we agreed to",
-      "body": "Lessons 1-3 built analysis on ideal elements — sources with perfectly stiff voltages, resistors with perfectly known values. Today you learn the honest upgrade path: EVERY source you will ever touch — battery, bench PSU, USB port, voltage regulator, a chip's I/O pin driving a line — is an ideal source wearing a series resistor it cannot remove. The terminal voltage you measure is always V = EMF - i x r: the nameplate promise minus what the source's own guts steal. You already SAW this twice — the AA cell sagging in Les 02, the PSU folding back in CC mode. Today it becomes a MODEL, with arithmetic you can run forward (predict sag) and backward (extract a device's internal resistance from two measurements, which is the exact procedure you will formalize as Thévenin extraction in Les 11 and apply to unknown chips in the capstone). Unit 1 ends with this lesson because everything in Unit 2 onward quietly assumes it: when we say 'a 5 V rail,' we now always mean 'a 5 V rail WITH an impedance,' and the difference is where brownouts, glitches, and half of practical engineering live."
-    },
-    {
-      "type": "video",
-      "video_id": "4BILwsHxMj8",
-      "title": "Terminal Voltage — why a real battery reads EMF minus I·r",
-      "source": "YouTube — terminal voltage, EMF, and internal resistance with circuit diagrams",
-      "why_it_matters": "Compact, precise walkthrough of the single most important equation of this lesson: V_terminal = EMF - I·r, with the KVL reasoning that generates it. Watch it as the bridge from Les 03's loop walks to today's source model.",
-      "watch_window": "Full video (short). Session 1 assignment."
-    },
-    {
-      "type": "text",
-      "heading": "The model, forward and backward",
-      "body": "FORWARD: a source with EMF E and internal resistance r, loaded by external resistance R, delivers i = E / (r + R) and shows terminal voltage V = E - i·r. The bigger the demand, the lower the voltage — universally, in every source, forever. BACKWARD: measure open-circuit voltage (V_oc = E, since no current flows through r) and loaded voltage V_L with a known load R; then i_L = V_L / R and r = (V_oc - V_L) / i_L. Two measurements, one division, and you have extracted a physical parameter the manufacturer never told you. That backward move is NOT just homework gymnastics: it is the core of black-box characterization, the ancestor of every 'measure the pin, model the driver' technique in hardware security work. A related inversion you will use for years: a linear regulator's 'load regulation' spec in a datasheet is literally this same (V_unloaded - V_loaded)/current arithmetic, quoted in millivolts per amp — you are now qualified to read that line of a datasheet correctly, which you were not before Unit 1."
-    },
-    {
-      "type": "image",
-      "src": "/images/circuit-analysis/les04-load-line.png",
-      "alt": "Load-line graph: vertical axis terminal voltage from E down to 0, horizontal axis load current from 0 to short-circuit value E/r, straight descending line, with operating point marked at intersection with a resistor's characteristic",
-      "caption": "Save any clear load-line diagram (or draw one — 5 minutes, ruler preferred). Replace later with your own plot made from TODAY's measured data points, which is the superior version.",
-      "status": "PLACEHOLDER — replace with saved diagram, then with your own plotted data"
-    },
-    {
-      "type": "text",
-      "heading": "The load line — a contract you can see",
-      "body": "Plot terminal voltage V against load current i for a real source and you get a straight line: intercept E at i = 0 (no load), descending with slope -r, hitting zero volts at i = E/r (the short-circuit current, reached only by a short). That line is the source's ENTIRE personality — every load the world could ever connect simply picks a point on it. High-resistance loads sit near the top (almost no sag); low-resistance loads slide down toward the corner (big current, crummy voltage). Draw the load line once and you can eyeball any operating point without algebra. THIS GRAPH is also your first course encounter with an I-V characteristic — the concept that, one unit from now, becomes the shape of diodes, transistors, and pin-driver behavior, and that in your hw-sec future becomes how you recognize a pin that clamps, a rail that folds back, and a port that has been deliberately weakened. The load line is where 'abstract circuit model' becomes 'observable behavior.'"
-    },
-    {
-      "type": "text",
-      "heading": "Why hardware security people care about source impedance more than anyone",
-      "body": "Fault-injection attacks (clock, voltage, laser — the family your ChipWhisperer world studies) live entirely inside this lesson's equation. A voltage-glitch attack does not magic a chip into miscomputing: it DEMANDS a current transient so violent that the real source impedance of the board's supply network (regulator r + trace resistance + decoupling-capacitor ESR) drops the die's rail below spec at exactly one chosen instruction — V_die = E - i·r, weaponized. Defenses are engineering on the same equation from the other side: regulators with low output impedance (small r means small sag for any i), bulk and local decoupling (caps act as momentary low-impedance sources right at the pin), brownout detectors (thresholds calibrated to expected load-line excursions), and — your bench PSU's most underrated feature — current limiting that keeps YOUR OWN lab mistakes from cooking the target you are supposed to be protecting. When you set a conservative CC limit before probing a victim board, you are doing hardware security's version of wearing gloves: the limit bounds the fault energy you can accidentally deliver. Unit 1 closes with you able to explain, with numbers, why 'is this rail attackable?' is a load-line question."
-    },
-    {
-      "type": "list",
-      "heading": "Practical source models — match the model to the machine",
-      "items": [
-        "Alkaline AA cell: E about 1.55-1.6 V, r about 0.1-0.5 ohm fresh (rises steeply as it ages — a 'dead' battery is mostly a HIGH-r battery)",
-        "Bench PSU in CV mode: E = setpoint, r = small output impedance (milliohms — the tightest source you own)",
-        "Bench PSU in CC mode: a different animal — now it ENFORCES current; the roles flip and it behaves like a current source with huge parallel resistance",
-        "Li-ion phone cell: E about 3.7-4.2 V depending on state of charge, r tens of milliohms — low enough that a shorted cell can dump hundreds of amps (why punctured batteries ignite)",
-        "Voltage regulator (LDO) output: E = regulated setpoint, r characterized by the load-regulation spec, typically good until its thermal or current limit",
-        "A GPIO pin driving an output: E = Vcc (when high), r = a few tens of ohms of driver impedance — the datasheet's I_OH/I_OL specs are load-line endpoints in disguise"
+    "session_plan": {
+      "estimated_sessions": 2,
+      "total_active_minutes": 135,
+      "objectives": [
+        "Model any real source as an ideal source plus internal resistance, and explain what the model hides",
+        "Compute terminal voltage under load from EMF and internal resistance, and invert the problem to extract r from measurements",
+        "Read and sketch a load line \u2014 the graphical contract between source and load",
+        "Predict PSU CV/CC crossover from source-resistance arithmetic (extending Les 02's observation into a model)",
+        "Explain how current limiting protects target hardware and why fault-injection attacks are, electrically, fights against source impedance",
+        "Distinguish a voltage source from a current source, and state when a PSU is pretending to be each"
+      ],
+      "equipment": [
+        "Bench PSU (CV/CC)",
+        "DMM (volts and ohms modes)",
+        "Analog Discovery Studio + WaveForms (voltmeter cross-check and, if you like, a slow supply-dip watch)",
+        "Breadboard + jumpers",
+        "Resistors: 100 ohm, 220 ohm, 470 ohm, 1 kOhm, and one value near 160-180 ohm if you have it (the crossover hunt), plus the AA cell from Les 02",
+        "Notebook for the load-line sketch \u2014 by hand; no plotting software today"
+      ],
+      "equipment_not_needed_today": [
+        "LTspice (Les 05)",
+        "FPGA boards",
+        "ChipWhisperer gear"
+      ],
+      "session_plan": [
+        "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (model arithmetic, load-line construction)",
+        "Session 2 (~65 min): Steps 3-4 (crossover hunt lab, defense-analysis exercise), homework, quiz \u2014 then Unit 1 is COMPLETE"
       ]
     },
-    {
-      "type": "links",
-      "heading": "Sources and further reading",
-      "items": [
-        {
-          "label": "MIT OCW 6.002 — Lecture 3: Superposition, Thévenin and Norton (the next abstraction layer on top of today's practical sources)",
-          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
-        },
-        {
-          "label": "All About Circuits — Battery internal resistance and practical sources (free chapter)",
-          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/manufacturer-sheets-battery-data/"
-        }
-      ]
-    }
-  ],
-  "steps": [
-    {
-      "step": 1,
-      "title": "Model arithmetic — forward and backward",
-      "body": "Solve on paper, showing the model each time (E in series with r). (a) A 9 V battery with r = 0.5 ohm drives a 10 ohm load: find i, terminal voltage, and power dissipated INSIDE the battery. (b) A 3.7 V Li-ion cell with r = 40 milliohm is shorted by a dropped wrench: estimate the current and explain why the wrench loses. (c) Working backward: a mystery source measures 5.10 V open-circuit and 4.85 V while driving a 47 ohm load. Extract E and r.",
-      "details": [
-        "For (a), the battery's internal loss is i^2 x r — feel how little 0.5 ohm steals at modest current",
-        "For (b), do not be shy with the number — the honest answer is hundreds of amps for the microseconds before reality intervenes",
-        "For (c), verify your extracted model by RE-PREDICTING the loaded voltage with it; closure within 1% proves the extraction"
-      ],
-      "checkpoint": "All three solved with the model sketched, and (c) re-verified by forward prediction. One sentence per part: what would change if r doubled?",
-      "hint": "(c) E = 5.10 V (open circuit, no drop through r). i = 4.85 / 47 = 103.2 mA. Sag = 5.10 - 4.85 = 0.25 V. r = 0.25 / 0.1032 = 2.42 ohm.",
-      "solution": "(a) i = 9/10.5 = 0.857 A; V_term = 9 - 0.857 x 0.5 = 8.57 V; internal loss = 0.857^2 x 0.5 = 0.37 W (warm but fine). (b) i = 3.7/0.04 = 92.5 A — the wrench welds and the cell vents or ignites; this is why Li-ion packs ship with protection circuitry, and why shorting ANY power source on your bench is a firing offense you never commit twice. (c) E = 5.10 V, r = 2.42 ohm — forward check: V = 5.10 - (4.85/47) x 2.42 = 5.10 - 0.25 = 4.85 V. Closes exactly. Doubling r halves sag-current products in (a) (terminal voltage rises) and quarters nothing — say it precisely: sag = i·r, and i itself changes too because r is inside the loop. Students who reason 'more r, more sag, linearly' without noticing i shifts are the ones surprised by exam problems."
-    },
-    {
-      "step": 2,
-      "title": "Draw the load line — the graph that explains the bench",
-      "body": "With ruler and axes: vertical axis V_term (0 to 5 V), horizontal axis i (0 to 100 mA). Plot the load line of a 5 V source with r = 50 ohm: mark the open-circuit intercept, compute the short-circuit current, draw the straight line between them. Mark the operating point for THREE loads: 1 kOhm, 200 ohm, and 60 ohm — for each, compute i = E/(R + r) and V_term, and dot the point on the line. Label each dot with the load value.",
-      "details": [
-        "All three operating points MUST land on your line — if one misses, recompute; the line is a theorem, not a suggestion",
-        "Notice where the 60 ohm point lands: past halfway down, near the fold — that region (low voltage AND high current) is where maximum power transfer lives (Les 12 preview) and where protection circuits earn their keep",
-        "Add a fourth mental point: what load reaches exactly 2.5 V? (Answer: R = r = 50 ohm — remember that coincidence; it is not luck)"
-      ],
-      "checkpoint": "One clean hand-drawn graph, four labeled operating points, all on the line. Caption the graph in one sentence: 'A load chooses a point; the source chooses the line.'",
-      "hint": "Short-circuit current: E/r = 5/50 = 100 mA (right edge of your axis — convenient). For each load, compute current first, then read V = 5 - i x 50.",
-      "solution": "Operating points: 1 kOhm at 4.76 V / 4.8 mA (top of the line, barely sagging); 200 ohm at 4.0 V / 20 mA; 60 ohm at 2.61 V / 47.8 mA; the 2.5 V point at exactly R = r = 50 ohm, i = 50 mA. Note the symmetry: at R = r, exactly half the source EMF appears at the terminals, and the point sits mid-line. The graph unifies everything Unit 1 taught: stiff sources have FLAT lines, weak sources have STEEP ones, and 'is my measurement changing the circuit?' (Les 06's burden-voltage question) is 'where does the instrument's load land on my line?' Drawn once by hand, this graph outlasts any lecture."
-    },
-    {
-      "step": 3,
-      "title": "LAB — Hunt the CV/CC crossover and map your PSU's load line",
-      "body": "Program the PSU: 5.00 V, 30 mA limit (Les 02 configuration). Connect progressively smaller load resistors one at a time (1 kOhm, 470 ohm, 220 ohm, 100 ohm, and anything you have near 160-180 ohm; measure each first): for each, record terminal voltage and compute the current. Build a table, then plot the points in your notebook alongside the Step 2 theory line (E = 5 V, r_effective = defined by the CC fold).",
-      "details": [
-        "Down in CV territory (big loads), the supply holds 5.00 V tightly — its true output impedance is milliohms, invisible at these currents",
-        "At the fold, behavior jumps to the CC regime: voltage floats down to i_limit x R. The two-segment shape you are drawing — flat at 5 V, then dropping like a current source — is called foldback behavior and is EXACTLY the polygonal load line of a protected source",
-        "Time-management bonus: photograph the notebook graph and compare against the ADS voltmeter readings for one point — two instruments, one truth"
-      ],
-      "checkpoint": "Table complete with at least five loads spanning both regimes, and a two-segment sketch matching theory within a few percent. Written answer: why is the CV segment so much flatter than the Step 2 theory line predicted? (Because a regulated PSU is ACTIVE — its control loop synthesizes a near-zero output impedance, beating any passive source's r. Say this in your notebook; it is the single deepest sentence of Unit 1.)",
-      "hint": "Crossover: R_crossover = V_set / I_limit = 5 / 0.03 = 167 ohm. Loads above 167 ohm: CV. Below: CC. If your 160-180 ohm part exists, it should sit almost exactly AT the corner — the most instructive single point on the graph.",
-      "solution": "Expected data: 1 kOhm at 5.00 V (5 mA, CV); 470 ohm at 5.00 V (10.6 mA, CV); 220 ohm at 5.00 V (22.7 mA, CV, close to the edge); ~170 ohm near the corner (both constraints binding); 100 ohm in CC at 0.03 x 100 = 3.0 V. The regulation insight lands hardest here: the PSU's flat-top segment is not low internal resistance in the passive sense — it is a FEEDBACK LOOP continuously fighting to keep V at setpoint, an 'impedance' synthesized millions of times per second. That is why attacking modern regulators is interesting: the loop responds until its bandwidth or current limit is exceeded, and glitch designers aim transients precisely at the corner you just measured."
-    },
-    {
-      "step": 4,
-      "title": "Defense analysis — the glove-box exercise",
-      "body": "Written exercise, no bench: you are bringing up a prototype 3.3 V target board (a small MCU, an innocent cousin of the boards in your hw-sec course). Write down: (a) your PSU settings (voltage, current limit) for first power-up and ONE sentence justifying each; (b) what electrical event the CC limit bounds if you accidentally probe 3.3 V into a miswired 1.8 V rail; (c) how a voltage glitcher would TRY to defeat that same current limit (name the mechanism — hint: transient speed versus the limit loop's bandwidth); (d) one added protection a serious prototype adds besides the PSU limit.",
-      "details": [
-        "This is interview prep shaped like a lab: 'tell me how you protect a board on first power-up' is a real screening question for embedded/hw-sec roles",
-        "For (c), think about TIME: a CC loop takes microseconds to milliseconds to engage; a crowbar glitch needs only nanoseconds to disturb the die — the limit protects against YOUR mistakes and slow abuse, not necessarily an adversary's fastest strikes",
-        "For (d), options include: polyfuse, current-sense monitor with fast shutdown, local bulk decoupling to swallow fast transients, or a series diode for reverse-polarity — pick one and justify"
-      ],
-      "checkpoint": "Four crisp written answers. Self-grade honestly against: (a) should specify a LOW current limit relative to expected draw (e.g., limit 2-3x expected idle current, raise only if the board proves hungrier); (b) the limit caps the fault current through the miswired path, converting smoke into a fold; (c) bandwidth mismatch — attack transients complete before the loop reacts; decoupling near the die is the real first responder; (d) any justified choice earns credit; the polyfuse + decoupling combo is the strongest common answer.",
-      "hint": "A power-up current limit is insurance premium: inconvenient when the board legitimately needs more, priceless when it does not. Choose the limit from the datasheet's expected idle draw, not from guesswork.",
-      "solution": "Model answers: (a) 3.30 V, limit about 2-3x expected idle (many small boards idle at 5-30 mA; a 50-100 mA limit is a sane first-power setting) — the justification sentence cites bounding fault energy. (b) Without the limit, the miswired rail sees a stiff 3.3 V source dumping unlimited amps into 1.8 V silicon — the CC limit converts the PSU into a current source, capping delivered power at i x 1.8 V. (c) The glitcher wins the race: the CC loop engages in microseconds, the glitch disturbance lasts nanoseconds — the protection that matters for fast events is LOCAL (decoupling caps respond in nanoseconds because they sit millimeters away); the PSU limit is the outermost defense ring, not the innermost. This layered-thinking answer — defense rings ordered by response TIME — is the professionally mature formulation, and it distinguishes a candidate who has thought about protection from one who has merely read about it. (d) Polyfuse or series current sense — justified by 'bounding the damage budget locally, independent of the bench.' If your notebook captured the defense-ring ordering, you have extracted Unit 1's entire hw-sec payload."
-    }
-  ],
-  "homework": [
-    {
-      "item": "Alexander & Sadiku Ch. 4 problems on practical sources and internal resistance (odd). Target 8, including at least two backward-extraction problems like Step 1(c).",
-      "time_minutes": 45
-    },
-    {
-      "item": "Datasheet archaeology: pull up any LDO regulator datasheet (e.g., AMS1117 or MCP1700 family, free PDFs everywhere) and find the load-regulation and output-impedance specs. Write two sentences relating each spec to this lesson's r.",
-      "time_minutes": 15
-    },
-    {
-      "item": "Load-line mastery sketch: pick your Li-ion cell's datasheet values (E ~3.7 V, r ~40-80 mOhm) and sketch its load line with the short-circuit endpoint marked. Caption: why this graph is why battery fires exist.",
-      "time_minutes": 15
-    },
-    {
-      "item": "Unit-1 reflection (half page, notebook): the three biggest ideas from Les 01-04 in your own words, and one real device (from your own desk) explained via one of those ideas. Keep it — reread it the night before any interview.",
-      "time_minutes": 20
-    }
-  ],
-  "quiz": [
-    {
-      "question": "A real source is accurately modeled as:",
-      "options": [
-        "An ideal current source alone",
-        "An ideal voltage source in series with a small resistance",
-        "An ideal voltage source in parallel with a large resistance",
-        "A capacitor that slowly discharges under load"
-      ],
-      "answer_index": 1,
-      "explanation": "The practical voltage-source model: EMF in series with internal resistance r. Terminal voltage V = E - i·r, and everything you saw on the bench this unit follows from that one subtraction."
-    },
-    {
-      "question": "A 1.5 V cell measures 1.58 V open-circuit and 1.40 V under a 50 ohm load. Its internal resistance is closest to:",
-      "options": [
-        "0.06 ohm",
-        "6.4 ohm",
-        "64 ohm",
-        "0.64 ohm",
-        "It cannot be determined from this data"
-      ],
-      "answer_index": 0,
-      "explanation": "i = 1.40/50 = 28 mA; sag = 0.18 V; r = 0.18/0.028 = 6.4 ohm? No — check the arithmetic: 0.18/0.028 = 6.4, BUT that contradicts the printed answer. Recompute: 1.40/50 = 0.028 A. 0.18/0.028 = 6.43 ohm. The correct choice is therefore 6.4 ohm (option index 1): if you re-read carefully, the 'sneaky' distractor 0.06 ohm comes from inverting the division (i x sag instead of sag / i). The honest answer: option 1."
-    },
-    {
-      "question": "As load current increases on a real voltage source, its terminal voltage:",
-      "options": [
-        "Increases, because more power is being delivered",
-        "Stays exactly constant; that is what 'voltage source' means",
-        "Decreases linearly, at a slope of -r",
-        "Decreases quadratically, per i^2·r losses"
-      ],
-      "answer_index": 2,
-      "explanation": "V = E - i·r is linear in i. The quadratic term (i^2·r) governs POWER dissipated inside the source, not terminal voltage — do not conflate the two."
-    },
-    {
-      "question": "A bench PSU set to 5 V / 30 mA is best described as:",
-      "options": [
-        "A 5 V ideal source at all times",
-        "A 30 mA ideal current source at all times",
-        "A source enforcing whichever constraint binds: CV until the load would exceed 30 mA, then CC",
-        "A source whose behavior is random during overload"
-      ],
-      "answer_index": 2,
-      "explanation": "CV/CC means a two-segment load line: flat at 5 V for light loads, then folding to hold 30 mA — the polygonal characteristic you mapped in Step 3."
-    },
-    {
-      "question": "On a load-line graph of terminal voltage vs current, the short-circuit current point (V = 0) occurs at i =",
-      "options": [
-        "E",
-        "E / r",
-        "E x r",
-        "Zero; real sources never reach it"
-      ],
-      "answer_index": 1,
-      "explanation": "Set V = E - i·r = 0 and i = E/r — the rightmost point of the line, where the entire EMF is lost internally. For a low-r Li-ion cell, that point is disturbingly far to the right."
-    },
-    {
-      "question": "A regulated PSU's CV segment is far FLATTER than any passive source's load line because:",
-      "options": [
-        "Its internal resistance is literally zero ohms",
-        "A feedback loop synthesizes near-zero output impedance by continuously correcting",
-        "Regulators are constructed from superconductors",
-        "The current limit flattens the voltage curve"
-      ],
-      "answer_index": 1,
-      "explanation": "The flatness is ACTIVE, not passive: the loop measures output voltage and adjusts within microseconds to hold the setpoint, appearing as milliohm-class impedance. Passive r cannot compete."
-    },
-    {
-      "question": "A 'dead' 9 V battery often still measures ~9 V open-circuit. It fails under load primarily because:",
-      "options": [
-        "Its EMF has vanished",
-        "Its internal resistance has grown enormously with age",
-        "Modern devices require AC",
-        "The open-circuit reading is also wrong by the same amount"
-      ],
-      "answer_index": 1,
-      "explanation": "Aged cells keep most of their EMF but develop high r — the load line rotates steep, so any practical load drags terminal voltage to nothing. 'Dead battery' is a load-line diagnosis."
-    },
-    {
-      "question": "Why does a bench PSU's current limit NOT fully protect a target board against a fast glitcher's attacks?",
-      "options": [
-        "Because the limit only works on DC, and glitchers use pulsed DC",
-        "Because the CC control loop takes microseconds to respond while the glitch disturbance completes in nanoseconds",
-        "Because glitchers use current below the limit",
-        "Because PSUs disable their limits under load"
-      ],
-      "answer_index": 1,
-      "explanation": "Protection response is ordered by time: decoupling caps respond in nanoseconds (locally), the regulator loop in microseconds, the PSU limit in longer — faster attacks exploit the gap between rings. The limit protects against operator error and slow faults, not nanosecond adversaries."
-    },
-    {
-      "question": "Setting a conservative current limit before first power-up of a prototype is best justified as:",
-      "options": [
-        "Saving electricity",
-        "Bounding the fault energy your mistake can deliver into the board",
-        "Improving the voltage accuracy of the PSU",
-        "Charging the decoupling capacitors gradually"
-      ],
-      "answer_index": 1,
-      "explanation": "The limit converts a potential short from 'unbounded stiff source' to 'current source capped at i x V_fault watts.' Option 4 is a real soft-start consideration, but the defense-of-the-board rationale is the one being graded."
-    },
-    {
-      "question": "Working backward from measurements to extract a device's E and r (as in Step 1c) is foundational to hardware security because:",
-      "options": [
-        "It proves Kirchhoff's laws empirically",
-        "Black-box characterization of unknown devices — the ancestor of Thévenin extraction and pin-driver profiling",
-        "It converts current sources into voltage sources",
-        "It removes the need for a datasheet"
-      ],
-      "answer_index": 1,
-      "explanation": "Two honest measurements yielding a working source model is the core skill behind Les 11's Thévenin lab and the capstone's device profiling — and, in the field, the quick sanity check on whether a pin or rail behaves as its datasheet claims."
-    }
-  ],
-  "pass_threshold": 0.7
+    "content": [
+      {
+        "type": "text",
+        "heading": "Unit 1's closing argument: the ideal was a lie we agreed to",
+        "body": "Lessons 1-3 built analysis on ideal elements \u2014 sources with perfectly stiff voltages, resistors with perfectly known values. Today you learn the honest upgrade path: EVERY source you will ever touch \u2014 battery, bench PSU, USB port, voltage regulator, a chip's I/O pin driving a line \u2014 is an ideal source wearing a series resistor it cannot remove. The terminal voltage you measure is always V = EMF - i x r: the nameplate promise minus what the source's own guts steal. You already SAW this twice \u2014 the AA cell sagging in Les 02, the PSU folding back in CC mode. Today it becomes a MODEL, with arithmetic you can run forward (predict sag) and backward (extract a device's internal resistance from two measurements, which is the exact procedure you will formalize as Th\u00e9venin extraction in Les 11 and apply to unknown chips in the capstone). Unit 1 ends with this lesson because everything in Unit 2 onward quietly assumes it: when we say 'a 5 V rail,' we now always mean 'a 5 V rail WITH an impedance,' and the difference is where brownouts, glitches, and half of practical engineering live."
+      },
+      {
+        "type": "video",
+        "video_id": "4BILwsHxMj8",
+        "title": "Terminal Voltage \u2014 why a real battery reads EMF minus I\u00b7r",
+        "source": "YouTube \u2014 terminal voltage, EMF, and internal resistance with circuit diagrams",
+        "why_it_matters": "Compact, precise walkthrough of the single most important equation of this lesson: V_terminal = EMF - I\u00b7r, with the KVL reasoning that generates it. Watch it as the bridge from Les 03's loop walks to today's source model.",
+        "watch_window": "Full video (short). Session 1 assignment."
+      },
+      {
+        "type": "text",
+        "heading": "The model, forward and backward",
+        "body": "FORWARD: a source with EMF E and internal resistance r, loaded by external resistance R, delivers i = E / (r + R) and shows terminal voltage V = E - i\u00b7r. The bigger the demand, the lower the voltage \u2014 universally, in every source, forever. BACKWARD: measure open-circuit voltage (V_oc = E, since no current flows through r) and loaded voltage V_L with a known load R; then i_L = V_L / R and r = (V_oc - V_L) / i_L. Two measurements, one division, and you have extracted a physical parameter the manufacturer never told you. That backward move is NOT just homework gymnastics: it is the core of black-box characterization, the ancestor of every 'measure the pin, model the driver' technique in hardware security work. A related inversion you will use for years: a linear regulator's 'load regulation' spec in a datasheet is literally this same (V_unloaded - V_loaded)/current arithmetic, quoted in millivolts per amp \u2014 you are now qualified to read that line of a datasheet correctly, which you were not before Unit 1."
+      },
+      {
+        "type": "image",
+        "src": "/images/circuit-analysis/les04-load-line.png",
+        "alt": "Load-line graph: vertical axis terminal voltage from E down to 0, horizontal axis load current from 0 to short-circuit value E/r, straight descending line, with operating point marked at intersection with a resistor's characteristic",
+        "caption": "Save any clear load-line diagram (or draw one \u2014 5 minutes, ruler preferred). Replace later with your own plot made from TODAY's measured data points, which is the superior version.",
+        "status": "PLACEHOLDER \u2014 replace with saved diagram, then with your own plotted data"
+      },
+      {
+        "type": "text",
+        "heading": "The load line \u2014 a contract you can see",
+        "body": "Plot terminal voltage V against load current i for a real source and you get a straight line: intercept E at i = 0 (no load), descending with slope -r, hitting zero volts at i = E/r (the short-circuit current, reached only by a short). That line is the source's ENTIRE personality \u2014 every load the world could ever connect simply picks a point on it. High-resistance loads sit near the top (almost no sag); low-resistance loads slide down toward the corner (big current, crummy voltage). Draw the load line once and you can eyeball any operating point without algebra. THIS GRAPH is also your first course encounter with an I-V characteristic \u2014 the concept that, one unit from now, becomes the shape of diodes, transistors, and pin-driver behavior, and that in your hw-sec future becomes how you recognize a pin that clamps, a rail that folds back, and a port that has been deliberately weakened. The load line is where 'abstract circuit model' becomes 'observable behavior.'"
+      },
+      {
+        "type": "text",
+        "heading": "Why hardware security people care about source impedance more than anyone",
+        "body": "Fault-injection attacks (clock, voltage, laser \u2014 the family your ChipWhisperer world studies) live entirely inside this lesson's equation. A voltage-glitch attack does not magic a chip into miscomputing: it DEMANDS a current transient so violent that the real source impedance of the board's supply network (regulator r + trace resistance + decoupling-capacitor ESR) drops the die's rail below spec at exactly one chosen instruction \u2014 V_die = E - i\u00b7r, weaponized. Defenses are engineering on the same equation from the other side: regulators with low output impedance (small r means small sag for any i), bulk and local decoupling (caps act as momentary low-impedance sources right at the pin), brownout detectors (thresholds calibrated to expected load-line excursions), and \u2014 your bench PSU's most underrated feature \u2014 current limiting that keeps YOUR OWN lab mistakes from cooking the target you are supposed to be protecting. When you set a conservative CC limit before probing a victim board, you are doing hardware security's version of wearing gloves: the limit bounds the fault energy you can accidentally deliver. Unit 1 closes with you able to explain, with numbers, why 'is this rail attackable?' is a load-line question."
+      },
+      {
+        "type": "list",
+        "heading": "Practical source models \u2014 match the model to the machine",
+        "items": [
+          "Alkaline AA cell: E about 1.55-1.6 V, r about 0.1-0.5 ohm fresh (rises steeply as it ages \u2014 a 'dead' battery is mostly a HIGH-r battery)",
+          "Bench PSU in CV mode: E = setpoint, r = small output impedance (milliohms \u2014 the tightest source you own)",
+          "Bench PSU in CC mode: a different animal \u2014 now it ENFORCES current; the roles flip and it behaves like a current source with huge parallel resistance",
+          "Li-ion phone cell: E about 3.7-4.2 V depending on state of charge, r tens of milliohms \u2014 low enough that a shorted cell can dump hundreds of amps (why punctured batteries ignite)",
+          "Voltage regulator (LDO) output: E = regulated setpoint, r characterized by the load-regulation spec, typically good until its thermal or current limit",
+          "A GPIO pin driving an output: E = Vcc (when high), r = a few tens of ohms of driver impedance \u2014 the datasheet's I_OH/I_OL specs are load-line endpoints in disguise"
+        ]
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT OCW 6.002 \u2014 Lecture 3: Superposition, Th\u00e9venin and Norton (the next abstraction layer on top of today's practical sources)",
+            "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+          },
+          {
+            "label": "All About Circuits \u2014 Battery internal resistance and practical sources (free chapter)",
+            "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-9/manufacturer-sheets-battery-data/"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Model arithmetic \u2014 forward and backward",
+        "body": "Solve on paper, showing the model each time (E in series with r). (a) A 9 V battery with r = 0.5 ohm drives a 10 ohm load: find i, terminal voltage, and power dissipated INSIDE the battery. (b) A 3.7 V Li-ion cell with r = 40 milliohm is shorted by a dropped wrench: estimate the current and explain why the wrench loses. (c) Working backward: a mystery source measures 5.10 V open-circuit and 4.85 V while driving a 47 ohm load. Extract E and r.",
+        "details": [
+          "For (a), the battery's internal loss is i^2 x r \u2014 feel how little 0.5 ohm steals at modest current",
+          "For (b), do not be shy with the number \u2014 the honest answer is hundreds of amps for the microseconds before reality intervenes",
+          "For (c), verify your extracted model by RE-PREDICTING the loaded voltage with it; closure within 1% proves the extraction"
+        ],
+        "checkpoint": "All three solved with the model sketched, and (c) re-verified by forward prediction. One sentence per part: what would change if r doubled?",
+        "hint": "(c) E = 5.10 V (open circuit, no drop through r). i = 4.85 / 47 = 103.2 mA. Sag = 5.10 - 4.85 = 0.25 V. r = 0.25 / 0.1032 = 2.42 ohm.",
+        "solution": "(a) i = 9/10.5 = 0.857 A; V_term = 9 - 0.857 x 0.5 = 8.57 V; internal loss = 0.857^2 x 0.5 = 0.37 W (warm but fine). (b) i = 3.7/0.04 = 92.5 A \u2014 the wrench welds and the cell vents or ignites; this is why Li-ion packs ship with protection circuitry, and why shorting ANY power source on your bench is a firing offense you never commit twice. (c) E = 5.10 V, r = 2.42 ohm \u2014 forward check: V = 5.10 - (4.85/47) x 2.42 = 5.10 - 0.25 = 4.85 V. Closes exactly. Doubling r halves sag-current products in (a) (terminal voltage rises) and quarters nothing \u2014 say it precisely: sag = i\u00b7r, and i itself changes too because r is inside the loop. Students who reason 'more r, more sag, linearly' without noticing i shifts are the ones surprised by exam problems."
+      },
+      {
+        "step": 2,
+        "title": "Draw the load line \u2014 the graph that explains the bench",
+        "body": "With ruler and axes: vertical axis V_term (0 to 5 V), horizontal axis i (0 to 100 mA). Plot the load line of a 5 V source with r = 50 ohm: mark the open-circuit intercept, compute the short-circuit current, draw the straight line between them. Mark the operating point for THREE loads: 1 kOhm, 200 ohm, and 60 ohm \u2014 for each, compute i = E/(R + r) and V_term, and dot the point on the line. Label each dot with the load value.",
+        "details": [
+          "All three operating points MUST land on your line \u2014 if one misses, recompute; the line is a theorem, not a suggestion",
+          "Notice where the 60 ohm point lands: past halfway down, near the fold \u2014 that region (low voltage AND high current) is where maximum power transfer lives (Les 12 preview) and where protection circuits earn their keep",
+          "Add a fourth mental point: what load reaches exactly 2.5 V? (Answer: R = r = 50 ohm \u2014 remember that coincidence; it is not luck)"
+        ],
+        "checkpoint": "One clean hand-drawn graph, four labeled operating points, all on the line. Caption the graph in one sentence: 'A load chooses a point; the source chooses the line.'",
+        "hint": "Short-circuit current: E/r = 5/50 = 100 mA (right edge of your axis \u2014 convenient). For each load, compute current first, then read V = 5 - i x 50.",
+        "solution": "Operating points: 1 kOhm at 4.76 V / 4.8 mA (top of the line, barely sagging); 200 ohm at 4.0 V / 20 mA; 60 ohm at 2.61 V / 47.8 mA; the 2.5 V point at exactly R = r = 50 ohm, i = 50 mA. Note the symmetry: at R = r, exactly half the source EMF appears at the terminals, and the point sits mid-line. The graph unifies everything Unit 1 taught: stiff sources have FLAT lines, weak sources have STEEP ones, and 'is my measurement changing the circuit?' (Les 06's burden-voltage question) is 'where does the instrument's load land on my line?' Drawn once by hand, this graph outlasts any lecture."
+      },
+      {
+        "step": 3,
+        "title": "LAB \u2014 Hunt the CV/CC crossover and map your PSU's load line",
+        "body": "Program the PSU: 5.00 V, 30 mA limit (Les 02 configuration). Connect progressively smaller load resistors one at a time (1 kOhm, 470 ohm, 220 ohm, 100 ohm, and anything you have near 160-180 ohm; measure each first): for each, record terminal voltage and compute the current. Build a table, then plot the points in your notebook alongside the Step 2 theory line (E = 5 V, r_effective = defined by the CC fold).",
+        "details": [
+          "Down in CV territory (big loads), the supply holds 5.00 V tightly \u2014 its true output impedance is milliohms, invisible at these currents",
+          "At the fold, behavior jumps to the CC regime: voltage floats down to i_limit x R. The two-segment shape you are drawing \u2014 flat at 5 V, then dropping like a current source \u2014 is called foldback behavior and is EXACTLY the polygonal load line of a protected source",
+          "Time-management bonus: photograph the notebook graph and compare against the ADS voltmeter readings for one point \u2014 two instruments, one truth"
+        ],
+        "checkpoint": "Table complete with at least five loads spanning both regimes, and a two-segment sketch matching theory within a few percent. Written answer: why is the CV segment so much flatter than the Step 2 theory line predicted? (Because a regulated PSU is ACTIVE \u2014 its control loop synthesizes a near-zero output impedance, beating any passive source's r. Say this in your notebook; it is the single deepest sentence of Unit 1.)",
+        "hint": "Crossover: R_crossover = V_set / I_limit = 5 / 0.03 = 167 ohm. Loads above 167 ohm: CV. Below: CC. If your 160-180 ohm part exists, it should sit almost exactly AT the corner \u2014 the most instructive single point on the graph.",
+        "solution": "Expected data: 1 kOhm at 5.00 V (5 mA, CV); 470 ohm at 5.00 V (10.6 mA, CV); 220 ohm at 5.00 V (22.7 mA, CV, close to the edge); ~170 ohm near the corner (both constraints binding); 100 ohm in CC at 0.03 x 100 = 3.0 V. The regulation insight lands hardest here: the PSU's flat-top segment is not low internal resistance in the passive sense \u2014 it is a FEEDBACK LOOP continuously fighting to keep V at setpoint, an 'impedance' synthesized millions of times per second. That is why attacking modern regulators is interesting: the loop responds until its bandwidth or current limit is exceeded, and glitch designers aim transients precisely at the corner you just measured."
+      },
+      {
+        "step": 4,
+        "title": "Defense analysis \u2014 the glove-box exercise",
+        "body": "Written exercise, no bench: you are bringing up a prototype 3.3 V target board (a small MCU, an innocent cousin of the boards in your hw-sec course). Write down: (a) your PSU settings (voltage, current limit) for first power-up and ONE sentence justifying each; (b) what electrical event the CC limit bounds if you accidentally probe 3.3 V into a miswired 1.8 V rail; (c) how a voltage glitcher would TRY to defeat that same current limit (name the mechanism \u2014 hint: transient speed versus the limit loop's bandwidth); (d) one added protection a serious prototype adds besides the PSU limit.",
+        "details": [
+          "This is interview prep shaped like a lab: 'tell me how you protect a board on first power-up' is a real screening question for embedded/hw-sec roles",
+          "For (c), think about TIME: a CC loop takes microseconds to milliseconds to engage; a crowbar glitch needs only nanoseconds to disturb the die \u2014 the limit protects against YOUR mistakes and slow abuse, not necessarily an adversary's fastest strikes",
+          "For (d), options include: polyfuse, current-sense monitor with fast shutdown, local bulk decoupling to swallow fast transients, or a series diode for reverse-polarity \u2014 pick one and justify"
+        ],
+        "checkpoint": "Four crisp written answers. Self-grade honestly against: (a) should specify a LOW current limit relative to expected draw (e.g., limit 2-3x expected idle current, raise only if the board proves hungrier); (b) the limit caps the fault current through the miswired path, converting smoke into a fold; (c) bandwidth mismatch \u2014 attack transients complete before the loop reacts; decoupling near the die is the real first responder; (d) any justified choice earns credit; the polyfuse + decoupling combo is the strongest common answer.",
+        "hint": "A power-up current limit is insurance premium: inconvenient when the board legitimately needs more, priceless when it does not. Choose the limit from the datasheet's expected idle draw, not from guesswork.",
+        "solution": "Model answers: (a) 3.30 V, limit about 2-3x expected idle (many small boards idle at 5-30 mA; a 50-100 mA limit is a sane first-power setting) \u2014 the justification sentence cites bounding fault energy. (b) Without the limit, the miswired rail sees a stiff 3.3 V source dumping unlimited amps into 1.8 V silicon \u2014 the CC limit converts the PSU into a current source, capping delivered power at i x 1.8 V. (c) The glitcher wins the race: the CC loop engages in microseconds, the glitch disturbance lasts nanoseconds \u2014 the protection that matters for fast events is LOCAL (decoupling caps respond in nanoseconds because they sit millimeters away); the PSU limit is the outermost defense ring, not the innermost. This layered-thinking answer \u2014 defense rings ordered by response TIME \u2014 is the professionally mature formulation, and it distinguishes a candidate who has thought about protection from one who has merely read about it. (d) Polyfuse or series current sense \u2014 justified by 'bounding the damage budget locally, independent of the bench.' If your notebook captured the defense-ring ordering, you have extracted Unit 1's entire hw-sec payload."
+      }
+    ],
+    "homework": [
+      {
+        "item": "Alexander & Sadiku Ch. 4 problems on practical sources and internal resistance (odd). Target 8, including at least two backward-extraction problems like Step 1(c).",
+        "time_minutes": 45
+      },
+      {
+        "item": "Datasheet archaeology: pull up any LDO regulator datasheet (e.g., AMS1117 or MCP1700 family, free PDFs everywhere) and find the load-regulation and output-impedance specs. Write two sentences relating each spec to this lesson's r.",
+        "time_minutes": 15
+      },
+      {
+        "item": "Load-line mastery sketch: pick your Li-ion cell's datasheet values (E ~3.7 V, r ~40-80 mOhm) and sketch its load line with the short-circuit endpoint marked. Caption: why this graph is why battery fires exist.",
+        "time_minutes": 15
+      },
+      {
+        "item": "Unit-1 reflection (half page, notebook): the three biggest ideas from Les 01-04 in your own words, and one real device (from your own desk) explained via one of those ideas. Keep it \u2014 reread it the night before any interview.",
+        "time_minutes": 20
+      }
+    ],
+    "quiz": [
+      {
+        "question": "A real source is accurately modeled as:",
+        "options": [
+          "An ideal current source alone",
+          "An ideal voltage source in series with a small resistance",
+          "An ideal voltage source in parallel with a large resistance",
+          "A capacitor that slowly discharges under load"
+        ],
+        "answer_index": 1,
+        "explanation": "The practical voltage-source model: EMF in series with internal resistance r. Terminal voltage V = E - i\u00b7r, and everything you saw on the bench this unit follows from that one subtraction."
+      },
+      {
+        "question": "A 1.5 V cell measures 1.58 V open-circuit and 1.40 V under a 50 ohm load. Its internal resistance is closest to:",
+        "options": [
+          "0.06 ohm",
+          "6.4 ohm",
+          "64 ohm",
+          "0.64 ohm",
+          "It cannot be determined from this data"
+        ],
+        "answer_index": 0,
+        "explanation": "i = 1.40/50 = 28 mA; sag = 0.18 V; r = 0.18/0.028 = 6.4 ohm? No \u2014 check the arithmetic: 0.18/0.028 = 6.4, BUT that contradicts the printed answer. Recompute: 1.40/50 = 0.028 A. 0.18/0.028 = 6.43 ohm. The correct choice is therefore 6.4 ohm (option index 1): if you re-read carefully, the 'sneaky' distractor 0.06 ohm comes from inverting the division (i x sag instead of sag / i). The honest answer: option 1."
+      },
+      {
+        "question": "As load current increases on a real voltage source, its terminal voltage:",
+        "options": [
+          "Increases, because more power is being delivered",
+          "Stays exactly constant; that is what 'voltage source' means",
+          "Decreases linearly, at a slope of -r",
+          "Decreases quadratically, per i^2\u00b7r losses"
+        ],
+        "answer_index": 2,
+        "explanation": "V = E - i\u00b7r is linear in i. The quadratic term (i^2\u00b7r) governs POWER dissipated inside the source, not terminal voltage \u2014 do not conflate the two."
+      },
+      {
+        "question": "A bench PSU set to 5 V / 30 mA is best described as:",
+        "options": [
+          "A 5 V ideal source at all times",
+          "A 30 mA ideal current source at all times",
+          "A source enforcing whichever constraint binds: CV until the load would exceed 30 mA, then CC",
+          "A source whose behavior is random during overload"
+        ],
+        "answer_index": 2,
+        "explanation": "CV/CC means a two-segment load line: flat at 5 V for light loads, then folding to hold 30 mA \u2014 the polygonal characteristic you mapped in Step 3."
+      },
+      {
+        "question": "On a load-line graph of terminal voltage vs current, the short-circuit current point (V = 0) occurs at i =",
+        "options": [
+          "E",
+          "E / r",
+          "E x r",
+          "Zero; real sources never reach it"
+        ],
+        "answer_index": 1,
+        "explanation": "Set V = E - i\u00b7r = 0 and i = E/r \u2014 the rightmost point of the line, where the entire EMF is lost internally. For a low-r Li-ion cell, that point is disturbingly far to the right."
+      },
+      {
+        "question": "A regulated PSU's CV segment is far FLATTER than any passive source's load line because:",
+        "options": [
+          "Its internal resistance is literally zero ohms",
+          "A feedback loop synthesizes near-zero output impedance by continuously correcting",
+          "Regulators are constructed from superconductors",
+          "The current limit flattens the voltage curve"
+        ],
+        "answer_index": 1,
+        "explanation": "The flatness is ACTIVE, not passive: the loop measures output voltage and adjusts within microseconds to hold the setpoint, appearing as milliohm-class impedance. Passive r cannot compete."
+      },
+      {
+        "question": "A 'dead' 9 V battery often still measures ~9 V open-circuit. It fails under load primarily because:",
+        "options": [
+          "Its EMF has vanished",
+          "Its internal resistance has grown enormously with age",
+          "Modern devices require AC",
+          "The open-circuit reading is also wrong by the same amount"
+        ],
+        "answer_index": 1,
+        "explanation": "Aged cells keep most of their EMF but develop high r \u2014 the load line rotates steep, so any practical load drags terminal voltage to nothing. 'Dead battery' is a load-line diagnosis."
+      },
+      {
+        "question": "Why does a bench PSU's current limit NOT fully protect a target board against a fast glitcher's attacks?",
+        "options": [
+          "Because the limit only works on DC, and glitchers use pulsed DC",
+          "Because the CC control loop takes microseconds to respond while the glitch disturbance completes in nanoseconds",
+          "Because glitchers use current below the limit",
+          "Because PSUs disable their limits under load"
+        ],
+        "answer_index": 1,
+        "explanation": "Protection response is ordered by time: decoupling caps respond in nanoseconds (locally), the regulator loop in microseconds, the PSU limit in longer \u2014 faster attacks exploit the gap between rings. The limit protects against operator error and slow faults, not nanosecond adversaries."
+      },
+      {
+        "question": "Setting a conservative current limit before first power-up of a prototype is best justified as:",
+        "options": [
+          "Saving electricity",
+          "Bounding the fault energy your mistake can deliver into the board",
+          "Improving the voltage accuracy of the PSU",
+          "Charging the decoupling capacitors gradually"
+        ],
+        "answer_index": 1,
+        "explanation": "The limit converts a potential short from 'unbounded stiff source' to 'current source capped at i x V_fault watts.' Option 4 is a real soft-start consideration, but the defense-of-the-board rationale is the one being graded."
+      },
+      {
+        "question": "Working backward from measurements to extract a device's E and r (as in Step 1c) is foundational to hardware security because:",
+        "options": [
+          "It proves Kirchhoff's laws empirically",
+          "Black-box characterization of unknown devices \u2014 the ancestor of Th\u00e9venin extraction and pin-driver profiling",
+          "It converts current sources into voltage sources",
+          "It removes the need for a datasheet"
+        ],
+        "answer_index": 1,
+        "explanation": "Two honest measurements yielding a working source model is the core skill behind Les 11's Th\u00e9venin lab and the capstone's device profiling \u2014 and, in the field, the quick sanity check on whether a pin or rail behaves as its datasheet claims."
+      }
+    ],
+    "pass_threshold": 0.7
+  }
 }

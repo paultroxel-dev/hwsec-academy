@@ -1,275 +1,277 @@
 {
-  "id": "circuit-analysis-les01",
-  "course_id": "circuit-analysis",
-  "title": "Charge, Current, Voltage, Power — and the Discipline That Makes Circuits Simple",
-  "subtitle": "The five words that run every circuit conversation, plus the lumped abstraction that lets us win",
-  "version": 2,
-  "created": "2026-12-13",
-  "textbook_anchors": [
-    "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 1 (basic concepts)",
-    "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 2 intro; Nilsson & Riedel, 'Electric Circuits', Ch. 1"
-  ],
-  "session_plan": {
-    "estimated_sessions": 2,
-    "total_active_minutes": 130,
-    "objectives": [
-      "Define charge, current, voltage, power, and energy in SI base units — without circular hand-waving",
-      "Apply the passive sign convention to classify any element as absorbing or delivering power",
-      "Verify power conservation (Tellegen's intuition) across a multi-element circuit",
-      "State the lumped matter discipline and explain exactly when it breaks — the doorway glitch attackers walk through",
-      "Convert engineering prefixes (p, n, u, m, k, M, G) at conversational speed"
+  "lesson": {
+    "id": "circuit-analysis-les01",
+    "course_id": "circuit-analysis",
+    "title": "Charge, Current, Voltage, Power \u2014 and the Discipline That Makes Circuits Simple",
+    "subtitle": "The five words that run every circuit conversation, plus the lumped abstraction that lets us win",
+    "version": 2,
+    "created": "2026-12-13",
+    "textbook_anchors": [
+      "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 1 (basic concepts)",
+      "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 2 intro; Nilsson & Riedel, 'Electric Circuits', Ch. 1"
     ],
-    "equipment": [
-      "Notebook and calculator (scientific mode) — this lesson is deliberately bench-free: concepts before copper"
-    ],
-    "equipment_not_needed_today": [
-      "Analog Discovery Studio",
-      "DMM and bench PSU (Les 02 puts them to work)",
-      "Breadboard + jumpers (Les 03)",
-      "LTspice (first appears Les 05)",
-      "FPGA boards — different course entirely",
-      "ChipWhisperer gear"
-    ],
-    "session_plan": [
-      "Session 1 (~65 min): MIT lecture video, content blocks 1-4, Steps 1-2 (sign-convention and power drills)",
-      "Session 2 (~65 min): content block 5 (lumped discipline) and the hw-sec tie-in, Step 3 (prefix fluency), homework, then take the quiz"
-    ]
-  },
-  "content": [
-    {
-      "type": "text",
-      "heading": "Where this course begins",
-      "body": "Every electronic thing you own — the Pixel on its charger, the Analog Discovery Studio you will come to treat as a second brain, the flip-flops you wired in Logic Design — is, at bottom, a pile of matter arranging charge. Circuit analysis is the discipline that lets you stop tracking 10^23 particles and instead reason about five human-scale quantities: charge, current, voltage, power, and energy. The magic that licenses this shortcut is the lumped circuit abstraction, and understanding when that abstraction is valid (and when an attacker deliberately violates it) is simultaneously Lesson 1 material and the intellectual core of hardware security. That is not a coincidence; it is why this course exists before your advanced hw-sec work. Also: your future instructors and interviewers WILL ask you 'what is voltage?' and 'what is current?' in words. Getting these definitions exactly right, once, is interview armor."
-    },
-    {
-      "type": "video",
-      "video_id": "AfQxyVuLeCs",
-      "title": "Lec 1 | MIT 6.002 Circuits and Electronics — Introduction and the Lumped Circuit Abstraction",
-      "source": "MIT OpenCourseWare, 6.002 Spring 2007, Prof. Anant Agarwal",
-      "why_it_matters": "Agarwal builds the entire EE abstraction stack in one lecture — from Maxwell's equations to the humble resistor — and names the discipline that lets us ignore the physics we do not need. Watch for his 'lumped matter discipline': it is the most important idea nobody names in hobby electronics.",
-      "watch_window": "Full lecture (~50 min). Session 1 assignment."
-    },
-    {
-      "type": "text",
-      "heading": "The five words, defined properly",
-      "body": "CHARGE (Q or q), measured in coulombs (C). One coulomb is about 6.24 x 10^18 elementary charges. Charge is quantized but we treat it as continuous — first abstraction. CURRENT (i), measured in amperes (A): i = dq/dt — the rate of charge flow past a point, one ampere being one coulomb per second. Note the direction convention: current arrows point the way POSITIVE charge moves, which is opposite the electron drift. Historical accident, permanently with us. VOLTAGE (V or v), measured in volts (V): the work required per unit charge to move a test charge between two points — one volt is one joule per coulomb. Voltage is ALWAYS between two points; saying 'the voltage at this wire' silently means 'relative to the node we named ground.' Saying that out loud in an interview scores points. POWER (p), measured in watts (W): p = v x i, the rate of energy transfer, one watt being one joule per second. ENERGY (w), in joules: the integral of power over time. Your household bills it in kilowatt-hours (1 kWh = 3.6 MJ) and your phone battery stores about 10-15 Wh. Sanity anchor for your bench: a typical USB-C phone charge negotiates around 9 V and 2 A, roughly 18 W."
-    },
-    {
-      "type": "image",
-      "src": "/images/circuit-analysis/les01-passive-sign-convention.png",
-      "alt": "Diagram: element box with voltage polarity + and - terminals, current arrow entering the + terminal, labeled 'absorbing'; mirrored case labeled 'delivering'",
-      "caption": "Save any clear passive-sign-convention diagram here — later, draw your own and photograph it; teaching diagrams beat borrowed ones for retention.",
-      "status": "PLACEHOLDER — replace with your own photo/diagram"
-    },
-    {
-      "type": "text",
-      "heading": "The passive sign convention — the first professional habit",
-      "body": "Voltage and current arrows are bookkeeping choices, not physical truths. Industry convention: for any two-terminal element, draw the current arrow ENTERING the terminal marked +. Then compute p = v x i. Positive result: the element ABSORBS power (it is a load — resistors, motors, your phone). Negative result: it DELIVERS power (it is a source). Mixed arrows (current entering the minus terminal)? Flip the sign. This convention is why you can hand a schematic to any engineer on Earth and have them compute power identically. It is also your first taste of a theme that recurs all course: agreed conventions make analysis mechanical, and every convention violation you find in someone else's math is a debugging clue."
-    },
-    {
-      "type": "list",
-      "heading": "Prefix fluency — speak engineering notation natively",
-      "items": [
-        "p (pico) = 10^-12 — a 100 pF ceramic cap in a filter",
-        "n (nano) = 10^-9 — 47 nF decoupling cap beside a chip (you will carpet boards in these in Unit 5)",
-        "u (micro) = 10^-6 - 2.2 uF coupling capacitor; 470 uA deep-sleep current",
-        "m (milli) = 10^-3 - 20 mA LED current; 3.3 mV ripple on a rail",
-        "k (kilo) = 10^3 — the everyday 4.7 kOhm pull-up",
-        "M (mega) = 10^6 — 1 MOhm DMM input impedance (remember that number; it returns with a vengeance in Les 06 and Les 12)",
-        "G (giga) = 10^9 — CPU clocks, your 5 GHz WiFi 7 radio"
+    "session_plan": {
+      "estimated_sessions": 2,
+      "total_active_minutes": 130,
+      "objectives": [
+        "Define charge, current, voltage, power, and energy in SI base units \u2014 without circular hand-waving",
+        "Apply the passive sign convention to classify any element as absorbing or delivering power",
+        "Verify power conservation (Tellegen's intuition) across a multi-element circuit",
+        "State the lumped matter discipline and explain exactly when it breaks \u2014 the doorway glitch attackers walk through",
+        "Convert engineering prefixes (p, n, u, m, k, M, G) at conversational speed"
+      ],
+      "equipment": [
+        "Notebook and calculator (scientific mode) \u2014 this lesson is deliberately bench-free: concepts before copper"
+      ],
+      "equipment_not_needed_today": [
+        "Analog Discovery Studio",
+        "DMM and bench PSU (Les 02 puts them to work)",
+        "Breadboard + jumpers (Les 03)",
+        "LTspice (first appears Les 05)",
+        "FPGA boards \u2014 different course entirely",
+        "ChipWhisperer gear"
+      ],
+      "session_plan": [
+        "Session 1 (~65 min): MIT lecture video, content blocks 1-4, Steps 1-2 (sign-convention and power drills)",
+        "Session 2 (~65 min): content block 5 (lumped discipline) and the hw-sec tie-in, Step 3 (prefix fluency), homework, then take the quiz"
       ]
     },
-    {
-      "type": "text",
-      "heading": "Why a hardware hacker cares about Lesson 1",
-      "body": "Power side-channel analysis — the entire ChipWhisperer premise you are studying on your Husky — is nothing but Lesson 1's p = v x i measured fast and correlated cleverly: the shunt resistor converts chip current into a voltage your ADC can read, and every secret-dependent computation leaks into i(t). Glitch attacks are the inverse crime: they violate the lumped assumptions for nanoseconds by collapsing or spiking the supply, so the chip computes wrong at the exact instruction the attacker chooses. And when your GrapheneOS Pixel negotiates USB-C Power Delivery, that is literally a voltage/current conversation between your phone and the charger — which is why malicious-charger attacks are a documented class and why your phone isolates its ports aggressively. Lesson 1 is not warm-up; it is the vocabulary of your career target."
-    },
-    {
-      "type": "links",
-      "heading": "Sources and further reading",
-      "items": [
-        {
-          "label": "MIT OCW 6.002 — Lecture 1 page (transcript, notes, problem sets)",
-          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/resources/lecture-1"
-        },
-        {
-          "label": "MIT OCW 6.002 full course site (free problem sets and exams — use these as homework ammunition all course long)",
-          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
-        }
-      ]
-    }
-  ],
-  "steps": [
-    {
-      "step": 1,
-      "title": "Sign-convention bootcamp",
-      "body": "For each case below, the element's voltage and current arrow are described. Classify each as ABSORBING or DELIVERING, and compute the power magnitude.",
-      "details": [
-        "Case A: v = +9 V, current arrow drawn entering the + terminal, i = 2 A",
-        "Case B: v = +9 V, current arrow drawn entering the - terminal, i = 2 A",
-        "Case C: v = -12 V, current arrow entering the + terminal, i = 0.5 A",
-        "Case D: v = +3.3 V, current arrow entering the + terminal, i = -250 mA (negative because the actual flow opposes the drawn arrow)",
-        "Case E: v = +5 V, current arrow entering the - terminal, i = -1.5 A",
-        "Case F: v = +2.1 V, current arrow entering the + terminal, i = 90 mA (a solar cell in sunlight)"
-      ],
-      "checkpoint": "All six classified correctly, and you can state the rule in one sentence without looking at the lesson text.",
-      "hint": "Normalize everything to the passive convention first: if the arrow does not enter +, negate i (or v — exactly one of them). Then p = v x i; positive means absorbing.",
-      "solution": "A: +18 W absorbing. B: arrow reversed -> p = v x (-i) = -18 W, delivering. C: p = (-12)(0.5) = -6 W, delivering (a battery discharging with reversed labeling). D: p = 3.3 x (-0.25) = -0.825 W, delivering — this is what a source looks like when you draw the arrow as a load would see it. E: normalize: p = 5 x (+1.5) = +7.5 W absorbing — the double negative cancels; sneaky. F: +189 mW absorbing?? No — trap check: a solar cell DELIVERS. With the arrow entering + and p positive, the element is absorbing; the trick is that this configuration only makes sense for the panel acting as a load (dark panel). In sunlight you would have labeled it delivering. If you caught the physical inconsistency, excellent — math and physics must agree."
-    },
-    {
-      "step": 2,
-      "title": "The power accountant — conservation in action",
-      "body": "A 12 V source drives a single loop carrying i = 0.42 A through two elements in series: element A drops 7.2 V, element B drops 4.8 V. Compute the power delivered by the source and the power absorbed by each element, then find the sum of ALL powers treating delivered as negative.",
-      "checkpoint": "The grand total is zero (within rounding). If it is not, you made a bookkeeping error — find it before moving on.",
-      "hint": "Delivered power is just negative absorbed power. Sum everything with the sign convention and use KVL's sneak preview: 7.2 + 4.8 = 12.",
-      "solution": "Source: 12 V x 0.42 A = 5.04 W delivered (-5.04 W absorbed-frame). Element A: 7.2 x 0.42 = 3.024 W absorbed. Element B: 4.8 x 0.42 = 2.016 W absorbed. Total: -5.04 + 3.024 + 2.016 = 0 W. Energy is conserved, always, in every circuit you will ever analyze. This 'sum of powers = 0' check is Tellegen's theorem wearing its work clothes, and it is your professional error-catching habit for the whole course: when a big circuit disagrees with simulation, power accounting is often the fastest way to find the lie."
-    },
-    {
-      "step": 3,
-      "title": "Prefix fluency drill",
-      "body": "Convert each to the natural engineering prefix form:",
-      "details": [
-        "4700 ohms",
-        "0.000000047 F",
-        "2500000 Hz",
-        "0.005 A",
-        "0.000000000033 s (roughly the clock period of a 33 MHz bus)",
-        "2160000 W (utility-scale)"
-      ],
-      "checkpoint": "All six in under two minutes, no calculator.",
-      "hint": "Slide the decimal in steps of three. 'Natural form' means the mantissa is between 1 and 999.",
-      "solution": "4.7 kOhm; 47 nF; 2.5 MHz; 5 mA; 33 ps; 2.16 MW. Speed matters here: on a datasheet or during a lab, prefix conversion should cost you zero working memory. If any of these took you more than a few seconds, repeat the drill tomorrow — this is exactly the kind of low-stakes spaced repetition that sticks."
-    }
-  ],
-  "homework": [
-    {
-      "item": "Alexander & Sadiku Chapter 1 end-of-chapter problems on charge/current/power (odd-numbered, so solutions exist). Target: 8 problems minimum. Blend in Hayt Ch. 2 drills if you want a second voice on the same skills.",
-      "time_minutes": 45
-    },
-    {
-      "item": "Units audit: prove V x A = W purely in SI base units (m, kg, s, A). Then prove J = W x s. Write both chains in your notebook.",
-      "time_minutes": 10
-    },
-    {
-      "item": "Interview rehearsal (write, then say aloud): define voltage in two sentences WITHOUT using the word 'potential' or 'voltage.' Then define current without the word 'flow' appearing twice. Record yourself; listen for hand-waving.",
-      "time_minutes": 15
-    },
-    {
-      "item": "Estimation exercise: your phone battery stores roughly 15 Wh at a nominal 3.85 V. Express that energy in joules, and estimate the total charge the battery moves over a full discharge in coulombs. Order-of-magnitude is fine; show reasoning.",
-      "time_minutes": 15
-    }
-  ],
-  "quiz": [
-    {
-      "question": "One ampere is best defined as:",
-      "options": [
-        "The amount of charge stored in a conductor",
-        "One coulomb of charge passing a point per second",
-        "One joule of energy per second",
-        "The force between two unit charges"
-      ],
-      "answer_index": 1,
-      "explanation": "Current is rate of charge flow: i = dq/dt, so 1 A = 1 C/s. Joules per second is power, a different (and commonly confused) quantity."
-    },
-    {
-      "question": "In SI base terms, one volt equals:",
-      "options": [
-        "Joule per coulomb — work per unit charge between two points",
-        "Coulomb per second",
-        "Newton per coulomb-second",
-        "Watt per ampere-squared"
-      ],
-      "answer_index": 0,
-      "explanation": "Voltage is energy per charge moved between two points: J/C. (Fun fact: W/A is dimensionally identical — memorize the energy definition for interviews, not the derived one.)"
-    },
-    {
-      "question": "Under the passive sign convention, the current arrow is drawn:",
-      "options": [
-        "Leaving the positive terminal",
-        "Entering the negative terminal",
-        "Entering the positive terminal",
-        "Perpendicular to the voltage polarity"
-      ],
-      "answer_index": 2,
-      "explanation": "Passive convention: current arrow enters +. Then p = v x i > 0 means the element absorbs power."
-    },
-    {
-      "question": "An element has v = 12 V across it and i = 250 mA entering its + terminal. The element:",
-      "options": [
-        "Delivers 3 W",
-        "Absorbs 3 W",
-        "Absorbs 48 W",
-        "Delivers 48 W"
-      ],
-      "answer_index": 1,
-      "explanation": "p = 12 x 0.25 = 3 W, positive under the passive convention, so it absorbs 3 W. (48 would come from dividing instead of multiplying — a classic slip.)"
-    },
-    {
-      "question": "You compute p = -5 W for an element using the passive sign convention. This means:",
-      "options": [
-        "Your calculation is wrong; power cannot be negative",
-        "The element is absorbing 5 W of imaginary power",
-        "The element is delivering 5 W to the rest of the circuit",
-        "The element is storing 5 W chemically"
-      ],
-      "answer_index": 2,
-      "explanation": "Negative absorbed power = delivered power. A source shows up as negative p under load conventions. Negative power is bookkeeping, not impossibility."
-    },
-    {
-      "question": "If the sum of absorbed powers in a circuit (delivered counted as negative) is +2 W rather than 0, the most likely cause is:",
-      "options": [
-        "Conservation of energy failed in this circuit",
-        "The circuit contains a capacitor",
-        "A bookkeeping/sign error somewhere in your accounting",
-        "The circuit is superconducting"
-      ],
-      "answer_index": 2,
-      "explanation": "Power always balances (Tellegen's theorem). A nonzero sum means a dropped element, a sign slip, or a mislabeled arrow — this check is a primary debugging tool."
-    },
-    {
-      "question": "0.000000047 farads, in natural engineering notation, is:",
-      "options": [
-        "47 pF",
-        "4.7 nF",
-        "47 nF",
-        "0.47 uF"
-      ],
-      "answer_index": 2,
-      "explanation": "Ten to the minus six takes you to micro, another three to nano: 47 nF — the classic decoupling capacitor you will meet by the dozen in Unit 5."
-    },
-    {
-      "question": "A current of 5 A flows steadily for 20 s. The total charge transferred is:",
-      "options": [
-        "4 C",
-        "100 C",
-        "25 C",
-        "0.25 C"
-      ],
-      "answer_index": 1,
-      "explanation": "q = i x t = 5 x 20 = 100 C. Integration collapses to multiplication when current is constant."
-    },
-    {
-      "question": "A 60 W bulb runs for 30 minutes. Energy consumed is closest to:",
-      "options": [
-        "108 kJ",
-        "1.8 kJ",
-        "108 J",
-        "6.48 MJ"
-      ],
-      "answer_index": 0,
-      "explanation": "w = p x t = 60 x 1800 s = 108,000 J = 108 kJ. Watch the unit: minutes must become seconds. (6.48 MJ would be 60 W for 30 hours.)"
-    },
-    {
-      "question": "In hardware security, a power side-channel attack fundamentally exploits:",
-      "options": [
-        "Radio emissions from the crystal oscillator",
-        "The fact that secret-dependent computations vary the chip's current draw, measurable as v x i",
-        "Weak passwords hashed too quickly",
-        "Firmware bugs in the boot ROM"
-      ],
-      "answer_index": 1,
-      "explanation": "Power analysis is applied Lesson 1: the shunt resistor turns i(t) into a voltage, and p = v x i fluctuations leak what the chip is computing. This is exactly what your ChipWhisperer Husky measures."
-    }
-  ],
-  "pass_threshold": 0.7
+    "content": [
+      {
+        "type": "text",
+        "heading": "Where this course begins",
+        "body": "Every electronic thing you own \u2014 the Pixel on its charger, the Analog Discovery Studio you will come to treat as a second brain, the flip-flops you wired in Logic Design \u2014 is, at bottom, a pile of matter arranging charge. Circuit analysis is the discipline that lets you stop tracking 10^23 particles and instead reason about five human-scale quantities: charge, current, voltage, power, and energy. The magic that licenses this shortcut is the lumped circuit abstraction, and understanding when that abstraction is valid (and when an attacker deliberately violates it) is simultaneously Lesson 1 material and the intellectual core of hardware security. That is not a coincidence; it is why this course exists before your advanced hw-sec work. Also: your future instructors and interviewers WILL ask you 'what is voltage?' and 'what is current?' in words. Getting these definitions exactly right, once, is interview armor."
+      },
+      {
+        "type": "video",
+        "video_id": "AfQxyVuLeCs",
+        "title": "Lec 1 | MIT 6.002 Circuits and Electronics \u2014 Introduction and the Lumped Circuit Abstraction",
+        "source": "MIT OpenCourseWare, 6.002 Spring 2007, Prof. Anant Agarwal",
+        "why_it_matters": "Agarwal builds the entire EE abstraction stack in one lecture \u2014 from Maxwell's equations to the humble resistor \u2014 and names the discipline that lets us ignore the physics we do not need. Watch for his 'lumped matter discipline': it is the most important idea nobody names in hobby electronics.",
+        "watch_window": "Full lecture (~50 min). Session 1 assignment."
+      },
+      {
+        "type": "text",
+        "heading": "The five words, defined properly",
+        "body": "CHARGE (Q or q), measured in coulombs (C). One coulomb is about 6.24 x 10^18 elementary charges. Charge is quantized but we treat it as continuous \u2014 first abstraction. CURRENT (i), measured in amperes (A): i = dq/dt \u2014 the rate of charge flow past a point, one ampere being one coulomb per second. Note the direction convention: current arrows point the way POSITIVE charge moves, which is opposite the electron drift. Historical accident, permanently with us. VOLTAGE (V or v), measured in volts (V): the work required per unit charge to move a test charge between two points \u2014 one volt is one joule per coulomb. Voltage is ALWAYS between two points; saying 'the voltage at this wire' silently means 'relative to the node we named ground.' Saying that out loud in an interview scores points. POWER (p), measured in watts (W): p = v x i, the rate of energy transfer, one watt being one joule per second. ENERGY (w), in joules: the integral of power over time. Your household bills it in kilowatt-hours (1 kWh = 3.6 MJ) and your phone battery stores about 10-15 Wh. Sanity anchor for your bench: a typical USB-C phone charge negotiates around 9 V and 2 A, roughly 18 W."
+      },
+      {
+        "type": "image",
+        "src": "/images/circuit-analysis/les01-passive-sign-convention.png",
+        "alt": "Diagram: element box with voltage polarity + and - terminals, current arrow entering the + terminal, labeled 'absorbing'; mirrored case labeled 'delivering'",
+        "caption": "Save any clear passive-sign-convention diagram here \u2014 later, draw your own and photograph it; teaching diagrams beat borrowed ones for retention.",
+        "status": "PLACEHOLDER \u2014 replace with your own photo/diagram"
+      },
+      {
+        "type": "text",
+        "heading": "The passive sign convention \u2014 the first professional habit",
+        "body": "Voltage and current arrows are bookkeeping choices, not physical truths. Industry convention: for any two-terminal element, draw the current arrow ENTERING the terminal marked +. Then compute p = v x i. Positive result: the element ABSORBS power (it is a load \u2014 resistors, motors, your phone). Negative result: it DELIVERS power (it is a source). Mixed arrows (current entering the minus terminal)? Flip the sign. This convention is why you can hand a schematic to any engineer on Earth and have them compute power identically. It is also your first taste of a theme that recurs all course: agreed conventions make analysis mechanical, and every convention violation you find in someone else's math is a debugging clue."
+      },
+      {
+        "type": "list",
+        "heading": "Prefix fluency \u2014 speak engineering notation natively",
+        "items": [
+          "p (pico) = 10^-12 \u2014 a 100 pF ceramic cap in a filter",
+          "n (nano) = 10^-9 \u2014 47 nF decoupling cap beside a chip (you will carpet boards in these in Unit 5)",
+          "u (micro) = 10^-6 - 2.2 uF coupling capacitor; 470 uA deep-sleep current",
+          "m (milli) = 10^-3 - 20 mA LED current; 3.3 mV ripple on a rail",
+          "k (kilo) = 10^3 \u2014 the everyday 4.7 kOhm pull-up",
+          "M (mega) = 10^6 \u2014 1 MOhm DMM input impedance (remember that number; it returns with a vengeance in Les 06 and Les 12)",
+          "G (giga) = 10^9 \u2014 CPU clocks, your 5 GHz WiFi 7 radio"
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "Why a hardware hacker cares about Lesson 1",
+        "body": "Power side-channel analysis \u2014 the entire ChipWhisperer premise you are studying on your Husky \u2014 is nothing but Lesson 1's p = v x i measured fast and correlated cleverly: the shunt resistor converts chip current into a voltage your ADC can read, and every secret-dependent computation leaks into i(t). Glitch attacks are the inverse crime: they violate the lumped assumptions for nanoseconds by collapsing or spiking the supply, so the chip computes wrong at the exact instruction the attacker chooses. And when your GrapheneOS Pixel negotiates USB-C Power Delivery, that is literally a voltage/current conversation between your phone and the charger \u2014 which is why malicious-charger attacks are a documented class and why your phone isolates its ports aggressively. Lesson 1 is not warm-up; it is the vocabulary of your career target."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT OCW 6.002 \u2014 Lecture 1 page (transcript, notes, problem sets)",
+            "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/resources/lecture-1"
+          },
+          {
+            "label": "MIT OCW 6.002 full course site (free problem sets and exams \u2014 use these as homework ammunition all course long)",
+            "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Sign-convention bootcamp",
+        "body": "For each case below, the element's voltage and current arrow are described. Classify each as ABSORBING or DELIVERING, and compute the power magnitude.",
+        "details": [
+          "Case A: v = +9 V, current arrow drawn entering the + terminal, i = 2 A",
+          "Case B: v = +9 V, current arrow drawn entering the - terminal, i = 2 A",
+          "Case C: v = -12 V, current arrow entering the + terminal, i = 0.5 A",
+          "Case D: v = +3.3 V, current arrow entering the + terminal, i = -250 mA (negative because the actual flow opposes the drawn arrow)",
+          "Case E: v = +5 V, current arrow entering the - terminal, i = -1.5 A",
+          "Case F: v = +2.1 V, current arrow entering the + terminal, i = 90 mA (a solar cell in sunlight)"
+        ],
+        "checkpoint": "All six classified correctly, and you can state the rule in one sentence without looking at the lesson text.",
+        "hint": "Normalize everything to the passive convention first: if the arrow does not enter +, negate i (or v \u2014 exactly one of them). Then p = v x i; positive means absorbing.",
+        "solution": "A: +18 W absorbing. B: arrow reversed -> p = v x (-i) = -18 W, delivering. C: p = (-12)(0.5) = -6 W, delivering (a battery discharging with reversed labeling). D: p = 3.3 x (-0.25) = -0.825 W, delivering \u2014 this is what a source looks like when you draw the arrow as a load would see it. E: normalize: p = 5 x (+1.5) = +7.5 W absorbing \u2014 the double negative cancels; sneaky. F: +189 mW absorbing?? No \u2014 trap check: a solar cell DELIVERS. With the arrow entering + and p positive, the element is absorbing; the trick is that this configuration only makes sense for the panel acting as a load (dark panel). In sunlight you would have labeled it delivering. If you caught the physical inconsistency, excellent \u2014 math and physics must agree."
+      },
+      {
+        "step": 2,
+        "title": "The power accountant \u2014 conservation in action",
+        "body": "A 12 V source drives a single loop carrying i = 0.42 A through two elements in series: element A drops 7.2 V, element B drops 4.8 V. Compute the power delivered by the source and the power absorbed by each element, then find the sum of ALL powers treating delivered as negative.",
+        "checkpoint": "The grand total is zero (within rounding). If it is not, you made a bookkeeping error \u2014 find it before moving on.",
+        "hint": "Delivered power is just negative absorbed power. Sum everything with the sign convention and use KVL's sneak preview: 7.2 + 4.8 = 12.",
+        "solution": "Source: 12 V x 0.42 A = 5.04 W delivered (-5.04 W absorbed-frame). Element A: 7.2 x 0.42 = 3.024 W absorbed. Element B: 4.8 x 0.42 = 2.016 W absorbed. Total: -5.04 + 3.024 + 2.016 = 0 W. Energy is conserved, always, in every circuit you will ever analyze. This 'sum of powers = 0' check is Tellegen's theorem wearing its work clothes, and it is your professional error-catching habit for the whole course: when a big circuit disagrees with simulation, power accounting is often the fastest way to find the lie."
+      },
+      {
+        "step": 3,
+        "title": "Prefix fluency drill",
+        "body": "Convert each to the natural engineering prefix form:",
+        "details": [
+          "4700 ohms",
+          "0.000000047 F",
+          "2500000 Hz",
+          "0.005 A",
+          "0.000000000033 s (roughly the clock period of a 33 MHz bus)",
+          "2160000 W (utility-scale)"
+        ],
+        "checkpoint": "All six in under two minutes, no calculator.",
+        "hint": "Slide the decimal in steps of three. 'Natural form' means the mantissa is between 1 and 999.",
+        "solution": "4.7 kOhm; 47 nF; 2.5 MHz; 5 mA; 33 ps; 2.16 MW. Speed matters here: on a datasheet or during a lab, prefix conversion should cost you zero working memory. If any of these took you more than a few seconds, repeat the drill tomorrow \u2014 this is exactly the kind of low-stakes spaced repetition that sticks."
+      }
+    ],
+    "homework": [
+      {
+        "item": "Alexander & Sadiku Chapter 1 end-of-chapter problems on charge/current/power (odd-numbered, so solutions exist). Target: 8 problems minimum. Blend in Hayt Ch. 2 drills if you want a second voice on the same skills.",
+        "time_minutes": 45
+      },
+      {
+        "item": "Units audit: prove V x A = W purely in SI base units (m, kg, s, A). Then prove J = W x s. Write both chains in your notebook.",
+        "time_minutes": 10
+      },
+      {
+        "item": "Interview rehearsal (write, then say aloud): define voltage in two sentences WITHOUT using the word 'potential' or 'voltage.' Then define current without the word 'flow' appearing twice. Record yourself; listen for hand-waving.",
+        "time_minutes": 15
+      },
+      {
+        "item": "Estimation exercise: your phone battery stores roughly 15 Wh at a nominal 3.85 V. Express that energy in joules, and estimate the total charge the battery moves over a full discharge in coulombs. Order-of-magnitude is fine; show reasoning.",
+        "time_minutes": 15
+      }
+    ],
+    "quiz": [
+      {
+        "question": "One ampere is best defined as:",
+        "options": [
+          "The amount of charge stored in a conductor",
+          "One coulomb of charge passing a point per second",
+          "One joule of energy per second",
+          "The force between two unit charges"
+        ],
+        "answer_index": 1,
+        "explanation": "Current is rate of charge flow: i = dq/dt, so 1 A = 1 C/s. Joules per second is power, a different (and commonly confused) quantity."
+      },
+      {
+        "question": "In SI base terms, one volt equals:",
+        "options": [
+          "Joule per coulomb \u2014 work per unit charge between two points",
+          "Coulomb per second",
+          "Newton per coulomb-second",
+          "Watt per ampere-squared"
+        ],
+        "answer_index": 0,
+        "explanation": "Voltage is energy per charge moved between two points: J/C. (Fun fact: W/A is dimensionally identical \u2014 memorize the energy definition for interviews, not the derived one.)"
+      },
+      {
+        "question": "Under the passive sign convention, the current arrow is drawn:",
+        "options": [
+          "Leaving the positive terminal",
+          "Entering the negative terminal",
+          "Entering the positive terminal",
+          "Perpendicular to the voltage polarity"
+        ],
+        "answer_index": 2,
+        "explanation": "Passive convention: current arrow enters +. Then p = v x i > 0 means the element absorbs power."
+      },
+      {
+        "question": "An element has v = 12 V across it and i = 250 mA entering its + terminal. The element:",
+        "options": [
+          "Delivers 3 W",
+          "Absorbs 3 W",
+          "Absorbs 48 W",
+          "Delivers 48 W"
+        ],
+        "answer_index": 1,
+        "explanation": "p = 12 x 0.25 = 3 W, positive under the passive convention, so it absorbs 3 W. (48 would come from dividing instead of multiplying \u2014 a classic slip.)"
+      },
+      {
+        "question": "You compute p = -5 W for an element using the passive sign convention. This means:",
+        "options": [
+          "Your calculation is wrong; power cannot be negative",
+          "The element is absorbing 5 W of imaginary power",
+          "The element is delivering 5 W to the rest of the circuit",
+          "The element is storing 5 W chemically"
+        ],
+        "answer_index": 2,
+        "explanation": "Negative absorbed power = delivered power. A source shows up as negative p under load conventions. Negative power is bookkeeping, not impossibility."
+      },
+      {
+        "question": "If the sum of absorbed powers in a circuit (delivered counted as negative) is +2 W rather than 0, the most likely cause is:",
+        "options": [
+          "Conservation of energy failed in this circuit",
+          "The circuit contains a capacitor",
+          "A bookkeeping/sign error somewhere in your accounting",
+          "The circuit is superconducting"
+        ],
+        "answer_index": 2,
+        "explanation": "Power always balances (Tellegen's theorem). A nonzero sum means a dropped element, a sign slip, or a mislabeled arrow \u2014 this check is a primary debugging tool."
+      },
+      {
+        "question": "0.000000047 farads, in natural engineering notation, is:",
+        "options": [
+          "47 pF",
+          "4.7 nF",
+          "47 nF",
+          "0.47 uF"
+        ],
+        "answer_index": 2,
+        "explanation": "Ten to the minus six takes you to micro, another three to nano: 47 nF \u2014 the classic decoupling capacitor you will meet by the dozen in Unit 5."
+      },
+      {
+        "question": "A current of 5 A flows steadily for 20 s. The total charge transferred is:",
+        "options": [
+          "4 C",
+          "100 C",
+          "25 C",
+          "0.25 C"
+        ],
+        "answer_index": 1,
+        "explanation": "q = i x t = 5 x 20 = 100 C. Integration collapses to multiplication when current is constant."
+      },
+      {
+        "question": "A 60 W bulb runs for 30 minutes. Energy consumed is closest to:",
+        "options": [
+          "108 kJ",
+          "1.8 kJ",
+          "108 J",
+          "6.48 MJ"
+        ],
+        "answer_index": 0,
+        "explanation": "w = p x t = 60 x 1800 s = 108,000 J = 108 kJ. Watch the unit: minutes must become seconds. (6.48 MJ would be 60 W for 30 hours.)"
+      },
+      {
+        "question": "In hardware security, a power side-channel attack fundamentally exploits:",
+        "options": [
+          "Radio emissions from the crystal oscillator",
+          "The fact that secret-dependent computations vary the chip's current draw, measurable as v x i",
+          "Weak passwords hashed too quickly",
+          "Firmware bugs in the boot ROM"
+        ],
+        "answer_index": 1,
+        "explanation": "Power analysis is applied Lesson 1: the shunt resistor turns i(t) into a voltage, and p = v x i fluctuations leak what the chip is computing. This is exactly what your ChipWhisperer Husky measures."
+      }
+    ],
+    "pass_threshold": 0.7
+  }
 }

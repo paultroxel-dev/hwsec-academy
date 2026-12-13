@@ -1,283 +1,285 @@
 {
-  "id": "circuit-analysis-les02",
-  "course_id": "circuit-analysis",
-  "title": "Ohm's Law on the Bench — Reading Resistors and Trusting (or Distrusting) Your Instruments",
-  "subtitle": "Your first real lab: decode, measure, verify — and learn that every instrument lies a little",
-  "version": 2,
-  "created": "2026-12-13",
-  "textbook_anchors": [
-    "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 2 (resistance, Ohm's law, series resistors intro)",
-    "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 2 (resistance and Ohm's law); Nilsson & Riedel, 'Electric Circuits', Ch. 2 intro"
-  ],
-  "session_plan": {
-    "estimated_sessions": 2,
-    "total_active_minutes": 135,
-    "objectives": [
-      "Decode 4- and 5-band resistor color codes fluently, including tolerance bands",
-      "State and apply Ohm's law (v = i x R) with correct units and prefixes",
-      "Compute resistor power dissipation and select an adequately rated part",
-      "Operate the DMM correctly in ohms, volts, and amps modes — including what each mode does to the circuit",
-      "Set bench PSU voltage and current limit; recognize CV vs CC behavior",
-      "Measure a real battery's internal resistance by comparing open-circuit and loaded voltage"
+  "lesson": {
+    "id": "circuit-analysis-les02",
+    "course_id": "circuit-analysis",
+    "title": "Ohm's Law on the Bench \u2014 Reading Resistors and Trusting (or Distrusting) Your Instruments",
+    "subtitle": "Your first real lab: decode, measure, verify \u2014 and learn that every instrument lies a little",
+    "version": 2,
+    "created": "2026-12-13",
+    "textbook_anchors": [
+      "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 2 (resistance, Ohm's law, series resistors intro)",
+      "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 2 (resistance and Ohm's law); Nilsson & Riedel, 'Electric Circuits', Ch. 2 intro"
     ],
-    "equipment": [
-      "Bench PSU (Korad-class, CV/CC)",
-      "Digital multimeter with probes and alligator clips",
-      "Resistor assortment (5 or more values between 100 ohm and 100 kOhm, mixed tolerances if you have them)",
-      "One AA battery (alkaline cell, ideally fresh-ish) and a 100 ohm resistor",
-      "Breadboard + jumpers (for the loaded-battery and Ohm verification rigs)",
-      "NOTEBOOK for the data tables in the steps below — real labs produce real numbers, not vibes"
-    ],
-    "equipment_not_needed_today": [
-      "Analog Discovery Studio (optional alternative voltmeter if you want to compare instruments, but not required until Les 03)",
-      "LTspice (arrives Les 05)",
-      "FPGA boards",
-      "ChipWhisperer gear"
-    ],
-    "session_plan": [
-      "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (decode-and-measure, battery sag)",
-      "Session 2 (~65 min): content block 5, Steps 3-4 (PSU CV/CC behavior, Ohm's law live), homework, quiz"
-    ]
-  },
-  "content": [
-    {
-      "type": "text",
-      "heading": "From words to wire",
-      "body": "Lesson 1 gave you the vocabulary; today you earn the right to distrust everything. Every component you buy has a tolerance; every instrument you own has finite impedance and a burden of its own; every source you use sags under load. The professional difference between a hobbyist and an engineer is not knowing Ohm's law — it is knowing HOW MUCH to trust each number on the bench and being able to quantify the gap. Today you decode resistors by eye, measure them, and hold the datasheet's promise accountable. The payoff compounds: by Les 06 you will use these same skills to catch the DMM's burden-voltage lie, and by the capstone you will profile unknown devices. Also, practical note: this is your first course lab on the new bench setup. Take the five extra minutes to arrange the PSU, DMM, and breadboard so you can see all displays at once — bench ergonomics is a real skill, and scrambling behind gear mid-measurement is how probes end up in the wrong jack."
-    },
-    {
-      "type": "video",
-      "video_id": "md1GLYibkKA",
-      "title": "How To Read Resistor Colour Codes — 4-band and 5-band decoding with worked examples",
-      "source": "The Organic Chemistry Tutor — free electric circuits course series",
-      "why_it_matters": "Fast, drill-style decoding with multiple worked examples — exactly the repetition-friendly format. Watch it BEFORE Step 1 and treat it as a warm-up, not a lecture.",
-      "watch_window": "First ~15 minutes covers everything you need; the remainder is extra examples if you want them. Session 1 assignment."
-    },
-    {
-      "type": "text",
-      "heading": "Ohm's law — and what it actually claims",
-      "body": "v = i x R. Three symbols, and the most abused equation in electronics if you are careless about what R means. Ohm's law describes a LINEAR resistor: current proportional to voltage, resistance constant. Real resistors are linear to an excellent approximation at low voltages, moderate temperatures, and rated power. Outside that envelope, things bend: wirewounds drift when hot, high-value resistors (100 MOhm and up) show voltage coefficient, and everything has a tempco. The professional habit is not memorizing v = iR — it is knowing WHEN the model holds. For your bench: ordinary 1/4 W metal film parts at 5% or 1% tolerance are essentially perfectly ohmic for everything you will do this course. Memorize the power form too: p = v x i = v^2 / R = i^2 x R. That trio solves half of all practical sizing questions on a datasheet."
-    },
-    {
-      "type": "image",
-      "src": "/images/circuit-analysis/les02-color-code-wheel.png",
-      "alt": "Resistor color code chart: black brown red orange yellow green blue violet gray white mapped to digits 0-9, with gold/silver tolerance bands",
-      "caption": "Save any clear color-code chart here for quick reference — a Google Images search for 'resistor color code chart' gives dozens; pick one with white background.",
-      "status": "PLACEHOLDER — replace with saved chart, or better, a photo of your own resistors next to your decoded readings"
-    },
-    {
-      "type": "text",
-      "heading": "Why the hw-sec world runs on this lesson",
-      "body": "Every power side-channel measurement you will ever take on the ChipWhisperer reduces to Ohm's law applied one way: a small shunt resistor (the Husky uses an on-board shunt, typically tens of ohms or less) sits in the target's supply path, the chip's current i(t) flows through it, and v_shunt = i x R turns that current into a voltage your capture ADC samples. No Ohm's law, no side channel. Glitching runs the same law backwards: a crowbar or voltage-collapse attack changes the effective supply v at the chip by slamming current through intentionally weak supply impedances. Meanwhile, on the defensive side, estimating whether a target board even CAN be monitored — its decoupling caps, trace resistances, and shunt insertion points — is resistance arithmetic. When you are tempted to skim this lesson because 'v = iR is trivial,' remember: trivial laws, deployed precisely, break real systems."
-    },
-    {
-      "type": "list",
-      "heading": "DMM mode cheat-sheet — what the meter does to your circuit",
-      "items": [
-        "OHMS mode: the meter injects a small test current and measures voltage — NEVER connect to a powered circuit; you will read garbage and can damage the meter",
-        "VOLTS mode: meter presents a huge input resistance (typically 10 MOhm) so it barely disturbs the node — this is your default safe measurement",
-        "AMPS mode: meter presents a NEAR-ZERO resistance and must be inserted IN SERIES — miswiring it across a source turns it into a fuse (this is the classic blown-fuse mistake; most meters make you physically move the red probe to the A jack partly to protect you from exactly this)",
-        "CONTINUITY: like ohms but beeps below a threshold — great for checking breadboard rails and jumpers, useless for precision"
+    "session_plan": {
+      "estimated_sessions": 2,
+      "total_active_minutes": 135,
+      "objectives": [
+        "Decode 4- and 5-band resistor color codes fluently, including tolerance bands",
+        "State and apply Ohm's law (v = i x R) with correct units and prefixes",
+        "Compute resistor power dissipation and select an adequately rated part",
+        "Operate the DMM correctly in ohms, volts, and amps modes \u2014 including what each mode does to the circuit",
+        "Set bench PSU voltage and current limit; recognize CV vs CC behavior",
+        "Measure a real battery's internal resistance by comparing open-circuit and loaded voltage"
+      ],
+      "equipment": [
+        "Bench PSU (Korad-class, CV/CC)",
+        "Digital multimeter with probes and alligator clips",
+        "Resistor assortment (5 or more values between 100 ohm and 100 kOhm, mixed tolerances if you have them)",
+        "One AA battery (alkaline cell, ideally fresh-ish) and a 100 ohm resistor",
+        "Breadboard + jumpers (for the loaded-battery and Ohm verification rigs)",
+        "NOTEBOOK for the data tables in the steps below \u2014 real labs produce real numbers, not vibes"
+      ],
+      "equipment_not_needed_today": [
+        "Analog Discovery Studio (optional alternative voltmeter if you want to compare instruments, but not required until Les 03)",
+        "LTspice (arrives Les 05)",
+        "FPGA boards",
+        "ChipWhisperer gear"
+      ],
+      "session_plan": [
+        "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (decode-and-measure, battery sag)",
+        "Session 2 (~65 min): content block 5, Steps 3-4 (PSU CV/CC behavior, Ohm's law live), homework, quiz"
       ]
     },
-    {
-      "type": "links",
-      "heading": "Sources and further reading",
-      "items": [
-        {
-          "label": "MIT OCW 6.002 — Lecture 2: Basic Circuit Analysis Method (KVL/KCL groundwork; the natural next lecture after Les 1's video)",
-          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
-        },
-        {
-          "label": "Resistor guide — SparkFun on resistor values, power ratings, and construction types",
-          "url": "https://learn.sparkfun.com/tutorials/resistors"
-        }
-      ]
-    }
-  ],
-  "steps": [
-    {
-      "step": 1,
-      "title": "Decode, then verify — the tolerance audit",
-      "body": "Pick five different resistors from your assortment. For EACH one: (a) decode the color bands and write down the nominal value AND tolerance; (b) measure it with the DMM in ohms mode, probes firmly on the leads (not the plastic body); (c) compute percent deviation: (measured - nominal) / nominal x 100; (d) declare whether the measured value falls inside the tolerance band.",
-      "details": [
-        "Record all five in a table: nominal | tolerance | predicted range | measured | % deviation | inside/outside",
-        "If any resistor falls outside its band, remeasure a few times, clean the leads, and try again before declaring the part bad — contact resistance on cheap probes can add an ohm or two, which matters on small values",
-        "For 5-band precision parts, remember the third band is a third DIGIT, not the multiplier"
-      ],
-      "checkpoint": "A complete five-row table, and every part correctly judged inside or outside its band. If you found a genuinely out-of-spec resistor, congratulations — you have now personally audited the supply chain; label the part and retire it.",
-      "hint": "Predicted range: nominal +/- (tolerance% x nominal). A 4.7 kOhm 5% part spans 4.47 k to 4.94 kOhm.",
-      "solution": "Typical healthy assortments read within a fraction of a percent for 1% metal films and within the band for 5% carbons, usually biased slightly LOW rather than high (manufacturers bin conservatively). If your percentages look wildly wrong, suspect probe contact, a mis-decoded band (brown vs red vs orange under dim lighting is the classic), or a decade slip (470 ohm read as 47 k)."
-    },
-    {
-      "step": 2,
-      "title": "Battery sag — meet the ghost of Lesson 4 early",
-      "body": "Measure the AA cell open-circuit (nothing connected): record V_oc. Then build the simplest rig on your breadboard: the 100 ohm resistor directly across the cell, and measure the voltage across BOTH while loaded: record V_load. Remove the load, confirm the cell recovers to V_oc. Compute internal resistance: r = (V_oc - V_load) / I_load, where I_load = V_load / 100 ohm.",
-      "details": [
-        "Typical fresh alkaline V_oc is 1.55-1.62 V; expect V_load maybe 30-120 mV lower with 100 ohm depending on cell condition",
-        "Do not hold the 100 ohm load for minutes on end — it drains the cell and warms the resistor slightly, shifting your measurement",
-        "This experiment is EXACTLY the Thévenin-equivalent measurement you will formalize in Les 11 — you are already reverse-engineering a source"
-      ],
-      "checkpoint": "r computed in ohms, and a one-sentence answer in your notebook: 'My cell acts like an ideal ___ V source in series with ___ ohms.'",
-      "hint": "The 100-ohm load draws roughly 15 mA; the voltage difference under load is small, so measure carefully — use the alligator clips so you are not holding probe pressure by hand during the reading.",
-      "solution": "A typical healthy alkaline AA shows r of 0.1-0.5 ohm; a tired cell can show several ohms. The recovery to V_oc after removing the load confirms the sag is a series-resistance effect, not depletion. Two morals: (1) 'a battery is 1.5 V' is only true unloaded; (2) every real source has an impedance that steals voltage proportional to current — which is exactly why Les 04's ideal-vs-practical source model exists, and why big-rail stability matters when a chip suddenly gulps current (the mechanism behind brownout glitches)."
-    },
-    {
-      "step": 3,
-      "title": "The PSU's two personalities — CV and CC",
-      "body": "Set your bench PSU to 5.00 V and the current limit to 100 mA (on Korad-class supplies: voltage knob, then current knob; consult your model's front-panel procedure). Connect the DMM (volts mode) across the output: it should read within ~50 mV of the setpoint. Now reduce the current limit to 30 mA, then connect a 47 ohm resistor across the output. Observe: the supply voltage COLLAPSES below 5 V as it enters constant-current mode. Compute expected current at 5 V through 47 ohm (about 106 mA) and explain why the limit forces the voltage down.",
-      "details": [
-        "With the 47 ohm load and a 30 mA limit, the PSU becomes a current source: V = I x R = 0.03 x 47 = about 1.4 V at the terminals. Verify with the DMM",
-        "Switch OFF the output while rewiring — a live-rework habit prevents sparks and blown parts",
-        "If your PSU lacks a dedicated CC indicator LED, the collapsed voltage reading is your evidence"
-      ],
-      "checkpoint": "You have witnessed both modes and can predict, on paper, at what load resistance a 5 V / 30 mA supply switches from CV to CC (answer: 167 ohm — anything below that pulls more than 30 mA at 5 V and forces CC).",
-      "hint": "CV mode: supply holds voltage, current is whatever the load demands. CC mode: supply holds current at the limit, voltage floats down to whatever the load requires. The crossover point is where the demanded current at full voltage equals the limit.",
-      "solution": "The switchover analysis is Ohm's law with a policy attached: the PSU enforces V <= V_set AND I <= I_set, whichever constraint binds first. This is not a quirk — it is a deliberate protection architecture. On the hardware security side, current limiting is a DEFENSE and an ATTACK surface at once: it protects your target boards from your mistakes (you will set limits religiously in later courses), and supply-side glitching attacks manipulate the same control loop by demanding instantaneous currents that collapse the rail — the power-supply version of a denial-of-service. Your ChipWhisperer work will lean on knowing exactly when a rail folds back."
-    },
-    {
-      "step": 4,
-      "title": "Ohm's law, live and audited",
-      "body": "Final rig: PSU at 5.00 V (restore the 100 mA limit, remove the 47 ohm), a 1 kOhm resistor on the breadboard, DMM in AMPS mode inserted in series (PSU positive to DMM A jack, DMM COM to resistor, resistor back to PSU negative). Measure the loop current. Separately measure the voltage across the resistor (second measurement, volts mode). Verify: does V_measured = I_measured x R_measured hold, using the ACTUAL measured resistance from Step 1?",
-      "details": [
-        "Predict first, then measure — write your prediction in the table before connecting anything",
-        "Compute power dissipated in the resistor: p = i^2 x R. Confirm it is far below the part's rating (for 1 kOhm at 5 V: 25 mW, comfortably inside 1/4 W)",
-        "Series-ammeter wiring means the circuit is BROKEN until the meter is in place — use that deliberately as your on/off switch"
-      ],
-      "checkpoint": "Prediction, measurement, and Ohm's law agree within 1-2%. Then compute power and answer: could you safely run this resistor at 30 V? (Check: 900 mW — NO for a 1/4 W part; say why in one sentence.)",
-      "hint": "Expected current: 5 V / 1 kOhm = 5 mA. If you read zero, the DMM's A-jack fuse is blown or the circuit is not complete through the meter. If you read something wild, you probably wired the meter in parallel, not series — power off IMMEDIATELY and re-examine.",
-      "solution": "The three-way agreement (predicted 5 mA, measured near 5 mA, V/R consistent with the Step-1 resistance) closes the loop on the lesson: nominal value, measured value, and measured behavior all reconciled, with power margin verified. This predict-measure-reconcile cycle IS circuit engineering — it is what you will do at every lab station for the rest of your degree and career. The 30 V question makes the point permanent: p = v^2 / R = 900/1000 x ... compute it yourself: 30^2 / 1000 = 0.9 W = 900 mW, nearly four times a 250 mW rating — the part cooks. Sizing resistors for power is the single most common novice burnout, literally."
-    }
-  ],
-  "homework": [
-    {
-      "item": "Alexander & Sadiku Chapter 2 problems on Ohm's law and power (odd-numbered). Target 10 problems — including at least three requiring the power equations, not just v = iR.",
-      "time_minutes": 50
-    },
-    {
-      "item": "Color-code speedrun: grab ten unmarked resistors, decode each in under 15 seconds, verify with the DMM. Log your hit rate; repeat tomorrow aiming higher.",
-      "time_minutes": 15
-    },
-    {
-      "item": "Power-sizing drill: for resistors of 100 ohm, 1 kOhm, 10 kOhm, and 100 kOhm, compute the maximum voltage each can take at 1/4 W rating. Write the four answers in your notebook — you will reuse this table forever.",
-      "time_minutes": 10
-    },
-    {
-      "item": "Bench-notebook entry: sketch today's CV/CC experiment and annotate why a 5 V / 30 mA supply at a 47 ohm load shows ~1.4 V. Sketching circuits after building them is the retention trick that beats re-reading.",
-      "time_minutes": 15
-    }
-  ],
-  "quiz": [
-    {
-      "question": "A resistor reads brown-black-red-gold. Its nominal value and tolerance are:",
-      "options": [
-        "1 kOhm, +/-5%",
-        "10 kOhm, +/-10%",
-        "1 kOhm, +/-10%",
-        "100 Ohm, +/-5%"
-      ],
-      "answer_index": 0,
-      "explanation": "Brown(1) Black(0) Red(x100) = 1 x 100 = 1000 ohm; gold = +/-5%."
-    },
-    {
-      "question": "3.3 V is applied across a 330 ohm resistor. The current is:",
-      "options": [
-        "1 mA",
-        "10 mA",
-        "100 mA",
-        "108.9 A"
-      ],
-      "answer_index": 1,
-      "explanation": "i = v / R = 3.3 / 330 = 10 mA. (108.9 A is what you get by multiplying instead of dividing — a life-ending error on the bench.)"
-    },
-    {
-      "question": "A 1 kOhm resistor has 5 V across it. The power it dissipates is:",
-      "options": [
-        "25 mW",
-        "5 mW",
-        "50 mW",
-        "1 W"
-      ],
-      "answer_index": 0,
-      "explanation": "p = v^2 / R = 25 / 1000 = 25 mW — comfortably within a 1/4 W rating."
-    },
-    {
-      "question": "Measuring a 4.7 kOhm 5% resistor, an acceptable DMM reading spans:",
-      "options": [
-        "4.7 k to 4.75 kOhm",
-        "4.465 k to 4.935 kOhm",
-        "Any value; tolerance only applies under load",
-        "4.2 k to 5.2 kOhm"
-      ],
-      "answer_index": 1,
-      "explanation": "5% of 4.7 kOhm is 235 ohm: the band is 4700 +/- 235 = 4465 to 4935 ohm. (4.2-5.2 k would be the 10% band.)"
-    },
-    {
-      "question": "Which statement about DMM ohms mode is TRUE?",
-      "options": [
-        "It measures resistance without touching the circuit",
-        "It must never be connected to a powered, live circuit",
-        "It works best with the circuit powered by the bench PSU",
-        "It applies 10 MOhm to the resistor"
-      ],
-      "answer_index": 1,
-      "explanation": "Ohms mode injects its own test current; external voltage corrupts the reading and can damage the meter. Power off (and ideally lift one lead) before measuring resistance in-circuit."
-    },
-    {
-      "question": "An ideal voltage source differs from a real battery because the real battery:",
-      "options": [
-        "Cannot deliver constant voltage under any load",
-        "Has internal resistance that causes terminal voltage to drop under load",
-        "Stores infinite energy",
-        "Has zero internal resistance by definition"
-      ],
-      "answer_index": 1,
-      "explanation": "Real sources sag proportionally to current: V_terminal = V_oc - i x r. You measured this in the battery-sag experiment — internal resistance is the whole story."
-    },
-    {
-      "question": "A bench PSU set to 5 V / 30 mA feeds a 47 ohm load. The supply is in CC mode. The terminal voltage is approximately:",
-      "options": [
-        "5 V",
-        "0 V",
-        "1.4 V",
-        "30 V"
-      ],
-      "answer_index": 2,
-      "explanation": "In constant-current mode the supply enforces 30 mA: V = I x R = 0.03 x 47 = 1.41 V. The voltage folds down to satisfy the current limit."
-    },
-    {
-      "question": "A DMM in VOLTS mode is designed with very high input impedance (typically 10 MOhm) because:",
-      "options": [
-        "High impedance prevents the probes from overheating",
-        "It must not draw significant current and thereby disturb the node voltage being measured",
-        "Low impedance would discharge the battery being tested",
-        "Impedance is irrelevant in DC measurements"
-      ],
-      "answer_index": 1,
-      "explanation": "The meter is a parallel path: current drawn by the meter loads the circuit and shifts the very voltage you are trying to read. 10 MOhm keeps the shift negligible on ordinary nodes — but not always on high-impedance ones, which is the Les 12 probe-loading story."
-    },
-    {
-      "question": "Your DMM reads zero current in amps mode with the circuit connected. The most likely causes are:",
-      "options": [
-        "The resistor is open-circuit only",
-        "Blown A-jack fuse, or the meter is not actually in the current path (miswired parallel)",
-        "Current is invisible to the meter",
-        "The PSU current limit is set too high"
-      ],
-      "answer_index": 1,
-      "explanation": "A series ammeter reads zero when the loop is broken — and a blown fuse from a previous parallel-wiring mistake is the classic hidden cause. Check both before blaming the circuit."
-    },
-    {
-      "question": "In a power side-channel rig, the shunt resistor works because:",
-      "options": [
-        "It stores the chip's secrets capacitively",
-        "Ohm's law converts the chip's varying current into a measurable voltage: v = i x R_shunt",
-        "It filters noise from the power supply",
-        "It forces the chip to consume more power when encrypting"
-      ],
-      "answer_index": 1,
-      "explanation": "The shunt is pure Ohm's law applied to measurement: the chip's current fluctuations, multiplied by the shunt resistance, become the voltage signal your capture hardware samples. That is the entire front-end of a ChipWhisperer."
-    }
-  ],
-  "pass_threshold": 0.7
+    "content": [
+      {
+        "type": "text",
+        "heading": "From words to wire",
+        "body": "Lesson 1 gave you the vocabulary; today you earn the right to distrust everything. Every component you buy has a tolerance; every instrument you own has finite impedance and a burden of its own; every source you use sags under load. The professional difference between a hobbyist and an engineer is not knowing Ohm's law \u2014 it is knowing HOW MUCH to trust each number on the bench and being able to quantify the gap. Today you decode resistors by eye, measure them, and hold the datasheet's promise accountable. The payoff compounds: by Les 06 you will use these same skills to catch the DMM's burden-voltage lie, and by the capstone you will profile unknown devices. Also, practical note: this is your first course lab on the new bench setup. Take the five extra minutes to arrange the PSU, DMM, and breadboard so you can see all displays at once \u2014 bench ergonomics is a real skill, and scrambling behind gear mid-measurement is how probes end up in the wrong jack."
+      },
+      {
+        "type": "video",
+        "video_id": "md1GLYibkKA",
+        "title": "How To Read Resistor Colour Codes \u2014 4-band and 5-band decoding with worked examples",
+        "source": "The Organic Chemistry Tutor \u2014 free electric circuits course series",
+        "why_it_matters": "Fast, drill-style decoding with multiple worked examples \u2014 exactly the repetition-friendly format. Watch it BEFORE Step 1 and treat it as a warm-up, not a lecture.",
+        "watch_window": "First ~15 minutes covers everything you need; the remainder is extra examples if you want them. Session 1 assignment."
+      },
+      {
+        "type": "text",
+        "heading": "Ohm's law \u2014 and what it actually claims",
+        "body": "v = i x R. Three symbols, and the most abused equation in electronics if you are careless about what R means. Ohm's law describes a LINEAR resistor: current proportional to voltage, resistance constant. Real resistors are linear to an excellent approximation at low voltages, moderate temperatures, and rated power. Outside that envelope, things bend: wirewounds drift when hot, high-value resistors (100 MOhm and up) show voltage coefficient, and everything has a tempco. The professional habit is not memorizing v = iR \u2014 it is knowing WHEN the model holds. For your bench: ordinary 1/4 W metal film parts at 5% or 1% tolerance are essentially perfectly ohmic for everything you will do this course. Memorize the power form too: p = v x i = v^2 / R = i^2 x R. That trio solves half of all practical sizing questions on a datasheet."
+      },
+      {
+        "type": "image",
+        "src": "/images/circuit-analysis/les02-color-code-wheel.png",
+        "alt": "Resistor color code chart: black brown red orange yellow green blue violet gray white mapped to digits 0-9, with gold/silver tolerance bands",
+        "caption": "Save any clear color-code chart here for quick reference \u2014 a Google Images search for 'resistor color code chart' gives dozens; pick one with white background.",
+        "status": "PLACEHOLDER \u2014 replace with saved chart, or better, a photo of your own resistors next to your decoded readings"
+      },
+      {
+        "type": "text",
+        "heading": "Why the hw-sec world runs on this lesson",
+        "body": "Every power side-channel measurement you will ever take on the ChipWhisperer reduces to Ohm's law applied one way: a small shunt resistor (the Husky uses an on-board shunt, typically tens of ohms or less) sits in the target's supply path, the chip's current i(t) flows through it, and v_shunt = i x R turns that current into a voltage your capture ADC samples. No Ohm's law, no side channel. Glitching runs the same law backwards: a crowbar or voltage-collapse attack changes the effective supply v at the chip by slamming current through intentionally weak supply impedances. Meanwhile, on the defensive side, estimating whether a target board even CAN be monitored \u2014 its decoupling caps, trace resistances, and shunt insertion points \u2014 is resistance arithmetic. When you are tempted to skim this lesson because 'v = iR is trivial,' remember: trivial laws, deployed precisely, break real systems."
+      },
+      {
+        "type": "list",
+        "heading": "DMM mode cheat-sheet \u2014 what the meter does to your circuit",
+        "items": [
+          "OHMS mode: the meter injects a small test current and measures voltage \u2014 NEVER connect to a powered circuit; you will read garbage and can damage the meter",
+          "VOLTS mode: meter presents a huge input resistance (typically 10 MOhm) so it barely disturbs the node \u2014 this is your default safe measurement",
+          "AMPS mode: meter presents a NEAR-ZERO resistance and must be inserted IN SERIES \u2014 miswiring it across a source turns it into a fuse (this is the classic blown-fuse mistake; most meters make you physically move the red probe to the A jack partly to protect you from exactly this)",
+          "CONTINUITY: like ohms but beeps below a threshold \u2014 great for checking breadboard rails and jumpers, useless for precision"
+        ]
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT OCW 6.002 \u2014 Lecture 2: Basic Circuit Analysis Method (KVL/KCL groundwork; the natural next lecture after Les 1's video)",
+            "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+          },
+          {
+            "label": "Resistor guide \u2014 SparkFun on resistor values, power ratings, and construction types",
+            "url": "https://learn.sparkfun.com/tutorials/resistors"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Decode, then verify \u2014 the tolerance audit",
+        "body": "Pick five different resistors from your assortment. For EACH one: (a) decode the color bands and write down the nominal value AND tolerance; (b) measure it with the DMM in ohms mode, probes firmly on the leads (not the plastic body); (c) compute percent deviation: (measured - nominal) / nominal x 100; (d) declare whether the measured value falls inside the tolerance band.",
+        "details": [
+          "Record all five in a table: nominal | tolerance | predicted range | measured | % deviation | inside/outside",
+          "If any resistor falls outside its band, remeasure a few times, clean the leads, and try again before declaring the part bad \u2014 contact resistance on cheap probes can add an ohm or two, which matters on small values",
+          "For 5-band precision parts, remember the third band is a third DIGIT, not the multiplier"
+        ],
+        "checkpoint": "A complete five-row table, and every part correctly judged inside or outside its band. If you found a genuinely out-of-spec resistor, congratulations \u2014 you have now personally audited the supply chain; label the part and retire it.",
+        "hint": "Predicted range: nominal +/- (tolerance% x nominal). A 4.7 kOhm 5% part spans 4.47 k to 4.94 kOhm.",
+        "solution": "Typical healthy assortments read within a fraction of a percent for 1% metal films and within the band for 5% carbons, usually biased slightly LOW rather than high (manufacturers bin conservatively). If your percentages look wildly wrong, suspect probe contact, a mis-decoded band (brown vs red vs orange under dim lighting is the classic), or a decade slip (470 ohm read as 47 k)."
+      },
+      {
+        "step": 2,
+        "title": "Battery sag \u2014 meet the ghost of Lesson 4 early",
+        "body": "Measure the AA cell open-circuit (nothing connected): record V_oc. Then build the simplest rig on your breadboard: the 100 ohm resistor directly across the cell, and measure the voltage across BOTH while loaded: record V_load. Remove the load, confirm the cell recovers to V_oc. Compute internal resistance: r = (V_oc - V_load) / I_load, where I_load = V_load / 100 ohm.",
+        "details": [
+          "Typical fresh alkaline V_oc is 1.55-1.62 V; expect V_load maybe 30-120 mV lower with 100 ohm depending on cell condition",
+          "Do not hold the 100 ohm load for minutes on end \u2014 it drains the cell and warms the resistor slightly, shifting your measurement",
+          "This experiment is EXACTLY the Th\u00e9venin-equivalent measurement you will formalize in Les 11 \u2014 you are already reverse-engineering a source"
+        ],
+        "checkpoint": "r computed in ohms, and a one-sentence answer in your notebook: 'My cell acts like an ideal ___ V source in series with ___ ohms.'",
+        "hint": "The 100-ohm load draws roughly 15 mA; the voltage difference under load is small, so measure carefully \u2014 use the alligator clips so you are not holding probe pressure by hand during the reading.",
+        "solution": "A typical healthy alkaline AA shows r of 0.1-0.5 ohm; a tired cell can show several ohms. The recovery to V_oc after removing the load confirms the sag is a series-resistance effect, not depletion. Two morals: (1) 'a battery is 1.5 V' is only true unloaded; (2) every real source has an impedance that steals voltage proportional to current \u2014 which is exactly why Les 04's ideal-vs-practical source model exists, and why big-rail stability matters when a chip suddenly gulps current (the mechanism behind brownout glitches)."
+      },
+      {
+        "step": 3,
+        "title": "The PSU's two personalities \u2014 CV and CC",
+        "body": "Set your bench PSU to 5.00 V and the current limit to 100 mA (on Korad-class supplies: voltage knob, then current knob; consult your model's front-panel procedure). Connect the DMM (volts mode) across the output: it should read within ~50 mV of the setpoint. Now reduce the current limit to 30 mA, then connect a 47 ohm resistor across the output. Observe: the supply voltage COLLAPSES below 5 V as it enters constant-current mode. Compute expected current at 5 V through 47 ohm (about 106 mA) and explain why the limit forces the voltage down.",
+        "details": [
+          "With the 47 ohm load and a 30 mA limit, the PSU becomes a current source: V = I x R = 0.03 x 47 = about 1.4 V at the terminals. Verify with the DMM",
+          "Switch OFF the output while rewiring \u2014 a live-rework habit prevents sparks and blown parts",
+          "If your PSU lacks a dedicated CC indicator LED, the collapsed voltage reading is your evidence"
+        ],
+        "checkpoint": "You have witnessed both modes and can predict, on paper, at what load resistance a 5 V / 30 mA supply switches from CV to CC (answer: 167 ohm \u2014 anything below that pulls more than 30 mA at 5 V and forces CC).",
+        "hint": "CV mode: supply holds voltage, current is whatever the load demands. CC mode: supply holds current at the limit, voltage floats down to whatever the load requires. The crossover point is where the demanded current at full voltage equals the limit.",
+        "solution": "The switchover analysis is Ohm's law with a policy attached: the PSU enforces V <= V_set AND I <= I_set, whichever constraint binds first. This is not a quirk \u2014 it is a deliberate protection architecture. On the hardware security side, current limiting is a DEFENSE and an ATTACK surface at once: it protects your target boards from your mistakes (you will set limits religiously in later courses), and supply-side glitching attacks manipulate the same control loop by demanding instantaneous currents that collapse the rail \u2014 the power-supply version of a denial-of-service. Your ChipWhisperer work will lean on knowing exactly when a rail folds back."
+      },
+      {
+        "step": 4,
+        "title": "Ohm's law, live and audited",
+        "body": "Final rig: PSU at 5.00 V (restore the 100 mA limit, remove the 47 ohm), a 1 kOhm resistor on the breadboard, DMM in AMPS mode inserted in series (PSU positive to DMM A jack, DMM COM to resistor, resistor back to PSU negative). Measure the loop current. Separately measure the voltage across the resistor (second measurement, volts mode). Verify: does V_measured = I_measured x R_measured hold, using the ACTUAL measured resistance from Step 1?",
+        "details": [
+          "Predict first, then measure \u2014 write your prediction in the table before connecting anything",
+          "Compute power dissipated in the resistor: p = i^2 x R. Confirm it is far below the part's rating (for 1 kOhm at 5 V: 25 mW, comfortably inside 1/4 W)",
+          "Series-ammeter wiring means the circuit is BROKEN until the meter is in place \u2014 use that deliberately as your on/off switch"
+        ],
+        "checkpoint": "Prediction, measurement, and Ohm's law agree within 1-2%. Then compute power and answer: could you safely run this resistor at 30 V? (Check: 900 mW \u2014 NO for a 1/4 W part; say why in one sentence.)",
+        "hint": "Expected current: 5 V / 1 kOhm = 5 mA. If you read zero, the DMM's A-jack fuse is blown or the circuit is not complete through the meter. If you read something wild, you probably wired the meter in parallel, not series \u2014 power off IMMEDIATELY and re-examine.",
+        "solution": "The three-way agreement (predicted 5 mA, measured near 5 mA, V/R consistent with the Step-1 resistance) closes the loop on the lesson: nominal value, measured value, and measured behavior all reconciled, with power margin verified. This predict-measure-reconcile cycle IS circuit engineering \u2014 it is what you will do at every lab station for the rest of your degree and career. The 30 V question makes the point permanent: p = v^2 / R = 900/1000 x ... compute it yourself: 30^2 / 1000 = 0.9 W = 900 mW, nearly four times a 250 mW rating \u2014 the part cooks. Sizing resistors for power is the single most common novice burnout, literally."
+      }
+    ],
+    "homework": [
+      {
+        "item": "Alexander & Sadiku Chapter 2 problems on Ohm's law and power (odd-numbered). Target 10 problems \u2014 including at least three requiring the power equations, not just v = iR.",
+        "time_minutes": 50
+      },
+      {
+        "item": "Color-code speedrun: grab ten unmarked resistors, decode each in under 15 seconds, verify with the DMM. Log your hit rate; repeat tomorrow aiming higher.",
+        "time_minutes": 15
+      },
+      {
+        "item": "Power-sizing drill: for resistors of 100 ohm, 1 kOhm, 10 kOhm, and 100 kOhm, compute the maximum voltage each can take at 1/4 W rating. Write the four answers in your notebook \u2014 you will reuse this table forever.",
+        "time_minutes": 10
+      },
+      {
+        "item": "Bench-notebook entry: sketch today's CV/CC experiment and annotate why a 5 V / 30 mA supply at a 47 ohm load shows ~1.4 V. Sketching circuits after building them is the retention trick that beats re-reading.",
+        "time_minutes": 15
+      }
+    ],
+    "quiz": [
+      {
+        "question": "A resistor reads brown-black-red-gold. Its nominal value and tolerance are:",
+        "options": [
+          "1 kOhm, +/-5%",
+          "10 kOhm, +/-10%",
+          "1 kOhm, +/-10%",
+          "100 Ohm, +/-5%"
+        ],
+        "answer_index": 0,
+        "explanation": "Brown(1) Black(0) Red(x100) = 1 x 100 = 1000 ohm; gold = +/-5%."
+      },
+      {
+        "question": "3.3 V is applied across a 330 ohm resistor. The current is:",
+        "options": [
+          "1 mA",
+          "10 mA",
+          "100 mA",
+          "108.9 A"
+        ],
+        "answer_index": 1,
+        "explanation": "i = v / R = 3.3 / 330 = 10 mA. (108.9 A is what you get by multiplying instead of dividing \u2014 a life-ending error on the bench.)"
+      },
+      {
+        "question": "A 1 kOhm resistor has 5 V across it. The power it dissipates is:",
+        "options": [
+          "25 mW",
+          "5 mW",
+          "50 mW",
+          "1 W"
+        ],
+        "answer_index": 0,
+        "explanation": "p = v^2 / R = 25 / 1000 = 25 mW \u2014 comfortably within a 1/4 W rating."
+      },
+      {
+        "question": "Measuring a 4.7 kOhm 5% resistor, an acceptable DMM reading spans:",
+        "options": [
+          "4.7 k to 4.75 kOhm",
+          "4.465 k to 4.935 kOhm",
+          "Any value; tolerance only applies under load",
+          "4.2 k to 5.2 kOhm"
+        ],
+        "answer_index": 1,
+        "explanation": "5% of 4.7 kOhm is 235 ohm: the band is 4700 +/- 235 = 4465 to 4935 ohm. (4.2-5.2 k would be the 10% band.)"
+      },
+      {
+        "question": "Which statement about DMM ohms mode is TRUE?",
+        "options": [
+          "It measures resistance without touching the circuit",
+          "It must never be connected to a powered, live circuit",
+          "It works best with the circuit powered by the bench PSU",
+          "It applies 10 MOhm to the resistor"
+        ],
+        "answer_index": 1,
+        "explanation": "Ohms mode injects its own test current; external voltage corrupts the reading and can damage the meter. Power off (and ideally lift one lead) before measuring resistance in-circuit."
+      },
+      {
+        "question": "An ideal voltage source differs from a real battery because the real battery:",
+        "options": [
+          "Cannot deliver constant voltage under any load",
+          "Has internal resistance that causes terminal voltage to drop under load",
+          "Stores infinite energy",
+          "Has zero internal resistance by definition"
+        ],
+        "answer_index": 1,
+        "explanation": "Real sources sag proportionally to current: V_terminal = V_oc - i x r. You measured this in the battery-sag experiment \u2014 internal resistance is the whole story."
+      },
+      {
+        "question": "A bench PSU set to 5 V / 30 mA feeds a 47 ohm load. The supply is in CC mode. The terminal voltage is approximately:",
+        "options": [
+          "5 V",
+          "0 V",
+          "1.4 V",
+          "30 V"
+        ],
+        "answer_index": 2,
+        "explanation": "In constant-current mode the supply enforces 30 mA: V = I x R = 0.03 x 47 = 1.41 V. The voltage folds down to satisfy the current limit."
+      },
+      {
+        "question": "A DMM in VOLTS mode is designed with very high input impedance (typically 10 MOhm) because:",
+        "options": [
+          "High impedance prevents the probes from overheating",
+          "It must not draw significant current and thereby disturb the node voltage being measured",
+          "Low impedance would discharge the battery being tested",
+          "Impedance is irrelevant in DC measurements"
+        ],
+        "answer_index": 1,
+        "explanation": "The meter is a parallel path: current drawn by the meter loads the circuit and shifts the very voltage you are trying to read. 10 MOhm keeps the shift negligible on ordinary nodes \u2014 but not always on high-impedance ones, which is the Les 12 probe-loading story."
+      },
+      {
+        "question": "Your DMM reads zero current in amps mode with the circuit connected. The most likely causes are:",
+        "options": [
+          "The resistor is open-circuit only",
+          "Blown A-jack fuse, or the meter is not actually in the current path (miswired parallel)",
+          "Current is invisible to the meter",
+          "The PSU current limit is set too high"
+        ],
+        "answer_index": 1,
+        "explanation": "A series ammeter reads zero when the loop is broken \u2014 and a blown fuse from a previous parallel-wiring mistake is the classic hidden cause. Check both before blaming the circuit."
+      },
+      {
+        "question": "In a power side-channel rig, the shunt resistor works because:",
+        "options": [
+          "It stores the chip's secrets capacitively",
+          "Ohm's law converts the chip's varying current into a measurable voltage: v = i x R_shunt",
+          "It filters noise from the power supply",
+          "It forces the chip to consume more power when encrypting"
+        ],
+        "answer_index": 1,
+        "explanation": "The shunt is pure Ohm's law applied to measurement: the chip's current fluctuations, multiplied by the shunt resistance, become the voltage signal your capture hardware samples. That is the entire front-end of a ChipWhisperer."
+      }
+    ],
+    "pass_threshold": 0.7
+  }
 }

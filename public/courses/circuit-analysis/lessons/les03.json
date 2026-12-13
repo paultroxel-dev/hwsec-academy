@@ -1,276 +1,278 @@
 {
-  "id": "circuit-analysis-les03",
-  "course_id": "circuit-analysis",
-  "title": "Kirchhoff's Laws — Conservation Made Mechanical (and Proven on Your Own Bench)",
-  "subtitle": "KCL, KVL, and the two-node/two-loop rig where your measured numbers defend the theory",
-  "version": 2,
-  "created": "2026-12-13",
-  "textbook_anchors": [
-    "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 2 (Kirchhoff's laws) and Chapter 3 intro (nodes, loops, branches)",
-    "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 3 (voltage and current laws); Nilsson & Riedel, 'Electric Circuits', Ch. 2-4 (Kirchhoff within the basic-analysis arc)"
-  ],
-  "session_plan": {
-    "estimated_sessions": 2,
-    "total_active_minutes": 140,
-    "objectives": [
-      "Define node, branch, loop, and mesh precisely — the vocabulary every analysis method is built on",
-      "State KCL as charge conservation and KVL as energy conservation, and say WHY each must be true",
-      "Write correct KCL equations at any node with disciplined sign handling",
-      "Write correct KVL equations around any loop, traversing sources and resistors with consistent polarity bookkeeping",
-      "Build the two-source test circuit, measure every current and voltage, and verify BOTH laws numerically within a few percent",
-      "Explain why Kirchhoff's laws are the bedrock under nodal/mesh analysis (Les 08-09) and under every SPICE engine ever written"
+  "lesson": {
+    "id": "circuit-analysis-les03",
+    "course_id": "circuit-analysis",
+    "title": "Kirchhoff's Laws \u2014 Conservation Made Mechanical (and Proven on Your Own Bench)",
+    "subtitle": "KCL, KVL, and the two-node/two-loop rig where your measured numbers defend the theory",
+    "version": 2,
+    "created": "2026-12-13",
+    "textbook_anchors": [
+      "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Chapter 2 (Kirchhoff's laws) and Chapter 3 intro (nodes, loops, branches)",
+      "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 3 (voltage and current laws); Nilsson & Riedel, 'Electric Circuits', Ch. 2-4 (Kirchhoff within the basic-analysis arc)"
     ],
-    "equipment": [
-      "Bench PSU (both channels if available, or one channel + the AA cell from Les 02 as the second source)",
-      "Analog Discovery Studio running WaveForms (Voltmeter instrument — its course debut; the oscilloscope arrives properly in Unit 5)",
-      "DMM (cross-check instrument)",
-      "Breadboard + jumpers",
-      "Resistors: 1 kOhm x3, 2.2 kOhm x1, 470 ohm x1 (close values fine — you will MEASURE the actual resistances and use the measured values, which is the whole point)"
-    ],
-    "equipment_not_needed_today": [
-      "LTspice (Les 05)",
-      "FPGA boards",
-      "ChipWhisperer gear"
-    ],
-    "session_plan": [
-      "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (equation-writing drills on paper)",
-      "Session 2 (~70 min): Steps 3-4 (build, measure, verify — the lab), homework, quiz"
-    ]
-  },
-  "content": [
-    {
-      "type": "text",
-      "heading": "Two laws that will never let you down",
-      "body": "Everything in Lesson 01 conserved quantities; today you operationalize that conservation. KCL: the algebraic sum of currents entering a node is zero — because charge cannot pile up or vanish at a junction (charge conservation). KVL: the algebraic sum of voltages around any closed loop is zero — because a charge walked around a loop and returned to the same place cannot have gained or lost net energy (energy conservation). These are not approximations that hold 'usually'; they are exact, always, in every lumped circuit — the lumped discipline from Les 01 is the fine print. EVERY analysis method you will ever learn — nodal, mesh, Thévenin, superposition, SPICE, even the fault-current estimates a power supply makes during a glitch — reduces to these two laws plus the element laws (like Ohm's). When your LTspice simulation and your bench disagree, one of three things happened: you built the wrong circuit, you modeled the wrong circuit, or you measured wrong — Kirchhoff is never the suspect."
-    },
-    {
-      "type": "video",
-      "video_id": "Y_8WND6pi5c",
-      "title": "Circuit Analysis with Kirchhoff's Laws — Solving Circuits with Multiple Batteries",
-      "source": "YouTube — full worked tutorial, KCL + KVL on a two-battery circuit with verification",
-      "why_it_matters": "This is essentially today's lab on paper: a two-source resistive network, KCL at the node, KVL around the loops, three unknowns, and — critically — a VERIFICATION pass at the end. Mimic that verification habit; it is the professional fingerprint on the video.",
-      "watch_window": "Full video (~13 min). Session 1 assignment, before the paper drills."
-    },
-    {
-      "type": "text",
-      "heading": "The vocabulary that makes the laws usable",
-      "body": "NODE: a junction point where two or more elements connect — electrically one point, even if it sprawls across half your breadboard (the entire ground rail is ONE node; internalize this now and breadboard debugging gets 50% easier). BRANCH: a single two-terminal element or series run. LOOP: any closed path through the circuit, traced without retracing. MESH: the 'windows' of a planar circuit — loops that contain no other loops inside them. Counting facts you will use constantly: a circuit with b branches and n nodes has n-1 independent KCL equations and b-(n-1) independent KVL equations. If you write MORE equations than that, they are not wrong — they are redundant, which is why big-circuit analysis is organized (Les 08-09) instead of brute-forced. Sign discipline, the part every student trips on: for KCL, pick INTO-the-node as positive (or out — just pick one and never flip mid-equation). For KVL, walk the loop and tally rises as positive from - to + through sources, drops as negative through resistors in the direction of your walk. If a current comes out negative, the answer is not 'wrong' — the direction just guessed wrong, and the magnitude stands."
-    },
-    {
-      "type": "image",
-      "src": "/images/circuit-analysis/les03-two-loop-circuit.png",
-      "alt": "Schematic: two voltage sources and three resistors forming two adjacent loops sharing a middle branch, with labeled current directions and node marked",
-      "caption": "Save any clear two-mesh two-source schematic here — the textbook/lecture video diagrams of this exact topology are ideal. Later, replace with a photo of YOUR breadboard version annotated with measured values.",
-      "status": "PLACEHOLDER — replace with saved schematic, then your own annotated bench photo"
-    },
-    {
-      "type": "text",
-      "heading": "Why hardware security kneels at these two laws",
-      "body": "Nodal analysis — KCL industrialized — is how power-integrity engineers model a chip's supply network: every decoupling cap and plane is a node, every transient current draw is a KCL excitation, and the rail dip the chip experiences during a clock burst is the KVL-computed consequence. Attackers exploiting that consequence are doing transient nodal analysis with malice. On the defensive side, Tamper-responsive circuits and current-monitoring 'glitch detectors' on secure MCUs (the sort your GrapheneOS-relevant hardware uses) are threshold comparators watching a node voltage that Kirchhoff says must behave — when it does not, tamper. And when you eventually glue decoupling caps onto a target board for a side-channel capture, choosing the shunt point is a KVL argument about where the loop current must flow. The two laws are 150+ years old and unbroken; every 'novel' power attack is a fresh insult to them, and every defense is a fresh enforcement."
-    },
-    {
-      "type": "links",
-      "heading": "Sources and further reading",
-      "items": [
-        {
-          "label": "MIT OCW 6.002 — Lecture 2: Basic Circuit Analysis Method (KVL/KCL method on the same family of circuits)",
-          "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
-        },
-        {
-          "label": "All About Circuits — Kirchhoff's Voltage and Current Laws (free chapter with worked examples)",
-          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/kirchhoffs-voltage-law-kvl/"
-        },
-        {
-          "label": "Digilent — WaveForms Voltmeter instrument documentation (the instrument you run in today's lab)",
-          "url": "https://digilent.com/reference/test-and-measurement/waveforms/voltmeter"
-        }
+    "session_plan": {
+      "estimated_sessions": 2,
+      "total_active_minutes": 140,
+      "objectives": [
+        "Define node, branch, loop, and mesh precisely \u2014 the vocabulary every analysis method is built on",
+        "State KCL as charge conservation and KVL as energy conservation, and say WHY each must be true",
+        "Write correct KCL equations at any node with disciplined sign handling",
+        "Write correct KVL equations around any loop, traversing sources and resistors with consistent polarity bookkeeping",
+        "Build the two-source test circuit, measure every current and voltage, and verify BOTH laws numerically within a few percent",
+        "Explain why Kirchhoff's laws are the bedrock under nodal/mesh analysis (Les 08-09) and under every SPICE engine ever written"
+      ],
+      "equipment": [
+        "Bench PSU (both channels if available, or one channel + the AA cell from Les 02 as the second source)",
+        "Analog Discovery Studio running WaveForms (Voltmeter instrument \u2014 its course debut; the oscilloscope arrives properly in Unit 5)",
+        "DMM (cross-check instrument)",
+        "Breadboard + jumpers",
+        "Resistors: 1 kOhm x3, 2.2 kOhm x1, 470 ohm x1 (close values fine \u2014 you will MEASURE the actual resistances and use the measured values, which is the whole point)"
+      ],
+      "equipment_not_needed_today": [
+        "LTspice (Les 05)",
+        "FPGA boards",
+        "ChipWhisperer gear"
+      ],
+      "session_plan": [
+        "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (equation-writing drills on paper)",
+        "Session 2 (~70 min): Steps 3-4 (build, measure, verify \u2014 the lab), homework, quiz"
       ]
-    }
-  ],
-  "steps": [
-    {
-      "step": 1,
-      "title": "KCL sign-discipline bootcamp (paper only)",
-      "body": "A node has five branches: currents of 3 A and 1.5 A are DEFINITELY flowing into it; currents of 2 A and 0.4 A are DEFINITELY flowing out. The fifth branch current is unknown, drawn flowing OUT. Write the KCL equation with into-positive convention and solve for the fifth current. Then redo it with out-of-node-positive and confirm the same physical answer.",
-      "details": [
-        "Both equations, both answers, side by side in the notebook",
-        "State in one sentence why the sign of the unknown tells you its true direction",
-        "Bonus: extend to i5's meaning — is that branch carrying charge toward or away from the node physically?"
-      ],
-      "checkpoint": "Both conventions produce i5 = +2.1 A out (drawn direction correct). You can now write KCL at any node with either convention without hesitation.",
-      "hint": "Into-positive: 3 + 1.5 - 2 - 0.4 - i5 = 0. Out-positive: multiply the whole equation by -1 and keep the same physical currents.",
-      "solution": "Into-positive: 3 + 1.5 - 2 - 0.4 = i5 = 2.1 A flowing out, matching the drawn direction (positive = as drawn). Out-positive: 2 + 0.4 + i5 - 3 - 1.5 = 0 gives the same i5 = 2.1 A. Convention choice changes ink, never physics. This redundancy — the same equation in two costumes — is exactly why you may as well adopt one convention permanently; professionals pick into-node-positive and stop renegotiating with themselves."
     },
-    {
-      "step": 2,
-      "title": "KVL loop walk drill (paper only)",
-      "body": "A clockwise loop contains, in walk order: a 9 V source (encountered - to +, a rise), then a 220 ohm resistor carrying (unknown) i1 = 20 mA clockwise, then a 470 ohm resistor carrying i1 as well, then a second source encountered + to - (a 3 V drop orientation in the walk). Write the single KVL equation and solve for anything unknown, then report each resistor's voltage drop in the walk direction.",
-      "details": [
-        "Declare the current direction FIRST — drops on resistors are then in the direction of the current",
-        "Then walk the loop once, mechanically, tallying every rise (+) and drop (-)",
-        "Sum to zero, solve"
-      ],
-      "checkpoint": "One clean KVL equation: 9 - (0.02 x 220) - (0.02 x 470) - 3 = 0. Verify the arithmetic balances exactly — if it does not, one sign is flipped; find it by re-walking.",
-      "hint": "Resistor drops in the walk direction: V = i x R with i positive clockwise. The second source contributes -3 V because the walk enters its + terminal first.",
-      "solution": "Drops: 4.4 V and 9.4 V; equation: 9 - 4.4 - 9.4 - 3 = -7.8 V ... it does NOT balance — deliberate trap: with i1 = 20 mA stated, the loop is inconsistent, meaning no such circuit satisfies those values. Catch this? The honest KVL discipline is exactly this: when the numbers do not close to zero, SOMETHING in the problem statement is wrong — and on the bench, when your measurements do not close, something in the RIG is wrong. For a consistent version, i1 = (9-3)/(220+470) = 8.7 mA: then drops are 1.91 V and 4.09 V, and 9 - 1.91 - 4.09 - 3 = 0. The trap version's lesson: KVL is a lie detector, not just a solver."
-    },
-    {
-      "step": 3,
-      "title": "LAB — Build the two-source verification circuit",
-      "body": "On the breadboard: Node A connects through R1 (1 kOhm) to Source 1's positive terminal; Node A also connects through R2 (2.2 kOhm) to Source 2's positive terminal; Node A connects through R3 (1 kOhm) to ground. All three negatives/common join the ground rail (ONE node — say it with me). Use Source 1 = 5 V from the PSU and Source 2 = 3.3 V from the PSU's second channel (or the AA cell, ~1.5-1.6 V, if single-channel — record its Les 02-measured V_oc). MEASURE each resistor's actual value first (DMM ohms, circuit unpowered) — record measured, not nominal, everywhere today.",
-      "details": [
-        "Predict all three branch currents on paper BEFORE powering: KCL at node A plus Ohm on each branch — three equations, three unknowns (V_A and two currents; the third follows)",
-        "Power ON, then measure: V_A relative to ground (WaveForms Voltmeter channel 1, plus DMM cross-check), and each branch current by inserting the DMM (amps mode, series) into each branch one at a time",
-        "Record everything in a five-column table: branch | predicted | measured | abs error | % error",
-        "Power OFF between rewires; the series-ammeter-as-switch trick from Les 02 applies every time"
-      ],
-      "checkpoint": "Every branch's measured current within ~3% of prediction (5% if using the AA cell, whose voltage sags under the branch load). If a branch misses badly, STOP and debug with Kirchhoff itself: does KCL close at node A with your measured currents? That answer localizes the fault to measurement or to build.",
-      "hint": "Prediction path: solve for V_A from KCL — (V1 - V_A)/R1 + (V2 - V_A)/R2 = V_A/R3 — then each current by Ohm. With 5 V, 3.3 V, and nominal values, V_A lands near 2.8-2.9 V and the R3 current near 2.8 mA.",
-      "solution": "Nominal-value prediction: V_A = (V1/R1 + V2/R2) / (1/R1 + 1/R2 + 1/R3) = (5/1000 + 3.3/2200) / (1/1000 + 1/2200 + 1/1000) = (5mA + 1.5mA) / (2.4545mS) = 2.65 mA/2.4545mS... compute carefully: numerator 6.5e-3 A-ish; V_A = 6.5e-3 / 2.4545e-3 = 2.65 V. Branch currents: i1 = (5-2.65)/1k = 2.35 mA, i2 = (3.3-2.65)/2.2k = 0.30 mA, i3 = 2.65/1k = 2.65 mA. Check KCL: 2.35 + 0.30 = 2.65. Closes perfectly — that closure IS the checkpoint. Your measured numbers will differ by resistor tolerance; if they close with MEASURED resistance values, the theory wins and your bench is honest."
-    },
-    {
-      "step": 4,
-      "title": "LAB — Close both loops: KVL in the flesh",
-      "body": "With the circuit powered and stable, measure the voltage across EVERY element: Source 1's terminals, R1, R2, R3, Source 2's terminals (DMM or the ADS voltmeter, your choice — this is also your chance to compare the two instruments against each other on the same nodes, a calibration cross-check that costs nothing). Walk loop 1 (Source 1 - R1 - R3) and tally: does V1 - V_R1 - V_R3 = 0 within measurement error? Repeat for loop 2 (Source 2 - R2 - R3).",
-      "details": [
-        "Measure all voltages WITHOUT repositioning loads between readings — drift between readings pollutes the closure check",
-        "Residuals of a few millivolts are expected and FINE: that is instrument resolution plus contact resistance, not violated physics",
-        "If a residual exceeds ~20 mV, suspect probe contact at the breadboard (the classic) or an unrecorded source sag"
-      ],
-      "checkpoint": "Both loops close within 20 mV, and your notebook contains the loop tallies explicitly: V_src - V_R_a - V_R_b = residual. State each residual in mV and why it is acceptable.",
-      "hint": "Voltmeter across each element, referenced consistently: black probe on the node closer to ground, red on the higher node for sources and for R1/R2; for R3 either orientation, just record polarity.",
-      "solution": "Healthy closure: residuals under 10-20 mV, dominated by breadboard contact resistance (a few tenths of an ohm per joint times milliamps = fractions of a millivolt, plus meter offset). The profound takeaway for your notebook: you just EMPIRICALLY CONFIRMED charge and energy conservation at the component level, to within the honesty of your instruments. Every simulation you will ever trust is a solver enforcing exactly the equations you just verified by hand — and the day a bench measurement truly violates KVL, you have discovered either a measurement fault or (at absurd extremes) physics beyond the lumped discipline."
-    }
-  ],
-  "homework": [
-    {
-      "item": "Alexander & Sadiku Chapter 2 problems on KCL/KVL (odd). Target 10 problems — include at least two where you must find an unknown current with a sign trap built in.",
-      "time_minutes": 50
-    },
-    {
-      "item": "Node/loop census drill: for three circuits sketched in A&S Ch. 3 (pick any), count b, n, independent KCL and KVL equations. Ten minutes of pure bookkeeping fluency that pays off in Les 08-09.",
-      "time_minutes": 10
-    },
-    {
-      "item": "Bench-notebook entry: redraw today's circuit with ALL measured values penciled in — actual resistances, actual source voltages, actual currents, residuals. One paragraph beneath: what conservation meant in millivolts today.",
-      "time_minutes": 15
-    },
-    {
-      "item": "Interview rehearsal (write, then aloud): 'Why is KVL really just conservation of energy?' Two sentences, no hedging. Then: 'When would Kirchhoff's laws NOT apply?' (Answer seeds: when the lumped discipline breaks — dimensions approaching the wavelength of the signals involved. High-speed digital design lives on that frontier, which is a preview of a whole later course.)",
-      "time_minutes": 10
-    }
-  ],
-  "quiz": [
-    {
-      "question": "KCL states that the algebraic sum of currents at a node is zero. The physical principle behind it is:",
-      "options": [
-        "Conservation of energy",
-        "Conservation of charge",
-        "Ohm's law",
-        "Minimal action"
-      ],
-      "answer_index": 1,
-      "explanation": "Charge cannot accumulate at a node in a lumped circuit: what flows in must flow out. Energy conservation is KVL's principle — do not cross the wires."
-    },
-    {
-      "question": "KVL states that voltages around a closed loop sum to zero because:",
-      "options": [
-        "Charge is conserved at every node",
-        "A charge completing a round trip can gain no net energy",
-        "Resistors always drop voltage",
-        "Sources always set the loop current"
-      ],
-      "answer_index": 1,
-      "explanation": "Voltage is energy per unit charge; returning to the starting point means zero net work per charge, so rises must balance drops exactly."
-    },
-    {
-      "question": "A circuit has 6 branches and 4 nodes. The number of independent KCL equations is:",
-      "options": [
-        "6",
-        "4",
-        "3",
-        "2"
-      ],
-      "answer_index": 2,
-      "explanation": "n - 1 = 3 independent KCL equations (choose a ground reference node and write KCL at the rest). Independent KVL equations would be b - (n-1) = 3 as well here."
-    },
-    {
-      "question": "You solve a loop and get i = -2.1 A. This means:",
-      "options": [
-        "The circuit is impossible",
-        "The current is 2.1 A, flowing opposite to the direction you assumed",
-        "The current is negative energy flow",
-        "You must flip the battery polarity and re-solve"
-      ],
-      "answer_index": 1,
-      "explanation": "Signs in circuit analysis are bookkeeping. A negative answer carries full information: magnitude stands, assumed direction was wrong. No re-solving needed."
-    },
-    {
-      "question": "The entire ground rail of your breadboard is:",
-      "options": [
-        "Many nodes connected by resistive jumpers",
-        "A single node, electrically speaking",
-        "Off-limits to KCL analysis",
-        "A loop"
-      ],
-      "answer_index": 1,
-      "explanation": "By lumped-circuit definition, points connected by (near-)zero-ohm conductors are ONE node. This is why a grounding mistake lights up the whole circuit at once — you shorted many branches to the same place."
-    },
-    {
-      "question": "In today's lab, node A sits at 2.65 V; R3 (1 kOhm) connects A to ground. The current through R3 is:",
-      "options": [
-        "2.65 mA flowing INTO node A",
-        "2.65 mA flowing OUT of node A toward ground",
-        "0 mA because ground absorbs everything",
-        "2.65 A toward ground"
-      ],
-      "answer_index": 1,
-      "explanation": "Current flows from higher to lower potential through a resistor: V_A positive means the R3 branch current leaves node A. And KCL confirms: it equals the sum of incoming branch currents."
-    },
-    {
-      "question": "Walking a loop you pass through a source from its - terminal to its + terminal. In the KVL tally, this contributes:",
-      "options": [
-        "A drop (negative)",
-        "Nothing; sources are excluded from KVL",
-        "A rise (positive)",
-        "Its internal resistance only"
-      ],
-      "answer_index": 2,
-      "explanation": "- to + through a source is a rise: the source lifts a charge's potential energy. + to - is a drop. Get this mechanical and loops stop being scary."
-    },
-    {
-      "question": "Your loop residual comes out to 35 mV instead of ~0. The LEAST likely explanation is:",
-      "options": [
-        "A probe was making intermittent contact on a breadboard joint",
-        "One source sagged between two of your readings",
-        "Kirchhoff's voltage law failed in this circuit",
-        "You accidentally measured one element with reversed polarity and tallied its sign wrong"
-      ],
-      "answer_index": 2,
-      "explanation": "Within the lumped discipline KVL is exact. A 35 mV residual means instrumentation, contacts, drift, or a bookkeeping slip — debug those four in that order. Blaming the law is the one rookie move not on the list."
-    },
-    {
-      "question": "Why does measuring branch current with the DMM require breaking the branch open?",
-      "options": [
-        "Because the ammeter is a near-short that must carry the current IN SERIES",
-        "Because the fuse must warm up first",
-        "Because current cannot be inferred from voltage",
-        "Because DMM leads are too short to span components"
-      ],
-      "answer_index": 0,
-      "explanation": "An ideal ammeter is 0 ohms; it must be inserted into the current path. Placing it across an element instead shorts that element — the blown-fuse mistake from Les 02, now with Kirchhoff explaining WHY the parallel placement is catastrophic."
-    },
-    {
-      "question": "A secure MCU's glitch detector watches its own supply-rail node voltage. When a glitch attack collapses the rail momentarily, the detector responds because:",
-      "options": [
-        "KVL guarantees any voltage is possible at any node",
-        "The sudden current surge through supply impedances produces a KVL-enforced rail dip that violates the expected node behavior",
-        "The attacker violates charge conservation at the die",
-        "Rail voltages are arbitrary and detectors trigger randomly"
-      ],
-      "answer_index": 1,
-      "explanation": "Attack current through real (nonzero) source and trace impedances forces the rail voltage down — an oh-so-ordinary Les 02 source-sag event, weaponized. Detectors are threshold comparisons against exactly this Kirchhoff-computed behavior. Defense is conservation, enforced fast."
-    }
-  ],
-  "pass_threshold": 0.7
+    "content": [
+      {
+        "type": "text",
+        "heading": "Two laws that will never let you down",
+        "body": "Everything in Lesson 01 conserved quantities; today you operationalize that conservation. KCL: the algebraic sum of currents entering a node is zero \u2014 because charge cannot pile up or vanish at a junction (charge conservation). KVL: the algebraic sum of voltages around any closed loop is zero \u2014 because a charge walked around a loop and returned to the same place cannot have gained or lost net energy (energy conservation). These are not approximations that hold 'usually'; they are exact, always, in every lumped circuit \u2014 the lumped discipline from Les 01 is the fine print. EVERY analysis method you will ever learn \u2014 nodal, mesh, Th\u00e9venin, superposition, SPICE, even the fault-current estimates a power supply makes during a glitch \u2014 reduces to these two laws plus the element laws (like Ohm's). When your LTspice simulation and your bench disagree, one of three things happened: you built the wrong circuit, you modeled the wrong circuit, or you measured wrong \u2014 Kirchhoff is never the suspect."
+      },
+      {
+        "type": "video",
+        "video_id": "Y_8WND6pi5c",
+        "title": "Circuit Analysis with Kirchhoff's Laws \u2014 Solving Circuits with Multiple Batteries",
+        "source": "YouTube \u2014 full worked tutorial, KCL + KVL on a two-battery circuit with verification",
+        "why_it_matters": "This is essentially today's lab on paper: a two-source resistive network, KCL at the node, KVL around the loops, three unknowns, and \u2014 critically \u2014 a VERIFICATION pass at the end. Mimic that verification habit; it is the professional fingerprint on the video.",
+        "watch_window": "Full video (~13 min). Session 1 assignment, before the paper drills."
+      },
+      {
+        "type": "text",
+        "heading": "The vocabulary that makes the laws usable",
+        "body": "NODE: a junction point where two or more elements connect \u2014 electrically one point, even if it sprawls across half your breadboard (the entire ground rail is ONE node; internalize this now and breadboard debugging gets 50% easier). BRANCH: a single two-terminal element or series run. LOOP: any closed path through the circuit, traced without retracing. MESH: the 'windows' of a planar circuit \u2014 loops that contain no other loops inside them. Counting facts you will use constantly: a circuit with b branches and n nodes has n-1 independent KCL equations and b-(n-1) independent KVL equations. If you write MORE equations than that, they are not wrong \u2014 they are redundant, which is why big-circuit analysis is organized (Les 08-09) instead of brute-forced. Sign discipline, the part every student trips on: for KCL, pick INTO-the-node as positive (or out \u2014 just pick one and never flip mid-equation). For KVL, walk the loop and tally rises as positive from - to + through sources, drops as negative through resistors in the direction of your walk. If a current comes out negative, the answer is not 'wrong' \u2014 the direction just guessed wrong, and the magnitude stands."
+      },
+      {
+        "type": "image",
+        "src": "/images/circuit-analysis/les03-two-loop-circuit.png",
+        "alt": "Schematic: two voltage sources and three resistors forming two adjacent loops sharing a middle branch, with labeled current directions and node marked",
+        "caption": "Save any clear two-mesh two-source schematic here \u2014 the textbook/lecture video diagrams of this exact topology are ideal. Later, replace with a photo of YOUR breadboard version annotated with measured values.",
+        "status": "PLACEHOLDER \u2014 replace with saved schematic, then your own annotated bench photo"
+      },
+      {
+        "type": "text",
+        "heading": "Why hardware security kneels at these two laws",
+        "body": "Nodal analysis \u2014 KCL industrialized \u2014 is how power-integrity engineers model a chip's supply network: every decoupling cap and plane is a node, every transient current draw is a KCL excitation, and the rail dip the chip experiences during a clock burst is the KVL-computed consequence. Attackers exploiting that consequence are doing transient nodal analysis with malice. On the defensive side, Tamper-responsive circuits and current-monitoring 'glitch detectors' on secure MCUs (the sort your GrapheneOS-relevant hardware uses) are threshold comparators watching a node voltage that Kirchhoff says must behave \u2014 when it does not, tamper. And when you eventually glue decoupling caps onto a target board for a side-channel capture, choosing the shunt point is a KVL argument about where the loop current must flow. The two laws are 150+ years old and unbroken; every 'novel' power attack is a fresh insult to them, and every defense is a fresh enforcement."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT OCW 6.002 \u2014 Lecture 2: Basic Circuit Analysis Method (KVL/KCL method on the same family of circuits)",
+            "url": "https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/"
+          },
+          {
+            "label": "All About Circuits \u2014 Kirchhoff's Voltage and Current Laws (free chapter with worked examples)",
+            "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-6/kirchhoffs-voltage-law-kvl/"
+          },
+          {
+            "label": "Digilent \u2014 WaveForms Voltmeter instrument documentation (the instrument you run in today's lab)",
+            "url": "https://digilent.com/reference/test-and-measurement/waveforms/voltmeter"
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "KCL sign-discipline bootcamp (paper only)",
+        "body": "A node has five branches: currents of 3 A and 1.5 A are DEFINITELY flowing into it; currents of 2 A and 0.4 A are DEFINITELY flowing out. The fifth branch current is unknown, drawn flowing OUT. Write the KCL equation with into-positive convention and solve for the fifth current. Then redo it with out-of-node-positive and confirm the same physical answer.",
+        "details": [
+          "Both equations, both answers, side by side in the notebook",
+          "State in one sentence why the sign of the unknown tells you its true direction",
+          "Bonus: extend to i5's meaning \u2014 is that branch carrying charge toward or away from the node physically?"
+        ],
+        "checkpoint": "Both conventions produce i5 = +2.1 A out (drawn direction correct). You can now write KCL at any node with either convention without hesitation.",
+        "hint": "Into-positive: 3 + 1.5 - 2 - 0.4 - i5 = 0. Out-positive: multiply the whole equation by -1 and keep the same physical currents.",
+        "solution": "Into-positive: 3 + 1.5 - 2 - 0.4 = i5 = 2.1 A flowing out, matching the drawn direction (positive = as drawn). Out-positive: 2 + 0.4 + i5 - 3 - 1.5 = 0 gives the same i5 = 2.1 A. Convention choice changes ink, never physics. This redundancy \u2014 the same equation in two costumes \u2014 is exactly why you may as well adopt one convention permanently; professionals pick into-node-positive and stop renegotiating with themselves."
+      },
+      {
+        "step": 2,
+        "title": "KVL loop walk drill (paper only)",
+        "body": "A clockwise loop contains, in walk order: a 9 V source (encountered - to +, a rise), then a 220 ohm resistor carrying (unknown) i1 = 20 mA clockwise, then a 470 ohm resistor carrying i1 as well, then a second source encountered + to - (a 3 V drop orientation in the walk). Write the single KVL equation and solve for anything unknown, then report each resistor's voltage drop in the walk direction.",
+        "details": [
+          "Declare the current direction FIRST \u2014 drops on resistors are then in the direction of the current",
+          "Then walk the loop once, mechanically, tallying every rise (+) and drop (-)",
+          "Sum to zero, solve"
+        ],
+        "checkpoint": "One clean KVL equation: 9 - (0.02 x 220) - (0.02 x 470) - 3 = 0. Verify the arithmetic balances exactly \u2014 if it does not, one sign is flipped; find it by re-walking.",
+        "hint": "Resistor drops in the walk direction: V = i x R with i positive clockwise. The second source contributes -3 V because the walk enters its + terminal first.",
+        "solution": "Drops: 4.4 V and 9.4 V; equation: 9 - 4.4 - 9.4 - 3 = -7.8 V ... it does NOT balance \u2014 deliberate trap: with i1 = 20 mA stated, the loop is inconsistent, meaning no such circuit satisfies those values. Catch this? The honest KVL discipline is exactly this: when the numbers do not close to zero, SOMETHING in the problem statement is wrong \u2014 and on the bench, when your measurements do not close, something in the RIG is wrong. For a consistent version, i1 = (9-3)/(220+470) = 8.7 mA: then drops are 1.91 V and 4.09 V, and 9 - 1.91 - 4.09 - 3 = 0. The trap version's lesson: KVL is a lie detector, not just a solver."
+      },
+      {
+        "step": 3,
+        "title": "LAB \u2014 Build the two-source verification circuit",
+        "body": "On the breadboard: Node A connects through R1 (1 kOhm) to Source 1's positive terminal; Node A also connects through R2 (2.2 kOhm) to Source 2's positive terminal; Node A connects through R3 (1 kOhm) to ground. All three negatives/common join the ground rail (ONE node \u2014 say it with me). Use Source 1 = 5 V from the PSU and Source 2 = 3.3 V from the PSU's second channel (or the AA cell, ~1.5-1.6 V, if single-channel \u2014 record its Les 02-measured V_oc). MEASURE each resistor's actual value first (DMM ohms, circuit unpowered) \u2014 record measured, not nominal, everywhere today.",
+        "details": [
+          "Predict all three branch currents on paper BEFORE powering: KCL at node A plus Ohm on each branch \u2014 three equations, three unknowns (V_A and two currents; the third follows)",
+          "Power ON, then measure: V_A relative to ground (WaveForms Voltmeter channel 1, plus DMM cross-check), and each branch current by inserting the DMM (amps mode, series) into each branch one at a time",
+          "Record everything in a five-column table: branch | predicted | measured | abs error | % error",
+          "Power OFF between rewires; the series-ammeter-as-switch trick from Les 02 applies every time"
+        ],
+        "checkpoint": "Every branch's measured current within ~3% of prediction (5% if using the AA cell, whose voltage sags under the branch load). If a branch misses badly, STOP and debug with Kirchhoff itself: does KCL close at node A with your measured currents? That answer localizes the fault to measurement or to build.",
+        "hint": "Prediction path: solve for V_A from KCL \u2014 (V1 - V_A)/R1 + (V2 - V_A)/R2 = V_A/R3 \u2014 then each current by Ohm. With 5 V, 3.3 V, and nominal values, V_A lands near 2.8-2.9 V and the R3 current near 2.8 mA.",
+        "solution": "Nominal-value prediction: V_A = (V1/R1 + V2/R2) / (1/R1 + 1/R2 + 1/R3) = (5/1000 + 3.3/2200) / (1/1000 + 1/2200 + 1/1000) = (5mA + 1.5mA) / (2.4545mS) = 2.65 mA/2.4545mS... compute carefully: numerator 6.5e-3 A-ish; V_A = 6.5e-3 / 2.4545e-3 = 2.65 V. Branch currents: i1 = (5-2.65)/1k = 2.35 mA, i2 = (3.3-2.65)/2.2k = 0.30 mA, i3 = 2.65/1k = 2.65 mA. Check KCL: 2.35 + 0.30 = 2.65. Closes perfectly \u2014 that closure IS the checkpoint. Your measured numbers will differ by resistor tolerance; if they close with MEASURED resistance values, the theory wins and your bench is honest."
+      },
+      {
+        "step": 4,
+        "title": "LAB \u2014 Close both loops: KVL in the flesh",
+        "body": "With the circuit powered and stable, measure the voltage across EVERY element: Source 1's terminals, R1, R2, R3, Source 2's terminals (DMM or the ADS voltmeter, your choice \u2014 this is also your chance to compare the two instruments against each other on the same nodes, a calibration cross-check that costs nothing). Walk loop 1 (Source 1 - R1 - R3) and tally: does V1 - V_R1 - V_R3 = 0 within measurement error? Repeat for loop 2 (Source 2 - R2 - R3).",
+        "details": [
+          "Measure all voltages WITHOUT repositioning loads between readings \u2014 drift between readings pollutes the closure check",
+          "Residuals of a few millivolts are expected and FINE: that is instrument resolution plus contact resistance, not violated physics",
+          "If a residual exceeds ~20 mV, suspect probe contact at the breadboard (the classic) or an unrecorded source sag"
+        ],
+        "checkpoint": "Both loops close within 20 mV, and your notebook contains the loop tallies explicitly: V_src - V_R_a - V_R_b = residual. State each residual in mV and why it is acceptable.",
+        "hint": "Voltmeter across each element, referenced consistently: black probe on the node closer to ground, red on the higher node for sources and for R1/R2; for R3 either orientation, just record polarity.",
+        "solution": "Healthy closure: residuals under 10-20 mV, dominated by breadboard contact resistance (a few tenths of an ohm per joint times milliamps = fractions of a millivolt, plus meter offset). The profound takeaway for your notebook: you just EMPIRICALLY CONFIRMED charge and energy conservation at the component level, to within the honesty of your instruments. Every simulation you will ever trust is a solver enforcing exactly the equations you just verified by hand \u2014 and the day a bench measurement truly violates KVL, you have discovered either a measurement fault or (at absurd extremes) physics beyond the lumped discipline."
+      }
+    ],
+    "homework": [
+      {
+        "item": "Alexander & Sadiku Chapter 2 problems on KCL/KVL (odd). Target 10 problems \u2014 include at least two where you must find an unknown current with a sign trap built in.",
+        "time_minutes": 50
+      },
+      {
+        "item": "Node/loop census drill: for three circuits sketched in A&S Ch. 3 (pick any), count b, n, independent KCL and KVL equations. Ten minutes of pure bookkeeping fluency that pays off in Les 08-09.",
+        "time_minutes": 10
+      },
+      {
+        "item": "Bench-notebook entry: redraw today's circuit with ALL measured values penciled in \u2014 actual resistances, actual source voltages, actual currents, residuals. One paragraph beneath: what conservation meant in millivolts today.",
+        "time_minutes": 15
+      },
+      {
+        "item": "Interview rehearsal (write, then aloud): 'Why is KVL really just conservation of energy?' Two sentences, no hedging. Then: 'When would Kirchhoff's laws NOT apply?' (Answer seeds: when the lumped discipline breaks \u2014 dimensions approaching the wavelength of the signals involved. High-speed digital design lives on that frontier, which is a preview of a whole later course.)",
+        "time_minutes": 10
+      }
+    ],
+    "quiz": [
+      {
+        "question": "KCL states that the algebraic sum of currents at a node is zero. The physical principle behind it is:",
+        "options": [
+          "Conservation of energy",
+          "Conservation of charge",
+          "Ohm's law",
+          "Minimal action"
+        ],
+        "answer_index": 1,
+        "explanation": "Charge cannot accumulate at a node in a lumped circuit: what flows in must flow out. Energy conservation is KVL's principle \u2014 do not cross the wires."
+      },
+      {
+        "question": "KVL states that voltages around a closed loop sum to zero because:",
+        "options": [
+          "Charge is conserved at every node",
+          "A charge completing a round trip can gain no net energy",
+          "Resistors always drop voltage",
+          "Sources always set the loop current"
+        ],
+        "answer_index": 1,
+        "explanation": "Voltage is energy per unit charge; returning to the starting point means zero net work per charge, so rises must balance drops exactly."
+      },
+      {
+        "question": "A circuit has 6 branches and 4 nodes. The number of independent KCL equations is:",
+        "options": [
+          "6",
+          "4",
+          "3",
+          "2"
+        ],
+        "answer_index": 2,
+        "explanation": "n - 1 = 3 independent KCL equations (choose a ground reference node and write KCL at the rest). Independent KVL equations would be b - (n-1) = 3 as well here."
+      },
+      {
+        "question": "You solve a loop and get i = -2.1 A. This means:",
+        "options": [
+          "The circuit is impossible",
+          "The current is 2.1 A, flowing opposite to the direction you assumed",
+          "The current is negative energy flow",
+          "You must flip the battery polarity and re-solve"
+        ],
+        "answer_index": 1,
+        "explanation": "Signs in circuit analysis are bookkeeping. A negative answer carries full information: magnitude stands, assumed direction was wrong. No re-solving needed."
+      },
+      {
+        "question": "The entire ground rail of your breadboard is:",
+        "options": [
+          "Many nodes connected by resistive jumpers",
+          "A single node, electrically speaking",
+          "Off-limits to KCL analysis",
+          "A loop"
+        ],
+        "answer_index": 1,
+        "explanation": "By lumped-circuit definition, points connected by (near-)zero-ohm conductors are ONE node. This is why a grounding mistake lights up the whole circuit at once \u2014 you shorted many branches to the same place."
+      },
+      {
+        "question": "In today's lab, node A sits at 2.65 V; R3 (1 kOhm) connects A to ground. The current through R3 is:",
+        "options": [
+          "2.65 mA flowing INTO node A",
+          "2.65 mA flowing OUT of node A toward ground",
+          "0 mA because ground absorbs everything",
+          "2.65 A toward ground"
+        ],
+        "answer_index": 1,
+        "explanation": "Current flows from higher to lower potential through a resistor: V_A positive means the R3 branch current leaves node A. And KCL confirms: it equals the sum of incoming branch currents."
+      },
+      {
+        "question": "Walking a loop you pass through a source from its - terminal to its + terminal. In the KVL tally, this contributes:",
+        "options": [
+          "A drop (negative)",
+          "Nothing; sources are excluded from KVL",
+          "A rise (positive)",
+          "Its internal resistance only"
+        ],
+        "answer_index": 2,
+        "explanation": "- to + through a source is a rise: the source lifts a charge's potential energy. + to - is a drop. Get this mechanical and loops stop being scary."
+      },
+      {
+        "question": "Your loop residual comes out to 35 mV instead of ~0. The LEAST likely explanation is:",
+        "options": [
+          "A probe was making intermittent contact on a breadboard joint",
+          "One source sagged between two of your readings",
+          "Kirchhoff's voltage law failed in this circuit",
+          "You accidentally measured one element with reversed polarity and tallied its sign wrong"
+        ],
+        "answer_index": 2,
+        "explanation": "Within the lumped discipline KVL is exact. A 35 mV residual means instrumentation, contacts, drift, or a bookkeeping slip \u2014 debug those four in that order. Blaming the law is the one rookie move not on the list."
+      },
+      {
+        "question": "Why does measuring branch current with the DMM require breaking the branch open?",
+        "options": [
+          "Because the ammeter is a near-short that must carry the current IN SERIES",
+          "Because the fuse must warm up first",
+          "Because current cannot be inferred from voltage",
+          "Because DMM leads are too short to span components"
+        ],
+        "answer_index": 0,
+        "explanation": "An ideal ammeter is 0 ohms; it must be inserted into the current path. Placing it across an element instead shorts that element \u2014 the blown-fuse mistake from Les 02, now with Kirchhoff explaining WHY the parallel placement is catastrophic."
+      },
+      {
+        "question": "A secure MCU's glitch detector watches its own supply-rail node voltage. When a glitch attack collapses the rail momentarily, the detector responds because:",
+        "options": [
+          "KVL guarantees any voltage is possible at any node",
+          "The sudden current surge through supply impedances produces a KVL-enforced rail dip that violates the expected node behavior",
+          "The attacker violates charge conservation at the die",
+          "Rail voltages are arbitrary and detectors trigger randomly"
+        ],
+        "answer_index": 1,
+        "explanation": "Attack current through real (nonzero) source and trace impedances forces the rail voltage down \u2014 an oh-so-ordinary Les 02 source-sag event, weaponized. Detectors are threshold comparisons against exactly this Kirchhoff-computed behavior. Defense is conservation, enforced fast."
+      }
+    ],
+    "pass_threshold": 0.7
+  }
 }
