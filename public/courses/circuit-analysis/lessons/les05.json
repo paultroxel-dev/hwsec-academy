@@ -1,0 +1,284 @@
+{
+  "id": "circuit-analysis-les05",
+  "course_id": "circuit-analysis",
+  "title": "Series, Parallel, and Your First Sim — Reduction Before Brute Force",
+  "subtitle": "Equivalent resistance, when two resistors beat ten, and your formal LTspice debut",
+  "version": 2,
+  "created": "2026-12-13",
+  "textbook_anchors": [
+    "Primary reading: Alexander & Sadiku, 'Fundamentals of Electric Circuits', Ch. 2 (series and parallel resistors, wye-delta mention) ",
+    "Alternate treatments: Hayt & Kemmerly, 'Engineering Circuit Analysis', Ch. 2-3 (techniques of reduction); Nilsson & Riedel, 'Electric Circuits', Ch. 3 (resistor combinations)"
+  ],
+  "session_plan": {
+    "estimated_sessions": 2,
+    "total_active_minutes": 135,
+    "objectives": [
+      "Identify series and parallel connections unambiguously, including disguised cases on messy schematics",
+      "Reduce any series-parallel network to a single equivalent resistance, showing the collapse order",
+      "Use the two-resistor parallel shortcut (product-over-sum) and the n-equal-resistors shortcut (R/n) at conversational speed",
+      "Enter a schematic in LTspice from scratch: components, wiring, values, ground, net labels",
+      "Run a DC operating point (.op) simulation and read node voltages and branch currents",
+      "Explain why every SPICE engine is Kirchhoff's laws industrialized — Les 03 made flesh in software"
+    ],
+    "equipment": [
+      "Computer with LTspice installed (Pop!_OS setup — LTspice runs via your existing install; ngspice also present for the appendix sidebar later in the course)",
+      "Notebook for hand reductions — every sim result must be PREDICTED by hand first; that is the course law",
+      "No bench hardware today — Unit 2 opens on paper and silicon before returning to the breadboard in Les 06"
+    ],
+    "equipment_not_needed_today": [
+      "Analog Discovery Studio, DMM, PSU, breadboard (Les 06 lab)",
+      "FPGA boards",
+      "ChipWhisperer gear"
+    ],
+    "session_plan": [
+      "Session 1 (~70 min): lecture video, content blocks 1-4, Steps 1-2 (identification drills, reduction practice)",
+      "Session 2 (~65 min): content block 5, Steps 3-4 (LTspice build, hand-vs-sim duel), homework, quiz"
+    ]
+  },
+  "content": [
+    {
+      "type": "text",
+      "heading": "Unit 2 opens: stop brute-forcing what you can collapse",
+      "body": "Les 03 taught you that ANY circuit can be solved with enough KCL/KVL equations. True — and miserable for big networks. Unit 2 is the engineer's counter-argument: most real circuits are not arbitrary tangles; they are SERIES-PARALLEL compositions, and such networks collapse to single equivalent resistances with two simple rules. Series: same current through each element (one path, no junctions) — resistances ADD. Parallel: same voltage across each element (both ends tied together) — conductances add, so resistance goes DOWN; the combination is always smaller than the smallest member. Those two sentences, plus patience, dissolve most networks you will meet this year. The skill that separates fluent students from struggling ones is not arithmetic — it is SEEING the structure: spotting which pairs share both nodes, which chains carry identical current, and which resistors are decoys (like a resistor spanning the same node twice — voltage across it: zero; it does nothing). Today you drill the seeing, then formalize the sim workflow that verifies your seeing: LTspice, the tool that will referee every circuit dispute for the rest of your degree."
+    },
+    {
+      "type": "video",
+      "video_id": "eFlJy0cPbsY",
+      "title": "How To Solve Any Resistors In Series and Parallel Combination Circuit Problems",
+      "source": "The Organic Chemistry Tutor — worked series-parallel combination walkthroughs",
+      "why_it_matters": "Same presenter as your Les 02 color-code video — the drill-first, repetition-friendly format you learn best from. Watch him collapse nested combinations step by step and note how he ALWAYS announces the identification ('these are in series because...') before reaching for a formula.",
+      "watch_window": "First ~25 minutes covers the core progression. Session 1 assignment."
+    },
+    {
+      "type": "text",
+      "heading": "The rules, stated once, correctly",
+      "body": "SERIES — one loop, same current everywhere: R_eq = R1 + R2 + ... + Rn. Voltage divides proportionally (the divider theorem is Les 06, but notice it lurking). PARALLEL — two or more elements sharing BOTH terminal nodes: 1/R_eq = 1/R1 + 1/R2 + ... Two-resistor shortcut: R_eq = R1 x R2 / (R1 + R2) — the product over the sum, worth memorizing. N equal resistors in parallel: R/n (ten 10 kOhm parts in parallel: 1 kOhm — used constantly in bus termination and pulldown networks). Identification tests, use rigorously: SERIES TEST — trace the current path; if leaving one element you MUST pass through the next with no junction available, they are in series. PARALLEL TEST — do both elements connect the same pair of nodes? Then the same voltage is across them, period. Beware the classic misread: elements can LOOK parallel side by side on the page but connect different node pairs — redraw the circuit if the layout lies. Redrawing is not a remedial habit; professional engineers redraw constantly to expose structure. Final fact worth saying aloud: the parallel result is DOMINATED by the smallest resistor — a 1 kOhm in parallel with 1 ohm is 0.999 ohm, essentially the small one. Big parallels with small members is how bypass paths and fault paths hide in plain sight."
+    },
+    {
+      "type": "image",
+      "src": "/images/circuit-analysis/les05-reduction-telescope.png",
+      "alt": "Sequence of diagrams: five-resistor network, then progressively collapsed stages (parallel pair boxed, series pair boxed), ending in one equivalent resistor, each stage annotated with the arithmetic",
+      "caption": "Save any clear stepwise reduction diagram — or photograph your own notebook reduction from Step 2, which is the better artifact: your handwriting, your collapse order, your arithmetic.",
+      "status": "PLACEHOLDER — replace with your own notebook reduction photo"
+    },
+    {
+      "type": "video",
+      "video_id": "FEGT5dUpdrc",
+      "title": "EEVblog #516 — LTspice Tutorial: DC Operating Point Analysis",
+      "source": "EEVblog (Dave Jones) — Part 1 of his LTspice series",
+      "why_it_matters": "Dave shows exactly what you need today: drawing a schematic, the mandatory ground reference, component values, running .op, and displaying voltages/currents on the schematic — plus beginner traps (unconnected wires that LOOK connected being the immortal one). His bench-realistic style is the tone you want to absorb for professional habits.",
+      "watch_window": "First ~20 minutes. Session 2 assignment, BEFORE your first LTspice build."
+    },
+    {
+      "type": "text",
+      "heading": "What SPICE actually is — Les 03 made industrial",
+      "body": "When you click Run, LTspice does not do anything mysterious: it labels every node, writes KCL at every node (yes — nodal analysis, arriving officially in Les 08), stamps each element's contribution into a matrix, and solves the linear system with the same arithmetic a computer algebra package uses. SPICE (Simulation Program with Integrated Circuit Emphasis, born at Berkeley in the 1970s) industrializes Les 03's law-pair. This has a profound implication for how you use it FOREVER: the simulator is an infinitely patient, perfectly consistent APPLICATION OF THE SAME LAWS YOU KNOW. It is not an oracle with access to physics you lack — which is why the course law exists: PREDICT BY HAND FIRST, EVERY TIME. If hand and sim agree, your understanding and your tooling are both sound. If they disagree, one of you is wrong, and finding out which is the single fastest learning mechanism in this entire discipline. Engineers who sim-first and think-never are dangerous; engineers who hand-predict and sim-verify are employable and then some. Also the security angle: SPICE simulators are how chip designers verify power grids and decoupling networks BEFORE silicon — the anti-glitch engineering you met in Les 04 is designed in SPICE-family tools first, attacked on real silicon second. Both sides of that war use the same engine."
+    },
+    {
+      "type": "links",
+      "heading": "Sources and further reading",
+      "items": [
+        {
+          "label": "EEVblog LTspice tutorial series page (parts 1 onward, if you want the next episodes)",
+          "url": "https://www.eevblog.com/2013/09/07/eevblog-516-ltspice-tutorial-dc-operating-point-analysis"
+        },
+        {
+          "label": "All About Circuits — Series-parallel combination resistor networks (free chapter with worked examples)",
+          "url": "https://www.allaboutcircuits.com/textbook/direct-current/chpt-7/series-parallel-combination-circuits/"
+        },
+        {
+          "label": "LTspice official documentation (Analog Devices — keyboard shortcuts and component reference)",
+          "url": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "title": "Identification drills — see the structure",
+      "body": "For each described network, state which pairs are series, which are parallel, and which are NEITHER (disguised as one). No arithmetic yet — identification only.",
+      "details": [
+        "Network A: R1 from node X to node Y; R2 from X to Y; R3 from Y to ground; source from X to ground",
+        "Network B: R1 in a chain X-R1-Y-R2-Z, PLUS a wire jumper directly from X to Z (sneaky)",
+        "Network C: R1 from X to Y; R2 from Y to X... wait, same thing as A? Confirm or refute in one sentence",
+        "Network D: a 'ladder' — R1 (X to Y), then R2 (Y to ground) and R3 (Y to Z) in parallel-looking arrangement, then R4 (Z to ground)",
+        "Network E: R1 between X and Y where a separate wire ALSO connects X to Y directly"
+      ],
+      "checkpoint": "All five correctly identified, including catching both traps (B's jumper shorts the whole chain; E's wire parallels R1 with 0 ohms). One sentence each, no formulas.",
+      "hint": "Apply the tests mechanically: PARALLEL — same node pair? SERIES — no junction between them? A wire IS a node-maker: anything joined by a wire becomes one electrical point.",
+      "solution": "A: R1 parallel R2 (same node pair), that combination in series with R3. B: the jumper makes X and Z the SAME NODE, so R1 and R2 are both between node X (=Z) and node Y — parallel — and worse, if X=Z then the chain X-R1-Y-R2-Z starts and ends at one node, so the pair simply parallels the jumper: total 0 ohms dominates. The jumper annihilates the chain. C: yes — a resistor from Y to X and one from X to Y are the same element topologically; schematics do not have directionality for resistors. D: careful — R2 (Y to ground) and R4 (Z to ground) are NOT parallel (different node pairs: Y-ground vs Z-ground); only after reducing R3+R4 does structure emerge. Ladders punish sloppy glances. E: the wire is a 0-ohm parallel member: 1/R_eq = 1/R1 + 1/0 -> R_eq = 0. R1 is bypassed entirely — this is exactly how a solder bridge defeats a resistor, and how an attacker's crowbar short on a rail renders decoupling networks irrelevant: the zero-ohm path absorbs the whole voltage drop, leaving nothing for the other members to divide."
+    },
+    {
+      "step": 2,
+      "title": "Reduction practice — the collapse",
+      "body": "Reduce to a single equivalent resistance, showing each collapse stage: (a) 4.7 kOhm in series with (1 kOhm parallel 3.3 kOhm), whole thing driven by 12 V. Find R_eq, total current, and the voltage across the parallel pair. (b) The ladder from Step 1's Network D with values: R1 = 2 kOhm, R2 = 4 kOhm, R3 = 2 kOhm, R4 = 4 kOhm, source 10 V at X. Collapse bottom-up and find R_eq and total current.",
+      "details": [
+        "Show every intermediate stage — the collapse ORDER is the gradeable skill",
+        "For (b): start with the LAST rung (R3 series R4), then spot the parallel, then finish. Ladders always collapse from the far end backward toward the source",
+        "Sanity-check each result: series sums bigger than members; parallels smaller than smallest member. If either check fails, hunt the arithmetic before proceeding"
+      ],
+      "checkpoint": "Both networks fully collapsed with visible stages, all sanity checks passing, and (a)'s parallel-pair voltage pinned to within hand-calculation certainty.",
+      "hint": "(a) product-over-sum: 1k x 3.3k / 4.3k = 767 ohm. Then series: 4.7k + 767 = 5467 ohm. (b) far rung: 2k + 4k = 6k; that parallels R2 (4k): 4k x 6k / 10k = 2.4k; series with R1: 4.4 kOhm total.",
+      "solution": "(a) R_eq = 5467 ohm; I_total = 12 / 5467 = 2.19 mA; voltage across the parallel pair = I x 767 = 1.68 V (equivalently, the divider: 12 x 767/5467). Notice you just derived a VOLTAGE DIVIDER without naming it — Les 06 makes it official. (b) R_eq = 4.4 kOhm; I_total = 10 / 4400 = 2.27 mA. Both results satisfy the dominance and sum sanity checks. The meta-skill being built: big networks yield to ORDERLY demolition, and the order is always innermost/farthest first. Interviewers love handing candidates a ladder precisely because the competent candidate asks 'which end collapses first?' instead of panicking at the schematic."
+    },
+    {
+      "step": 3,
+      "title": "LTspice debut — build and run",
+      "body": "Open LTspice, new schematic. BUILD NETWORK (a) FROM STEP 2: 12 V source, R_series 4.7k, then R_a 1k and R_b 3.3k in parallel, ground on the bottom rail. Label the top node 'VIN' and the junction between R_series and the pair 'VMID' (net labels: right-click the wire, or F4). Place the .op simulation directive (Simulate > Edit Simulation Command > DC op pnt), Run, and read: voltage at VMID and current through R_series.",
+      "details": [
+        "Component placement: R key places resistors (or the component library), V places voltage sources; drag from libraries, ESC to stop placing",
+        "THE #1 BEGINNER TRAP: wires that touch a component but miss its PIN — they look connected and are not. Zoom in and verify each junction shows a dot; Dave Jones hammers this in the video for good reason",
+        "Every schematic needs exactly one ground (G symbol) — SPICE node 0; without it the solver has no reference and errors out",
+        "To read the operating point interactively: click a wire to see its node voltage, hover a component to see its current — the values stamp right onto the schematic"
+      ],
+      "checkpoint": "LTspice reports VMID within 0.05 V of your Step 2(a) hand answer (1.68 V), and source current near 2.19 mA. If the sim disagrees, DO NOT adjust the hand answer to match — find out which model is wrong (usually: a missed junction, a mistyped value like 3.3MEG typed as 3.3M — SPICE reads M as MILLI; megohms are MEG. This trap bites everyone exactly once; let today be your once).",
+      "hint": "Values are case-insensitive but suffix-meaningful: 4.7k means 4700 ohm. Typing 4.7K also works. Typing 4700 plain works. Typing 4.7m would be 4.7 MILLIOHM — catastrophic and silent. Double-check every value before Run.",
+      "solution": "Expected .op results: VIN = 12 V, VMID = 1.68 V, current through the source = 2.19 mA, and clicking the parallel resistors shows the split: 1.68 mA through the 1k and 0.51 mA through the 3.3k — which sums to the total: KCL, visible, exactly as Les 03 promised. The sim is your reduction, verified in seconds. NOTEWORTHY: you built the voltage divider in disguise, and next lesson it gets its own name, its own theorem treatment, and a bench appointment."
+    },
+    {
+      "step": 4,
+      "title": "Hand-vs-sim duel — the ladder",
+      "body": "Build Step 2(b)'s ladder in a second schematic sheet (File > New Schematic). Predict first in the notebook: total current and the voltage at every rung junction. THEN run .op and click through every node. Score it: every node your hand predicted within 5% scores a point; misses get a one-line autopsy (which stage of the collapse was the culprit?).",
+      "details": [
+        "Label the rung junctions so the .op report is readable: VY, VZ",
+        "Autopsy discipline: a miss is nearly always a copied-forward arithmetic slip from an early collapse stage — the stages compound, like rounding errors",
+        "Bonus: re-run with R2 changed from 4k to 40 ohm and predict the effect BEFORE running (hint: think 'dominated by the smallest member') — watch the rung voltages collapse toward the previous stage's predictions"
+      ],
+      "checkpoint": "Score of 4+ out of 5 predicted nodes, or a complete autopsy of any misses. Bonus prediction in your notebook BEFORE the re-run, with one sentence explaining the 40-ohm result.",
+      "hint": "Predicting rung voltages: work the collapse FORWARD — total current, then voltage at each successive junction via the remaining resistance seen to the right of that junction (the 'resistance looking right' trick, formalized in Les 10-11).",
+      "solution": "Nominal predictions: I_total = 2.27 mA; V_Y = 10 x (R_right_of_Y / R_total) where R_right_of_Y = 2.4k, so V_Y = 10 x 2.4/4.4 = 5.45 V; V_Z = V_Y x (4k/6k) = 3.64 V. The bonus: with R2 = 40 ohm, the far rung pair (6k) parallels 40 ohm to give 39.7 ohm — the ladder's right side essentially vanishes, V_Y drops to about 0.27 V, and R2 hogs nearly all the current: 90% of it flows through ONE tiny resistor. That dominance effect is the circuit statement of 'the weakest (smallest-R) path wins' — and in security terms it is why a single compromised or crowbarred path on a rail redistributes essentially ALL the current, why short circuits are brutal, and why fault current flows through the lowest-impedance route no matter what the schematic 'intended.'"
+    }
+  ],
+  "homework": [
+    {
+      "item": "Alexander & Sadiku Ch. 2 series-parallel problems (odd). Target 10, including at least two ladder or bridge-shaped networks where the collapse order is the whole game.",
+      "time_minutes": 50
+    },
+    {
+      "item": "LTspice gym: build the TWO Step 2 networks PLUS one original network of your own invention (5-7 resistors, series-parallel only). Hand-reduce your own, then sim it. Full agreement = confidence badge; disagreement = the best homework you'll do all week.",
+      "time_minutes": 30
+    },
+    {
+      "item": "Suffix survival drill: on paper, convert to ohms: 4.7k, 3.3MEG, 100m (SPICE meaning!), 10, 2.2K, 47e3, 1meg vs 1M vs 1MEG (three different answers — SPICE is case-insensitive but NOT suffix-semantic; state what each parses as).",
+      "time_minutes": 15
+    },
+    {
+      "item": "Notebook: redraw the Step 2(b) ladder THREE ways (original, redrawn-clean, redrawn-collapsed stages). Redrawing fluency is the cheapest skill with the highest schematic-reading payoff.",
+      "time_minutes": 15
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Two elements are in SERIES if:",
+      "options": [
+        "They are drawn side by side horizontally",
+        "The same current must flow through both — no junction between them offers an alternate path",
+        "They have the same resistance value",
+        "They share both terminal nodes"
+      ],
+      "answer_index": 1,
+      "explanation": "Series = same current, forced by topology. Sharing both nodes is the PARALLEL test — the two tests are the whole game, and neither cares how the schematic is drawn."
+    },
+    {
+      "question": "Two elements are in PARALLEL if:",
+      "options": [
+        "The same current flows through both",
+        "They are drawn stacked vertically",
+        "They connect the same pair of nodes, so the same voltage is across both",
+        "Their resistances add"
+      ],
+      "answer_index": 2,
+      "explanation": "Parallel = same node pair = same voltage. Everything else (currents differing by value, drawing orientation) is consequence, not definition."
+    },
+    {
+      "question": "A 1 kOhm resistor is in parallel with a 1 ohm resistor. The equivalent resistance is:",
+      "options": [
+        "About 500 ohm",
+        "Exactly 1 ohm",
+        "About 0.999 ohm — essentially the smaller value",
+        "1001 ohm"
+      ],
+      "answer_index": 2,
+      "explanation": "Product over sum: 1000 x 1 / 1001 = 0.999 ohm. Parallel combinations are dominated by the smallest member — the fact behind bypass paths, crowbar shorts, and why 'the weakest path takes the current.'"
+    },
+    {
+      "question": "Resistors of 10 kOhm, 10 kOhm, and 10 kOhm in parallel give:",
+      "options": [
+        "30 kOhm",
+        "10 kOhm",
+        "About 3.33 kOhm",
+        "90 kOhm"
+      ],
+      "answer_index": 2,
+      "explanation": "N equal resistors in parallel: R/n = 10/3 = 3.33 kOhm. The n-way shortcut gets constant use in bus termination and parallel-path analysis."
+    },
+    {
+      "question": "In a ladder network, the correct reduction strategy is to:",
+      "options": [
+        "Add all resistances and hope",
+        "Collapse from the source outward",
+        "Collapse from the far end (the last rung) backward toward the source",
+        "Use mesh analysis, since ladders cannot be reduced"
+      ],
+      "answer_index": 2,
+      "explanation": "The far rung has unambiguous structure (usually a series or parallel pair); collapse it, and the newly exposed structure repeats. Bottom-up demolition, source-ward — every ladder, every time."
+    },
+    {
+      "question": "In LTspice, the suffix 'M' (as in 4.7M) means:",
+      "options": [
+        "Mega — 4.7 million ohms",
+        "Milli — 4.7 milliohms",
+        "It is ignored",
+        "Meg only if capitalized"
+      ],
+      "answer_index": 1,
+      "explanation": "SPICE reads M as MILLI — the trap that bites everyone once. Mega must be spelled MEG (case-insensitive, so 4.7meg works). Suffix slips are silent, simulation-valid, and utterly wrong: the #1 source of bogus first sims."
+    },
+    {
+      "question": "Every LTspice schematic must include a ground symbol because:",
+      "options": [
+        "It is decorative convention from paper schematics",
+        "SPICE needs a defined node 0 reference for all node voltages",
+        "Current flows to ground and must return there",
+        "Without it the license expires"
+      ],
+      "answer_index": 1,
+      "explanation": "Node voltages are meaningless without a reference — Les 01's 'voltage is always between two points' enforced by the solver. No ground, no solution, error out. It is your Les 01 lesson wearing a software error message."
+    },
+    {
+      "question": "When your hand calculation and LTspice disagree, the correct professional response is:",
+      "options": [
+        "Trust the sim — software beats hand math",
+        "Trust the hand answer — sims are unreliable",
+        "Treat it as a defect in your understanding or your build, and diagnose which — never quietly adjust one to match",
+        "Average the two answers"
+      ],
+      "answer_index": 2,
+      "explanation": "The sim applies the same Kirchhoff laws you do, but cannot read your intentions: a missed junction or bad suffix is invisible to it. The disagreement is the single richest diagnostic event in circuit learning — investigate, do not paper over."
+    },
+    {
+      "question": "Inside a SPICE engine, the .op solution is fundamentally computed by:",
+      "options": [
+        "Machine learning trained on circuit data",
+        "Applying KCL at each node to assemble a matrix equation system, then solving it numerically",
+        "Analog modeling of physical electrons",
+        "Iterated trial-and-error guesses of current directions"
+      ],
+      "answer_index": 1,
+      "explanation": "SPICE is nodal analysis industrialized — Les 03's laws stamped into a matrix, solved by linear algebra. Knowing this keeps the tool honest in your mind: it knows exactly what you know, no more; its authority is patience and arithmetic speed, not hidden physics."
+    },
+    {
+      "question": "An attacker shorts a rail to ground through a near-zero-ohm crowbar path while decoupling capacitors sit between the rail and ground elsewhere. The consequence is best explained by:",
+      "options": [
+        "KCL no longer applies during fast events",
+        "The parallel-combination dominance rule: the near-zero path reduces the rail's effective impedance to near zero, sinking essentially all current and collapsing the rail voltage",
+        "Capacitors discharge first because they are smaller",
+        "Crowbar paths only affect AC circuits"
+      ],
+      "answer_index": 1,
+      "explanation": "Step 1(e) and Step 4's bonus, weaponized: a 0-ohm member dominating a parallel combination kills the rail's voltage division and redirects virtually all fault current — Les 04's load-line collapse achieved with topology instead of internal resistance. Attack and defense in this field are series-parallel arithmetic done with intent."
+    }
+  ],
+  "pass_threshold": 0.7
+}
