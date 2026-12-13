@@ -1,0 +1,69 @@
+{
+  "course": "Logic Design",
+  "page_intro_addendum": "Logic Design sections below. The why field carries the judgment the interview probes.",
+  "sections": [
+    { "name": "Verilog quick reference (Logic Design)",
+      "commands": [
+        { "cmd": "// operators: ~ (NOT)  & (AND)  | (OR)  ^ (XOR)  & ~| (NAND/NOR by combo)", "comment": "bitwise operators on wires and vectors",
+          "why": "These ARE the Boolean algebra of Lessons 4-6 in source form: assign LED = ~B & ~D | ~B & ~C | B & D; is the minimized Lesson 6 expression, spelled in Verilog.",
+          "reference": "https://yosyshq.readthedocs.io/projects/yosys/en/latest" },
+        { "cmd": "module name(input wire a, input wire b, output wire y);\n  assign y = a & b;\nendmodule", "comment": "minimal module skeleton - ports, wires, one assign",
+          "why": "A module is a named interface plus logic. The port list is the contract; assign is continuous assignment - it re-evaluates whenever any input changes, like a gate, not like a program line that runs once.",
+          "reference": null },
+        { "cmd": "assign y = sel ? a : b;", "comment": "the ternary is a 2:1 MUX in one expression (Lesson 9)",
+          "why": "Conditional expressions synthesize to multiplexers - when you write a ternary you are instantiating Lesson 9, and nesting them builds MUX trees.",
+          "reference": null },
+        { "cmd": "wire [3:0] nibble;", "comment": "4-bit vector declaration; nibble[2] is one bit, nibble[1:0] is a slice",
+          "why": "Vectors are how multi-bit signals avoid dozens of named singles. Declaring [N-1:0] and slicing is the daily grammar of every HDL file you will ever read.",
+          "reference": null },
+        { "cmd": "always @(*) begin\n  case (sel)\n    2'b00: y = i0;\n    2'b01: y = i1;\n    2'b10: y = i2;\n    2'b11: y = i3;\n  endcase\nend", "comment": "combinational always block with case - the behavioral MUX (Unit 4 preview)",
+          "why": "The @(*) sensitivity means 'whenever anything changes' - combinational intent. Forgetting a case branch infers a latch (undefined when no branch matches): the Lesson 8 don't-care lesson biting in HDL form. Default is your priority encoder.",
+          "reference": null },
+        { "cmd": "reg y;  // then: y <= a;  inside always - NON-blocking for clocked, = blocking for combinational", "comment": "the = vs <= rule of thumb",
+          "why": "Blocking assignments run in order like program lines; non-blocking schedule simultaneously for the clock edge. Mixing them inside one always block is the classic RTL bug - Unit 4 gives the full physics, but the rule memorizes tonight.",
+          "reference": null }
+      ] },
+    { "name": "FPGA toolchain - Tang Nano 20K (Logic Design)",
+      "commands": [
+        { "cmd": "which yosys nextpnr-gowin openFPGALoader", "comment": "Lesson 7's toolchain gate - run BEFORE any lab, never assume",
+          "why": "The check costs two seconds; discovering a missing toolchain mid-lab costs the evening. Missing output means the scheduled install session, not improvisation.",
+          "reference": null },
+        { "cmd": "yosys -p 'read_verilog top.v; synth_gowin -top top -json top.json'", "comment": "synthesize: Verilog to gate-level JSON mapped for Gowin",
+          "why": "This is the synthesis stage of Lesson 7's pipeline - your expressions become LUT truth tables (Lesson 9 made that literal). The console log shows cell counts: read it, it is your first utilization report.",
+          "reference": "https://yosyshq.net/yosys/documentation.html" },
+        { "cmd": "nextpnr-gowin --json top.json --write top_pnr.json --device GW5AR-LV25QN88 --cst top.cst", "comment": "place and route for the 20K's part (device string per Sipeed wiki - VERIFY there)",
+          "why": "Placement and routing decide timing reality. If the tool warns about unconstrained IO or unroutable clocks, that is the fabric negotiating with your design - read warnings, never scroll past.",
+          "reference": "https://wiki.sipeed.com/" },
+        { "cmd": "openFPGALoader top_pnr.json", "comment": "load the bitstream over USB (board in bootloader mode if autodetect fails)",
+          "why": "The bitstream is Lesson 9's truth-table database landing in configuration SRAM. Auto-detect failing usually means bootloader mode - the Sipeed wiki documents the exact button press, and pin numbers come from the wiki tables, never forums.",
+          "reference": null },
+        { "cmd": "grep -n '' top.cst | head -20", "comment": "eyeball the constraint file before every build - pin names verbatim from the wiki",
+          "why": "The cst file is where beginners burn hours: a wrong pin assignment can drive a button pin as an output. Constraint review is the pre-flight checklist of FPGA work.",
+          "reference": null }
+      ] },
+    { "name": "Number conversions by hand (Logic Design)",
+      "commands": [
+        { "cmd": "# hex to decimal: 0xFA = 15x16 + 10 = 250", "comment": "positional weights 16 and 1",
+          "why": "Fast hex fluency is the Lesson 2 skill that hex-dump labs and memory maps depend on - drill it until it is reflex, not calculation.",
+          "reference": null },
+        { "cmd": "# signed byte: 0xF0 = 240 unsigned; top bit set so 240 - 256 = -16", "comment": "two's complement recovery of the value",
+          "why": "The wraparound trick (subtract 2^n when the sign bit is set) is the fastest hand method - and noticing WHEN to apply it (sign vs unsigned interpretation) is the actual interview question.",
+          "reference": null },
+        { "cmd": "# signed overflow: result sign flip when both operands share a sign, or carry-out XOR carry-into MSB", "comment": "the two equivalent tests",
+          "why": "Unsigned overflow is carry-out alone; signed is the XOR condition. Confusing the two flags is a real bug class in C code that mixes size_t and int.",
+          "reference": null }
+      ] },
+    { "name": "Minimization rules of thumb (Logic Design)",
+      "commands": [
+        { "cmd": "# K-map: groups of 1,2,4,8; corners wrap; Gray-code axes; don't-cares are FREE but are promises", "comment": "the six rules in one line",
+          "why": "Every don't-care you spend converts an upstream promise into silicon behavior - Lesson 8's BCD display showed what happens when the promise breaks.",
+          "reference": null },
+        { "cmd": "# QM: group by 1s-count, merge one-bit diffs, dashes must ALIGN, unmerged = prime, single-cross columns = essential", "comment": "the eight steps compressed",
+          "why": "This is the K-map made mechanical - which is why it scales past four variables and why synthesis tools use its descendants (espresso, ABC) rather than exact QM at scale.",
+          "reference": null },
+        { "cmd": "# python3 qm.py  # your own machine - Lesson 7's oracle", "comment": "hand-derive first, machine-verify always",
+          "why": "The paper-to-machine loop is the course's verification habit: your hands produce the answer, your machine proves it. The checker naming the failing row is more education than the passing test.",
+          "reference": null }
+      ] }
+    ]
+}
