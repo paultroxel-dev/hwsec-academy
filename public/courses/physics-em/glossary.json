@@ -97,6 +97,11 @@
       "course": "physics-em"
     },
     {
+      "term": "electron volt (eV)",
+      "definition": "The energy one electron gains crossing 1 V: 1.602 x 10^-19 J. Numerically, per-electron energy in eV EQUALS the potential difference in volts — which is why bandgaps, X-ray tubes, and accelerator energies are all quoted in eV (les04).",
+      "course": "physics-em"
+    },
+    {
       "term": "electrostatic equilibrium",
       "definition": "The steady state of a conductor where internal charge has stopped moving — hence E = 0 throughout the material, the surface is an equipotential, and net charge sits on the surface. The precondition for every Faraday-cage and shielding argument (les04, les06).",
       "course": "physics-em"
@@ -104,11 +109,6 @@
     {
       "term": "elementary charge (e)",
       "definition": "e = 1.602 x 10^-19 C: the smallest free charge; all free charge is an integer multiple (quantization). The bridge number between macroscopic units and single-electron events — and the eV unit's namesake (les02).",
-      "course": "physics-em"
-    },
-    {
-      "term": "electron volt (eV)",
-      "definition": "The energy one electron gains crossing 1 V: 1.602 x 10^-19 J. Numerically, per-electron energy in eV EQUALS the potential difference in volts — which is why bandgaps, X-ray tubes, and accelerator energies are all quoted in eV (les04).",
       "course": "physics-em"
     },
     {
@@ -137,13 +137,13 @@
       "course": "physics-em"
     },
     {
-      "term": "Gaussian surface",
-      "definition": "Any imaginary CLOSED surface chosen to apply Gauss's law — shape and size arbitrary, picked (when symmetry allows) so E is constant and parallel to the normal everywhere, collapsing the flux integral to arithmetic. The 'clever surface' that beats brute-force superposition (les06).",
+      "term": "Gauss's law",
+      "definition": "Total flux through any closed surface equals enclosed charge over epsilon-0: Phi = Q_enc/epsilon-0. True for ALL charge distributions but computationally useful only under symmetry (sphere, infinite line, infinite sheet, conductors in equilibrium); equivalent to Coulomb's law reorganized. The first Maxwell equation you own (les06).",
       "course": "physics-em"
     },
     {
-      "term": "Gauss's law",
-      "definition": "Total flux through any closed surface equals enclosed charge over epsilon-0: Phi = Q_enc/epsilon-0. True for ALL charge distributions but computationally useful only under symmetry (sphere, infinite line, infinite sheet, conductors in equilibrium); equivalent to Coulomb's law reorganized. The first Maxwell equation you own (les06).",
+      "term": "Gaussian surface",
+      "definition": "Any imaginary CLOSED surface chosen to apply Gauss's law — shape and size arbitrary, picked (when symmetry allows) so E is constant and parallel to the normal everywhere, collapsing the flux integral to arithmetic. The 'clever surface' that beats brute-force superposition (les06).",
       "course": "physics-em"
     },
     {
