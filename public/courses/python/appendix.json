@@ -1,0 +1,270 @@
+{
+  "course": "python",
+  "entries": [
+    {
+      "id": "python-appendix-stm32-cross-toolchain",
+      "title": "Case Study: The 92-Byte blink.elf \u2014 Anatomy of a Bare-Metal Build",
+      "type": "case-study",
+      "est_minutes": 60,
+      "equipment": [
+        "Pop!_OS laptop with arm-none-eabi-gcc 13.2.1 installed (your existing toolchain)",
+        "Your parked build at ~/c-lab/blink (blink.c, minimal linker script, Makefile, 92-byte blink.elf)",
+        "No hardware required \u2014 flashing stays deferred until the NUCLEO enumerates; this entry is pure host-side archaeology"
+      ],
+      "hardware_status": "None required. The NUCLEO-F446RE flash is still parked (USB enumeration failure, hardware work deferred) \u2014 every step here runs against the build artifacts already on disk.",
+      "instructions": [
+        "Open ~/c-lab/blink and re-read your own Makefile line by line: identify where each C I pipeline stage lives (preprocess, compile, assemble, link) in the arm-none-eabi-gcc invocation.",
+        "Run make clean && make and capture the full command line the toolchain prints \u2014 annotate every flag in a comment beside it.",
+        "Run arm-none-eabi-size blink.elf and reconcile its three numbers (text, data, bss) against the 92 bytes on disk \u2014 say aloud where the 92 lives and what each region contributes.",
+        "Run arm-none-eabi-objdump -d blink.elf and find your main loop in the disassembly \u2014 count the instructions between the loop label and the branch back.",
+        "The capstone question: write three sentences explaining why a bare-metal ELF is 92 bytes while the C I hello-world pipeline produced larger artifacts \u2014 what is ABSENT here (stdlib, startup objects, sections) and why absence is the point of bare metal."
+      ],
+      "beginner_steps": [
+        "cd ~/c-lab/blink && ls -l \u2014 confirm the three source files and blink.elf are present.",
+        "make clean && make \u2014 rebuild from scratch, watching each stage print.",
+        "arm-none-eabi-size blink.elf \u2014 the three-region size report.",
+        "arm-none-eabi-objdump -d blink.elf | head -40 \u2014 your first look at Cortex-M disassembly.",
+        "Paste all four outputs into your notes beside your annotations."
+      ],
+      "hints": [
+        "If make fails on a missing compiler, arm-none-eabi-gcc is not on PATH \u2014 the toolchain installed earlier may live in ~/.local or /opt; locate it before proceeding.",
+        "The 92 bytes is the ELF FILE size, not the loadable image size \u2014 objdump -h shows section sizes that sum smaller. Reconcile both numbers honestly.",
+        "No libc means no printf, no main() runtime trampoline \u2014 the reset handler IS your entry point. That absence is the lesson."
+      ],
+      "resources": [
+        {
+          "label": "AsabreTech \u2014 STM32 Linker Script from scratch (video)",
+          "url": "https://www.youtube.com/watch?v=RD2l39sArBQ"
+        },
+        {
+          "label": "magdaref \u2014 STM32 bare metal: linker script and startup code from scratch",
+          "url": "https://magdaref.com/blog/stm32-linker-script-and-startup-code"
+        },
+        {
+          "label": "Vivonomicon \u2014 Bare-Metal STM32, Part 2: Making it to Main",
+          "url": "https://vivonomicon.com/2018/04/20/bare-metal-stm32-programming-part-2-making-it-to-main"
+        }
+      ],
+      "skills_reinforced": [
+        "C I four-stage pipeline mapping",
+        "Makefile literacy",
+        "cross-compilation vs native",
+        "disassembly reading",
+        "size/region accounting"
+      ],
+      "videos": [
+        {
+          "video_id": "RD2l39sArBQ",
+          "title": "AsabreTech \u2014 STM32 Linker Script from scratch (retrieved live 2026-12-14, this session)"
+        }
+      ]
+    },
+    {
+      "id": "python-appendix-stm32-vector-table",
+      "title": "Case Study: Vector Table & Linker Script \u2014 Where Execution Actually Begins",
+      "type": "case-study",
+      "est_minutes": 45,
+      "equipment": [
+        "Pop!_OS laptop; your ~/c-lab/blink linker script and blink.c open side by side",
+        "No hardware required \u2014 the boot sequence is studied from source and artifacts"
+      ],
+      "hardware_status": "None required. Boot-sequence study is document work; the hardware payoff arrives when the NUCLEO enumerates and this theory meets an oscilloscope.",
+      "instructions": [
+        "Read your minimal linker script and mark the two memory regions (FLASH at 0x08000000, SRAM) and the _estack symbol.",
+        "Locate the vector table in your build: confirm the first word is the initial stack pointer and the second is the reset handler \u2014 the Cortex-M4 loads SP then PC from the first two words on reset.",
+        "Explain the KEEP directive's purpose aloud: why must the linker be FORBIDDEN from discarding the vector table even though no C code references it?",
+        "Connect to les04: write the struct format string you would use to parse the first two vector-table words as uint32 from a flashed image \u2014 then note the endianness prefix the Cortex-M demands (little-endian).",
+        "Summarize in your notes as a numbered boot sequence: power-on -> fetch word[0] -> SP, fetch word[1] -> PC -> reset handler -> (data/bss init, if present) -> main."
+      ],
+      "beginner_steps": [
+        "Open the linker script; highlight every line that names a memory address.",
+        "Open the disassembly (objdump -d from the toolchain entry); find the vector table symbols.",
+        "Write the two-word struct parse on paper BEFORE checking it against les04's grammar.",
+        "Number the boot sequence from memory, then check it against the retrieved walkthrough."
+      ],
+      "hints": [
+        "The vector table is at the very start of flash because the processor looks THERE on boot \u2014 the linker script's first SECTIONS job is enforcing that placement.",
+        "KEEP(.isr_vector) exists because linkers discard unreferenced sections; the CPU references the table at reset, invisibly to the linker.",
+        "If the struct format for two words feels unfamiliar, revisit les04's '<' prefix rules \u2014 same grammar, new artifact."
+      ],
+      "resources": [
+        {
+          "label": "magdaref \u2014 linker script and startup code from scratch",
+          "url": "https://magdaref.com/blog/stm32-linker-script-and-startup-code"
+        },
+        {
+          "label": "Vivonomicon \u2014 the complete vector table, explained",
+          "url": "https://vivonomicon.com/2018/04/20/bare-metal-stm32-programming-part-2-making-it-to-main"
+        }
+      ],
+      "skills_reinforced": [
+        "boot sequence mechanics",
+        "linker-script grammar",
+        "vector-table layout",
+        "struct format strings (les04)",
+        "endianness on ARM"
+      ],
+      "videos": [
+        {
+          "video_id": "m1C2LlFRwY4",
+          "title": "STM32 Bare Metal Tutorial #1 \u2014 First Project & LED Blink (linker script + bootstrap) (retrieved live 2026-12-14, this session)"
+        }
+      ]
+    },
+    {
+      "id": "python-appendix-elf-parse-lab",
+      "title": "Lab: Parse Your Own blink.elf \u2014 struct Meets the ELF Header",
+      "type": "lab",
+      "est_minutes": 40,
+      "equipment": [
+        "Pop!_OS laptop, ~/venvs/py-course venv active",
+        "~/c-lab/blink/blink.elf \u2014 the 92-byte artifact from the toolchain entry",
+        "No hardware required; pure host-side parsing"
+      ],
+      "hardware_status": "None required. This lab is the python course claiming the STM32 session for its own: the .elf you cross-compiled becomes the binary you parse with struct.",
+      "instructions": [
+        "Read the first 16 bytes of blink.elf with open(path,'rb').read(16) \u2014 confirm the magic: b'\\x7fELF'.",
+        "Parse the identification bytes: byte 4 is the class (1 = 32-bit \u2014 correct for Cortex-M), byte 5 is the data encoding (1 = little-endian \u2014 reconcile with the vector-table entry's endianness note).",
+        "Parse the 32-bit ELF header fields with struct.unpack_from: e_type and e_machine (EM_ARM is 40) at their documented offsets \u2014 the spec sheet is your format string's author, exactly like a datasheet authors a flash chip's command table.",
+        "Extract e_entry \u2014 the virtual address where execution begins \u2014 and reconcile it with the reset handler's location in your disassembly from the toolchain entry.",
+        "Close the loop: in three sentences, connect les01's 'C builds the target, Python interrogates it' thesis to what your script just did \u2014 the language course just read the firmware course's artifact, byte by byte."
+      ],
+      "beginner_steps": [
+        "Write elf_probe.py in the venv with a magic guard clause (reject anything not starting b'\\x7fELF') \u2014 the les03 guard pattern, promoted.",
+        "Parse the ident bytes one at a time first; print class and endianness with human labels.",
+        "Then one unpack_from call for the header fields; print hex and decimal for each.",
+        "Compare e_entry against objdump output \u2014 paste both numbers side by side in your notes."
+      ],
+      "hints": [
+        "Offsets for the 32-bit ELF header: e_type at 16, e_machine at 18, e_entry at 24 \u2014 but VERIFY against a reference rather than trusting memory; treating the spec as the datasheet is the professional habit.",
+        "e_machine == 40 means ARM. If you get 0x3E (62), you parsed a 64-bit host ELF by mistake \u2014 check byte 4 again.",
+        "Every unpack_from call needs a '<' prefix \u2014 ARM ELF is little-endian, and les04 taught you what assuming native gets you."
+      ],
+      "resources": [
+        {
+          "label": "Python struct \u2014 binary structures (the les04 companion video)",
+          "url": "https://www.youtube.com/watch?v=bRrLgM1kFHs"
+        },
+        {
+          "label": "magdaref \u2014 reading startup and linker artifacts",
+          "url": "https://magdaref.com/blog/stm32-linker-script-and-startup-code"
+        }
+      ],
+      "skills_reinforced": [
+        "struct.unpack_from at offsets (les04)",
+        "guard clauses (les03)",
+        "bytes literals (les02)",
+        "cross-compilation literacy",
+        "datasheet-driven parsing"
+      ],
+      "videos": [
+        {
+          "video_id": "bRrLgM1kFHs",
+          "title": "Python: Interpreting Binary Structures (The struct Module) (retrieved live 2026-12-14, this session)"
+        }
+      ]
+    },
+    {
+      "id": "python-appendix-firmware-diff",
+      "title": "Extension: Firmware Diff \u2014 Find the Patched Constant Byte",
+      "type": "extension",
+      "est_minutes": 50,
+      "equipment": [
+        "Pop!_OS laptop, venv active; arm-none-eabi toolchain (as above)",
+        "~/c-lab/blink build directory \u2014 this entry builds TWO firmware variants",
+        "No hardware required \u2014 the diff runs on the built .bin/.elf artifacts, not the chip"
+      ],
+      "hardware_status": "None required. Building and diffing needs no NUCLEO; when the board eventually enumerates, the same two images become the flash-and-verify exercise.",
+      "instructions": [
+        "Duplicate the blink source as blink_b variant and change exactly ONE thing: a delay loop constant or an LED polarity define \u2014 the smallest possible semantic change.",
+        "Build both to raw binary (objcopy -O binary) so the diff compares LOAD IMAGES, not ELF wrappers \u2014 and say why that distinction matters.",
+        "Write fw_diff.py: load both binaries, assert equal length (or handle the mismatch loudly), and emit every differing (offset, old, new) triple.",
+        "Explain the count: ONE source-level constant should produce a small, clustered diff \u2014 reconcile the byte offset against your disassembly. If the diff sprawls, something timestamped or nondeterministic leaked in; find it.",
+        "Finish with les04's carve_tools.py run over both images \u2014 confirm the strings and structure both extract identically, cementing that a one-byte semantic patch leaves the analyzable skeleton intact."
+      ],
+      "beginner_steps": [
+        "cp blink.c blink_b.c and edit the single constant.",
+        "arm-none-eabi-objcopy -O binary blink.elf blink.bin (and the _b twin).",
+        "Adapt les04's guard-clause loader into fw_diff.py; print the differing triples.",
+        "Locate the diff offset in objdump -d output; annotate it.",
+        "Run carve_tools.py on both; paste the identical string outputs side by side."
+      ],
+      "hints": [
+        "Diff the .bin files, not the .elf files \u2014 ELFs carry section headers and symbols where irrelevant bytes differ; raw images diff at ground truth.",
+        "A constant change may alter instruction ENCODING, so expect 2-4 bytes to differ for one mov-immediate \u2014 that is a feature to explain, not an anomaly.",
+        "zip(a, b) with enumerate gives you (offset, old, new) in one comprehension \u2014 the les03 loop patterns, compressed."
+      ],
+      "resources": [
+        {
+          "label": "CS50P Lecture 6 \u2014 File I/O (binary reads)",
+          "url": "https://cs50.harvard.edu/python/notes/6"
+        },
+        {
+          "label": "AsabreTech \u2014 building and mapping sections from scratch",
+          "url": "https://www.youtube.com/watch?v=RD2l39sArBQ"
+        }
+      ],
+      "skills_reinforced": [
+        "binary diffing discipline",
+        "objcopy raw-image extraction",
+        "instruction encoding intuition",
+        "guard-clause loaders",
+        "carve verification (les04)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "python-appendix-dpa-robustness",
+      "title": "Extension: DPA Robustness Sweep \u2014 Attacking Across Seeds and Noise",
+      "type": "extension",
+      "est_minutes": 45,
+      "equipment": [
+        "Pop!_OS laptop, venv active with numpy + matplotlib (les05/les06 stack)",
+        "les05's synth_trace.py and dpa_min.py \u2014 this entry imports both",
+        "No hardware required \u2014 the sweep is synthetic by design; real Husky captures replace the generator later, same harness"
+      ],
+      "hardware_status": "None required. The robustness sweep IS the professional rehearsal for real capture campaigns: it answers 'how many traces would I need?' before the hardware is ever plugged in.",
+      "instructions": [
+        "Wrap the les05 attack in a function attack(seed, sigma, n_traces) that returns (rank_of_true_key, margin) \u2014 parameterize everything the drills hardcoded.",
+        "Sweep: 5 seeds x 3 sigma values x 4 trace counts (a small grid \u2014 dozens of runs, seconds each with NumPy).",
+        "Aggregate with NumPy: mean and std of the true key's rank per (sigma, n_traces) cell \u2014 vectorized grouping, les05's boolean masks doing real work.",
+        "Plot the results matplotlib-OO: one axes per sigma level (a 1x3 subplots row), each showing mean rank vs trace count with error bars \u2014 the figure-a-stranger-can-read standard from les06.",
+        "The deliverable sentence, written under the figure: 'Under model X, recovering the key reliably requires ~N traces at noise sigma S' \u2014 you have just produced the exact table a real side-channel assessment report contains, and the exact justification for why the Husky collects hundreds of traces per key."
+      ],
+      "beginner_steps": [
+        "Refactor dpa_min.py's loop into attack(seed, sigma, n) \u2014 the les03 function-packaging lesson, applied retroactively to your own code.",
+        "Run attack(42, 0.4, 60) \u2014 confirm it reproduces les05's original result before sweeping.",
+        "Build the grid with nested loops over the three parameters, collecting rows into a list of dicts.",
+        "Render the 1x3 subplot row; savefig as dpa_sweep.png; write the deliverable sentence beneath it."
+      ],
+      "hints": [
+        "Keep the grid small enough to brute-force \u2014 60 runs is plenty for visible trends; this is a study design, not a server farm.",
+        "Rank, not score, is the robust metric: score magnitudes shift with sigma, but 'did the true key win?' is binary and comparable across runs.",
+        "If margins vanish entirely at the highest sigma, that is a FINDING (attack fails below some SNR) \u2014 negative results are results; report them as such."
+      ],
+      "resources": [
+        {
+          "label": "Keith Galli \u2014 Matplotlib plotting tutorial",
+          "url": "https://www.youtube.com/watch?v=0P7QnIQDBJY"
+        },
+        {
+          "label": "Numeryst \u2014 Sampling and Reconstruction (Nyquist lens)",
+          "url": "https://www.youtube.com/watch?v=9I3EXexDnHA"
+        }
+      ],
+      "skills_reinforced": [
+        "experiment design",
+        "function refactoring (les03)",
+        "vectorized aggregation (les05)",
+        "multi-panel figures (les06)",
+        "honest reporting of negative results"
+      ],
+      "videos": [
+        {
+          "video_id": "0P7QnIQDBJY",
+          "title": "Keith Galli \u2014 Python Plotting Tutorial w/ Matplotlib & Pandas (retrieved live 2026-12-14, this session)"
+        }
+      ]
+    }
+  ]
+}
