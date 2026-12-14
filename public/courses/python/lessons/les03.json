@@ -1,0 +1,256 @@
+{
+  "lesson": {
+    "id": "python-les03",
+    "course": "python",
+    "unit": 1,
+    "title": "Control Flow & Functions: Dispatch Logic for Firmware Brains",
+    "subtitle": "if/elif/else, match, while, for, and def \u2014 the decision and repetition machinery behind every parser you will write",
+    "est_minutes": 220,
+    "equipment": [
+      "Pop!_OS laptop, ~/venvs/py-course venv active (built in les01)",
+      "No hardware needed \u2014 drills reuse the synthetic W25Q32-style dump from les02",
+      "ipython recommended; a scratch .py file is useful for the les03 drills (functions outgrow one-liners)"
+    ],
+    "hardware_status": "None required. W25Q32/Tigard/CH341A and ChipWhisperer references remain motivational and synthetic-data only; real dumps arrive in les04.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: modulo (%) for alignment and parity is the only arithmetic, and it is squarely inside your C I bitwise/remainder background.",
+    "notes": "CITATION HONESTY LOG \u2014 all videos retrieved live 2026-12-14, this authoring turn: CS50P Lecture 1 'Conditionals' ID _b6NgY_pMdw (official CS50 channel; transcript retrieved; notes at cs50.harvard.edu/python/notes/1), CS50P Lecture 2 'Loops' ID -7xg8pGcP6w (verified channel; chapters retrieved: while, for, validating input, lists, dicts, nested loops; notes at cs50.harvard.edu/python/notes/2), Socratica 'Lambda Expressions & Anonymous Functions' ID 25ovCm9jKfA (transcript retrieved: lambda syntax, anonymous functions, docstrings). Socratica's plain 'Python Functions' video was NOT adopted \u2014 surfaced only as a third-party mention without a retrieved ID. Textbook pages verified this session: Think Python 3e (greenteapress.com/wp/think-python-3rd-edition) and Automate the Boring Stuff 3e (automatetheboringstuff.com); reading assigned by topic (conditionals, loops, functions) rather than pinned chapter numbers.",
+    "session_plan": [
+      "Read: control flow through a dispatch lens",
+      "Watch: CS50P Lecture 1 \u2014 Conditionals (functions live here too)",
+      "Study: def, return vs print, guard clauses",
+      "Watch: CS50P Lecture 2 \u2014 Loops (split across sittings)",
+      "Watch: Socratica lambda short \u2014 anonymous functions",
+      "Drill: classify_byte() + dump census \u2014 conditionals and loops together",
+      "Drill: parse_header() \u2014 your first real parser function",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Control Flow Through a Dispatch Lens (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Every parser is a decision tree wearing a loop",
+            "text": "Think about what firmware actually does with a byte arriving on SPI: it reads a command byte, compares it against a table, and branches \u2014 read ID, write enable, sector erase, page program. That is an if/elif/else chain, worn by silicon. Your host-side parser does the same dance one level up: if the first three bytes match the JEDEC pattern, it is a read-ID response; elif the byte is 0x90, legacy command space; else, unknown. Python's conditionals, match, and loops are the same machinery C gave you in C I \u2014 minus the braces, plus indentation as law."
+          },
+          {
+            "type": "list",
+            "heading": "The decision toolkit, bench-translated",
+            "items": [
+              "if / elif / else \u2014 the dispatch chain: evaluated top-down, FIRST true branch wins, the rest are skipped",
+              "match / case \u2014 Python 3.10+'s structural dispatch: a cleaner table for comparing one value against many patterns, like an opcode map",
+              "while \u2014 repeat until a condition dies: unknown iteration counts, e.g. read serial bytes until a timeout byte appears",
+              "for \u2014 iterate over a KNOWN sequence: every byte in a dump, every item in a list, every key in a dict",
+              "break / continue \u2014 bail out of the loop entirely, or skip to the next item",
+              "% (modulo) \u2014 alignment arithmetic: offset % 4 == 0 finds word-aligned offsets, exactly the way your C I struct padding lessons reasoned"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The vocabulary that interviews listen for",
+            "text": "'Control flow' is the umbrella: conditionals choose paths, loops repeat them. When a hiring manager asks you to trace a program's execution, they are asking you to narrate control flow \u2014 which branch, how many iterations, what stops the loop. Practice narrating your drills out loud as you write them; it feels silly and it is exactly what the whiteboard asks of you later."
+          }
+        ],
+        "checkpoint": "Without notes: in an if/elif/else chain where TWO conditions are true, how many branches execute? If you said anything other than 'exactly one \u2014 the first,' re-read the toolkit list before the video."
+      },
+      {
+        "step": 2,
+        "title": "Video: CS50P Lecture 1 \u2014 Conditionals",
+        "duration_minutes": 55,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "_b6NgY_pMdw",
+            "title": "CS50P - Lecture 1 - Conditionals",
+            "note": "Official CS50/Harvard recording, retrieved and verified this session. Malan covers if/elif/else, comparison operators, and/or, modulo, CREATING YOUR OWN FUNCTION, Pythonic style, and match \u2014 the notes page (cs50.harvard.edu/python/notes/1) lists the full arc. The function material near the end bridges you into step 3."
+          }
+        ],
+        "checkpoint": "After watching: rewrite in your notes, from memory, the three-condition compare-x-and-y example Malan refines \u2014 and say why the final version needs no third question."
+      },
+      {
+        "step": 3,
+        "title": "Study: def, return vs print, and Guard Clauses (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "def: your first reusable component",
+            "text": "A function packages logic behind a name: def parse_header(dump): ... takes an input, returns an output, and hides its machinery. Two vocabulary words you must never blur: PARAMETER is the name in the definition (dump), ARGUMENT is the value you pass at call time (my_dump). This is the host-side version of what C I taught you with C function prototypes \u2014 except Python tracks types at runtime, so parse_header will happily accept a str it cannot slice correctly until you teach it not to."
+          },
+          {
+            "type": "text",
+            "heading": "return vs print \u2014 the beginner grand canyon",
+            "text": "print shows a human something; return hands the CALLER a value the program can keep working with. A function with no return statement returns None \u2014 and the classic beginner wound is writing result = my_printing_function() and finding result is None while the screen showed the answer. Professional parsers RETURN dicts, lists, bytes; they print nowhere. Tonight's second drill builds a parser that returns a dict and prints nothing \u2014 that discipline is the whole game."
+          },
+          {
+            "type": "text",
+            "heading": "Guard clauses: early return as design",
+            "text": "Professional Python validates inputs FIRST and bails early: if not isinstance(dump, (bytes, bytearray)): return None \u2014 then the real logic lives below at the main indentation level, un-nested and readable. Nested ifs five levels deep are how parsers become unreadable; flat guard-then-proceed is how they stay maintainable. Interviewers know this pattern by name \u2014 'guard clause' \u2014 and noticing it unprompted signals senior instincts."
+          }
+        ],
+        "checkpoint": "Two sentences, aloud: (1) What does a function return if it has no return statement? (2) Why does a parse function that PRINTS its result instead of returning it fail its next caller? If either answer wobbles, the return-vs-print block above is your re-read."
+      },
+      {
+        "step": 4,
+        "title": "Video: CS50P Lecture 2 \u2014 Loops",
+        "duration_minutes": 85,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "-7xg8pGcP6w",
+            "title": "CS50P - Lecture 2 - Loops",
+            "note": "Official CS50/Harvard recording, retrieved and verified this session (~1h21m \u2014 split across sittings; the session plan assumes two). Chapters: while, for, validating input, iteration with lists, len, dictionaries, lists of dictionaries, nested loops. Notes page: cs50.harvard.edu/python/notes/2. Watch for the while-vs-for choice and the infinite-loop-with-break input-validation pattern \u2014 both appear in tonight's drills."
+          }
+        ],
+        "checkpoint": "After watching, no notes: WHEN do you reach for while instead of for? If your answer lacks 'unknown number of repetitions,' revisit the chapter list \u2014 the validating-input segment is the demonstration."
+      },
+      {
+        "step": 5,
+        "title": "Video: Socratica \u2014 Lambda Expressions",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "25ovCm9jKfA",
+            "title": "Lambda Expressions & Anonymous Functions (Socratica)",
+            "note": "Retrieved and verified this session. Lambda: one-expression, nameless functions \u2014 sort keys, callbacks, tiny transforms. Watch for the docstring-by-default and the quadratic-function factory; treat lambda as a tool you will use OCCASIONALLY, not a lifestyle."
+          }
+        ],
+        "checkpoint": "Write one lambda from memory that triples its input, and say when you would use it instead of def. If 'sort key' or 'tiny one-off transform' didn't make your answer, watch the last third again."
+      },
+      {
+        "step": 6,
+        "title": "Drill: classify_byte() + the Dump Census",
+        "duration_minutes": 20,
+        "checkpoint": "A working classify_byte() that passes the three spot-checks, plus a completed census dict from the loop, pasted into lesson notes.",
+        "hint": "Order matters in your if/elif chain: a printable check like 0x20 <= value < 0x7f must come BEFORE the catch-all else, or everything falls through wrong. Build the tally dict first (counts = {}), then decide with dict.get(value_class, 0) + 1 or an if/else \u2014 both are professional.",
+        "solution": "def classify_byte(v): if v == 0x00: return 'zero'; elif 0x20 <= v < 0x7f: return 'printable'; elif v >= 0x80: return 'high'; else: return 'control'. Spot checks: classify_byte(0x00) -> 'zero'; classify_byte(ord('A')) -> 'printable'; classify_byte(0xFF) -> 'high'. Census loop: counts = {}; for b in dump: c = classify_byte(b); counts[c] = counts.get(c, 0) + 1. Expected on the les02 synthetic dump (header b'\\x9f\\x60\\x01', body 0x00-0x3f-ish, tail markers 0xaa/0x55): mostly 'printable' (0x20-0x3f range), some 'zero', exactly a few 'high' (0x9f, 0xaa, 0xff-range markers). The while variant for run-lengths: run = 0; i = 0; while i < len(dump) and dump[i] == 0: run += 1; i += 1 \u2014 counts the leading zero-run.",
+        "details": "In the venv, rebuild the les02 synthetic dump (dump = b'\\x9f\\x60\\x01' + bytes(range(0x40))[3:] if needed \u2014 any 60+ byte bytes object with a few distinct byte classes works). (1) Write classify_byte(v) returning one of 'zero', 'printable', 'control', 'high' \u2014 put the v == 0 check FIRST and ask yourself why the order of the chain matters. (2) Spot-check it: classify_byte(0x00), classify_byte(ord('A')), classify_byte(0xFF). (3) Write the census: loop over the dump with for, classify each byte, tally the classes into a dict. (4) Extra rep, the while flavor: count the longest run of consecutive zero bytes using a while loop and an index \u2014 this is the run-length thinking firmware analysts use to spot erased-flash regions. Save this file as dump_census.py \u2014 les06's capstone reuses it."
+      },
+      {
+        "step": 7,
+        "title": "Drill: parse_header() \u2014 Your First Real Parser",
+        "duration_minutes": 20,
+        "checkpoint": "parse_header() returns the correct dict for the synthetic dump AND returns None for both failure injections (too-short, wrong-type). No print anywhere in the function body \u2014 show the result with a print at the CALL site if you must.",
+        "hint": "Guard clauses first, main logic below them, un-nested. If your function body is more than one indent level deep, you have not used the guards aggressively enough. Remember: dump[0:3] slicing works on both bytes and bytearray \u2014 your guard allows either.",
+        "solution": "def parse_header(dump): if not isinstance(dump, (bytes, bytearray)): return None; if len(dump) < 16: return None; return {'jedec': bytes(dump[0:3]), 'size_bytes': len(dump), 'marker': bytes(dump[-4:])}. Correct call: parse_header(your_dump) -> {'jedec': b'\\x9f\\x60\\x01', 'size_bytes': 64, 'marker': b'\\xaa\\x55\\xaa\\x55'}. Failure injections: parse_header('a string') -> None; parse_header(b'\\x00' * 8) -> None. Bonus lambda rep: sorted(counts.items(), key=lambda kv: -kv[1]) ranks the census by most common class.",
+        "details": "Still in the venv: (1) Write parse_header(dump) with THREE guard clauses \u2014 reject non-bytes/bytearray, reject len < 16 \u2014 then return a dict with three keys: 'jedec' (first 3 bytes), 'size_bytes' (the full length), 'marker' (last 4 bytes). (2) Call it on your synthetic dump and read the returned dict. (3) Inject failure: call it with a str, then with an 8-byte bytes object \u2014 both must return None, not crash, not print. (4) Test the immutability interaction from les02: confirm the returned 'jedec' is a fresh bytes object (type it \u2014 parse_header returns bytes even if you pass bytearray). (5) Bonus: use the lambda from step 5 as a sort key to rank your step-6 census. This function IS les04's opening act \u2014 struct.unpack replaces the manual slicing, the guard-clause shape survives unchanged."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "In an if/elif/else chain, three conditions are written and the FIRST and THIRD both evaluate True. What executes?",
+        "options": [
+          "The first branch only \u2014 the chain stops at the first True and skips the rest",
+          "The third branch, because later conditions override earlier ones",
+          "A SyntaxError \u2014 overlapping conditions are illegal",
+          "Both branches \u2014 Python checks every condition"
+        ],
+        "answer_index": 0,
+        "why": "Step 1's toolkit list: dispatch chains evaluate top-down and the FIRST true branch wins. This is exactly why guard-clause ordering in step 7's drill matters \u2014 the wrong order lets bytes fall through to the wrong class."
+      },
+      {
+        "question": "What is the difference between `=` and `==` in Python?",
+        "options": [
+          "= declares a variable permanent; == declares it temporary",
+          "= ASSIGNS a value to a name; == COMPARES two values and yields a bool",
+          "== assigns inside functions only",
+          "They are interchangeable; == is just the 'formal' spelling"
+        ],
+        "answer_index": 1,
+        "why": "Step 1 covers comparison operators: assignment versus equality testing. Your C I background met this exact distinction \u2014 C compilers warn about if (x = 5); Python raises a SyntaxError for it, killing the bug class at parse time."
+      },
+      {
+        "question": "You are reading bytes from a serial port until a termination byte appears \u2014 you cannot know how many bytes will arrive. Which loop fits?",
+        "options": [
+          "match \u2014 dispatch terminates streams",
+          "for \u2014 you always know your data size",
+          "A while loop conditioned on the terminator \u2014 built for unknown repetition counts",
+          "Recursion \u2014 Python requires it for stream reads"
+        ],
+        "answer_index": 2,
+        "why": "Step 1's toolkit and step 4's checkpoint: while owns unknown iteration counts; the input-validation pattern in CS50P Lecture 2 is the canonical demonstration, and your run-length counter in step 6 used the same shape."
+      },
+      {
+        "question": "Inside a loop, what does `continue` do?",
+        "options": [
+          "Restarts the loop from the first iteration, ignoring the loop variable",
+          "Pauses execution until Enter is pressed",
+          "Ends the entire loop immediately",
+          "Skips the rest of the current iteration and jumps to the next one"
+        ],
+        "answer_index": 3,
+        "why": "Step 1's toolkit distinguishes break (exit the loop) from continue (skip to the next item). A dump-scanner skipping padding bytes mid-stream without abandoning the scan is the bench use case."
+      },
+      {
+        "question": "A function's body ends without any return statement. What does `result = that_function()` put in result?",
+        "options": [
+          "An empty string",
+          "None \u2014 functions without return yield None by definition",
+          "It raises a TypeError",
+          "The last computed value in the body"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's return-vs-print canyon: no return means None. Combined with the step 2 checkpoint's append-returns-None observation from les02, you now hold both halves of the None trap."
+      },
+      {
+        "question": "Why does a parse function that PRINTS its result instead of returning it fail professionally?",
+        "options": [
+          "It does not fail \u2014 printing is the preferred parser pattern",
+          "Printing is slower than returning by microseconds",
+          "The output cannot be captured by a caller \u2014 no variable, no chaining, no test; the value dies on the screen",
+          "Printed output loses its type information permanently"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's core block: parsers RETURN dicts so callers can keep working; print is a human display channel. Step 7's drill enforced it \u2014 'no print anywhere in the function body.'"
+      },
+      {
+        "question": "What is a guard clause?",
+        "options": [
+          "A comment warning future maintainers",
+          "Python's built-in security decorator for untrusted input",
+          "A debugging breakpoint placed at function entry",
+          "An early conditional that validates inputs and bails (returns) before the main logic runs, keeping the body flat and readable"
+        ],
+        "answer_index": 3,
+        "why": "Step 3 names the pattern and step 7 drills it: reject-bad-input-first, then proceed un-nested. Your parse_header() rejected wrong type and short length before any slicing \u2014 that is guard clauses earning their name, and interviewers know the term."
+      },
+      {
+        "question": "Which of these is a valid lambda that triples its input?",
+        "options": [
+          "lambda x: x * 3",
+          "def lambda(x): return x * 3",
+          "lambda(x) = 3x",
+          "function lambda(x): x * 3"
+        ],
+        "answer_index": 0,
+        "why": "Step 5's short and its checkpoint: lambda parameters, colon, ONE expression as the return. The def-lookalike distractor is a real function definition, not a lambda \u2014 related, not interchangeable in expression contexts like sort keys."
+      },
+      {
+        "question": "In your dump scanner, you want to flag only word-ALIGNED offsets (0, 4, 8, ...). Which test does it?",
+        "options": [
+          "offset // 4 == 0 \u2014 integer division by four",
+          "offset % 4 == 0 \u2014 modulo: remainder zero means divisible by four",
+          "offset / 4 == int(offset) \u2014 float division check",
+          "offset & 0x04 \u2014 bitwise AND with the alignment mask"
+        ],
+        "answer_index": 1,
+        "why": "Step 1's modulo entry: alignment arithmetic is remainders \u2014 divisible by four iff remainder zero. The bitwise distractor actually checks the bit-2 flag, a different (and useful!) test from your C I bitwise lessons, but not the divisibility question asked."
+      },
+      {
+        "question": "A variable assigned INSIDE a function body, with no other declaration, is visible where?",
+        "options": [
+          "It replaces any same-named global permanently",
+          "Everywhere after the function is called \u2014 functions publish their locals",
+          "Only inside that function \u2014 it is local; the caller cannot see it without a return",
+          "Module-wide, but only while the function is running"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's packaging concept: functions hide machinery, and that includes their variables \u2014 locals die with the call. This is why parse_header in step 7 RETURNS a dict: it is the only channel its internals have for handing results to the caller."
+      }
+    ]
+  }
+}
