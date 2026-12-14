@@ -1,0 +1,243 @@
+{
+  "lesson": {
+    "id": "ai-tools-les06",
+    "course": "ai-tools",
+    "unit": 1,
+    "title": "Service Vetting and the Capstone: Adopting AI Tools Without Selling Your Data",
+    "subtitle": "Threat models, the four-question rubric, the OWASP lens - closing with a contract you author yourself",
+    "est_minutes": 150,
+    "equipment": [
+      "A text editor for the vetting drill and the capstone contract",
+      "One real AI service you are considering adopting - the step 5 vetting target",
+      "Your existing pipeline habits - this lesson names them as security controls"
+    ],
+    "hardware_status": "None required. Standing contrast: a local open-weight model via Ollama (gpt-oss:20b on the Serval WS 5070 Ti) passes the architecture-versus-claims test by construction - sensitive prompts physically never leave the LUKS-encrypted machine, so the trust question shifts from policy to what you run. The rubric in this lesson grades both local and cloud options on the same scale.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: qualitative risk assessment only - blast radius, likelihood, cost-benefit. The closest math is the sanity-check habit you already practice: marginal privacy gain versus marginal convenience, estimated honestly, never hand-waved.",
+    "notes": "CITATION HONESTY LOG - retrieved live 2026-12-14, this turn: OWASP Top 10 for LLM Applications, 2026 edition (GenAI Security Project, genai.owasp.org, published August 2026), verified this turn via OWASP's own downloadable document and multiple independent mappings: LLM01 prompt injection and LLM02 sensitive information disclosure hold positions one and two; LLM03 excessive agency rose from sixth in 2025 to third in 2026; the 2026 disclosure surface expands beyond final responses to tool-call arguments, reasoning traces, retrieved RAG content, logs, telemetry, and embeddings. Video verified this turn: OWASP Top 10 for LLM Applications Explained - AI Security Risks and Defenses, video ID YnDoExOo6pU, transcript confirms 2026-edition coverage of all ten risks and the closing defense pattern of treating model output as untrusted input. DAIR.AI spine carries forward as verified in the les01 authoring turn this session. Textbook blend this lesson: the OWASP 2026 list as the security spine, the course's prior five lessons as the accumulated practice corpus.",
+    "session_plan": [
+      "Read: the threat model comes first - what you protect and from whom",
+      "Work step 2: the four-question vetting rubric, with your own past vettings as cases",
+      "Watch: OWASP Top 10 for LLM Applications Explained - roughly 20 minutes, one sitting",
+      "Work step 4: map the OWASP lens onto your pipeline's existing controls",
+      "Work step 5: vet a real service with the full rubric",
+      "Work step 6: the capstone - author a complete pipeline contract",
+      "Defer: the 10-question quiz per the site-wide freeze - lifts with the January term"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Threat Model Comes First",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "You cannot score a service before defining the game",
+            "text": "Every vetting you have ever run well started with the same move, whether you called it that or not: stating what you protect and from whom. Your own clarified threat model is the canonical example - masking your IP and activity from advertisers and big-tech aggregation, NOT full anonymity against nation-state adversaries. That single sentence instantiates every downstream decision: it is why you are comfortable being anonymized among shared VPN IPs even while logged into services, and why you never chase the impossible last-percent of privacy at the cost of usability. A service cannot pass or fail an undefined test."
+          },
+          {
+            "type": "text",
+            "heading": "Adversary tiers, priced like components",
+            "text": "Think of adversaries the way you think of voltage ratings: a component qualified for 5 volts that never meets more than 3 is fine, no matter what angrier specifications exist. Advertisers and aggregators are your specified operating condition; the insider abuse, the breach aftermath, and the subpoena-holding litigant are surge conditions worth knowing about. The professional vetting question is never 'is this service perfectly safe' - it is 'which adversary tiers does this design actually defend against, and does that match MY specified operating condition.'"
+          },
+          {
+            "type": "text",
+            "heading": "Low-stakes exceptions are part of the model, not violations",
+            "text": "You already allow yourself calibrated exceptions - a kids' toy printer vetted for fun-versus-privacy and accepted with eyes open, sandboxed and firewalled. That is not inconsistency; that is the threat model doing its job: the blast radius of a toy leaking usage patterns is priced, accepted, and contained. The discipline being named here is that ACCEPTED risk is a decision, whereas UNPRICED risk is a default. Professionals take the first kind constantly."
+          }
+        ],
+        "checkpoint": "State your threat model in two sentences - what you protect, from whom - and name one risk you have consciously accepted under it."
+      },
+      {
+        "step": 2,
+        "title": "The Four-Question Vetting Rubric",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Four questions, asked in order",
+            "items": [
+              "BLAST RADIUS - if everything this service sees leaked tomorrow, what breaks? Rank the exposed assets: credentials, health data, location patterns, browsing, intellectual property. A service seeing little cannot hurt you much; a service seeing much must prove much.",
+              "ARCHITECTURE VERSUS CLAIMS - can the design physically honor the promise? End-to-end encryption claims fail this test when the server holds keys; 'we do not log X' fails when the architecture requires holding X to function. You ran this test when pricing e2ee storage for camera footage, and when asking whether an assistant's privacy claims were architecturally possible rather than merely promised.",
+              "RETENTION AND DOWNSTREAM - who holds the data after the request completes, for how long, and who can they sell, share, or surrender it to? Vendor emails you paste for second opinions get exactly this interrogation: the answer lives in the data flows, not the marketing copy.",
+              "SANITY CHECK - what convenience does this actually buy, and at what marginal privacy cost? This is where you decide whether the gain justifies the exposure - the same honest arithmetic that keeps you on shared VPN IPs rather than chasing anonymity theater."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The rubric applied: local versus cloud",
+            "text": "Run the four questions against a local open-weight model. Blast radius: confined to your machine - the LUKS disk is the perimeter. Architecture: the claim 'prompts never leave this device' is enforced by physics; there is no transmitter involved in inference. Retention: whatever you save is what exists. Sanity check: the cost is capability - a 20B-class model is not a frontier model - and VRAM. Now the same four against a cloud assistant: blast radius includes everything you paste; architecture cannot prove non-retention; retention is policy-shaped; sanity check: frontier capability for a defined data-discipline cost. The honest verdict for your workflow: both, partitioned by content class - which is precisely how you already operate, health questions and crash logs local-or-none, course work fine in cloud with a secrets audit first."
+          }
+        ],
+        "checkpoint": "Pick any service you adopted in the last year and grade it 1-4 on each rubric question. Would it have changed anything to run this rubric BEFORE adopting?"
+      },
+      {
+        "step": 3,
+        "title": "Watch: The OWASP Top 10 for LLM Applications",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "YnDoExOo6pU",
+            "title": "OWASP Top 10 for LLM Applications Explained - AI Security Risks & Defenses",
+            "note": "One sitting, roughly 20 minutes. Track three things: how prompt injection (LLM01) and sensitive information disclosure (LLM02) hold the top two positions because they chain - injected input steers the model into disclosing; how excessive agency (LLM03) climbed to third as agents gained tools and permissions - the damage lives in what the model is ALLOWED to do; and the closing defense pattern: treat model output like any untrusted input - validate, encode, sandbox. As you watch, notice that your pipeline already implements that pattern mechanically: nothing a model writes reaches disk or git without passing deterministic gates."
+          }
+        ],
+        "checkpoint": "Name the risk that most concerns you for your own agent ambitions, and the one control in your workflow that already addresses it."
+      },
+      {
+        "step": 4,
+        "title": "The OWASP Lens on Your Existing Pipeline",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "LLM01 prompt injection: your skepticism is the control",
+            "text": "Injection rides in through data the model consumes - a document, an email, a tool result. Your practiced response pattern is the defense in miniature: the Signal in-app update push you vetted as a possible phishing vector before trusting it is exactly the 'treat input as hostile until verified' posture. In agent terms, the 2026 guidance is per-action human approval for anything combining untrusted input with state-changing ability - which your workflow enforces structurally: decisions reserved for you, artifacts gated by your paste, nothing a model reads becoming action without your hand on the terminal."
+          },
+          {
+            "type": "text",
+            "heading": "LLM02 sensitive disclosure: the secrets audit is data minimization",
+            "text": "The 2026 edition widened the disclosure surface beyond responses to tool-call arguments, logs, embeddings, and telemetry. Your controls already cover the widened surface: the pre-send audit of what goes in a prompt is data minimization - the primary OWASP defense for LLM02; the isolated capture profile for PCAPdroid keeps experiments away from your daily data; the context-engineering discipline from les03 minimizes tokens, and minimized tokens are minimized exposure. The lesson to carry: disclosure risk scales with what you SEND, so the send decision is the control point."
+          },
+          {
+            "type": "text",
+            "heading": "LLM03 excessive agency: least agency is why your pours work",
+            "text": "Excessive agency rose to third place because agents inherited credentials and irreversible actions faster than teams added approval gates. Your pipeline's countermeasure predates the course: the pour is a workflow, not an agent - the model authors, the chain executes, and the destructive actions (commits, deploys) sit behind human-executed blocks with secrets audits. The professional rule this validates: grant an AI the minimum authority its task requires, and keep irreversible actions behind a human gate no matter how good the model gets. Your reserved-decision pattern is not distrust of models; it is least agency, implemented."
+          }
+        ],
+        "checkpoint": "For each of the three OWASP risks, name the pipeline control that addresses it - and identify the one surface in your workflow that still has NO control covering it."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Vet a Real Service",
+        "duration_minutes": 25,
+        "checkpoint": "Deliverable: a four-question rubric writeup on one real AI service you are considering adopting or already use - all four questions answered concretely, a trust percentage, and a verdict: adopt, conditionally adopt with named conditions, or reject. Scored against the solution's checklist; 7 of 9 or better passes.",
+        "hint": "Punish vagueness ruthlessly: every answer must name a mechanism, a data flow, or a document - never a vibe. If you cannot find the retention answer, that IS the answer, and the trust percentage should reflect it.",
+        "solution": "Worked example shape (using a hypothetical AI note-taking assistant): BLAST RADIUS - inputs are your study notes and meeting text; ranked exposures: course content (low sensitivity for you), personal scheduling patterns (moderate), any pasted health or therapy notes (high - would move to local or none). ARCHITECTURE - claims on-device processing for summaries: checkable if inference visibly runs without network (a flight-mode test is a legitimate verification); claims of no-training-on-your-data are policy, not physics, and score weaker. RETENTION - sync provider holds plaintext or ciphertext? Client-side encryption keys held by you or by them? Vendor answers often hedge here; the hedge discounts the trust percentage. SANITY CHECK - what did you actually gain: automatic summaries worth the moderate exposure for course material, yes; for health or client-adjacent data, no - partition by content class as step 2 taught. TRUST PERCENTAGE - state it and defend it: you have demanded trust percentages on privacy claims before; here you produce one, with the rubric as the scoring rubric. Checklist (9 items): threat model stated before scoring; all four questions answered with mechanisms not vibes; blast radius ranked by asset; architecture judged on physics not policy; retention answer sought in documents or acknowledged as unknown; sanity check compares marginal gain against marginal cost; content partitioning considered (cloud for some classes, local for others); trust percentage defended by rubric points; verdict actionable - conditions named if conditional.",
+        "details": "The drill professionalizes what you already do informally - Guardio, the data-removal vendors, the AI frontends all passed or failed versions of this interrogation in your practice. The difference now is repeatability: a fixed four-question rubric you can run in twenty minutes produces a comparable score across any service, and comparability is what turns scattered skepticism into a defensible procurement discipline. In a hardware-security career this skill transfers directly: vetting a vendor tool that will touch your boards, your firmware images, or your test data is the same four questions with the asset list swapped."
+      },
+      {
+        "step": 6,
+        "title": "Capstone: Author a Complete Pipeline Contract",
+        "duration_minutes": 30,
+        "checkpoint": "Deliverable: a full six-slot contract for a real automation you want to exist - built for a human-or-model executor you have never met, specifying gates, checker separation, and reserved decisions. Scored against the solution's checklist; 9 of 12 passes. This contract is the unit's final artifact: every lesson contributes one load-bearing element.",
+        "hint": "Choose something real - transcript-to-flashcards, crash-log triage, weekly study digest - and write the contract as if handing it to a stranger. If your contract would survive a thread you never see again, it passes; if it depends on remembered context, it fails that test.",
+        "solution": "Worked capstone skeleton for a transcript-to-flashcard pipeline: ROLE - you are a pipeline executor converting lecture transcripts into study flashcards; the contract governs your behavior, and nothing outside it. TASK - transform each provided transcript file into one flashcard deck JSON per lecture. CONTEXT - data locations, the deck schema (defined by example, exactly as les02 taught), the model available: local gpt-oss:20b via the OpenAI-compatible endpoint at localhost:11434/v1 so transcripts never leave the machine. CONSTRAINTS - outputs must conform to the deck schema exactly; no extra keys; prompts sent to the model must not include filenames or paths; if a transcript segment will not compress to a card, emit null fields rather than inventing. OUTPUT SPECIFICATION - one deck JSON per input file, validated by the schema checker, written to the output directory only. EVALUATION CRITERIA - json.tool must parse every deck; the schema checker must pass every deck; the CARD COUNT must lie in the specified range; the checker is a separate process from the generator - the generator never asserts its own compliance, and a human spot-checks five cards per deck for truthfulness because les05 proved shape is not truth. RESERVED DECISIONS - schema changes, model swaps, and what to do with failed decks belong to the human, named explicitly so the executor cannot improvise them. Checklist (12 items): all six slots present and unambiguous; built for a stranger with no shared memory; deck schema specified by example not prose; model choice justified by the rubric (local for the content class); data minimization in the model prompts; nulls over invention; output location pinned; gates specified as commands or file checks; checker separated from generator; human spot-check for truthfulness specified; reserved decisions enumerated; the contract is self-contained - someone could execute it from a cold thread.",
+        "details": "The capstone braids the whole unit: les01's slots are the skeleton, les02's schema-by-example discipline makes the output enforceable, les03's external-memory habits dictate what the contract carries versus what it retrieves, les04's workflow-over-agent choice keeps the pipeline inspectable, and les05's checker separation plus human truthfulness spot-check make the output trustworthy. That is the course's thesis in one artifact: prompt engineering, structured output, context engineering, agent design, and verification are not five topics - they are the five stages of ONE engineering discipline, and the contract you just wrote is its deliverable format. Keep this artifact; it is simultaneously your resume's best evidence and your future self's best tool."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "Why does the lesson insist the threat model be stated BEFORE scoring any service?",
+        "options": [
+          "Because regulations require a written threat model",
+          "Because a service cannot pass or fail an undefined test - 'is this safe' has no answer until 'safe from what, for whom' is fixed",
+          "Because vendors will not respond without one",
+          "Because threat models improve model accuracy"
+        ],
+        "answer_index": 1,
+        "why": "Step 1: your own threat model - masking from advertisers and big-tech, not full anonymity - is what makes shared-VPN-IP comfort a reasoned position rather than a blind spot. The regulation and vendor options invent external requirements, and accuracy is unrelated to your procurement risk."
+      },
+      {
+        "question": "A service claims 'we never train on your data.' Under the rubric's architecture-versus-claims question, this claim scores:",
+        "options": [
+          "Full marks - a written policy is binding",
+          "Zero - policy claims are always lies",
+          "Partial - it is a policy promise rather than an architectural guarantee, so it scores weaker than a design that physically cannot retain data",
+          "Irrelevant to vetting"
+        ],
+        "answer_index": 2,
+        "why": "Step 2 and the step 5 drill: policy-shaped promises can change or be breached; physics-shaped guarantees cannot - the local model passing the test 'by construction' is the contrast case. The zero-marks option is as sloppy as full marks: the right grade acknowledges the promise and discounts it for its type."
+      },
+      {
+        "question": "Per OWASP 2026, sensitive information disclosure (LLM02) now includes exposure through:",
+        "options": [
+          "Only the model's final text responses",
+          "Final responses exclusively when the temperature is high",
+          "Tool-call arguments, reasoning traces, retrieved content, logs, telemetry, and embeddings",
+          "Only file attachments"
+        ],
+        "answer_index": 3,
+        "why": "Step 3's note and step 4: the 2026 edition widened the surface far beyond responses - which is why your defenses (pre-send audit, isolated capture profile, token minimization) target what you SEND and what gets logged, not just what comes back. Note the widening makes options limiting exposure to 'final responses' or 'attachments' wrong by exclusion."
+      },
+      {
+        "question": "In the vetting drill, you cannot find any documentation of the service's data retention. Per the hint, the correct scoring response is:",
+        "options": [
+          "Assume the best and move on",
+          "Reject the service outright, automatically",
+          "Treat the missing answer AS the answer - the retention stance is unknown, and the trust percentage must reflect that unknown",
+          "Email the CEO personally"
+        ],
+        "answer_index": 2,
+        "why": "Step 5: unknown retention is a fact about the service's transparency, and the rubric prices facts, not assumptions - this matches your practice of discounting vendors whose replies to your data-flow questions hedge. Assuming-best or auto-rejecting are both escapes from scoring; the discipline is to let the number carry the uncertainty."
+      },
+      {
+        "question": "The blast-radius question asks, 'if everything this service sees leaked tomorrow, what breaks?' The reason this comes FIRST in the rubric is:",
+        "options": [
+          "Alphabetical ordering",
+          "It sizes the exposure that every later question prices - a service seeing little cannot hurt you much, so later answers matter proportionally",
+          "Legal forms require it first",
+          "It is the easiest question to answer"
+        ],
+        "answer_index": 1,
+        "why": "Step 2: blast radius establishes the stakes the other three questions then qualify - architecture, retention, and sanity-check answers all carry weight proportional to what is actually exposed. Alphabetical and legal-form options are jokes with no mechanism, and easiness is not a design criterion for a security rubric."
+      },
+      {
+        "question": "How does the lesson grade your accepted-use decisions, like a kids' toy vetted and adopted with eyes open despite data concerns?",
+        "options": [
+          "As inconsistencies undermining the threat model",
+          "As violations of strict privacy discipline",
+          "As the threat model working: risk priced, accepted as a decision, and contained - distinct from unpriced defaults",
+          "As failures requiring rollback"
+        ],
+        "answer_index": 2,
+        "why": "Step 1: accepted risk is a decision; unpriced risk is a default - and professionals take priced risk constantly. The inconsistency and violation options mistake uniformity for discipline, and the lesson explicitly frames containment (sandboxing, firewalls) as part of the acceptance."
+      },
+      {
+        "question": "Your pipeline's pour design - a model authors the block, a deterministic chain executes it, destructive actions behind human pastes - maps to which OWASP 2026 guidance?",
+        "options": [
+          "LLM04 supply chain: signed artifacts only",
+          "LLM05 data poisoning: dataset provenance",
+          "LLM03 excessive agency: least authority, human approval on irreversible actions",
+          "LLM06 unbounded consumption: rate limits"
+        ],
+        "answer_index": 3,
+        "why": "Step 4: excessive agency rose to third precisely because agents gained irreversible powers faster than approval gates - and your reserved-decision pattern is least agency implemented: the model authors, but commits and deploys sit behind your hand and a secrets audit. The supply-chain and consumption options name real risks the pipeline does not principally address here, and misinformation labeling is unrelated."
+      },
+      {
+        "question": "The capstone contract requires 'the checker is a separate process from the generator - the generator never asserts its own compliance.' This rule originated in which lesson, hardened by what evidence?",
+        "options": [
+          "Les02, hardened by JSON parsing failures",
+          "Les05, hardened by the generator failing its own spread assertions in multiple lessons while the independent checker caught each",
+          "Les04, hardened by routing between assistants",
+          "Les03, hardened by context rot"
+        ],
+        "answer_index": 1,
+        "why": "Step 6's contract imports les05's evaluator-independence finding, where the generator miscounted its own spreads and only the independent checker from disk produced real counts - the course's most-replicated empirical result. Les02 taught validation gates but not the separation-of-powers principle that this clause encodes."
+      },
+      {
+        "question": "In the capstone's evaluation criteria, why does a human spot-check five cards per deck for truthfulness sit BESIDE the mechanical schema checker, not instead of it?",
+        "options": [
+          "Because humans are faster than checkers",
+          "Tradition from earlier balloons",
+          "Because schema compliance is shape and shape is not truth - only the human check can catch a well-formed flashcard whose answer is wrong",
+          "To reduce the checker's compute cost"
+        ],
+        "answer_index": 2,
+        "why": "Step 6 inherits les05's layered verification: the code-based grader owns shape (fast, reliable, no nuance) and the human grader owns truthfulness (slow, expensive, irreplaceable) - exactly the grader ranking applied. Speed and cost are real grader-tradeoff axes but neither motivates adding the human layer here."
+      },
+      {
+        "question": "The capstone's CONTEXT slot specifies the local model endpoint 'so transcripts never leave the machine.' Which rubric question did that choice just answer, and how?",
+        "options": [
+          "Sanity check - local is always more convenient",
+          "Retention - by making the architecture question moot: there is no transmitter involved, so no retention-by-third-party surface exists to interrogate",
+          "Blast radius - local is legally safer",
+          "None; model choice is outside the rubric"
+        ],
+        "answer_index": 1,
+        "why": "Step 2's local-versus-cloud grading: architecture-versus-claims passes by construction for local inference - the claim is enforced by physics, which collapses the retention and third-party-disclosure questions for the content class at issue. The sanity-check option inverts the actual tradeoff: local costs capability and convenience, it does not grant them."
+      }
+    ]
+  }
+}
