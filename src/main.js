@@ -199,13 +199,13 @@ async function showLesson(id, version, loader = loadLesson) {
   app.innerHTML = `<button id="out">Sign out</button>
     <h1>${esc(lesson.title)}</h1>
     ${lessonHeader(lesson)}
-    <h2>Learn</h2>
-    ${(lesson.content || []).map(b => contentBlock(b)).join('')}
+    ${lesson.content?.length ? `<h2>Learn</h2>
+    ${lesson.content.map(b => contentBlock(b)).join('')}` : ''}
     ${readingsCard(lesson.readings)}
     <h2>Steps</h2>
     ${lesson.steps.map(s => stepCard(s, p[s.id])).join('')}
-    <h2>Homework</h2>
-    ${(lesson.homework || []).map(h => hwCard(h, p[h.id])).join('')}
+    ${(lesson.homework || []).length ? `<h2>Homework</h2>
+    ${(lesson.homework || []).map(h => hwCard(h, p[h.id])).join('')}` : ''}
     <h2>Quiz</h2>
     ${lesson.quiz.map((q, i) => quizCard(q, i, picked[i])).join('')}
     <button id="grade">Check quiz</button> <span id="score"></span>`
