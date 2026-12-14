@@ -152,11 +152,11 @@
         "question": "A pasted pour block - write artifact, json.tool, assert block, secrets audit, commit - is best classified as:",
         "options": [
           "An agent, because a model authored it",
-          "An agent, because it uses AI-generated content",
           "A workflow, because once pasted it executes through fixed code paths with no model discretion",
+          "An agent, because it uses AI-generated content",
           "A hybrid, because the commit message mentions AI"
         ],
-        "answer_index": 2,
+        "answer_index": 1,
         "why": "Step 1: authorship by a model does not make execution agentic - once pasted, every gate is deterministic and failure localizes to a named line. The classification question is who holds control AT EXECUTION TIME, not who wrote the code."
       },
       {
