@@ -1,0 +1,255 @@
+{
+  "lesson": {
+    "id": "python-les02",
+    "course": "python",
+    "unit": 1,
+    "title": "Types & Collections: bytes, bytearray, and the Containers That Hold Your Captures",
+    "subtitle": "From a flash dump's raw bytes to the lists, tuples, dicts, and sets that will organize every capture you analyze",
+    "est_minutes": 105,
+    "equipment": [
+      "Pop!_OS laptop, ~/venvs/py-course venv active (built in les01)",
+      "No hardware needed \u2014 drills use a synthetic W25Q32-style byte string",
+      "ipython recommended (installed in les01) for the drills"
+    ],
+    "hardware_status": "None required. W25Q32/Tigard/CH341A and ChipWhisperer references are motivational and synthetic-data only this lesson; les04 makes real dumps hands-on.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: only integer arithmetic in service of byte values (0-255) and hexadecimal literacy; no new math beyond what Circuit Analysis already asks of you.",
+    "notes": "CITATION HONESTY LOG \u2014 videos retrieved live 2026-12-14 this session: Socratica 'Python Lists' ID ohCDWZgNIU0 (transcript retrieved: indexing from zero, slicing, concatenation, order preservation) and Socratica 'Sets in Python' ID sBvaPopWOmQ (uniqueness, add/remove, union/intersection). Textbook pages verified this session (turn of 2026-12-14): Think Python 3rd ed. free at greenteapress.com/wp/think-python-3rd-edition; Automate the Boring Stuff 3rd ed. free at automatetheboringstuff.com \u2014 reading assigned by topic (lists, dictionaries) rather than pinned chapter numbers, since editions move them.",
+    "session_plan": [
+      "Read: the type zoo through a bench lens",
+      "Watch: Socratica Python Lists \u2014 the applied short",
+      "Study: bytes vs str vs bytearray \u2014 the flash-dump trio",
+      "Drill: slice and index a synthetic W25Q32-style dump",
+      "Watch + study: sets and dicts \u2014 uniqueness and lookup",
+      "Drill: the hex workspace \u2014 .hex(), int.from_bytes, a peek at struct",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Type Zoo Through a Bench Lens (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Every value you will ever touch has a type",
+            "text": "In C I you declared types because the compiler had to know how many bytes to allocate and what the bits meant. Python attaches the type to the VALUE, not the variable \u2014 a variable is just a name tag pointing at an object. On your bench this distinction is not academic: a flash dump is bytes, a serial log is str, a capture trace is a list of ints that NumPy will later specialize. Knowing which type holds which data is the difference between a parser that works and one that corrupts what it reads."
+          },
+          {
+            "type": "list",
+            "heading": "The core types, bench-translated",
+            "items": [
+              "int \u2014 arbitrary precision in Python, unlike C's uint8_t/uint32_t: 0xAA, 4096, or a 128-bit nonce all fit with no overflow drama",
+              "float \u2014 64-bit doubles, the type your Circuit Analysis sims already use",
+              "bool \u2014 True/False, and in Python it is literally a subtype of int (True == 1)",
+              "str \u2014 TEXT: Unicode characters, what a human reads; never what raw storage holds",
+              "bytes \u2014 immutable raw byte values, 0-255 each: exactly what flashrom writes and struct parses",
+              "NoneType (None) \u2014 'no value yet', Python's null; your C I intuition calls it NULL's safer cousin"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connection to C I",
+            "text": "A C array like char buf[16] is a fixed 16-byte block with a pointer to its first element. A Python list is NOT that: it is a resizable array of REFERENCES \u2014 each slot points to a full Python object elsewhere in memory. That is why a Python list can hold mixed types ([0xAA, 'sigma', True]) and why C people must unlearn 'list equals contiguous memory' before les05, where NumPy gives you back true packed numeric arrays and the speed that comes with them."
+          }
+        ],
+        "checkpoint": "Say aloud, no notes: what single Python type correctly holds a raw SPI flash dump, and why not str? If you hesitate between bytes and str, the next step exists precisely for you."
+      },
+      {
+        "step": 2,
+        "title": "Video: Socratica \u2014 Python Lists",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "ohCDWZgNIU0",
+            "title": "Python Lists || Python Tutorial || Learn Python Programming (Socratica)",
+            "note": "Retrieved and verified this session. Watch for: creation, index-from-zero, slicing, concatenation, and append \u2014 the exact operations tonight's drill repurposes on byte strings."
+          }
+        ],
+        "checkpoint": "From the video alone: what does primes.append(17) return, and how do you check? (Preview of a subtle truth: list methods that mutate return None \u2014 the value lives in the list itself.)"
+      },
+      {
+        "step": 3,
+        "title": "Study: bytes vs str vs bytearray \u2014 The Flash-Dump Trio (20 min)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The type decision that bites every beginner",
+            "text": "str is a sequence of CHARACTERS decoded under some encoding \u2014 it has already been interpreted. bytes is a sequence of RAW VALUES 0-255 with no interpretation attached. Your W25Q32 dump read via the Tigard is bytes by physical necessity: 0xFF is a byte value, not a character, and treating storage as text invites corruption the moment a byte is invalid in your locale's encoding. In Python 3 the two never silently mix \u2014 'count: ' + b'\\x00' raises TypeError, on purpose. This hard wall is a gift: it is the same discipline as C I's lesson that a buffer and a string are different contracts."
+          },
+          {
+            "type": "list",
+            "heading": "The trio's personalities",
+            "items": [
+              "bytes \u2014 immutable: b'\\xde\\xad\\xbe\\xef' can be sliced and read forever but never modified; hashable, so it can be a dict key (how you'd dedupe known-good firmware regions)",
+              "bytearray \u2014 the mutable sibling: buf[0] = 0xAA just works; what you reach for when PATCHING a dump in place before re-flashing",
+              "str \u2014 decoded text only: use it after an explicit decode (little_buf.decode('utf-8', errors='replace')), never as a container for storage"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why immutability earns its keep",
+            "text": "Immutability is not Puritanism; it is correctness insurance. A bytes object passed to three functions cannot be quietly mutated by any of them \u2014 the C-world bug class of aliased buffers stomping each other is structurally impossible. When les04's struct parser extracts fields, it will hand you fresh objects, never aliases into a shared mutable buffer. Choose bytearray ONLY when you truly intend mutation, and the type system then documents intent for every reader of your code \u2014 including future you, and interview panels."
+          }
+        ],
+        "checkpoint": "In your notes, one line each: which type for (a) storing a dump, (b) patching a dump, (c) showing ASCII strings carved from a dump? Answers: bytes, bytearray, str \u2014 if you wrote anything else, reread this step before the drill."
+      },
+      {
+        "step": 4,
+        "title": "Drill: Slice and Index a Synthetic Dump",
+        "duration_minutes": 20,
+        "checkpoint": "All five probes answered correctly, including the negative-index slice and the one mutation that raises. Transcript pasted into lesson notes.",
+        "hint": "For the JEDEC-style probe: the manufacturer/command bytes live at the START of the region \u2014 index 0 upward, not negative. For the raising mutation: try it on the bytes object and READ the traceback; do not skip to the bytearray fix.",
+        "solution": "(1) dump[0:3] -> b'\\x9f\\x60\\x01' \u2014 the first three bytes, a classic read-ID-style header in our synthetic world. (2) dump[-4:] -> b'\\xaa\\x55\\xaa\\x55' \u2014 the last four bytes, chosen to resemble a boot-marker pattern. (3) len(dump) -> 64. (4) dump[8:16] -> bytes 8 through 15 inclusive-exclusive: the second half of the first 16 bytes. (5) dump[0] = 0x00 raises TypeError: 'bytes' object does not support item assignment; the bytearray twin: ba = bytearray(dump); ba[0] = 0x00 -> works, ba now differs from dump at byte 0 only.",
+        "details": "In the activated venv's ipython, build a synthetic dump: dump = bytes(range(0x40)) \u2014 64 bytes, values 0x00..0x3f \u2014 then 'damage' it realistically: dump = b'\\x9f\\x60\\x01' + dump[3:-4] + b'\\xaa\\x55\\xaa\\x55'. Now answer from the REPL, predicting BEFORE pressing Enter each time: (1) What is dump[0:3]? (2) What is dump[-4:] \u2014 and which end does a negative index measure from? (3) How many bytes long is the dump? (4) What is dump[8:16] \u2014 and does the end index include byte 16? (5) Try dump[0] = 0x00 and read the traceback aloud; then make the same mutation succeed using a bytearray copy. Every answer is one line of REPL; the muscle memory is the point."
+      },
+      {
+        "step": 5,
+        "title": "Sets, Dicts, and Why Hashability Rules the Kingdom (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "sBvaPopWOmQ",
+            "title": "Sets in Python || Python Tutorial || Learn Python Programming (Socratica)",
+            "note": "Retrieved and verified this session. Watch for: uniqueness guarantees, add/remove, and union/intersection \u2014 the vocabulary for deduplicating device IDs across captures."
+          },
+          {
+            "type": "text",
+            "heading": "Dicts: the label-maker for your bench data",
+            "text": "A dict maps keys to values with (near) constant-time lookup: {'jecec_id': b'\\x9f\\x60\\x01', 'size_kb': 4096, 'verified': True}. The moment your firmware-parser output has named fields \u2014 which it always will by les04 \u2014 a dict is the shape it takes. The professional rule hiding inside: KEYS MUST BE HASHABLE \u2014 immutable, effectively \u2014 so str, int, bytes, and tuples qualify, while lists and bytearrays do NOT. Try {[]: 1} and read the TypeError. That is not an arbitrary restriction: a hash table cannot find a key whose hash could change after insertion."
+          },
+          {
+            "type": "text",
+            "heading": "Sets: uniqueness as a data structure",
+            "text": "A set is the dict's valueless sibling: {0x9f, 0x60, 0x01} holds each member once, membership tests are fast, and union/intersection express 'seen across both dumps' and 'present in both dumps' as single operations. On the bench: throw every device ID from a week of Bus Pirate sessions into a set and the duplicates evaporate. Cross-connection: C I gave you no built-in equivalent \u2014 you'd hand-roll a hash table \u2014 so this step is one of the places Python visibly pays for itself."
+          }
+        ],
+        "checkpoint": "Explain in one sentence why b'\\x9f\\x60\\x01' can be a dict key but the bytearray version of the same value cannot. If your sentence lacks 'hash' or 'immutable', reread the dict block."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The Hex Workspace (20 min)",
+        "duration_minutes": 20,
+        "checkpoint": "All six conversions produced, plus the one-word answer to why decoding with errors='replace' rather than strict is the sane default for firmware carving.",
+        "hint": "For probe 4, remember from step 3 that decode is a one-way door from bytes to str \u2014 and firmware bytes are not obligated to be valid UTF-8. For probe 6, think about which argument says WHICH end of the byte string is most significant.",
+        "solution": "(1) b'\\x00\\x10'.hex() -> '0010' \u2014 a plain str of two hex chars per byte. (2) bytes.fromhex('deadbeef') -> b'\\xde\\xad\\xbe\\xef'. (3) int.from_bytes(b'\\x00\\x10', 'big') -> 16. (4) int.from_bytes(b'\\x00\\x10', 'little') -> 4096. (5) b'firmware\\xff\\xfe'.decode('ascii', errors='replace') -> 'firmware??' \u2014 the invalid bytes become '?' instead of raising UnicodeDecodeError, keeping the carve alive. (6) magic_word = {b'\\x9f\\x60\\x01': 'W25Q32-family read-ID', b'\\xaa\\x55\\xaa\\x55': 'boot marker'} \u2014 works because bytes are hashable; swapping in bytearrays would raise TypeError.",
+        "details": "Still in the activated venv, with dump from step 4 in scope: (1) Show dump[0:4] as a hex STRING using the .hex() method. (2) Reverse it: build b'\\xde\\xad\\xbe\\xef' from the text 'deadbeef' with bytes.fromhex(). (3) Interpret b'\\x00\\x10' as a big-endian integer with int.from_bytes(). (4) Same bytes, byteorder='little' \u2014 reconcile the different result with the endianness talk from your C I bitwise lessons. (5) Carve printable text: try dump.decode('ascii') and meet UnicodeDecodeError head-on, then survive it with errors='replace' and note what the 0xFF bytes became. (6) Build a dict keyed by bytes mapping your synthetic read-ID header and boot marker to human labels, and look one up. Six probes, six one-liners \u2014 this workspace is the exact toolkit les04 wraps inside struct.unpack."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "A raw SPI flash dump read from your W25Q32 via the Tigard lands in Python. Which type must hold it, and why?",
+        "options": [
+          "str, because every byte has an ASCII character",
+          "bytes, because the data is uninterpreted raw values 0-255 with no encoding attached",
+          "list of floats, to preserve precision",
+          "int, because memory is just a big number"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's core block: bytes is raw storage, str is already-decoded text. The dump's values have no character interpretation, so bytes is the only honest container; les04 builds directly on this."
+      },
+      {
+        "question": "You need to PATCH one byte of a dump in place before writing it back to the chip. Which type do you reach for?",
+        "options": [
+          "bytes, because it is the safest default",
+          "str, because patches are text edits",
+          "bytearray, the mutable sibling built for exactly this",
+          "set, because a patch is a change"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's trio table: bytes refuses item assignment (your step 4 traceback proved it), so mutation means bytearray \u2014 and choosing it documents intent."
+      },
+      {
+        "question": "In the REPL, dump = b'\\x9f\\x60\\x01' + bytes(range(61)) + b'\\xaa\\x55\\xaa\\x55'. What is dump[-4:]?",
+        "options": [
+          "b'\\x9f\\x60\\x01\\x9f' \u2014 negative indices count from the front with wraparound",
+          "An IndexError \u2014 negative slicing is illegal on bytes",
+          "b'\\x00\\x00\\x00\\x00' \u2014 padding is always zeros at the end",
+          "b'\\xaa\\x55\\xaa\\x55' \u2014 the last four bytes"
+        ],
+        "answer_index": 3,
+        "why": "Step 4's drill probe 2: negative indices measure from the END, so the slice grabs the final four bytes \u2014 the boot-marker pattern placed there deliberately."
+      },
+      {
+        "question": "What does executing dump[0] = 0x00 on a bytes object do?",
+        "options": [
+          "Raises TypeError \u2014 bytes objects do not support item assignment",
+          "Silently converts dump to bytearray and assigns",
+          "Creates a new bytes object with byte 0 changed",
+          "Appends 0x00 to the end"
+        ],
+        "answer_index": 0,
+        "why": "Step 4 probe 5 made you read this traceback aloud: immutability is enforced at runtime, not by convention. The fix is copying into a bytearray, which is exactly the workflow step 3 prescribed for patching."
+      },
+      {
+        "question": "After nums = [3, 5, 7], what is the result of nums.append(11) \u2014 and what does the expression itself evaluate to?",
+        "options": [
+          "The new list, [3, 5, 7, 11]",
+          "The integer 11",
+          "None \u2014 mutating list methods return None; the value lives in nums itself",
+          "An error, since append requires a second argument"
+        ],
+        "answer_index": 2,
+        "why": "Step 2's checkpoint flagged it: append mutates in place and returns None \u2014 the classic beginner trap of writing nums = nums.append(11) and wondering where the list went."
+      },
+      {
+        "question": "Why does {b'\\x9f\\x60\\x01': 'read-ID'} work as a dict while {[3, 5, 7]: 'sizes'} raises TypeError?",
+        "options": [
+          "Bytes are shorter than lists, so they fit in the key slot",
+          "Dict keys must be hashable \u2014 bytes are immutable and hashable; lists are mutable and unhashable because their hash could change after insertion",
+          "Lists are forbidden everywhere in Python dictionaries, values included",
+          "It depends on the Python version's list implementation"
+        ],
+        "answer_index": 1,
+        "why": "Step 5's dict block: the hash table needs a stable hash for lookup; mutability breaks that promise, so mutable containers are banned as keys \u2014 and tuples, the immutable list, get the job instead."
+      },
+      {
+        "question": "You merge device IDs gathered across a week of Bus Pirate sessions and duplicates must vanish. Which type is purpose-built for this?",
+        "options": [
+          "A list \u2014 duplicates are a fact of life",
+          "A bytearray \u2014 IDs are bytes",
+          "A set \u2014 uniqueness is its defining contract, with union/intersection for cross-session questions",
+          "A str \u2014 concatenate and search"
+        ],
+        "answer_index": 2,
+        "why": "Step 5's set block: uniqueness as a data-structure guarantee, plus union ('seen in either session') and intersection ('seen in both') as single operations \u2014 the exact dedup workload described."
+      },
+      {
+        "question": "What does b'\\x00\\x10'.hex() evaluate to?",
+        "options": [
+          "An integer, 16",
+          "The string '0010' \u2014 two hex characters per byte, uppercase only",
+          "The string '0010' \u2014 a str representing the bytes in hexadecimal",
+          "A bytes object twice as long"
+        ],
+        "answer_index": 2,
+        "why": "Step 6 probe 1: .hex() is the bytes-to-text bridge for display \u2014 one str of two lowercase hex chars per byte. The uppercase claim in the neighboring distractor is simply false for the default."
+      },
+      {
+        "question": "int.from_bytes(b'\\x00\\x10', 'big') versus int.from_bytes(b'\\x00\\x10', 'little') \u2014 what are the two results, and what does the difference ride on?",
+        "options": [
+          "16 and 4096 \u2014 the byteorder argument says which end holds the most-significant byte",
+          "16 and 16 \u2014 byteorder only matters for strings",
+          "4096 and 16 \u2014 'big' means the value is bigger",
+          "Both raise ValueError \u2014 bytes cannot become ints"
+        ],
+        "answer_index": 0,
+        "why": "Step 6 probes 3-4 had you reconcile these live with your C I endianness lessons: the SAME bytes read as different integers depending on which end you declare most significant \u2014 the exact concept les04's struct format codes ('>' vs '<') will formalize."
+      },
+      {
+        "question": "Carving ASCII strings from firmware, you run data.decode('ascii', errors='replace') instead of plain .decode('ascii'). What does the errors argument buy you?",
+        "options": [
+          "Faster decoding on large files",
+          "Invalid bytes become replacement characters instead of the whole call raising UnicodeDecodeError \u2014 the carve survives messy firmware",
+          "Automatic conversion of binary garbage to hex",
+          "It reverses the decoding direction"
+        ],
+        "answer_index": 1,
+        "why": "Step 6 probe 5: you met UnicodeDecodeError head-on first, then survived it \u2014 strict decoding dies on the first invalid byte, which in a firmware image is a certainty, not an edge case. This is the professional default for carving, connecting straight to les04's parsing work."
+      }
+    ]
+  }
+}
