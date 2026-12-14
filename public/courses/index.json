@@ -57,6 +57,20 @@
       "subtitle": "Fields, potential, Gauss's law, and the bridge to circuits",
       "status": "building",
       "order": 8
+    },
+    {
+      "id": "python",
+      "title": "Python",
+      "subtitle": "Python from the ground up for engineering workflows and scripting",
+      "status": "building",
+      "order": 9
+    },
+    {
+      "id": "linux-cli",
+      "title": "Linux Command Line",
+      "subtitle": "Shell fluency for the Pop!_OS bench and beyond",
+      "status": "building",
+      "order": 10
     }
   ]
 }
