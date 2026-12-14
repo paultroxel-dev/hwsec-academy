@@ -131,23 +131,23 @@
       {
         "question": "Why does the lesson insist the threat model be stated BEFORE scoring any service?",
         "options": [
-          "Because regulations require a written threat model",
           "Because a service cannot pass or fail an undefined test - 'is this safe' has no answer until 'safe from what, for whom' is fixed",
+          "Because regulations require a written threat model",
           "Because vendors will not respond without one",
           "Because threat models improve model accuracy"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "why": "Step 1: your own threat model - masking from advertisers and big-tech, not full anonymity - is what makes shared-VPN-IP comfort a reasoned position rather than a blind spot. The regulation and vendor options invent external requirements, and accuracy is unrelated to your procurement risk."
       },
       {
         "question": "A service claims 'we never train on your data.' Under the rubric's architecture-versus-claims question, this claim scores:",
         "options": [
+          "Partial - it is a policy promise rather than an architectural guarantee, so it scores weaker than a design that physically cannot retain data",
           "Full marks - a written policy is binding",
           "Zero - policy claims are always lies",
-          "Partial - it is a policy promise rather than an architectural guarantee, so it scores weaker than a design that physically cannot retain data",
           "Irrelevant to vetting"
         ],
-        "answer_index": 2,
+        "answer_index": 0,
         "why": "Step 2 and the step 5 drill: policy-shaped promises can change or be breached; physics-shaped guarantees cannot - the local model passing the test 'by construction' is the contrast case. The zero-marks option is as sloppy as full marks: the right grade acknowledges the promise and discounts it for its type."
       },
       {
