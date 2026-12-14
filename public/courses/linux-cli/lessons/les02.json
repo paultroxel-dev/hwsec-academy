@@ -1,0 +1,165 @@
+{
+  "lesson": {
+    "id": "les02",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "Anatomy of a Command: man, type, --help, and Your Environment",
+    "subtitle": "What actually happens between keystroke and kernel — PATH resolution, aliases, man pages, and the environment your flashrom and OpenOCD invocations inherit",
+    "est_minutes": 180,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator",
+      "~/hwsec-tracker and its ~/venvs/cw virtual environment intact (used as a case study, not modified)"
+    ],
+    "hardware_status": "None required. Tigard (FT2232H) and OpenOCD invocations are dissected as case studies — you will trace exactly how the shell finds and launches openocd on your machine — but no hardware attaches this session. Bus Pirate 5 labs arrive in later units when it lands.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: command resolution and environment inspection are pure literacy. The only numbers are exit codes ($? at 0 or 1), and those are categorical, not arithmetic.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — 'What Are Commands?' type/help/man material and 'The Environment' chapter are the spine; source page verified live. (2) MIT Missing Semester 2020 Lecture 1 'Course Overview + The Shell', YouTube video_id Z56Jmr9Z34Q — ID retrieved live this turn; its 'What is available in the shell?' segment covers command discovery and shell builtins. (3) Udemy pointer: Jason Cannon, 'Linux Command Line Essentials — Become a Linux Power User!' at https://www.udemy.com/course/linux-command-line — course page retrieved live earlier in this thread; description confirms history-expansion coverage (sudo !!, !$) matching step 5. (4) MIT Missing Semester hub https://missing.csail.mit.edu verified live earlier this thread (CC BY-NC-SA). REISSUE NOTE: this file replaces the first les02 slab, which failed JSON parse at the step-2 body region due to a punctuation fault authored by the generator; content is otherwise unchanged. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — 'What Are Commands?' (type, which, help, man) and 'The Environment' chapters.",
+      "Watch: MIT Missing Semester 2020, Lecture 1 (video_id Z56Jmr9Z34Q) — the command-discovery and shell-language segments; plus Udemy pointer: Jason Cannon, Linux Command Line Essentials (https://www.udemy.com/course/linux-command-line), the history-expansion section.",
+      "Lab: dissect your own machine's command resolution — type every daily-driver command you own (git, flashrom, openocd, python3, npx) and trace each one to file, builtin, alias, or function.",
+      "Drill: man-page reps — locate any fact in a man page in under 30 seconds using search, sections, and the SEE ALSO chains.",
+      "Drill: environment archaeology — env, export, PATH surgery, and the exact mechanism by which ~/venvs/cw changes what python3 means.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les02 joins the deferred ledger; session ends at the step-6 checkpoint."
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Four Kinds of Command and Why It Matters",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "type is the first diagnostic you owe yourself",
+            "text": "You run git every publish night. But is git a compiled binary? A shell builtin? An alias someone left in a config? An executable script? The answer changes how you debug it. Run type git and the shell tells you plainly: git is /usr/bin/git — an executable file. Run type cd and bash answers that cd is a shell builtin. Run type ls and Pop!_OS answers that ls is aliased to something — and THAT discovery, that your own daily ls output has been quietly rewritten by an alias, is exactly the kind of hidden machine behavior a hardware person should find unacceptable. Diagnosis first, always."
+          },
+          {
+            "type": "list",
+            "heading": "The four kinds, each with a real bench example",
+            "items": [
+              "Executable binary: /usr/bin/flashrom — a compiled program the shell launches as a new process (processes are les05's headline act)",
+              "Shell builtin: cd, type, echo, export, source — implemented inside bash itself, often because they MUST be (cd cannot work as an external program; it would change a child's directory, not yours)",
+              "Alias: a name substitution typed by you or your config — Pop!_OS ships ls aliased; run alias to see them all",
+              "Function or sourced script: shell functions defined in ~/.bashrc — and recall from the C Programming course why your ~/.bashrc distinctions matter: PATH additions survive because export made them part of the environment inherited by children"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why builtins can't be binaries — the process boundary",
+            "text": "Here is the deep reason, and it foreshadows les05: when bash runs /usr/bin/flashrom, it forks a new process. That process gets its own copy of the environment and its own working directory. A child process cannot reach back up and modify its parent's state. So any command that must change YOUR shell's state — cd (working directory), export (environment), alias, source (runs a script inside the current shell) — has no choice but to be a builtin. This is not trivia; it explains why source venv/bin/activate works while executing it as a script does nothing. Interview lens: 'why is cd a builtin?' is a classic process-model probe, and you now hold the full answer."
+          }
+        ],
+        "checkpoint": "Run type on each of: git, cd, ls, python3, flashrom, npx. Record the four-way classification for each. Then catch your machine red-handed: run alias and find what Pop!_OS does to ls by default. Six classifications plus the ls discovery = checkpoint met."
+      },
+      {
+        "step": 2,
+        "title": "PATH Resolution: The Invisible Lookup Behind Every Keystroke",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "What happens in the 3 milliseconds after you hit Enter",
+            "text": "You type flashrom and never flashrom's full path. The shell performs a search: it splits $PATH on colons, walks each directory in order, and runs the FIRST executable named flashrom it finds. If /usr/bin precedes /snap/bin in your PATH and both contain a tool, the first wins — silently. This is why tools you manually installed under ~/Applications (Ghidra in your case) need their launcher invoked by full path or a PATH addition: the shell doesn't search your home directory unless told to."
+          },
+          {
+            "type": "list",
+            "heading": "The resolution toolset — interrogate your own machine",
+            "items": [
+              "echo $PATH — read the search order; the colon-separated list IS your machine's search behavior",
+              "which flashrom — first match only, the exact answer to 'which copy runs?'",
+              "type -a python3 — ALL matches in PATH order, including the shadowed ones; the professional version of which",
+              "PATH=$PATH:/some/dir — temporary PATH surgery in the current session only; gone when the window closes",
+              "export PATH=... — makes it stick for child processes too; the ~/venvs/cw case study below is the same mechanism wearing different clothes"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Case study: how ~/venvs/cw changes what python3 means",
+            "text": "Your ChipWhisperer notebooks run from a venv at ~/venvs/cw. When you source ~/venvs/cw/bin/activate, that script prepends ~/venvs/cw/bin onto PATH — inside the CURRENT shell, via builtin, exactly as step 1 explained. From that moment, python3 resolves to ~/venvs/cw/bin/python3 before the system python3 is ever consulted. Outside the venv, system python3 wins again. Nothing mystical: a PATH reorder, performed by a sourced script, in your own shell session. You have been using professional-grade environment management for months — you just hadn't watched the mechanism."
+          }
+        ],
+        "checkpoint": "From your own $PATH: identify which directory would win if two different python3 executables existed in different listed directories. Then run type -a python3 inside ~/venvs/cw (after activating it) and outside it, and record the resolution difference in one sentence."
+      },
+      {
+        "step": 3,
+        "title": "man Pages: Professional Documentation, Read at Professional Speed",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The datasheet analogy you already live by",
+            "text": "You read datasheets daily: you don't read a 400-page STM32 datasheet front to back; you use the table of contents, jump to the register map, read the bit-field tables. man pages are the exact same skill aimed at software. The manual is organized into SECTIONS — section 1 is user commands, section 5 file formats, section 8 system administration — and a single name can live in multiple sections: printf(1) the command versus printf(3) the C library function. The section number is part of the name. When an interviewer says 'look up strncmp,' knowing there is a man 3 strncmp distinct from a shell-level tool IS the literacy being tested."
+          },
+          {
+            "type": "list",
+            "heading": "The reading repertoire — drills in step 4 formalize these",
+            "items": [
+              "man ls — enter the manual; the same pager you know from git (less) drives it",
+              "Forward slash + term + Enter — search inside the page (try /glob), n for next match",
+              "man man — the manual about the manual; the section table in this page is the Rosetta stone",
+              "NAME, SYNOPSIS, DESCRIPTION, OPTIONS, SEE ALSO — the standard page skeleton; you learn to read the SYNOPSIS grammar: brackets = optional, | = choice, bold = literal",
+              "whatis ls or man -f ls — one-line summary, cross-section roster",
+              "apropos keyword or man -k — search all page descriptions when you can't remember a command name; try apropos 'serial'",
+              "--help — the developer's fast summary; nearly universal, not formally standardized, but always worth one shot before the man dive"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The lazy-engineer hierarchy",
+            "text": "Professional order of operations: command --help first (fast, concrete), then man command (formal, complete), then /usr/share/doc/<package>/ for READMEs and examples, then the web — with the man page's own SEE ALSO section as the bridge between levels. Skipping straight to web search forfeits the on-machine context (YOUR man page matches YOUR installed version, which is not guaranteed of a forum post), and on an air-gapped bench there may be no web at all. The habit you are building here works identically on a server with no GUI and no browser — which is precisely the environment embedded work ships you into."
+          }
+        ],
+        "checkpoint": "Using man only (no web): find the section of the flashrom man page that explains programmer type syntax, and determine what -p ft2232_spi:type=2232H,port=B means field by field. Then answer: is flashrom's man page section 1 or section 8, and why does that placement make sense?"
+      },
+      {
+        "step": 4,
+        "title": "Drill: Man-Page Timed Reps — Locate Any Fact in Under 30 Seconds",
+        "duration_minutes": 25,
+        "checkpoint": "All five facts found via man (web forbidden), times noted, and the SYNOPSIS grammar question answered.",
+        "hint": "For all of these the pattern is identical: man <command>, then forward-slash search. If the first search term misses, your term is too specific — think of how the DOCUMENTATION author would phrase it, not how you would. For the flashrom option, try /divisor and read the surrounding text. For ip or nmcli (if nmcli man is not found under that name, try man NetworkManager instead — utility names sometimes hide behind package names, itself a lesson).",
+        "solution": "(1) man flashrom, search /divisor — the ft2232_spi programmer section documents divisor as the SPI clock rate divisor. (2) man journalctl, search /since — documented: accept --since=\"2026-12-01\" style time specs, previewing les05. (3) man ip — the OBJECT vocabulary (link, addr, route) is the ip utility's core grammar; you needed /link or the SYNOPSIS. (4) man nft or man nftables — Pop!_OS's netfilter stack; a table/object model echo of ip's grammar. (5) man ping, search /interval — the -i option sets the packet interval. SYNOPSIS grammar: brackets [ ] mark optional parts, | separates mutually exclusive choices, and ... means repetition — so rsync [OPTION]... SRC... [DEST] reads as: options optional and possibly multiple, one or more sources, destination optional.",
+        "details": "Why timed: speed converts documentation from a chore into a reflex, and reflexes survive interview pressure. Each rep uses a tool from YOUR real workflows — flashrom from the bench, journalctl/nft from system administration, rsync-family grammar from file moves — so the skill attaches to anchors you already revisit weekly. The 30-second bar is deliberately loose: the goal is the SEEK-THEN-SCAN pattern (slash-search, then read around the hit), not memorization of any single page. If a search term misses, the recovery move is to rephrase toward the documentation's vocabulary — the same recovery you already perform when a datasheet index entry doesn't match your mental model of a feature. One nuance the reps surface naturally: some commands are subcommand grammars (ip link, nft list ruleset, git commit) rather than flat option lists, and their man pages are organized accordingly — recognizing which grammar family a tool speaks is half the battle in reading its docs fast."
+      },
+      {
+        "step": 5,
+        "title": "The Environment: env, export, and History Expansion as a Power Move",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Environment variables are inherited state",
+            "text": "A shell variable is a name in YOUR shell. An environment variable is one marked for inheritance: every child process (flashrom, python3, that Vite dev server you keep alive) gets a copy at fork time. export is the marking verb. This explains a bench truth you have already lived: ProtonVPN configurations, HTTP proxies, and OPENOCD_SCRIPTS-style variables work only when exported into the environment your tool inherits — and fail mysteriously when merely assigned. env with no arguments dumps your whole inherited state; env VAR=x command launches ONE command with a modified environment, which is exactly the professional way to test whether an environment dependency is real before editing configs."
+          },
+          {
+            "type": "list",
+            "heading": "History expansion — the Udemy-pointer material, on your own terminal",
+            "items": [
+              "history | tail -5 — the shell remembers; !! is 'the previous command'",
+              "sudo !! — re-run the last command with root privileges: THE canonical rescue when a bare flashrom complains about permissions (les04 will explain WHY sudo was demanded)",
+              "!$ — the final argument of the previous command: cat file.bin && md5sum !$",
+              "Ctrl-R — reverse interactive search: type a fragment, find any earlier command; the professional's true favorite",
+              "history is backed by ~/.bash_history and can be audited — a fact hardware-security people appreciate on principle"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Where config lives: the login chain",
+            "text": "You already know .bashrc from your PATH work, but the chain deserves a sketch: interactive login shells read /etc/profile then ~/.bash_profile or ~/.profile; interactive NON-login shells (your terminal windows, since the desktop session logs you in first) read /etc/bash.bashrc then ~/.bashrc. This is why an edit to ~/.bash_profile sometimes 'doesn't work' in a terminal window — you edited a file that window never reads. The rule of thumb professionals use: put aliases and interactive niceties in ~/.bashrc, and Pop!_OS (like Ubuntu) sources ~/.profile in a way that pulls in ~/.bashrc, harmonizing the mess. Interview lens: 'where do you put a persistent PATH change and why' — ~/.bashrc for interactive shells, ~/.profile for the login/session level — is a legitimate admin-flavored probe."
+          }
+        ],
+        "checkpoint": "Three-part checkpoint: (1) Create a variable without export and prove a child bash -c 'echo $TESTVAR' cannot see it; export it and prove the same child now can. (2) Demonstrate env EDITOR=nano true — one-shot environment override. (3) Trigger the sudo !! rescue on a harmless command and explain in one sentence why sudo is a binary (type sudo says so) while !! is neither alias nor binary but the shell itself rewriting your line before execution."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Environment Archaeology — Trace an Invocation End to End",
+        "duration_minutes": 35,
+        "checkpoint": "The five-entry resolution table is filled in from real terminal output, the PATH-modification answer is written, and the ~/.bashrc vs ~/.profile question answered in two sentences.",
+        "hint": "Build the table with one command per row. The five commands from the lab were: git (publish nights), flashrom (bench), python3 (venv), openocd (~/c-lab/blink sessions), npx (hwsec-tracker builds). For each: type <cmd> gives the classification; type -a gives the full PATH-order story; ls -l $(which <cmd>) exposes a symlink chain if one exists. For the openocd row specifically, recall ~/c-lab/blink work — if openocd resolves to an unexpectedly old or snap-shadowed binary, THAT discovery is the payoff, not a failure. For the environment question: remember every new terminal reads ~/.bashrc fresh.",
+        "solution": "Expected findings on YOUR machine: git → /usr/bin/git, executable binary, no alias. flashrom → /usr/bin/flashrom (or /usr/local/bin/flashrom if your builds landed there — and if BOTH exist, type -a flashrom reveals which one wins by PATH order; a genuinely useful audit). python3 → /usr/bin/python3 outside venvs; inside ~/venvs/cw activation, ~/venvs/cw/bin/python3 shadows it — the same resolution story wearing the venv's clothes. openocd → /usr/bin/openocd, or wherever the toolchain install placed it; if a version mismatch ever bit your ~/c-lab/blink sessions, the shadowed-binary explanation is in this table. npx → often a symlink: ls -l $(which npx) frequently shows npx -> ../lib/node_modules/npm/bin/npx-cli.js handled by node; the SYMLINK is doing real routing work, connecting les01's step-6 link knowledge to a live tool. PATH-modification answer: edit ~/.bashrc, add export PATH=\"$PATH:$HOME/bin\" (or your Apps dir), then source ~/.bashrc or open a new terminal — because each fresh interactive shell re-reads it. The profile-vs-bashrc answer: new terminal windows are non-login interactive shells, so ~/.bashrc governs them; environment inheritance via export propagates PATH changes to child processes automatically.",
+        "details": "This drill ties the whole lesson into one act of diagnosis on your actual daily drivers. The method — type, type -a, which, ls -l on the resolution — generalizes to ANY tool that ever behaves oddly, and 'oddly behaving tool' is a permanent fixture of bench life. Two recurring payoffs live here for you specifically: first, the flashrom row doubles as a toolchain audit, since you maintain a locally built flashrom alongside whatever apt may have shipped — when a programmer option suddenly 'stops existing,' the answer is almost always that PATH order resolved to a different binary than you believed was running, and type -a flashrom prints that story in one line. Second, the npx row makes symlinks load-bearing: your Node toolchain routes through them, and les01 step 6 taught you a symlink is a pathname reference that survives deletion of nothing — so when a node_modules path changes after an npm reinstall, the symlink (not the binary) is what re-points. The archaeological mindset — every mysterious tool behavior is resolvable from the machine itself, using type/which/ls -l/env — is the true deliverable. Web search is what you do AFTER the machine has been interrogated and stays silent, not before."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": []
+  }
+}

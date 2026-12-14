@@ -1,0 +1,168 @@
+{
+  "lesson": {
+    "id": "les01",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "The Filesystem Is Your Workbench: Paths, Listings, and Glob Patterns",
+    "subtitle": "Stop hunting through file managers — audit an entire engineering project from a single prompt, using ~/hwsec-tracker as the living specimen",
+    "est_minutes": 165,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator (GNOME Terminal, the one you already use daily)",
+      "~/hwsec-tracker checked out at ~/hwsec-tracker, working tree clean"
+    ],
+    "hardware_status": "None required. This lesson runs entirely on the bench machine. Tigard, CH341A, and Bus Pirate 5 are referenced as motivation — every flashrom session you run on the hardware-security course begins with these skills — but nothing plugs in this session.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: pure command-line fluency. The only counting involved is wc -l as a payoff command to verify glob predictions. Numerics never enter the lesson.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php (CC BY-NC-ND) — source page verified live; Part 1 'Learning the Shell' section structure verified via linuxcommand.org. (2) MIT Missing Semester 2026 Lecture 1 'Course Overview + Introduction to the Shell', YouTube video_id MSgoeuMqUmU — ID and chapter timestamps (7:06 What is the shell, 14:04 navigating, 28:02 what is available, 58:50 the shell language) retrieved live this turn; course hub at https://missing.csail.mit.edu verified live, CC BY-NC-SA. (3) Shotts sequel 'Adventures with the Linux Command Line' noted as free-download candidate at https://linuxcommand.org/tlcl.php for later scripting lessons — same live retrieval. QUIZ: deferred per site-wide freeze (lifts with the January term start); quiz key present as empty array so January authoring patches in place without schema surgery.",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — Part 1 'Learning the Shell': the 'What Is the Shell?', 'Navigation', and 'Exploration' chapters; skim 'Manipulating Files' if mkdir/cp/mv feel rusty.",
+      "Watch: MIT Missing Semester 2026, Lecture 1 — Course Overview + Introduction to the Shell (video_id MSgoeuMqUmU). Watch from 7:06 ('What is the shell?') through 28:02 ('What is available in the shell'); the 14:04 navigation chapter is the core of step 2.",
+      "Lab: audit the real ~/hwsec-tracker tree — tree, ls -la decoded column by column, hidden files exposed, and a glob-only census of every lesson JSON in public/courses.",
+      "Drill: glob repetitions — predict the match count on paper, then let the shell reveal it.",
+      "Drill: inode and symlink mini-lab in ~/cli-lab — hard links vs symbolic links by direct experiment, not by memorized table.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les01 joins the deferred ledger; the session ends at the step-6 checkpoint."
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Shell, the Terminal, and the Bench Model",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Why an EE's bench lives behind a prompt",
+            "text": "Think about what actually happens when you flash firmware: you type sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r dump.bin and hit Enter. You did not click through any menus. You described an operation in text, and a machine executed it. The same is true of git, hwacademy_check.py, UFW, and every pour gate you run. The command line is not an outdated inconvenience that survived from the 1970s — it is the programmable layer of your bench, and professionals who can wield it ship faster and debug deeper than professionals who fight it."
+          },
+          {
+            "type": "text",
+            "heading": "Three nouns you must never confuse",
+            "text": "The kernel is the operating system core: it manages memory, processes, and hardware. The shell is the program that reads your text, interprets it, and asks the kernel to do things — bash is the default on Pop!_OS. The terminal (or terminal emulator) is just the window: GNOME Terminal draws pixels and shuttles keystrokes to the shell. A terminal without a shell is a text window; a shell without a terminal still runs scripts. Mixing these three up in an interview is a reliable rookie tell, and senior engineers notice. Interview lens: 'shell vs terminal vs kernel' is a genuine screening question for embedded and Linux roles."
+          },
+          {
+            "type": "video",
+            "video_id": "MSgoeuMqUmU",
+            "title": "MIT Missing Semester (2026) — Lecture 1: Course Overview + Introduction to the Shell",
+            "note": "Watch from 7:06. The 14:04 'Navigating in the shell' chapter previews step 2; the 28:02 chapter previews les02. Timestamps verified live at authoring time."
+          }
+        ],
+        "checkpoint": "In your own words — no peeking — write one sentence each defining kernel, shell, and terminal, then run echo $SHELL from a fresh terminal and confirm bash answers. Both done = checkpoint met."
+      },
+      {
+        "step": 2,
+        "title": "Standing in the Tree: pwd, cd, and Absolute vs Relative Paths",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "You are always somewhere",
+            "text": "Every shell session has a working directory — the spot in the tree you currently occupy. pwd prints it. cd moves it. An absolute path starts with / and describes a location from the root of the tree: /home/sisyphean_struggle/hwsec-tracker. A relative path describes a location from where you are standing: public/courses/python/lessons. The same file is reachable both ways, and fluency means never hesitating about which form to use."
+          },
+          {
+            "type": "list",
+            "heading": "The navigation repertoire — run every one inside ~/hwsec-tracker",
+            "items": [
+              "pwd — print the working directory; run it constantly at first, until location awareness becomes reflex",
+              "cd public/courses — relative: descend from where you stand",
+              "cd /etc/udev — absolute: land anywhere from anywhere",
+              "cd .. — up one level; cd ../.. — up two",
+              "cd - — bounce back to your previous location; professionals lean on this more than they admit",
+              "cd ~ or just cd — home; the tilde is expanded by the shell before the command ever sees it, which matters in step 4",
+              "Tab completion — type cd pub[Tab] and let the shell finish; completion is not laziness, it is typo prevention"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Hidden in plain sight: dotfiles",
+            "text": "Filenames beginning with a dot are conventionally hidden from plain ls listings: .gitignore, .git/, .netlify. They are not secret, not protected, and not magic — ls simply omits them unless asked. Your whole git workflow runs on a hidden directory (.git) and a hidden ignore file (.gitignore), so 'hidden' clearly does not mean 'unimportant.' The audit command is ls -la, and reading that wall of output correctly is step 3's job."
+          }
+        ],
+        "checkpoint": "From ~/Downloads, reach public/courses/logic-design/lessons/les06.json's directory in one command using an absolute path, then return with cd - and return again with another cd - . If cd - bounced you back and forth correctly, the working-directory mental model has landed."
+      },
+      {
+        "step": 3,
+        "title": "Listings Decoded: ls -la Column by Column, tree, and the Filesystem Hierarchy Standard",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Reading the wall of text like a professional",
+            "text": "Run ls -la in ~/hwsec-tracker. Each line carries seven fields, and every one of them is diagnostic: the leading character is the file type (- regular file, d directory, l symbolic link — more on that in step 6); the nine permission characters belong to les04; the number after them counts hard links; then owner, group, size, modification time, and name. A professional scans these columns the way you will scan a datasheet — grabbing the relevant field instantly. When something is wrong on a Linux system, this line format is often the fastest interrogation available."
+          },
+          {
+            "type": "text",
+            "heading": "tree: the whole shape at a glance",
+            "text": "The tree command prints a directory as an indented diagram, and with limits it becomes an audit instrument: tree -L 2 public/courses shows every course folder and its immediate children — the entire academy's structure in one screen. Combine with -a to include hidden files, and -d to show only directories. If tree is not installed, install it with sudo apt install tree — a deliberate, single-purpose addition of the kind your bench favors."
+          },
+          {
+            "type": "list",
+            "heading": "The FHS tour — where things live, with bench-relevant stops",
+            "items": [
+              "/etc — system configuration: udev rules that name your Tigard live at /etc/udev/rules.d/; netfilter and shell configs live here too",
+              "/usr — user-space programs and data: the flashrom you invoke is /usr/bin/flashrom; /usr/share/doc holds packaged documentation",
+              "/var — variable data: /var/log is where journald's binary logs and service logs accumulate — les05's hunting ground",
+              "/home — user data: your entire academy lives under /home/sisyphean_struggle",
+              "/tmp — scratch space, world-writable, cleared on reboot: fine for throwaway captures, never for dump.bin",
+              "On modern distributions /bin and /lib are symlinks into /usr — the 'usrmerge' consolidation; knowing why wins interview points"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Interview lens",
+            "text": "'What is stored in /etc versus /usr?' and 'Where do you look when a service fails to start?' are standard junior-interview probes for Linux-adjacent roles. The answers live in this step: /etc for configuration, /usr for programs and their immutable data, /var/log for the evidence trail. If you can say those three sentences calmly, you already sound like someone who has operated a machine under pressure."
+          }
+        ],
+        "checkpoint": "From a clean ls -la of ~/hwsec-tracker, identify: one symbolic link (hint: look for .netlify or any l-typed entry you created), the hard-link count on .gitignore's line (usually 1), and the one directory you could delete to erase the entire Python course. Write the three answers down — you will reuse them in step 6."
+      },
+      {
+        "step": 4,
+        "title": "Glob Patterns: The Shell Expands Them Before the Command Runs",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The single most misunderstood CLI mechanic",
+            "text": "The pattern ls public/courses/*/lessons/les0*.json contains wildcards, and here is the professional-grade fact: ls never sees that pattern. The shell expands the glob into a list of real filenames first, and hands ls the finished list. Run echo public/courses/*/lessons/les01.json if you doubt it — echo happily reveals exactly what the shell passed. This is why a glob that matches nothing passes the literal string to the command (a classic silent-failure source), and why quoting a glob suppresses expansion entirely. Interview lens: 'who expands wildcards, the shell or the command?' separates people who have read about Linux from people who have operated it."
+          },
+          {
+            "type": "list",
+            "heading": "The glob repertoire, aimed at your own repo",
+            "items": [
+              "* — any string, including nothing: public/courses/*/manifest.json matches every course's manifest at once",
+              "? — exactly one character: les0?.json matches les01 through les09 but not les10",
+              "[abc] — one character from the set: les0[135].json matches odd-numbered lessons 01, 03, 05",
+              "[a-z] — a character range: classes like [A-Z]* for uppercase-starting files",
+              "{a,b} brace expansion — technically not globbing, but the shell still expands it before the command: ls public/courses/{python,ai-tools}/",
+              "Quoting kills expansion: echo 'public/courses/*/lessons/*' prints the raw pattern — remember this for les03, where regexes and globs finally meet"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why this is a hardware-bench skill",
+            "text": "Glob fluency is how one-line batch operations happen: python3 hwacademy_check.py public/courses/*/lessons/les01.json-style batch checks, bulk checksums of every dump, or a census of every quiz in the academy are all single commands once globs are muscle memory. On the bench proper, the same thinking feeds flashrom file management and multi-target logging. Repetition, not cleverness, is what makes this stick — which is what step 5 is for."
+          }
+        ],
+        "checkpoint": "Predict on paper, then verify by running: how many files does public/courses/*/lessons/*.json match in your repo right now? If your predicted number matched ls's reality within one re-count, the expansion model has landed. If not, re-run with echo and watch the shell's own answer before the command ever executes."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Glob Census — Predict, Then Verify",
+        "duration_minutes": 20,
+        "checkpoint": "All five census predictions written down BEFORE the reveal commands ran, all five verified (re-counting once per miss is fine), and the mystery-pattern question answered in a sentence.",
+        "hint": "Count with ls public/courses/<glob> | wc -l — pipe the listing into a line counter. For the mystery pattern, remember that ? matches exactly one character and that .git and .netlify are hidden entries that a bare * still matches within an ls -d listing of the repo root.",
+        "solution": "(1) ls public/courses/*/lessons/les01.json | wc -l — one per course with a les01 (expect 6-7 right now: logic-design, circuit-analysis, differential-equations, physics-em, c-programming, python, ai-tools — the count equals the number of courses that have poured Unit 1). (2) ls public/courses/*/lessons/les0[13579].json | wc -l — odd-numbered les01/03/05/07/09 files, matching each course's pour depth. (3) ls public/courses/logic-design/lessons/les1?.json — typically empty today: logic-design has poured through les06-07 territory; leaping to a two-digit lesson requires a different glob. (4) ls -d ~/hwsec-tracker/.[!.]* — the classic dotfile glob: . and .. excluded via the bracket trick. (5) Mystery pattern les0[135].json reads as: lessons les01, les03, or les05 — one explicit character set match on the fourth filename character.",
+        "details": "The discipline this drill builds is prediction-before-execution, which is the habit that turns glob flailing into glob fluency. Writing the prediction first forces your brain to actually model what the shell will do — expand the pattern against the real tree, invisibly, before the command executes. The mystery-pattern part drills the [135] character-set notation, the one glob operator people constantly misread as 'range 1 through 5.' It is not a range: brackets enumerate. The ls -d entry introduces a second subtlety worth keeping: without -d, ls on a glob that matches directories lists the directories' CONTENTS, which silently inflates or deflates naive counts. Professionals verify counts, not vibes — wc -l is the receipts."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Inodes, Hard Links, and Symlinks — By Experiment",
+        "duration_minutes": 20,
+        "checkpoint": "The ~/cli-lab experiment exists, the observation table (five rows from the solution) is filled in from what YOU observed, and you can answer the interview question 'hard link vs symbolic link — which survives deletion of the original, and why?' in two sentences.",
+        "hint": "Start with mkdir -p ~/cli-lab && cd ~/cli-lab, then echo a sample line into target.txt. Use ln target.txt hard.lnk for the hard link and ln -s target.txt sym.lnk for the symbolic one. Inspect with ls -li and stat target.txt. Then the deletion experiments. Watch the numbers: stat's 'Links:' line and ls -li's inode column are the whole story.",
+        "solution": "Command transcript: mkdir -p ~/cli-lab && cd ~/cli-lab; echo 'original payload' > target.txt; ln target.txt hard.lnk; ln -s target.txt sym.lnk; ls -li — observe: target.txt and hard.lnk share ONE inode number (same file, two names), sym.lnk has its own inode and shows as l-type pointing at target.txt. stat target.txt — 'Links: 2' proves the name count. Observations to record: (1) appending to hard.lnk makes the change visible through target.txt — same storage; (2) deleting target.txt leaves hard.lnk fully intact and readable — the inode persists while ANY name references it; (3) after that deletion, sym.lnk is broken — ls -li shows it in red/dangling, cat sym.lnk fails with 'No such file or directory' even though hard.lnk works; (4) deleting sym.lnk never touches the data; (5) recreating target.txt un-breaks the symlink — it points at a NAME, not a storage location.",
+        "details": "The underlying model: an inode is the filesystem's actual record of a file — its storage blocks, timestamps, and permissions. A directory entry (a 'filename') is just a pointer to an inode, and a hard link is simply a second directory entry pointing at the same inode; the inode keeps a link count and is only truly released when the count hits zero. A symbolic link is a different animal entirely — a small file whose CONTENT is a path string. It survives or dies with whatever currently lives at that path string. This is why package managers use symlinks for /bin to /usr/bin (a merge that would be dangerous with hard links, since updating one side of a hard-linked pair can silently split them), and why your .netlify-style convenience links and every installed tool that shims a name (python3 pointing at python3.12) uses symlinks. Interview version, compressed: a hard link is a second name for the same storage and survives deletion of the original; a symlink is a pathname reference and dangles if the target vanishes. Both behaviors just became things you witnessed rather than memorized."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": []
+  }
+}
