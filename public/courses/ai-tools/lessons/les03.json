@@ -148,21 +148,21 @@
         "options": [
           "Working memory - it lives in the active context window",
           "Processor cache - a small automatic buffer the model maintains itself",
-          "Persistent storage - an external file deliberately loaded at need, like NVMe",
-          "Network storage - data that only exists on a remote server"
+          "Network storage - data that only exists on a remote server",
+          "Persistent storage - an external file deliberately loaded at need, like NVMe"
         ],
-        "answer_index": 2,
+        "answer_index": 3,
         "why": "Steps 1 and 4: the ledger is NVMe in the analogy - persistent, larger than any window, and never automatically in play. The brief reloads its current state (39 outstanding, freeze date-move) instead of trusting the window; that is a deliberate read from disk."
       },
       {
         "question": "Why does 'smallest set of high-signal tokens' outrank 'give the model everything' in Anthropic's guidance?",
         "options": [
-          "More tokens cost more money and money is the only constraint",
           "LLMs have a finite attention budget, so low-signal tokens dilute attention available to what matters",
+          "More tokens cost more money and money is the only constraint",
           "Providers reject prompts above a certain size",
           "Shorter prompts upload faster over slow networks"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "why": "Step 1: attention budget is the core mechanism - context rot degrades recall and reasoning as a window fills, so inclusion must earn its slot. The cost-only option is real but secondary; the rejection and upload-speed options are invented constraints."
       },
       {
