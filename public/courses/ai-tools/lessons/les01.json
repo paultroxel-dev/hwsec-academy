@@ -1,0 +1,256 @@
+{
+  "lesson": {
+    "id": "ai-tools-les01",
+    "course": "ai-tools",
+    "unit": 1,
+    "title": "Anatomy of a Prompt: Dissecting the Contract That Built This Course",
+    "subtitle": "Prompt engineering foundations taught through the balloon brief you actually shipped",
+    "est_minutes": 150,
+    "equipment": [
+      "Nothing required beyond a text editor and any AI assistant you already use",
+      "Optional: a local open-weight model served by Ollama, for the privacy drills"
+    ],
+    "hardware_status": "None required. Optional context: a locally-run open-weight model (e.g., gpt-oss:20b via Ollama on the Serval WS) appears in the privacy discussion as the in-house alternative to cloud assistants. Hands-on local deployment is a future lesson, not this one.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: conceptual foundation lesson. Token-count arithmetic and context-window math arrive later in this course (les03) and tie back to your Circuit Analysis habits only by analogy: outputs are determined by inputs, and garbage in means garbage out.",
+    "notes": "CITATION HONESTY LOG — all retrieved live 2026-12-14, this session: DAIR.AI Prompt Engineering Guide verified free and open (MIT) at promptingguide.ai; Karpathy 1hr talk Intro to Large Language Models, video ID zjkBMFhNj_g, verified via the author's own announcement post and his channel listings (just under one hour, posted Nov 2023). Textbook blend this lesson: DAIR.AI Prompt Engineering Guide, Basics chapter (what a prompt is, its elements) plus the Techniques intro. Video: the Karpathy talk only, this lesson; the session plan deliberately splits it across two sittings.",
+    "session_plan": [
+      "Read: contract framing - why professional prompts read like engineering specs, not search queries",
+      "Work steps 1-2: disassemble the balloon brief that launched this course into its prompt slots",
+      "Watch: Karpathy Intro to LLMs, first sitting - inference, training, fine-tuning, scaling, tool use",
+      "Watch: Karpathy Intro to LLMs, second sitting - the security stretch: jailbreaks, prompt injection, data poisoning",
+      "Work steps 4-6: failure modes, privacy discipline, then both drills",
+      "Defer: the 10-question quiz per the site-wide freeze - lifts with the January term"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Prompt Is a Contract",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Two parties, mutual obligations",
+            "text": "You launched this course by pasting a blob of plain text and got a working plan back. Most people write prompts like search queries; that brief reads like a statement of work. The contract framing matters for one reason: a prompt that specifies obligations lets you detect breach. A vague prompt makes every output technically acceptable, which makes every output useless. A prompt that states who does what, within what bounds, producing what artifact, checked how, converts good vibes into acceptance criteria."
+          },
+          {
+            "type": "list",
+            "heading": "What the balloon brief actually contained",
+            "items": [
+              "Role and relationship: Lumo as planner and memory of record for the build",
+              "Task: start the seventh course balloon for hwsec-academy",
+              "Context: repo path, remote, deploy flow, live course inventory, quiz ledger history",
+              "Constraints: locked schema contracts and earned wiring rules bounding how the pour may happen",
+              "Output expectations: a course contract finalized in-thread before any artifact",
+              "Evaluation criteria: gates, the checker-not-generator rule, citation honesty",
+              "Decision points explicitly reserved for the human: freeze resolution, courseId confirmation"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Reserve, do not delegate",
+            "text": "Notice what the brief did NOT do: it did not hand over judgment calls. It named the decisions that belonged to you and staged them for explicit resolution. Delegation is assigning work; reservation is retaining authority. Professional prompts reserve the decisions that are expensive to get wrong, and delegate the labor."
+          }
+        ],
+        "checkpoint": "In one sentence apiece: what obligation does the brief place on the assistant, and what obligation does it place on you?"
+      },
+      {
+        "step": 2,
+        "title": "The Six Slots of a Professional Prompt",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "list",
+            "heading": "The skeleton, in working order",
+            "items": [
+              "ROLE - who the assistant is relative to the work: reviewer, tutor, planner, generator",
+              "TASK - the verb phrase: one sentence if you can manage it",
+              "CONTEXT - everything the model cannot infer: paths, states, history, vocabulary",
+              "CONSTRAINTS - locked rules that bound HOW: schemas, chaining rules, format bans",
+              "OUTPUT SPECIFICATION - what the deliverable looks like on disk: files, key types, counts",
+              "EVALUATION CRITERIA - how both parties know it is done and correct: validators, checkers, thresholds, live-verified citations"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Slots are a checklist, not a form",
+            "text": "Do not fill all six slots for a two-line question; a chat about lunch does not need evaluation criteria. The slots scale with stakes. Casual Q&A legitimately runs on role plus task. A contract that gates a deploy, or a handoff prompt to another assistant, deserves all six. Your own workflow already uses the full skeleton: every balloon brief you have written is a six-slot prompt wearing overalls."
+          },
+          {
+            "type": "text",
+            "heading": "Slot interaction",
+            "text": "The slots reinforce each other. CONTEXT justifies CONSTRAINTS; EVALUATION CRITERIA enforce the OUTPUT SPECIFICATION mechanically instead of by feel. When an output disappoints you, diagnose it in slot terms: which slot was missing or mushy? That habit turns prompt debugging from vibes into triage, and it is the same discipline you apply when a circuit misbehaves: check the inputs before blaming the part."
+          }
+        ],
+        "checkpoint": "Take any prompt you sent an assistant this week and label which of the six slots it actually contained. Which slot do you skip most often?"
+      },
+      {
+        "step": 3,
+        "title": "Watch: What You Are Actually Talking To",
+        "duration_minutes": 60,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "zjkBMFhNj_g",
+            "title": "Intro to Large Language Models (1hr Talk) - Andrej Karpathy",
+            "note": "Watch in two sittings per the session plan. Track four things: LLM inference as next-token prediction, the two-stage story of pretraining and fine-tuning into an assistant, the tool-use and LLM-OS framing, and the closing security stretch on jailbreaks, prompt injection, and data poisoning. The security stretch is why slot six of your prompt contract exists: verification is not paranoia, it is engineering against a system whose core operation is plausible continuation."
+          }
+        ],
+        "checkpoint": "Explain in your own words the difference between a pretrained model and an assistant, and name one security failure mode from the talk and which of your six slots defends against it."
+      },
+      {
+        "step": 4,
+        "title": "Failure Modes: When Contracts Are Written Badly",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Underspecification invites plausible filler",
+            "text": "A model that invents a convincing-looking video ID is not lying to you; it is doing exactly what token prediction does when no constraint forces the ID to be verifiable. The fix is not scolding the model, it is adding the missing clause - which is why your wiring rules include citation honesty, with every ID retrieved live in the authoring turn. Underspecification is a prompt defect that manifests as a model defect."
+          },
+          {
+            "type": "text",
+            "heading": "Over-specification crowds out capability",
+            "text": "The opposite failure: constraining the method so tightly the model cannot use its strengths. Constrain outcomes and interfaces - what must be true of the artifact - not internal method. Your balloon briefs constrain file locations, schema, and verification, then leave the prose free. That division of labor is the whole game."
+          },
+          {
+            "type": "text",
+            "heading": "Privacy is a prompt-engineering problem",
+            "text": "Everything you paste into a cloud assistant leaves your machine, encrypted in transit or not. Apply the same ritual you run before every commit: treat the prompt like a staged diff and audit it for secrets, PII, crash logs, account identifiers. Classify first, send second. A local open-weight model served by Ollama changes the calculus for sensitive material - the content never leaves the LUKS-encrypted disk - but it does not repeal the discipline, because the habit is what protects you the day the local option is not available."
+          }
+        ],
+        "checkpoint": "Name one category of content from your own recent work you would strip or redact before pasting into a cloud assistant, and one task you would move to a local model instead."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Rewrite a Vague Prompt into a Six-Slot Contract",
+        "duration_minutes": 15,
+        "checkpoint": "Score your rewritten prompt against the rubric in the solution: one point per slot, minus a half when a slot is present but ambiguous. Five or better passes.",
+        "hint": "Decide who, what, with-what-context, bounded-how, in-what-form, and judged-how BEFORE writing any prose. Fill the slots, then read it aloud as a contract.",
+        "solution": "Worked example starting from 'teach me assembly'. ROLE: You are a patient tutor building a working engineer toward embedded firmware reverse-engineering, correcting my terminology. TASK: Produce one 30-minute beginner lesson on ARM Thumb assembly. CONTEXT: I own a NUCLEO-F446RE, a Bus Pirate 5, and a Tigard; I program in C; my goal is reading disassembly in Ghidra, not writing production assembly. CONSTRAINTS: 30-minute scope; hands-on emphasis; plain-language definitions in a glossary appendix; no history lecture. OUTPUT SPECIFICATION: A lesson with one concept section, one annotated short disassembly walkthrough, and one lab using a board I own. EVALUATION CRITERIA: Every instruction mentioned must appear in the walkthrough; the lab must be executable with my listed hardware; define each term at first use.",
+        "details": "Why this works: every slot pulls its content from real context - your actual boards, your actual toolchain, your actual goal. A generic 'teach me assembly' prompt returns a generic textbook chapter because you gave the model nothing to condition on. Grading rubric: Role (1 pt), Task (1 pt), Context (1 pt), Constraints (1 pt), Output Specification (1 pt), Evaluation Criteria (1 pt); subtract 0.5 for a slot present but ambiguous. Repeat the drill with a prompt from your own week; the muscle you are building is slot-fluency, not assembly knowledge."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Audit a Prompt for Data Exposure",
+        "duration_minutes": 10,
+        "checkpoint": "List every fragment you would strip or redact, ranked by blast radius if leaked, and state whether the prompt is cloud-safe after cleanup or should move to a local model.",
+        "hint": "For each fragment ask: what could an attacker do with this ALONE, without the rest? Rank by that, not by how innocent it looks in context.",
+        "solution": "Sample prompt to audit: 'My Netlify deploy failed - here is the CLI output showing my site id, my auth token line, and my repo remote, plus a dmesg excerpt with my WiFi MAC and my IMSI-bearing modem logs. Also here is my therapist appointment email. Why did the deploy fail?' Exposures, ranked: the Netlify auth token is a standing credential - strip it always and immediately; the IMSI-bearing modem logs are PII with physical-world blast radius - redact; the therapist appointment email is health-adjacent PII - do not send, this is a strong candidate for a local model or no model at all; WiFi MAC is a tracking identifier - cheap to strip, strip it; the site id and repo remote are low sensitivity in your case since they are public anyway, but stripping them costs nothing. After cleanup the deploy question is cloud-safe: it now contains only the error semantics.",
+        "details": "The habit being drilled is identical to your pre-commit secrets audit - same grep instincts, different artifact. The therapist-email case is the important one: the question 'is this fragment TECHNICALLY harmless' is wrong; the right question is 'does this fragment belong on someone else's disk at all.' Local models change the answer for sensitive-but-legitimate work like health questions and crash-log triage, which is why the Ollama stack earns its spot on your bench. Convenience is negotiable; content that cannot be unpasted is not."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "Which prompt slot answers the question: who is the assistant being asked to be, relative to the task?",
+        "options": [
+          "Role",
+          "Context",
+          "Output specification",
+          "Evaluation criteria"
+        ],
+        "answer_index": 0,
+        "why": "Step 2 defines Role as positioning the assistant relative to the work. The deliverable-shape option is the output specification slot; the everything-the-model-cannot-infer option is Context."
+      },
+      {
+        "question": "In the balloon brief that launched this course, the locked schema contracts (lesson keys, step shapes, quiz rules) function primarily as:",
+        "options": [
+          "Constraints on how the assistant may behave during the pour",
+          "Historical notes carried forward from previous balloons",
+          "The output specification the deliverable must match on disk",
+          "A table of contents for the website"
+        ],
+        "answer_index": 2,
+        "why": "Step 1 dissects the brief: schema contracts state exactly what the JSON on disk must look like, which is the definition of an output specification. The how-the-assistant-may-behave option describes the wiring rules, which occupy the constraints slot instead."
+      },
+      {
+        "question": "The clause 'one fully &&-chained block per pour, no pour depends on a file not verifiably on disk at paste time' occupies which slot?",
+        "options": [
+          "Evaluation criteria",
+          "Constraints",
+          "Role",
+          "Task"
+        ],
+        "answer_index": 1,
+        "why": "Step 2: constraints bound HOW the work may be done. The verification-and-gates option would be evaluation criteria; this clause instead forbids a method outright."
+      },
+      {
+        "question": "Why does the brief restate the repo path, remote, and deploy flow instead of trusting the assistant to remember them?",
+        "options": [
+          "To pad the token count for context-window practice",
+          "Because those values rotate daily",
+          "To comply with hosting terms of service",
+          "Because a prompt should carry its own context so threads do not drift"
+        ],
+        "answer_index": 3,
+        "why": "Step 1: professional prompts are self-contained; the assistant that remembers may be a different thread tomorrow, and a handoff that relies on unstated memory breaks silently. The token-padding option confuses prompt hygiene with a later lesson's context-window arithmetic."
+      },
+      {
+        "question": "A model confidently invents a video ID that looks real. Per the lesson, the most direct cause is:",
+        "options": [
+          "The model was behaving maliciously",
+          "Missing verification and evaluation criteria - nothing forced the ID to be checkable",
+          "Too much context stuffed into the prompt",
+          "The randomness setting was configured incorrectly"
+        ],
+        "answer_index": 1,
+        "why": "Step 4: underspecification invites plausible filler; the citation-honesty clause exists precisely so verification happens in the authoring turn. The maliciousness option misreads next-token prediction as intent, which the Karpathy talk in step 3 rules out."
+      },
+      {
+        "question": "Calling a prompt a contract means a broken prompt is detectable because:",
+        "options": [
+          "Both parties took on verifiable obligations the deliverable can be checked against",
+          "Contracts legally bind the model",
+          "Broken prompts always crash the JSON parser",
+          "The assistant apologizes when it fails"
+        ],
+        "answer_index": 0,
+        "why": "Step 1: mutual, checkable obligations are what let you say a pour FAILED instead of shrugging at output you cannot evaluate. The legal-binding option stretches the metaphor further than the lesson does."
+      },
+      {
+        "question": "From the Karpathy talk's security segment: prompt injection is when:",
+        "options": [
+          "The model refuses to answer a reasonable request",
+          "Prompts exceed the context window",
+          "Attackers embed instructions inside data the model reads, hijacking its behavior",
+          "Two assistants disagree about a citation"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's note flags the security stretch of the talk: injected instructions ride in through DATA the model consumes, not through the user's own prompt. The refusal option and the context-overflow option describe unrelated failure modes."
+      },
+      {
+        "question": "Which existing habit from your repo workflow is the closest real-world embodiment of the evaluation-criteria slot?",
+        "options": [
+          "Giving your YubiKeys names",
+          "Installing tools under ~/Applications instead of apt",
+          "Keeping older kernels around in systemd-boot",
+          "Running json.tool plus the spread checker on the artifact before it counts as done"
+        ],
+        "answer_index": 3,
+        "why": "Steps 2 and 4: evaluation criteria are mechanical pass/fail gates, and your validation gates are exactly that. The tool-install-location option is a convention, not a verification."
+      },
+      {
+        "question": "Before pasting diagnostics into a cloud assistant, the lesson's guidance is:",
+        "options": [
+          "Send freely; providers encrypt traffic in transit",
+          "Strip secrets and PII the way the pre-commit secrets audit strips a staged diff",
+          "Never use cloud assistants under any circumstances",
+          "Encode the entire prompt before sending"
+        ],
+        "answer_index": 1,
+        "why": "Step 4 and drill step 6: same ritual, new artifact - prompts get a secrets audit too. The encryption-in-transit option conflates transport security with who ultimately holds the content; the never-cloud option overshoots the lesson, which presents local models as one tool in the toolbox rather than a mandate."
+      },
+      {
+        "question": "Which ordering matches the lesson's canonical prompt skeleton?",
+        "options": [
+          "Task, role, constraints, evaluation, context, output",
+          "Context, task, output, evaluation, role, constraints",
+          "Role, task, context, constraints, output specification, evaluation criteria",
+          "Evaluation, output, constraints, role, task, context"
+        ],
+        "answer_index": 2,
+        "why": "Step 2 presents the slots in working order: who is doing the work, what is being done, with what context, bounded how, delivered in what form, judged how. The other orderings scramble the sequence - notably the option starting with evaluation judges the work before stating who does it."
+      }
+    ]
+  }
+}
