@@ -1,6 +1,6 @@
 {
   "lesson": {
-    "id": "les01",
+    "id": "linux-cli-les01",
     "course": "linux-cli",
     "unit": 1,
     "title": "The Filesystem Is Your Workbench: Paths, Listings, and Glob Patterns",
@@ -13,7 +13,7 @@
     ],
     "hardware_status": "None required. This lesson runs entirely on the bench machine. Tigard, CH341A, and Bus Pirate 5 are referenced as motivation — every flashrom session you run on the hardware-security course begins with these skills — but nothing plugs in this session.",
     "math_dependency_flag": "NO MATH DEPENDENCY: pure command-line fluency. The only counting involved is wc -l as a payoff command to verify glob predictions. Numerics never enter the lesson.",
-    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php (CC BY-NC-ND) — source page verified live; Part 1 'Learning the Shell' section structure verified via linuxcommand.org. (2) MIT Missing Semester 2026 Lecture 1 'Course Overview + Introduction to the Shell', YouTube video_id MSgoeuMqUmU — ID and chapter timestamps (7:06 What is the shell, 14:04 navigating, 28:02 what is available, 58:50 the shell language) retrieved live this turn; course hub at https://missing.csail.mit.edu verified live, CC BY-NC-SA. (3) Shotts sequel 'Adventures with the Linux Command Line' noted as free-download candidate at https://linuxcommand.org/tlcl.php for later scripting lessons — same live retrieval. QUIZ: deferred per site-wide freeze (lifts with the January term start); quiz key present as empty array so January authoring patches in place without schema surgery.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php (CC BY-NC-ND) — source page verified live; Part 1 'Learning the Shell' section structure verified via linuxcommand.org. (2) MIT Missing Semester 2026 Lecture 1 'Course Overview + Introduction to the Shell', YouTube video_id MSgoeuMqUmU — ID and chapter timestamps (7:06 What is the shell, 14:04 navigating, 28:02 what is available, 58:50 the shell language) retrieved live this turn; course hub at https://missing.csail.mit.edu verified live, CC BY-NC-SA. (3) Shotts sequel 'Adventures with the Linux Command Line' noted as free-download candidate at https://linuxcommand.org/tlcl.php for later scripting lessons — same live retrieval. QUIZ: deferred per site-wide freeze (lifts with the January term start); quiz key present as empty array so January authoring patches in place without schema surgery.\n\nCONTENT-BACKFILL (2026-12-14): content array added per the flesh-out standard; depth benchmarked against public/lessons/wk01_les01.json (7 blocks: text lead-in, 4 videos, closing texts). Embedded video_id MSgoeuMqUmU re-verified live in THIS authoring turn against the official missing-semester repository lecture frontmatter (raw.githubusercontent.com/missing-semester/missing-semester/master/_2026/course-shell.md, frontmatter id: MSgoeuMqUmU) and the YouTube lecture page; prior-pour retrieval treated as a lead, never banked. Quiz remains deferred under the site-wide freeze (lifts with the January term).",
     "session_plan": [
       "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — Part 1 'Learning the Shell': the 'What Is the Shell?', 'Navigation', and 'Exploration' chapters; skim 'Manipulating Files' if mkdir/cp/mv feel rusty.",
       "Watch: MIT Missing Semester 2026, Lecture 1 — Course Overview + Introduction to the Shell (video_id MSgoeuMqUmU). Watch from 7:06 ('What is the shell?') through 28:02 ('What is available in the shell'); the 14:04 navigation chapter is the core of step 2.",
@@ -163,6 +163,39 @@
       }
     ],
     "pass_threshold": 0.7,
-    "quiz": []
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Orientation: an engineer's entire world lives in a tree",
+        "text": "Start by noticing something you have never had to articulate: every single artifact of your engineering life is a file in a tree. The blink.elf your cross-compiler emitted lives at ~/c-lab/blink. Your flash dumps, your lesson JSONs, your ~/.bashrc, even the Tigard itself — the moment your kernel sees it, it appears as a file under /dev. There is no 'somewhere else.' The filesystem is not a filing cabinet bolted onto the side of your work; it IS the workplace, and the command line is how a professional moves through it at speed. Point-and-click file managers give you one viewport and two hands; the shell gives you globs that touch a thousand files at once, paths that name anything unambiguously, and a language for saying precisely what you mean. This lesson builds that mobility: knowing where you are (pwd), moving with intent (cd), reading a directory like a datasheet (ls -la, tree), and asking the shell itself to gather files by pattern (globbing) instead of hunting them by eye."
+      },
+      {
+        "type": "text",
+        "heading": "The commands you already run every day, now with their names attached",
+        "text": "Here is a command you have typed dozens of times: cd ~/hwsec-tracker && git status -sb. Read it slowly and notice how much unnamed knowledge it contains. The ~ is the shell expanding your home directory before the command even runs. && is a conditional chain: the second command runs only if the first succeeds — the same gate logic as your pour workflow. The bare git works because of a PATH lookup that les02 will dissect. hwsec-tracker is a RELATIVE path, resolvable only because you are standing somewhere specific — and 'somewhere specific' is a per-session fact called the working directory, which is why the same command can mean different things in two different terminal windows. You already possess the reflexes; this lesson's job is to convert them from muscle memory into a model you can reason with, debug with, and defend in an interview. Fluency you can explain is transferable. Fluency you can't explain strandswith you the first time a terminal behaves differently than expected."
+      },
+      {
+        "type": "video",
+        "video_id": "MSgoeuMqUmU",
+        "title": "MIT Missing Semester (2026) — Lecture 1: Course Overview + Introduction to the Shell",
+        "note": "The spine lecture for this course, embedded here in the Learn section and assigned again in the session plan with specific chapters. The 14:04 'Navigating in the shell' chapter is the direct companion to steps 2-3; 7:06 'What is the shell?' pairs with step 1's three-nouns distinction (kernel, shell, terminal). Watch it once through the navigation material before starting the lab, and return to the 28:02 'What is available' material when you reach les02."
+      },
+      {
+        "type": "text",
+        "heading": "Why globs and inodes earn prime billing — and interview time",
+        "text": "Two topics in this lesson carry weight far beyond their page count. First, globbing: when you type public/courses/*/lessons/les0*.json, it is the SHELL that expands that pattern into real filenames before any command runs — and 'who expands the wildcard, the shell or the command?' is a screening question that reliably separates people who have operated a Linux machine from people who have read about one. Getting it wrong in production code has real consequences: a glob that matches nothing passes the literal pattern string to your program, a classic silent-failure bug. Second, inodes and links: 'hard link versus symbolic link — which survives deletion of the original, and why?' is a permanent resident of junior-interview question banks for embedded and systems roles. You will answer it from an experiment you ran yourself in ~/cli-lab, not from a memorized table — and that difference is audible in an interview. Both topics also pay daily bench dividends: bulk operations over lesson files, understanding why /bin is a symlink to /usr/bin on modern distributions, and knowing that deleting a file's name does not delete the file while another name — or an open process — still references it."
+      },
+      {
+        "type": "text",
+        "heading": "How this lesson connects across the academy",
+        "text": "Nothing in this course stands alone. The C Programming track already trained you to think of the filesystem as the target of a build: source in, .elf out, all addressed by paths — les01 makes the addressing itself a first-class skill, and les06 will chain these navigation and glob powers into real shell scripts. The hardware-security course depends on this material constantly: every flashrom invocation names a file, every dump lands somewhere you must be able to find again, and the /dev tree where your Tigard materializes is the same hierarchy you tour in step 3's FHS survey. The python course's virtual environments live at ~/venvs/cw — a directory whose location and contents you will audit with exactly these tools. Even logic design connects: the project files a synthesizer reads and writes are gathered by globs in its build scripts. When a lesson here says 'audit the tree,' it means the same tree every other course works in — which is why fluency here compounds across your whole academy."
+      },
+      {
+        "type": "text",
+        "heading": "Working the lesson honestly",
+        "text": "This lesson runs on a discipline you will see in every drill from here forward: prediction before verification. Before running a glob census command, write down the count you expect; before chmod-ing anything in later lessons, write down the mode you expect ls to show. The point is not the arithmetic — it is forcing your brain to build a model of what the machine will do, then letting reality grade it. Where prediction and reality disagree, the disagreement is the lesson: dig before you patch, re-count before you assume the tool lied. The checkpoints are pass/fail commitments, not suggestions; each one ends in an artifact (a written answer, a filled table, a captured terminal behavior) so 'done' means provable. Budget roughly three hours: an hour of reading and video, an hour and a half across the lab and both drills, and slack for the inevitable exploration detour — the detours are where the good questions live."
+      }
+    ]
   }
 }

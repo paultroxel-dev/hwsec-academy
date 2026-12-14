@@ -1,6 +1,6 @@
 {
   "lesson": {
-    "id": "les02",
+    "id": "linux-cli-les02",
     "course": "linux-cli",
     "unit": 1,
     "title": "Anatomy of a Command: man, type, --help, and Your Environment",
@@ -13,7 +13,7 @@
     ],
     "hardware_status": "None required. Tigard (FT2232H) and OpenOCD invocations are dissected as case studies — you will trace exactly how the shell finds and launches openocd on your machine — but no hardware attaches this session. Bus Pirate 5 labs arrive in later units when it lands.",
     "math_dependency_flag": "NO MATH DEPENDENCY: command resolution and environment inspection are pure literacy. The only numbers are exit codes ($? at 0 or 1), and those are categorical, not arithmetic.",
-    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — 'What Are Commands?' type/help/man material and 'The Environment' chapter are the spine; source page verified live. (2) MIT Missing Semester 2020 Lecture 1 'Course Overview + The Shell', YouTube video_id Z56Jmr9Z34Q — ID retrieved live this turn; its 'What is available in the shell?' segment covers command discovery and shell builtins. (3) Udemy pointer: Jason Cannon, 'Linux Command Line Essentials — Become a Linux Power User!' at https://www.udemy.com/course/linux-command-line — course page retrieved live earlier in this thread; description confirms history-expansion coverage (sudo !!, !$) matching step 5. (4) MIT Missing Semester hub https://missing.csail.mit.edu verified live earlier this thread (CC BY-NC-SA). REISSUE NOTE: this file replaces the first les02 slab, which failed JSON parse at the step-2 body region due to a punctuation fault authored by the generator; content is otherwise unchanged. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — 'What Are Commands?' type/help/man material and 'The Environment' chapter are the spine; source page verified live. (2) MIT Missing Semester 2020 Lecture 1 'Course Overview + The Shell', YouTube video_id Z56Jmr9Z34Q — ID retrieved live this turn; its 'What is available in the shell?' segment covers command discovery and shell builtins. (3) Udemy pointer: Jason Cannon, 'Linux Command Line Essentials — Become a Linux Power User!' at https://www.udemy.com/course/linux-command-line — course page retrieved live earlier in this thread; description confirms history-expansion coverage (sudo !!, !$) matching step 5. (4) MIT Missing Semester hub https://missing.csail.mit.edu verified live earlier this thread (CC BY-NC-SA). REISSUE NOTE: this file replaces the first les02 slab, which failed JSON parse at the step-2 body region due to a punctuation fault authored by the generator; content is otherwise unchanged. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.\n\nCONTENT-BACKFILL (2026-12-14): content array added per the flesh-out standard; depth benchmarked against public/lessons/wk01_les01.json (7 blocks: text lead-in, videos, closing texts). Embedded video_id Z56Jmr9Z34Q re-verified live in THIS authoring turn against the official missing-semester repository lecture frontmatter (raw.githubusercontent.com/missing-semester/missing-semester/master/_2020/course-shell.md, frontmatter id: Z56Jmr9Z34Q) and the YouTube lecture page; prior-pour retrieval treated as a lead, never banked. Quiz remains deferred under the site-wide freeze (lifts with the January term).",
     "session_plan": [
       "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — 'What Are Commands?' (type, which, help, man) and 'The Environment' chapters.",
       "Watch: MIT Missing Semester 2020, Lecture 1 (video_id Z56Jmr9Z34Q) — the command-discovery and shell-language segments; plus Udemy pointer: Jason Cannon, Linux Command Line Essentials (https://www.udemy.com/course/linux-command-line), the history-expansion section.",
@@ -160,6 +160,39 @@
       }
     ],
     "pass_threshold": 0.7,
-    "quiz": []
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "The invisible machinery between keystroke and kernel",
+        "text": "You type flashrom — six characters — press Enter, and a chip three feet away answers. Between those two events sits machinery most users never see and professionals must understand: the shell parses your words, resolves the NAME flashrom to a FILE somewhere on disk by walking the PATH, constructs a new process, hands it a copy of your environment, and connects its output back to your screen. None of that is magic, and all of it is debuggable — but only if you know it exists. This lesson dissects that pipeline on your own machine, using commands you already run daily as the specimens. The payoff is a capability that defines professional Linux fluency: when a tool behaves strangely — wrong version, missing option, 'command not found' — you will resolve the mystery from the machine itself, with type, which, man, and env, instead of pasting error text into a search engine and hoping. The machine always knows. This lesson teaches you how to ask it."
+      },
+      {
+        "type": "text",
+        "heading": "The lesson's central question: what IS a command?",
+        "text": "It sounds like a question with one answer. It has four. flashrom is an executable file — bytes on disk the kernel can run as a process. cd is a shell BUILTIN — implemented inside bash itself, because no external program could ever do its job (a child process cannot change its parent's working directory; the process-boundary logic behind that fact is step 1's centerpiece and a classic interview probe). Your ls is an ALIAS — Pop!_OS quietly rewrote it before you ever saw it, and catching your own machine in that rewrite is this lesson's first gotcha. And shell FUNCTIONS — scripted commands defined in your ~/.bashrc — are how professionals package their own workflows. The type command distinguishes all four in one word, and the distinction is not academic: it determines whether the man page exists, whether PATH resolution is involved, whether quoting behaves normally, and which debugging lever applies. Misdiagnose the kind of command and every subsequent debugging step goes wrong."
+      },
+      {
+        "type": "video",
+        "video_id": "Z56Jmr9Z34Q",
+        "title": "MIT Missing Semester (2020) — Lecture 1: Course Overview + The Shell",
+        "note": "Spine lecture for this lesson. Its 'What is available in the shell?' segment covers command discovery, documentation lookup, and the shell's own help systems — the direct companion to steps 3-4. Watch after reading the first two sections, before starting the step-1 lab; the 2020 edition's slower pacing suits the man-page material particularly well."
+      },
+      {
+        "type": "text",
+        "heading": "PATH resolution and the environment: inherited state, not shared state",
+        "text": "Two mechanisms in this lesson deserve their billing as load-bearing infrastructure. First, PATH resolution: the shell searches directories left to right and runs the FIRST match — which means the same command name can silently mean different binaries after an install, and 'which copy of flashrom is actually running?' is a question you will someday need answered in anger (step 6's archaeology drill rehearses exactly that audit on your machine). Second, the environment: exported variables are COPIED into every child process at fork — never shared, never written back. That one-way inheritance explains a hundred mysteries: why source venv/bin/activate works but executing it as a script does nothing (les01's builtin logic returning), why ProtonVPN and OpenOCD configuration variables must be exported to matter, and why environment problems are diagnosed with env and one-shot env VAR=x command tests rather than blind config edits. You have run ~/venvs/cw for months; after this lesson you can explain precisely what activation changed and why it reverted when the window closed."
+      },
+      {
+        "type": "text",
+        "heading": "man pages: the datasheet discipline you already own, reapplied",
+        "text": "You do not read a 400-page STM32 reference manual front to back — you enter through the table of contents, jump to the register map, read the bit-field tables, and leave. man pages reward the identical skill with the identical payoff, and the reading habit transfers directly: section numbers are part of a command's true name (printf(1) the shell tool is a different animal from printf(3) the C library function — a distinction your C Programming track makes trivial), the SYNOPSIS line is a grammar with brackets-as-optional and | as choice, and forward-slash search turns a manual into your datasheet index. The professional lookup hierarchy — --help for speed, man for completeness, /usr/share/doc for examples, web only as a last resort — matters more than it seems: your installed man page documents YOUR installed version, which a forum post does not, and on an air-gapped bench there is no web at all. The timed drill in step 4 makes seek-then-scan a reflex at 30 seconds per fact, and reflexes are what survive interview pressure and deadline pressure alike."
+      },
+      {
+        "type": "text",
+        "heading": "Cross-course connections and working the lesson",
+        "text": "This lesson is the hinge the whole course turns on. Everything after it assumes the resolution model: les03's pipes are connections between processes that each got their environment via the inheritance you just learned; les04's sudo is a resolution-of-identity drama (WHICH user does the file-access check see?); les05's process management starts where this lesson's fork-and-exec story ends; and les06's hardened scripts begin with #!/usr/bin/env bash — a line that is LITERALLY PATH resolution, bootstrapping the interpreter itself. Beyond this course: the C track's stdio and exit codes are the process interface you are about to manage from the shell side; the hardware-security course's every sudo flashrom invocation is a lesson-04 callback; and the ai-tools course's agent-scaffold patterns (structured calls to a program, verified outputs) rhyme with how a shell resolves and invokes a command. Budget three hours: an hour across reading and video, ninety minutes for the labs and both drills, and leave slack — the man-page timed drill deserves the full twenty-five minutes, because speed is the skill being built. As always: checkpoints produce artifacts, prediction precedes verification, and disagreements between your model and the machine are the lessons, not the failures."
+      }
+    ]
   }
 }
