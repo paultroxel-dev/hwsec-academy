@@ -275,6 +275,94 @@
       ],
       "image_path": "usb_isolator.jpg",
       "notes": "ARRIVED 2026-12-12. Galvanic isolation between laptop and target: use it whenever the CH341A clamps onto anything sharing ground with mains or unknown potential - in-circuit reads especially. Cheap insurance for a System76."
+    },
+    {
+      "name": "Magnetizer / Demagnetizer",
+      "category": "bench tool",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "magnetizer-demagnetizer.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. For restoring (or removing) magnetism in steel tool tips during teardowns."
+    },
+    {
+      "name": "Magnetic parts tray",
+      "category": "bench tool",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "magnetic-parts-tray.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Keeps screws captive during teardowns. REMINDER: keep clear of HDDs and other magnetically-sensitive hardware."
+    },
+    {
+      "name": "nRF24L01+ PA/LNA module x2 (SMA, 2.4 GHz)",
+      "category": "wireless module",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "nrf24l01-pa-lna.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Future targets for Catsniffer nRF24 labs."
+    },
+    {
+      "name": "AITRIP CP2102 USB-TTL adapter x3",
+      "category": "interface adapter",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "cp2102-usb-ttl.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. CHECK 3.3V vs 5V logic before every hookup."
+    },
+    {
+      "name": "Micro-USB breakout board (10-pack)",
+      "category": "breakout board",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "micro-usb-breakout.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. For probing/injecting on device power and data lines without sacrificing cables."
+    },
+    {
+      "name": "JST-XH 2.54 mm connector kit (pre-crimped)",
+      "category": "connectors",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "jst-xh-kit.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Match pitch and polarity before mating; JST families look alike at a glance."
+    },
+    {
+      "name": "ESD shielding bag (30-pack)",
+      "category": "consumable",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "esd-shielding-bags.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Metalized shielding-type bags for board storage; not interchangeable with dissipative pink poly bags."
+    },
+    {
+      "name": "NooElec NESDR SMArt v5 bundle (RTL-SDR + 3 antennas)",
+      "category": "RF equipment",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "nesdr-smart-v5.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. The SDR addition I was evaluating, now on the bench."
+    },
+    {
+      "name": "TXS0108E level shifter x5 (8-channel)",
+      "category": "interface adapter",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "txs0108e-shifter.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Bidirectional shifting for 3.3V/5V/1.8V logic mixes. Mind OE pin handling per datasheet."
+    },
+    {
+      "name": "RaTLSnake M6 v2 antenna bundle",
+      "category": "RF accessory",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "ratlsnake-m6.jpg",
+      "notes": "ARRIVED 2026-12-14. Amazon bench haul, per inventory reconciliation. Flexible gooseneck antenna set; pairs with the NESDR v5 bundle for SDR labs."
+    },
+    {
+      "name": "System76 Serval WS (serw14) with RTX 5070 Ti",
+      "category": "workstation",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "serval-ws-serw14.jpg",
+      "notes": "Existing daily-driver workstation, factory-configured System76; added to the ledger 2026-12-14 during inventory reconciliation. Pop!_OS, 32GB RAM, dual NVMe. RTX 5070 Ti earmarked for local-AI workload labs."
     }
   ],
   "suggested": [
