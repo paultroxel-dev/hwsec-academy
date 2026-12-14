@@ -1,0 +1,32 @@
+{
+  "course": "python",
+  "note": "Unit 1 resource spine for the Python course balloon. Citation honesty: every URL below was live-verified by web search in-session (2026-12-14) before entering this file; a first draft of this seed contained three URLs that had not been retrieved — it was withdrawn and rewritten evidence-only. Both core textbooks are FREE to read online under Creative Commons licenses — no sourcing errand needed for this course. Video mix is deliberately eclectic per the course contract: Harvard's CS50P as the university spine, with additional per-lecture and applied-short IDs retrieved in the turn each lesson authors. Quiz status: quizzes ship inside each lesson (10 questions, pass_threshold 0.7) but are deferred for taking until the site-wide quiz season under Deferral #2.",
+  "sections": [
+    {
+      "name": "Core textbooks (both free online)",
+      "items": [
+        {
+          "label": "Green Tea Press — publisher's page (Allen Downey's own site; hosts the free CC-licensed Think Python 3rd edition — follow its link from here, as the 3e is 'every chapter a Jupyter notebook')",
+          "url": "https://greenteapress.com/wp"
+        },
+        {
+          "label": "Allen Downey — Think Python, 2nd edition (free PDF and HTML, CC-licensed; fully usable standalone — the course's structured spine)",
+          "url": "http://www.greenteapress.com/thinkpython2/index.html"
+        },
+        {
+          "label": "Al Sweigart — Automate the Boring Stuff with Python (official site; free to read online under CC license; the course's applied supplement — the practical, task-driven lens)",
+          "url": "https://automatetheboringstuff.com"
+        }
+      ]
+    },
+    {
+      "name": "Video spine (eclectic mix, all IDs verified this session)",
+      "items": [
+        {
+          "label": "CS50P — Lecture 0: Functions, Variables (Harvard's official Python course, CS50 verified channel; the university backbone, assigned with les01)",
+          "url": "https://www.youtube.com/watch?v=JP7ITIXGpHk"
+        }
+      ]
+    }
+  ]
+}

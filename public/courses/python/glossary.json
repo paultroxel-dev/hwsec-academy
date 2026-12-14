@@ -1,0 +1,255 @@
+{
+  "course": "python",
+  "terms": [
+    {
+      "term": ".pyc file",
+      "definition": "The compiled bytecode cache CPython writes (__pycache__/) so a module imports faster the second time. Evidence that Python is compiled-then-interpreted: source becomes bytecode (an .pyc), bytecode runs on the interpreter's virtual machine. Your CW notebooks litter these everywhere; harmless, deletable, auto-regenerated.",
+      "course": "python"
+    },
+    {
+      "term": "array (NumPy ndarray)",
+      "definition": "A typed, contiguous numeric grid — fixed dtype, vectorized operations, slicing that returns views. The ndarray is what ChipWhisperer's capture traces already are: numpy arrays of ADC samples. Unlike a Python list it cannot hold mixed types, and that rigidity is exactly what buys its speed — the same contiguity trade C I taught with uint8_t buffers, with Python doing the pointer work.",
+      "course": "python"
+    },
+    {
+      "term": "batteries included",
+      "definition": "Python's philosophy that the standard library should already contain most of what you need — file I/O, JSON, csv, zipfile, hashlib, struct, pathlib — with no installs. Before reaching for pip, check the stdlib; on an air-gapped or privacy-conscious bench (yours), zero-dependency code is a real virtue.",
+      "course": "python"
+    },
+    {
+      "term": "broadcasting",
+      "definition": "NumPy's rules for combining arrays of different shapes — a scalar against a vector, a vector against a matrix — by virtually stretching the smaller one. Learn the rule ('dimensions align right-to-left; each pair matches or one is 1') before an invisible misalignment silently corrupts a calculation instead of erroring.",
+      "course": "python"
+    },
+    {
+      "term": "bytearray",
+      "definition": "The MUTABLE byte sequence — bytes' editable sibling: append, slice-assign, patch in place. The natural container when a script reshapes a firmware image (fix a checksum in-place, splice segments), where immutable bytes would force full copies. Read as bytearray(dump_bytes), patch, write back out.",
+      "course": "python"
+    },
+    {
+      "term": "bytecode",
+      "definition": "The intermediate instructions CPython compiles source into before execution — what the .pyc files hold, what the interpreter actually runs. Disassemble any function with dis.dis() to see it; when you profile slow Python code, you are profiling bytecode executed per object operation, which is why tight loops are slow and vectorized NumPy is fast.",
+      "course": "python"
+    },
+    {
+      "term": "bytes vs str",
+      "definition": "The great wall of Python 3: bytes is raw octets, str is decoded text; they never mix without an explicit encode/decode at a named boundary. Read a Tigard dump with open(path, 'rb') → bytes; decode only fields that ARE text, at the point you know the encoding. Most 'unicodecodec' errors are this wall being ignored; making the boundary explicit is the Python version of your C discipline around types.",
+      "course": "python"
+    },
+    {
+      "term": "CPython",
+      "definition": "The reference implementation of Python — the C program that everyone means by 'Python' by default. Distinguish it from the language (spec) and from alternative interpreters (PyPy, MicroPython — the one your ESP32-class boards can run, relevant someday). When documentation says CPython 3.12, that version string governs your stdlib behavior.",
+      "course": "python"
+    },
+    {
+      "term": "dictionary (dict)",
+      "definition": "Python's hash map: key → value pairs with near-constant-time lookup. The natural shape for keyed records — register name → address (your RM0390 #define table, reimagined), vendor ID → device name, magic bytes → format name. Keys must be immutable (strings, numbers, tuples); values can be anything.",
+      "course": "python"
+    },
+    {
+      "term": "duck typing",
+      "definition": "Python's type philosophy: care about what an object CAN DO, not what it IS — 'if it quacks like a file, treat it as a file.' Any object with .read() works where a file works, which is why io.BytesIO can stand in for a real file in your parsing tests. The flip side: type errors surface at RUNTIME, when the wrong-shaped object quacks at the wrong moment — Python's trade of compile-time safety for flexibility.",
+      "course": "python"
+    },
+    {
+      "term": "exception",
+      "definition": "Python's error-signaling mechanism: raised at the fault, catchable with try/except anywhere up the call stack. Unlike C's return-code idiom (les03's two-channel design), control jumps — so error handling cannot be silently forgotten, only badly caught. Rule of the course: never bare 'except:' — catch the SPECIFIC exception, or let it crash loudly.",
+      "course": "python"
+    },
+    {
+      "term": "f-string",
+      "definition": "Formatted string literal: f\"len={n:#x}\" interpolates expressions directly into strings — the modern replacement for % formatting and .format(). The %#x trick you will use constantly on a hex-heavy bench (dump offsets, register values); one f-string does what printf did in C, with the variable in plain sight.",
+      "course": "python"
+    },
+    {
+      "term": "generator expression",
+      "definition": "A comprehension in parentheses fed straight into a function — sum(len(s) for s in traces) — computing lazily, one item at a time, no intermediate list. Idiomatic Python for aggregate statistics over big capture files without loading transformed copies into RAM.",
+      "course": "python"
+    },
+    {
+      "term": "GIL (global interpreter lock)",
+      "definition": "CPython's mutex letting only one thread execute bytecode at a time. Consequence for your future data work: CPU-bound Python threads do not parallelize — you use multiprocessing, or you push the work into NumPy's C loops (which release the GIL for real math). Knowing the GIL exists explains half the strange performance folklore you will hear about Python.",
+      "course": "python"
+    },
+    {
+      "term": "hashable",
+      "definition": "An object usable as a dict key or set member — which in practice means immutable: strings, numbers, tuples-of-immutables qualify; lists and dicts do not. The reason is mechanical, not mystical: the hash must never change while the object sits in the table (your C I glossary's ABI-stability instinct, applied to a hash bucket).",
+      "course": "python"
+    },
+    {
+      "term": "IDE versus editor",
+      "definition": "A distinction worth one flashcard: an editor (nano, VS Code as configured) edits text; an IDE bundles debugging, linting, and execution. For this course you need almost nothing beyond nano/VS Code + the terminal + the REPL — heavyweight environments are optional decoration on Python's core workflow.",
+      "course": "python"
+    },
+    {
+      "term": "idiomatic Python",
+      "definition": "The community's canonical phrasings — comprehensions over index loops, enumerate over manual counters, zip over parallel indices, with-statements over manual close(), pathlib over string paths. Writing idiomatically is how code reads as 'native' in review; every lesson's drills are tuned to build this dialect, the way les03 drilled header hygiene in C.",
+      "course": "python"
+    },
+    {
+      "term": "immutable",
+      "definition": "Cannot be changed after creation: strings, numbers, tuples. 'Modification' of an immutable actually creates a NEW object — s.upper() returns a new string; the original is untouched. Consequences you will feel: tight loops building strings are slow (join a list instead), and immutables are safe dict keys (see hashable).",
+      "course": "python"
+    },
+    {
+      "term": "interpreter",
+      "definition": "The program executing your Python: reads bytecode, does the work. 'Interpreted language' is shorthand hiding a compile step (source → bytecode happens automatically). The practical meaning for you: instant feedback — the REPL executes each line as you type it, which makes exploratory data work (poke a capture file, see the shape) dramatically faster than edit-compile-run cycles.",
+      "course": "python"
+    },
+    {
+      "term": "iterator / iterable",
+      "definition": "An iterable is anything a for-loop can walk (lists, strings, files, generators); an iterator is the cursor object doing the walking, yielding one item at a time. Files are iterable line-by-line without loading the whole file — the idiom for scanning a multi-gigabyte capture log in constant memory.",
+      "course": "python"
+    },
+    {
+      "term": "JSON",
+      "definition": "JavaScript Object Notation — the text interchange format whose native Python shape is dicts and lists. json.dumps/loads converts both directions; the stdlib module makes config files, API payloads, and your hardware.json-style trackers trivial to read and write. If data crosses between tools on your bench, JSON is the default lingua franca.",
+      "course": "python"
+    },
+    {
+      "term": "list",
+      "definition": "Python's ordered, mutable, growable sequence — mixed types allowed, indexed from 0. It is NOT an array in the C sense: elements are references to objects, not contiguous typed cells. Fast appends and flexibility; slow tight numeric loops — which is exactly the gap NumPy exists to fill (see ndarray).",
+      "course": "python"
+    },
+    {
+      "term": "list comprehension",
+      "definition": "[f\"{n:02x}\" for n in pkt[:16]] — a declarative loop that builds a list in one expression. The single most-recognized idiom in Python code review; it converts a whole class of index-plumbing loops into a readable sentence. Nest carefully: one level reads well, two needs a second thought, three needs rewriting.",
+      "course": "python"
+    },
+    {
+      "term": "magic method",
+      "definition": "The double-underscore hooks (__init__, __len__, __repr__…) the interpreter calls on your behalf — len(obj) invokes obj.__len__. They are how operator overloading and built-in integration work in Python, and seeing __len__ or __getitem__ on a class tells you which built-ins it supports — useful when reading library source like ChipWhisperer's.",
+      "course": "python"
+    },
+    {
+      "term": "matplotlib",
+      "definition": "The plotting library every NumPy-based field converges on. Core model: build a Figure, get Axes, call ax.plot(x, y), show or savefig. It can look dated and enterprise-cluttered or match publication quality — the API is large; the 20% you need (figure/axes/plot/scatter/xlabel/ylim/legend) covers capture plotting entirely.",
+      "course": "python"
+    },
+    {
+      "term": "Matplotlib Figure / Axes",
+      "definition": "The two objects at the center of every plot: Figure is the canvas, Axes is one plot area with its curves and axes. Almost every 'why does my plot look wrong' answer starts by asking which Axes object a command landed on — the fig-axes split is the API's load-bearing distinction.",
+      "course": "python"
+    },
+    {
+      "term": "MatPlotLib state machine vs object API",
+      "definition": "matplotlib.pyplot offers two styles: pyplot's global MATLAB-like state machine (plt.plot(...)) and the explicit object API (fig, ax = plt.subplots(); ax.plot(...)). The object style scales to multi-panel capture plots; the quick one-liner style is fine for a glance. Learn the object API as the default — it survives growth.",
+      "course": "python"
+    },
+    {
+      "term": "module and package",
+      "definition": "A module is one .py file; a package is a directory of modules with __init__.py. import x, from x import y, import x as alias — the whole system. Structuring your capture-pipeline project as a package is les06's capstone discipline, the Python analogue of les03's translation-unit hygiene.",
+      "course": "python"
+    },
+    {
+      "term": "mutable",
+      "definition": "Changeable in place: lists, dicts, sets, bytearrays. Mutability is powerful and dangerous — the same list can grow under two names, a function can mutate your argument, and a mutable default in a function definition accumulates across calls (a legendary bug). Python's mutability boundary is the course's #1 source of surprise; it gets its own drill.",
+      "course": "python"
+    },
+    {
+      "term": "None",
+      "definition": "Python's 'no value' — the closest kin to C's NULL, but used differently: functions without an explicit return give None; 'if p is None' checks it; a function returning None where a value was expected fails loudly at use, not silently. The is-not-== distinction matters: 'is' compares identity, == compares contents.",
+      "course": "python"
+    },
+    {
+      "term": "NumPy dtype",
+      "definition": "The element type declaration of an ndarray — np.uint8, np.int16, np.float32… The dtype is the Python-facing cousin of C's stdint.h discipline: capture traces must declare their true width (ChipWhisperer ADC data is commonly int16/float), or the bytes reinterpret wrongly — the same endianness-and-lens lesson as les06, with a friendlier spelling.",
+      "course": "python"
+    },
+    {
+      "term": "pathlib.Path",
+      "definition": "The modern filesystem-path object: Path(\"~/c-lab\").expanduser() / \"les04\" / \"dump.bin\" composes paths with the / operator, never string concatenation, never os.sep. Reads-clearer and safer than string munging — the stdlib's answer to 'everyone builds paths wrong.'",
+      "course": "python"
+    },
+    {
+      "term": "PEP 8",
+      "definition": "Python's official style guide: 4-space indents, snake_case functions/variables, CONSTANT_CASE, spaces around operators. Its function: Python code is designed to be read across the community, and PEP 8 is the shared dialect — the equivalent of -Wall hygiene in C. A linter (ruff/flake8) enforces it mechanically; this course follows it by default.",
+      "course": "python"
+    },
+    {
+      "term": "pickle",
+      "definition": "Python's native binary object serializer — arbitrary objects to/from files. Powerful, insecure: pickle.loads() EXECUTES embedded code, so never unpickle anything you did not create (a genuine security rule — pickle files from the wild are arbitrary-code-execution vectors). For data interchange use JSON; reserve pickle for your own scratch state.",
+      "course": "python"
+    },
+    {
+      "term": "pip",
+      "definition": "CPython's package installer: pip install numpy reaches PyPI (or your configured mirror). Key bench practices: install INTO a venv (never system Python on Pop!_OS — PEP 668 blocks it for good reason), pin what works (numpy's version affects API behavior), and pip freeze exports reproducibility.",
+      "course": "python"
+    },
+    {
+      "term": "REPL (read-eval-print loop)",
+      "definition": "The interactive interpreter prompt (typing python3): each expression evaluates and prints immediately. The single best exploration tool on your bench — poke a file, slice a buffer, try a mask, SEE it — before committing the idea to a script. Workflow law of this course: explore in the REPL, then formalize in a file.",
+      "course": "python"
+    },
+    {
+      "term": "requirements.txt / pip freeze",
+      "definition": "The reproducibility pair: pip freeze > requirements.txt records the exact working environment; pip install -r requirements.txt rebuilds it elsewhere. Your cw venv came pre-provisioned by NewAE; your own course venv documents ITSELF with this pair — the Python answer to the Makefile-and-toolchain discipline you built in C.",
+      "course": "python"
+    },
+    {
+      "term": "script versus module",
+      "definition": "Same .py file, two roles: imported as a module (definitions reused), or run as a script (top-to-bottom execution). The 'if __name__ == \"__main__\":' idiom lets one file serve both — definitions import cleanly, main-guard code runs only when executed directly. Every capstone lab uses it; recognizing it in others' code is day-one literacy.",
+      "course": "python"
+    },
+    {
+      "term": "set",
+      "definition": "An unordered collection of unique, hashable items with fast membership tests and algebra: union, intersection, difference. The natural tool for 'which of these 800 known-bad domains appear in this capture' questions — O(1) lookups where a list scan is O(n). Deduplication is simply set(some_list).",
+      "course": "python"
+    },
+    {
+      "term": "shebang and executability",
+      "definition": "The first line '#!/usr/bin/env python3' plus chmod +x makes a script run directly as ./tool.py. env-based shebangs respect your PATH — including a venv's bin/ — so the right interpreter is picked without hardcoding. Your ~/bin tools on Pop!_OS follow exactly this pattern.",
+      "course": "python"
+    },
+    {
+      "term": "slice",
+      "definition": "The sub-sequence operator seq[start:stop:step] — half-open range like C's loops, indices clamped rather than out-of-bounds (Python's arrays forgive where C's never did; do not let the forgiveness dull your C-honed caution). pkt[0:2], s[::-1] (reverse), traces[:, ::2] (NumPy: every other sample of every trace) — slicing fluency is daily bread in capture work.",
+      "course": "python"
+    },
+    {
+      "term": "standard library (stdlib)",
+      "definition": "The ~200 modules shipped WITH CPython — no install, no network, no supply-chain trust decision. struct (binary packing), hashlib (digests), binascii, pathlib, json, zipfile, argparse: your bench toolkit is mostly stdlib plus NumPy/matplotlib. Learning what is already in the box is half of practical Python.",
+      "course": "python"
+    },
+    {
+      "term": "string (str)",
+      "definition": "Python's immutable Unicode text type — not bytes! 'abc'[1] is 'b', s.upper() builds a new string, and text versus binary is a WALL: str must be encode()d to bytes to touch a socket or file in binary mode (see bytes vs str). Immutability means heavy string-building loops should append to a list and ''.join() — a rule your RE-tooling scripts will thank you for.",
+      "course": "python"
+    },
+    {
+      "term": "struct module",
+      "definition": "The stdlib's binary-layout packer/unpacker: struct.unpack_from('>HBB', buf, off) reads a big-endian uint16, byte, byte at an offset — format-string mini-language where '>' selects big-endian and each letter is a C-type field. This one module IS les06's flash-header parser, rewritten in three lines — endian, widths, offsets, all declared. It is the single most bench-relevant stdlib module for you.",
+      "course": "python"
+    },
+    {
+      "term": "try/except/else/finally",
+      "definition": "Python's structured error handling: try the risky part, except the named failures, else runs on success, finally ALWAYS runs (cleanup). The 'with' statement handles most finally-cleanup for files; explicit try/except is for RECOVERY decisions. Course law: catch specific exceptions, keep the block small, and never let an error pass silently — the Zen's own rule.",
+      "course": "python"
+    },
+    {
+      "term": "tuple",
+      "definition": "The immutable sequence: fixed-length, hashable, often heterogeneous ('record' shaped) — (name, addr, width) is a register descriptor. Returned as multi-value results (divmod, struct.unpack's outputs), destructured by position: name, addr, w = reg. The immovable sibling of list; choosing it documents 'these belong together and do not change.'",
+      "course": "python"
+    },
+    {
+      "term": "vectorization",
+      "definition": "Replacing explicit Python loops with whole-array NumPy operations executed in compiled C — (traces ** 2).mean(axis=0) instead of a sample-by-sample loop. Typically 10-100x faster; it is THE reason NumPy exists and the performance backbone of every capture-analysis pipeline, including ChipWhisperer's own analysis calls you already make.",
+      "course": "python"
+    },
+    {
+      "term": "venv (virtual environment)",
+      "definition": "An isolated per-project Python: python3 -m venv ~/venvs/py-course creates a tree with its own interpreter entry and site-packages; source ~/venvs/py-course/bin/activate points PATH at it. Dependency isolation in practice — your cw venv's pinned ChipWhisperer stack never collides with this course's numpy pins, and neither pollutes the system interpreter.",
+      "course": "python"
+    },
+    {
+      "term": "with statement (context manager)",
+      "definition": "'with open(p) as f:' guarantees closure/teardown on ANY exit including exceptions — the idiom that made C-style manual fclose() and goto-cleanup obsolete in Python. Anything acquiring a resource (files, locks, serial ports — pyserial plays here too) should be a context manager; if you see manual .close() in modern code, that is a review flag.",
+      "course": "python"
+    },
+    {
+      "term": "Zen of Python",
+      "definition": "Tim Peters' 19 aphorisms (import this) encoding the community's design taste — 'Explicit is better than implicit. Errors should never pass silently.' Reading code that follows them (and the PEP 8 dialect) is what 'sounds like a Python programmer' means technically; the course's style rulings all descend from it.",
+      "course": "python"
+    }
+  ]
+}
