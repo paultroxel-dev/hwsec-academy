@@ -1,4 +1,6 @@
 {
   "courseId": "python",
-  "lessons": []
+  "lessons": [
+    "les01"
+  ]
 }
