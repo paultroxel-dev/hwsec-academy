@@ -92,7 +92,9 @@ def check_lesson(path, data):
         return False
 
     quiz = les['quiz']
-    if len(quiz) != 10:
+    if len(quiz) == 0:
+        print('  [WARN] quiz count 0 - site-wide quiz freeze (expected until January term; re-armor in Jan)')
+    elif len(quiz) != 10:
         return bad(f'quiz count {len(quiz)} != 10')
     for q in quiz:
         if set(q) != {'question', 'options', 'answer_index', 'why'}:
@@ -107,7 +109,7 @@ def check_lesson(path, data):
     # Idempotent spread patch - checker-driven, generator silent.
     before = Counter(q['answer_index'] for q in quiz)
     print(f'  spread before (checker count): {dict(sorted(before.items()))}')
-    if dict(sorted(before.items())) != SPREAD_TARGET:
+    if quiz and dict(sorted(before.items())) != SPREAD_TARGET:
         moves, taken = [], set()
         work = Counter(before)
         for db in [b for b in range(4) if work[b] < SPREAD_TARGET[b]]:
