@@ -1,0 +1,257 @@
+{
+  "lesson": {
+    "id": "python-les05",
+    "course": "python",
+    "unit": 1,
+    "title": "NumPy Waveforms: The Capture Array",
+    "subtitle": "Packed arrays, frombuffer, vectorization, and sampling \u2014 the numerical engine your ChipWhisperer stack already runs on",
+    "est_minutes": 175,
+    "equipment": [
+      "Pop!_OS laptop, ~/venvs/py-course venv active (built in les01)",
+      "python -m pip install numpy \u2014 tonight's first real analysis package in the course venv (your ~/venvs/cw stack already has its own pinned NumPy; leave that one alone)",
+      "No hardware required \u2014 drills synthesize power traces; the Husky references are motivational until you run the real notebooks"
+    ],
+    "hardware_status": "None required. All traces are synthetic (rng-generated), modeled on ChipWhisperer captures. Real Husky captures plug into these exact drill functions unchanged \u2014 the arrays have the same shape, just real ADC provenance.",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: sine waves (sin, frequency, period), mean and standard deviation, and the Nyquist criterion (sample rate > 2x highest frequency) \u2014 every one pre-loaded by your Differential Equations (oscillations) and Physics E&M courses, which is exactly the cross-connection this lesson is built to exploit.",
+    "notes": "CITATION HONESTY LOG \u2014 videos retrieved live 2026-12-14, this authoring turn: Keith Galli 'Complete Python NumPy Tutorial' ID GB9ByFAIAH4 (verified channel; chapters and transcript retrieved \u2014 array creation, indexing, copying warnings, math, statistics, reshaping, boolean masking; runtime ~58 min); Numeryst 'Sampling and Reconstruction in Python Explained' ID 9I3EXexDnHA (transcript retrieved \u2014 sine generation, undersampling, Nyquist criterion, reconstruction; ~11 min). A third retrieved video (sine-tone generation, WUFjLpKH7Do) was NOT adopted \u2014 kept the lesson at two videos. Textbook pages verified this session: Think Python 3e (greenteapress.com/wp/think-python-3rd-edition) and Automate the Boring Stuff 3e (automatetheboringstuff.com); NumPy itself learned from the videos plus docs.numpy.org (the doc link is the video's own companion reference).",
+    "session_plan": [
+      "Read: why NumPy owns the numbers on your bench",
+      "Watch: Keith Galli \u2014 Complete NumPy Tutorial (the spine)",
+      "Study: dtype, frombuffer, views vs copies",
+      "Drill: synthetic power trace + Hamming-weight leakage",
+      "Watch: Numeryst \u2014 sampling and reconstruction (the Nyquist lens)",
+      "Study: vectorized statistics and broadcasting",
+      "Drill: difference-of-means \u2014 your first side-channel attack",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Why NumPy Owns the Numbers (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "You already live on NumPy without saying its name",
+            "text": "Every ChipWhisperer capture you will ever take on the Husky lands as a NumPy ndarray \u2014 a matrix of traces x samples. Your ~/venvs/cw stack is, underneath everything, numpy plus plot plus glue. Tonight the language course finally teaches the layer your hardware course has been standing on. And the payoff is physical: les02 taught you that a Python list is an array of REFERENCES \u2014 each sample a full boxed object with pointer-chasing overhead. A 500-sample capture at list speed is trivia; a million-sample sweep at list speed is unusable. NumPy replaces the boxes with a packed, contiguous, typed memory block \u2014 and suddenly Python processes data at C speed. Cross-connection: this is the same packed-memory philosophy your C I course taught you for struct layouts; NumPy is what happens when a language ships that philosophy as a first-class citizen."
+          },
+          {
+            "type": "text",
+            "heading": "Vectorization: the contract, stated plainly",
+            "text": "np.sin(trace) looks like a function call on an array, but the machinery is: one hop out of Python into compiled C, one tight loop over the packed values, one hop back. No per-element Python bytecode, no boxing, no bounds-checking ceremony per sample. That is vectorization \u2014 whole-array expressions that execute in compiled loops. The professional habit it breeds: you stop writing 'for each element, do...' and start writing 'array, transformed.' When your les03 census loop from les03 meets tonight's arrays, the loop evaporates into a one-liner. Interview vocabulary: this exact shift \u2014 Python loop to vectorized ndarray op \u2014 is a standard optimization question, and you will be able to answer it from a bench capture, not a blog post."
+          },
+          {
+            "type": "list",
+            "heading": "The three ideas that carry the lesson",
+            "items": [
+              "The ndarray: homogeneous values (one dtype), contiguous memory, shape + strides metadata \u2014 the packed array, exposed to Python",
+              "dtype: the interpretation contract \u2014 uint8, int16, float32... the SAME bytes mean different values under different dtypes (your les04 endianness instinct applies)",
+              "Vectorized ops: arithmetic, trig, and statistics applied to the whole array in compiled code \u2014 the speed and the mindset"
+            ]
+          }
+        ],
+        "checkpoint": "Say it aloud: what physically makes a NumPy array faster than a Python list for a million samples? If your answer lacks 'packed contiguous memory' and 'compiled C loops', reread both blocks above."
+      },
+      {
+        "step": 2,
+        "title": "Video: Keith Galli \u2014 Complete NumPy Tutorial",
+        "duration_minutes": 60,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "GB9ByFAIAH4",
+            "title": "Complete Python NumPy Tutorial (Keith Galli)",
+            "note": "Retrieved and verified this session (~58 min \u2014 watch in one sitting or two; chapters are granular). Priority chapters for tonight: What is NumPy (1:15), Basics/creation (11:08), Slicing (16:08), Be careful when copying variables! (33:42) \u2014 that chapter is tonight's biggest trap \u2014 Basic math (35:45), Statistics (42:19). Boolean masking (50:20) previews your step-7 drill. Skip nothing the first pass; the Linear Algebra chapter (38:20) is optional tonight."
+          }
+        ],
+        "checkpoint": "After the video, from memory: what did the 'be careful when copying' chapter warn about slices, and what function makes a true copy? (Views share memory; .copy() detaches. Step 3 formalizes it.)"
+      },
+      {
+        "step": 3,
+        "title": "Study: dtype, frombuffer, and the View Trap (20 min)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "frombuffer: les04's bytes become an array for free",
+            "text": "np.frombuffer(blob, dtype=np.uint8) interprets an existing bytes object as an ndarray \u2014 NO copy, NO element-by-element conversion. This is the bridge lesson: the payload you carved from dump.bin in les04 can become a numeric array in one call. The dtype argument is the interpretation contract, exactly like struct's format string: the same bytes as uint8 give you N values; as '<u2' (little-endian 16-bit) they give you N/2 different values. If a real ADC capture stores 16-bit little-endian samples and you read it as uint8, every pair of bytes becomes two fake samples and your waveform is scrambled garbage \u2014 the single most common first-day error in capture analysis."
+          },
+          {
+            "type": "text",
+            "heading": "Views vs copies \u2014 the trap with teeth",
+            "text": "trace[100:200] does NOT copy: it returns a VIEW \u2014 a new array object pointing INTO the same memory, with adjusted offsets. Mutate the view, you mutate the original. Keith's copying chapter demonstrated it; on the bench it bites exactly when you extract a 'safe-looking' window of a capture, denoise it in place, and silently corrupt the master trace your Husky just spent an hour collecting. The fix is .copy() when you intend divergence, and knowing that np.frombuffer starts life as a read-only view over someone else's buffer \u2014 try to write into it and NumPy raises, protecting you. That read-only default is a gift; remember which side of it you are on."
+          },
+          {
+            "type": "text",
+            "heading": "Creation shorthand you will use nightly",
+            "text": "np.arange(0, 500) \u2014 samples by index; np.linspace(0, 0.02, 500) \u2014 samples by TIME, evenly spaced (500 points spanning 20 ms: this is how you build a time axis for a waveform); np.zeros, np.ones, and rng = np.random.default_rng(seed) for reproducible synthetic data. The rng object is tonight's drill workhorse: same seed, same 'capture' every run \u2014 reproducibility is not a nicety, it is what makes your analysis debuggable."
+          }
+        ],
+        "checkpoint": "Predict, then verify in ipython: (1) v = t[10:20]; v[0] = 999 \u2014 what is t[10]? (2) What does np.frombuffer(b'\\x00\\x10', dtype=np.uint8) give vs dtype='<u2'? If either surprised you, reread this step \u2014 both surprises are load-bearing."
+      },
+      {
+        "step": 4,
+        "title": "Drill: Synthetic Power Trace + Hamming-Weight Leakage",
+        "duration_minutes": 25,
+        "checkpoint": "hw_bytes() returns a 256-entry array whose 255th entry is 8 (0xFF), and your leak window plot-check (printed max) shows the trace mean shifted by roughly the secret's Hamming weight within the 110-130 window. Transcript pasted into lesson notes.",
+        "hint": "For the Hamming weight of one byte: np.unpackbits(np.uint8(value)) gives 8 bits; .sum() counts the ones. For the whole 0-255 range, np.unpackbits(np.arange(256, dtype=np.uint8).reshape(-1, 1), axis=1).sum(axis=1) does all 256 at once \u2014 the reshape is what makes unpackbits give one row per byte.",
+        "solution": "rng = np.random.default_rng(42); secret = 0xB5 (binary 10110101, Hamming weight 5); trace = 50.0 + rng.normal(0, 1.0, 500); trace[110:130] += 5 + rng.normal(0, 0.5, 20) \u2014 baseline with a leak window whose excess equals the secret's Hamming weight. hw_bytes: np.unpackbits(np.arange(256, dtype=np.uint8).reshape(-1,1), axis=1).sum(axis=1) -> hw_bytes[255] == 8, hw_bytes[0] == 0, hw_bytes[0x0F] == 4. Trace stats: trace.mean() ~ 50.0 (window barely moves it), trace[110:130].mean() ~ 55, trace.std() ~ 1. Window detection by eye tonight, by argmax in step 7's attack. Save as synth_trace.py \u2014 les06 imports it.",
+        "details": "In the venv (numpy installed): (1) Build the trace exactly as in the solution \u2014 500 samples, baseline 50, noise sigma 1, and a leak window at samples 110-129 where the mean jumps by the secret's Hamming weight. Use secret = 0xB5. (2) Write hw_bytes(): one vectorized call returning the Hamming weight of every byte value 0-255; spot-check hw_bytes[0] == 0, hw_bytes[255] == 8, hw_bytes[0x0F] == 4. (3) Confirm the leak visually the numeric way: print trace[100:109].mean(), trace[110:130].mean(), trace[131:140].mean() \u2014 three numbers, the middle one clearly elevated. (4) Compute trace.mean() and trace.std() and say why a GLOBAL mean barely notices a 20-sample leak (answer aloud: 20 elevated samples diluted by 480 normal ones \u2014 the statistical reason attacks use DIFFERENCES, not absolutes). Save as synth_trace.py."
+      },
+      {
+        "step": 5,
+        "title": "Video: Numeryst \u2014 Sampling and Reconstruction",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "9I3EXexDnHA",
+            "title": "Sampling and Reconstruction in Python Explained (Numeryst)",
+            "note": "Retrieved and verified this session (~11 min). Sine generation with numpy, then undersampling: reconstruction at 35 Hz of a 20 Hz wave fails, at 100 Hz it recovers. The Nyquist criterion rides in the middle of it. Bench lens: the Husky samples at ~100+ MS/s and your W25Q32 SPI clock runs in the tens of MHz \u2014 that ratio is not an accident, and Nyquist is why."
+          }
+        ],
+        "checkpoint": "After watching: state the Nyquist criterion in one sentence, then say what a ChipWhisperer capture of a 30 MHz SPI signal would look like if sampled at 20 MS/s. (Aliased \u2014 the reconstruction would show a phantom lower frequency. If you cannot picture that, rewatch the undersampling segment.)"
+      },
+      {
+        "step": 6,
+        "title": "Study: Vectorized Statistics and Broadcasting (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The statistics of one line",
+            "text": "trace.mean(), trace.std(), trace.max(), np.abs(diff).argmax() \u2014 every one of these is a compiled loop over the packed array, and together they are 80% of capture analysis. The one to internalize deeply is argmax: not the maximum VALUE but its INDEX \u2014 'WHERE is the extremum' \u2014 because side-channel analysis is a game of locating sample points, not admiring magnitudes. Your step-4 leak window will be FOUND tonight by np.abs(mean_diff).argmax(), not by anyone squinting at numbers."
+          },
+          {
+            "type": "text",
+            "heading": "Broadcasting: arithmetic with unequal shapes",
+            "text": "centered = trace - trace.mean() subtracts a SCALAR from a 500-element array. NumPy's rule: dimensions of size 1 (and scalars) are virtually stretched to match, then the operation applies elementwise \u2014 broadcasting. This is how you'll write 'subtract the baseline from every trace in a matrix' as traces - baseline with NO loop, where traces is 50x500 and baseline is 500 \u2014 the 1-dimensional baseline aligns against each row. One rule, endless uses; the C I intuition is memcpy-plus-arithmetic done by the library instead of by you. Broadcast errors (shape mismatches) are NumPy's most common crash \u2014 when you meet one, print both .shapes and reconcile against this rule before guessing."
+          }
+        ],
+        "checkpoint": "In ipython: a = np.zeros((3, 4)); a - np.array([1, 2, 3, 4]) \u2014 predict the result's shape and values BEFORE running. Then a - np.array([1, 2, 3]) \u2014 predict again; this one should ERROR. Say the rule difference aloud."
+      },
+      {
+        "step": 7,
+        "title": "Drill: Difference of Means \u2014 Your First Side-Channel Attack",
+        "duration_minutes": 25,
+        "checkpoint": "dpa_rank() ranks the TRUE secret (0xB5) first or within the top three (noise-seeded; record your rank), with a printed max-spike magnitude for the correct guess clearly above typical wrong-guess spikes. Transcript pasted into lesson notes.",
+        "hint": "Group with boolean masks, not loops: sel = ((data ^ guess) >> 7) & 1 gives a 0/1 array selecting by the top bit of data XOR guess. Then t[sel == 1].mean(axis=0) - t[sel == 0].mean(axis=0) is the whole attack for one guess. Rank all 256 guesses by np.abs(diff).max().",
+        "solution": "Attack loop over guesses 0-255: for each guess, bit = ((data ^ guess) >> 7) & 1; diff = traces[bit == 1].mean(axis=0) - traces[bit == 0].mean(axis=0); score[guess] = np.abs(diff).max(). The correct guess (0xB5) partitions traces so the leaking top bit aligns with the actual computation \u2014 the two groups' mean traces diverge exactly in the 110-129 window, giving a spike ~ Hamming weight scale; wrong guesses scramble the partition and the difference cancels toward noise (~sigma/sqrt(N)). argmax(score) lands on (or within noise-distance of) 0xB5; np.argmax(np.abs(diff)) for the winning guess reports the leak sample index \u2014 expect ~110-129, matching where you injected the leak in step 4. Congrats: that is DPA, reduced to its skeleton.",
+        "details": "Save as dpa_min.py. (1) Generate 60 traces: data = rng.integers(0, 256, 60) as uint8; for each, trace = 50 + rng.normal(0, 1, 500), then trace[110:130] += hw_bytes[data_i ^ 0xB5] + rng.normal(0, 0.4, 20) \u2014 the leak depends on the Hamming weight of data XOR secret, the standard intermediate-value model. Stack into traces = np.array(list_of_traces) \u2014 shape 60x500. (2) For each guess in 0-255, partition traces by the TOP BIT of (data ^ guess), compute the difference of mean traces, score the guess by the max absolute difference. (3) Rank guesses by score; print the top three and where 0xB5 landed; np.argmax of the winning guess's abs-diff reports the leak location \u2014 verify it falls in 110-129. (4) Sanity-twist: rerun with the noise sigma doubled and watch the correct guess's lead shrink \u2014 you have now SEEN why real attacks need more traces, which is the entire reason the Husky collects hundreds per key. This file is the les06 capstone's beating heart; label it for import."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What physically makes a NumPy array dramatically faster than a Python list for a million-sample capture?",
+        "options": [
+          "Packed, contiguous, same-dtype memory with whole-array operations executed in compiled C loops \u2014 no per-element Python bytecode or object boxing",
+          "Python lists are actually faster; NumPy trades speed for readability",
+          "NumPy arrays skip disk access entirely",
+          "NumPy arrays are backed by a distributed cache"
+        ],
+        "answer_index": 0,
+        "why": "Step 1's core blocks: the ndarray is your C I packed-memory philosophy as a first-class citizen \u2014 reference-lists carry boxing and pointer-chasing overhead that vanishes under one compiled loop."
+      },
+      {
+        "question": "You have the 64-byte payload carved from dump.bin in les04. Which call turns it into an unsigned-byte array with NO copy?",
+        "options": [
+          "np.array(list(payload)) \u2014 convert element by element",
+          "np.frombuffer(payload, dtype=np.uint8) \u2014 interprets the existing bytes buffer directly as an array",
+          "payload.decode() then np.fromstring(...) \u2014 fromstring handles all encodings",
+          "np.loadtxt(payload) \u2014 file loaders accept byte strings"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's frombuffer block: the zero-copy bridge from les02/les04's bytes world into the array world \u2014 the same bytes, reinterpreted, no transfer."
+      },
+      {
+        "question": "v = trace[100:200] is executed, then v[0] = 999 is assigned. What is trace[100]?",
+        "options": [
+          "An IndexError \u2014 views are read-only",
+          "999 \u2014 slicing returns a VIEW sharing the original memory, so writing through it mutates the source",
+          "Still its original value \u2014 slices always copy",
+          "Undefined; NumPy raises on stale views"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's view-trap block and the video's copying chapter in step 2: views alias; only .copy() detaches. On the bench this trap corrupts master captures through 'safe-looking' windows."
+      },
+      {
+        "question": "Which ONE-LINE vectorized call yields the Hamming weight of every byte value 0-255?",
+        "options": [
+          "np.hamming(256) \u2014 NumPy has a Hamming builtin",
+          "np.popcount(np.arange(256)) \u2014 popcount is standard",
+          "np.unpackbits(np.arange(256, dtype=np.uint8).reshape(-1, 1), axis=1).sum(axis=1)",
+          "bin(np.arange(256)).count('1') \u2014 strings count bits fine"
+        ],
+        "answer_index": 2,
+        "why": "Step 4's drill: unpackbits expands each byte to 8 bits, the reshape keeps one row per byte, and sum(axis=1) counts ones per row \u2014 the exact one-liner your hw_bytes() used. The popcount and hamming-named distractors do not exist; the string route loops in Python and defeats the point."
+      },
+      {
+        "question": "Executing np.sin(trace) on a 500-sample array performs the sine evaluations how?",
+        "options": [
+          "By rounding to a lookup table of 16 common sines",
+          "500 times through the Python interpreter loop",
+          "In a single compiled C loop over the packed array \u2014 one hop into native code, one hop back",
+          "Symbolically \u2014 the expression is stored unevaluated until plotted"
+        ],
+        "answer_index": 2,
+        "why": "Step 1's vectorization contract and step 6: one compiled pass, no per-element bytecode \u2014 the same mechanism behind every .mean()/.std()/mask operation in the drills."
+      },
+      {
+        "question": "A capture's fastest component is 5 MHz. Per the Nyquist criterion, what is the minimum sample rate for faithful reconstruction?",
+        "options": [
+          "5 MHz plus the square root of the noise bandwidth",
+          "Exactly 5 MS/s \u2014 sampling at the signal frequency suffices",
+          "Above 10 MS/s \u2014 at least twice the highest frequency present",
+          "Any rate works; reconstruction interpolates perfectly"
+        ],
+        "answer_index": 2,
+        "why": "Step 5's video demonstrated it: at 35 Hz a 20 Hz wave reconstructs falsely; at 100 Hz it recovers. Sample below 2x and aliases masquerade as phantom low frequencies \u2014 which is why the Husky's MS/s rates dwarf SPI clock speeds."
+      },
+      {
+        "question": "Real ADC captures arrive as 16-bit little-endian samples, but you read the buffer with dtype=np.uint8. What happens?",
+        "options": [
+          "A dtype mismatch raises immediately at frombuffer",
+          "Nothing \u2014 uint8 and uint16 render identical values under 255",
+          "NumPy auto-detects the true width and warns",
+          "You get TWICE as many elements as samples \u2014 each 16-bit value chopped into two mismatched byte-values: dtype is the interpretation contract, and your waveform is garbage"
+        ],
+        "answer_index": 3,
+        "why": "Step 3's dtype block: the same bytes, different contract \u2014 the first-day capture-analysis error, and the les04 endianness lesson transplanted into NumPy."
+      },
+      {
+        "question": "In the difference-of-means attack, why does the CORRECT key guess produce a spike while wrong guesses produce noise?",
+        "options": [
+          "Correct guesses are computed faster, heating the CPU less",
+          "NumPy rewards correct guesses with larger dtype allocations",
+          "Wrong guesses trigger extra trace averaging passes that smooth them",
+          "With the right guess, the partition bit tracks the actual leaking intermediate, so the two groups' mean traces genuinely diverge at the leak sample \u2014 a wrong guess scrambles the partition and the differences cancel"
+        ],
+        "answer_index": 3,
+        "why": "Step 7's drill mechanics: selection by (data XOR guess) only aligns with the real computation when the guess matches; misaligned partitions average toward zero at sigma-over-root-N scale \u2014 which is also why doubling the noise in step 7's twist shrank the correct guess's lead."
+      },
+      {
+        "question": "What exactly does np.abs(mean_diff).argmax() return?",
+        "options": [
+          "The INDEX of the largest absolute difference \u2014 the sample point where the two groups diverge most, i.e., the leak's location",
+          "A boolean mask of all samples above threshold",
+          "The count of samples exceeding the mean",
+          "The largest absolute difference value itself"
+        ],
+        "answer_index": 0,
+        "why": "Step 6's statistics block: argmax answers WHERE \u2014 index, not magnitude \u2014 which is why side-channel analysis is a game of locating sample points; your step 7 leak check used it to land inside 110-129."
+      },
+      {
+        "question": "centered = trace - trace.mean() subtracts one scalar from a 500-element array. What mechanism applies it elementwise?",
+        "options": [
+          "It raises \u2014 shapes (500,) and () are incompatible for subtraction",
+          "Broadcasting: dimensions of size 1 (and scalars) are virtually stretched to match the array's shape before the elementwise operation",
+          "Loop fusion \u2014 the interpreter detects the scalar case and inlines it",
+          "Autovectorization at bytecode compile time"
+        ],
+        "answer_index": 1,
+        "why": "Step 6's broadcasting block: one rule, endless uses \u2014 and the predicted-then-verified checkpoint showed the flip side when shapes truly mismatch (a 3-vector against a 3x4 matrix raises)."
+      }
+    ]
+  }
+}
