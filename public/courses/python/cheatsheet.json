@@ -1,0 +1,204 @@
+{
+  "course": "python",
+  "page_intro_addendum": "Unit 1's commands in one place \u2014 built from the lesson drills, keyed to the lesson that earned each one. Your ~/venvs/cw ChipWhisperer stack is NEVER touched by anything here; the course venv at ~/venvs/py-course is the playground.",
+  "sections": [
+    {
+      "name": "The Venv Workbench",
+      "commands": [
+        {
+          "cmd": "python3 -m venv ~/venvs/py-course",
+          "comment": "create the course environment (les01)",
+          "why": "Quarantine pattern: pinned env per project, same medicine as your ~/venvs/cw CW stack \u2014 dependency drift becomes physically impossible.",
+          "reference": "python-les01"
+        },
+        {
+          "cmd": "source ~/venvs/py-course/bin/activate",
+          "comment": "activate; prompt shows (py-course) (les01)",
+          "why": "Activation is just PATH prepending \u2014 the venv's bin/ wins the 'which python' race. No magic daemon.",
+          "reference": "python-les01"
+        },
+        {
+          "cmd": "which python",
+          "comment": "prove the interpreter resolves INSIDE the venv (les01)",
+          "why": "The entire correctness check for a venv: if it points at /usr/bin/python3, your installs are landing in system site-packages.",
+          "reference": "python-les01"
+        },
+        {
+          "cmd": "pip show ipython",
+          "comment": "read the Location field to prove package residency (les01)",
+          "why": "which python proves the interpreter; pip show proves the PACKAGE \u2014 two different proofs, both professional reflexes.",
+          "reference": "python-les01"
+        },
+        {
+          "cmd": "python -m pip install numpy matplotlib ipython rich",
+          "comment": "the Unit 1 stack in the course venv (les05, les06)",
+          "why": "Everything the drills use. Installed into py-course only \u2014 the CW stack keeps its own pinned versions.",
+          "reference": "python-les05"
+        }
+      ]
+    },
+    {
+      "name": "Bytes & Hex Workspace",
+      "commands": [
+        {
+          "cmd": "dump = b'\\x9f\\x60\\x01' + bytes(range(61)) + b'\\xaa\\x55\\xaa\\x55'",
+          "comment": "synthetic W25Q32-style dump (les02)",
+          "why": "bytes, not str: raw values 0-255, no encoding interpretation \u2014 the only honest container for storage.",
+          "reference": "python-les02"
+        },
+        {
+          "cmd": "dump[0:3], dump[-4:]",
+          "comment": "slice the header and the tail marker (les02)",
+          "why": "Negative indices measure from the END \u2014 the boot-marker grab your drill and quiz both tested.",
+          "reference": "python-les02"
+        },
+        {
+          "cmd": "b'\\x00\\x10'.hex()",
+          "comment": "bytes -> hex STRING for display (les02)",
+          "why": "Two lowercase hex chars per byte; the bytes-to-text bridge for printouts and report columns.",
+          "reference": "python-les02"
+        },
+        {
+          "cmd": "int.from_bytes(b'\\x00\\x10', 'little')",
+          "comment": "bytes -> int with explicit endianness (les02)",
+          "why": "Same bytes, different integer per byteorder \u2014 the concept struct's '<' and '>' prefixes formalize in les04.",
+          "reference": "python-les02"
+        },
+        {
+          "cmd": "buf = bytearray(dump); buf[0] = 0x00",
+          "comment": "the mutation path when patching (les02)",
+          "why": "bytes refuses item assignment (TypeError by design); bytearray is the mutable sibling \u2014 choosing it documents intent.",
+          "reference": "python-les02"
+        },
+        {
+          "cmd": "data.decode('ascii', errors='replace')",
+          "comment": "survive invalid bytes while carving (les02, les04)",
+          "why": "Firmware bytes are not obligated to be valid text; strict decode dies at the first bad byte, replace keeps the carve alive.",
+          "reference": "python-les04"
+        }
+      ]
+    },
+    {
+      "name": "struct: The Binary Rosetta Stone",
+      "commands": [
+        {
+          "cmd": "HEADER_FMT = '<4sBHI'",
+          "comment": "declare the layout contract (les04)",
+          "why": "Format string = the C struct declaration, read-side: 4s magic, B version, H size, I crc. '<' forbids native padding.",
+          "reference": "python-les04"
+        },
+        {
+          "cmd": "struct.calcsize(HEADER_FMT)",
+          "comment": "how many bytes the format consumes \u2014 11 here (les04)",
+          "why": "Call it BEFORE slicing so offsets can never drift; the 11-vs-12 padding contrast vs '@' is the C I reunion.",
+          "reference": "python-les04"
+        },
+        {
+          "cmd": "blob = struct.pack(HEADER_FMT, b'FW25', 2, 64, 0xDEADBEEF)",
+          "comment": "Python values -> bytes (les04)",
+          "why": "The firmware-builder direction: pack the header, append payload, write the file \u2014 your fw_build.py drill.",
+          "reference": "python-les04"
+        },
+        {
+          "cmd": "magic, ver, size, crc = struct.unpack_from(HEADER_FMT, data, 0)",
+          "comment": "bytes -> values, in place, no slicing (les04)",
+          "why": "unpack_from parses a header INSIDE a larger blob and returns a tuple \u2014 the professional call for parse_firmware().",
+          "reference": "python-les04"
+        }
+      ]
+    },
+    {
+      "name": "Files Without Fear",
+      "commands": [
+        {
+          "cmd": "with open(path, 'rb') as f: data = f.read()",
+          "comment": "the bench-default read: binary + with-block (les04)",
+          "why": "'rb' = raw bytes, zero interpretation; the with-block closes on ALL exits, even exceptions \u2014 never sprinkle bare close().",
+          "reference": "python-les04"
+        },
+        {
+          "cmd": "while chunk := f.read(16): ...",
+          "comment": "chunked read \u2014 the scale-proof loop (les04)",
+          "why": "Whole-file slurps are a memory bomb at capture sizes; fixed-size chunks keep memory flat at any file size.",
+          "reference": "python-les04"
+        },
+        {
+          "cmd": "with open(path, 'wb') as f: f.write(blob)",
+          "comment": "binary write \u2014 and remember 'w' truncates (les04)",
+          "why": "'wb' zeroes an existing file the moment open succeeds. Deliberate for fresh dumps, catastrophic for careless rewrites.",
+          "reference": "python-les04"
+        }
+      ]
+    },
+    {
+      "name": "NumPy: The Capture Engine",
+      "commands": [
+        {
+          "cmd": "np.frombuffer(payload, dtype=np.uint8)",
+          "comment": "bytes -> array, ZERO COPY (les05)",
+          "why": "The bridge from les04's bytes into the array world; dtype is the interpretation contract \u2014 wrong width scrambles the waveform.",
+          "reference": "python-les05"
+        },
+        {
+          "cmd": "rng = np.random.default_rng(42)",
+          "comment": "seeded synthetic data \u2014 reproducible captures (les05)",
+          "why": "Same seed, same trace every run; reproducibility is what makes analysis debuggable.",
+          "reference": "python-les05"
+        },
+        {
+          "cmd": "np.unpackbits(arr.reshape(-1, 1), axis=1).sum(axis=1)",
+          "comment": "Hamming weight of every byte, one line (les05)",
+          "why": "The leak model behind your mini-DPA: popcount vectorized, no loop in sight.",
+          "reference": "python-les05"
+        },
+        {
+          "cmd": "diff = traces[sel == 1].mean(axis=0) - traces[sel == 0].mean(axis=0)",
+          "comment": "difference of means \u2014 DPA's skeleton (les05)",
+          "why": "Partition by a guess-dependent bit, subtract group means: correct guesses align with the leak and spike; wrong ones cancel to noise.",
+          "reference": "python-les05"
+        },
+        {
+          "cmd": "np.abs(diff).argmax()",
+          "comment": "WHERE the leak lives \u2014 index, not magnitude (les05, les06)",
+          "why": "Side-channel analysis is a game of locating sample points; argmax answers the where.",
+          "reference": "python-les06"
+        }
+      ]
+    },
+    {
+      "name": "matplotlib: Figure as Deliverable",
+      "commands": [
+        {
+          "cmd": "fig, ax = plt.subplots(figsize=(10, 4))",
+          "comment": "the OO entry point \u2014 explicit handles (les06)",
+          "why": "Figure (canvas) + axes (plot region) unpacked once; no hidden 'current figure' to mutate by accident.",
+          "reference": "python-les06"
+        },
+        {
+          "cmd": "fig, axes = plt.subplots(2, 2, figsize=(12, 8))",
+          "comment": "the report grid: four addressable panels (les06)",
+          "why": "axes[0,1] is top-right, axes[1,0] bottom-left \u2014 the capstone's skeleton, learned before it was needed.",
+          "reference": "python-les06"
+        },
+        {
+          "cmd": "ax.axvspan(110, 130, alpha=0.3)",
+          "comment": "shade the leak window without hiding the trace (les06)",
+          "why": "Annotation carries the verdict: the figure becomes self-documenting evidence.",
+          "reference": "python-les06"
+        },
+        {
+          "cmd": "fig.savefig('report.png', dpi=150)",
+          "comment": "write the deliverable \u2014 headless-safe (les06)",
+          "why": "Called on the figure object, needs no display; how report scripts run on servers. Pair the PNG with a printed summary dict.",
+          "reference": "python-les06"
+        },
+        {
+          "cmd": "fig.tight_layout(); fig.suptitle('DPA Report \u2014 synthetic, HW(XOR), 60 traces')",
+          "comment": "stop panel collisions, headline the report (les06)",
+          "why": "A figure a stranger can read without you is the definition of portfolio-grade.",
+          "reference": "python-les06"
+        }
+      ]
+    }
+  ]
+}
