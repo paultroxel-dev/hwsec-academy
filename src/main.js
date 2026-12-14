@@ -43,10 +43,25 @@ const contentViews = {
   dashboard: dashboardView,
 }
 
-function showNavigation() {
+async function showNavigation() {
+  let courseLinks = ''
+  try {
+    const { courses } = await loadCourseCatalog()
+    courseLinks = courses.map(c => {
+      const href = c.id === 'hardware-security'
+        ? '#/unit/1'
+        : `#/course/${encodeURIComponent(c.id)}`
+      return `<a href="${href}">${esc(c.title)}</a>`
+    }).join('')
+  } catch (err) {
+    courseLinks = ''
+  }
   navigation.innerHTML = `
     <a href="#/home">Home</a>
-    <a href="#/unit/1">Units</a>
+    <details>
+      <summary>Courses</summary>
+      <div class="more-links">${courseLinks}</div>
+    </details>
     <a href="#/appendix">Appendix</a>
     <a href="#/hardware">Hardware</a>
     <a href="#/glossary">Glossary</a>
@@ -259,4 +274,3 @@ window.addEventListener('unhandledrejection', e => {
 })
 
 start()
-
