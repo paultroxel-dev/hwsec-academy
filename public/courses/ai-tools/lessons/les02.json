@@ -1,0 +1,270 @@
+{
+  "lesson": {
+    "id": "ai-tools-les02",
+    "course": "ai-tools",
+    "unit": 1,
+    "title": "Structured Output: Making a Model a Component You Can Call",
+    "subtitle": "From 'return only JSON' to enforced schemas - taught through the lesson contract that gates every pour",
+    "est_minutes": 145,
+    "equipment": [
+      "python3 on the local machine (already installed)",
+      "Any assistant you already use, or optionally a local model via Ollama at http://localhost:11434/v1",
+      "A text editor for the drill prompts"
+    ],
+    "hardware_status": "None required. Optional context: the extraction drill in step 5 can run against a local open-weight model (gpt-oss:20b via Ollama on the Serval WS 5070 Ti, 16 GB VRAM) using the OpenAI-compatible endpoint, keeping drill inputs fully on-device. The drill works identically against a cloud assistant.",
+    "math_dependency_flag": "LIGHT TOUCH: probability vocabulary appears - tokens, sampling, logit scores - but nothing is computed by hand. The one concept worth holding onto is statistical: prompting shifts the odds of compliance; constrained decoding removes the odds entirely. Full probability mechanics belong to your math courses.",
+    "notes": "CITATION HONESTY LOG - retrieved live 2026-12-14, this turn: OpenAI Introducing Structured Outputs in the API (openai.com/index/introducing-structured-outputs-in-the-api) and the developer guide Structured model outputs (developers.openai.com/api/docs/guides/structured-outputs), both verified this turn: strict:true requires additionalProperties:false, all fields required, JSON mode guarantees valid JSON but not schema match. Video verified this turn: Structured Output From LLMs - The Complete Guide, video ID eXHJAVtgocg, chapter list confirms coverage of prompting for JSON, tool calling, constrained decoding with illegal-token scores at negative infinity, and training for structure. DAIR.AI Prompt Engineering Guide (promptingguide.ai) carries forward as spine, verified in the les01 authoring turn this session. Textbook blend this lesson: OpenAI structured-outputs guide as the technical spine plus DAIR.AI Techniques intro for the prompting-side view.",
+    "session_plan": [
+      "Read: why prose is a terrible machine interface",
+      "Work steps 1-2: the failure gallery, then dissect the lesson schema as a schema",
+      "Watch: Structured Output From LLMs - The Complete Guide, one sitting, roughly 10 minutes",
+      "Work step 4: the ladder of guarantees, including how your verifier block embodies it",
+      "Work steps 5-6: the extraction drill, then the repair-loop drill",
+      "Defer: the 10-question quiz per the site-wide freeze - lifts with the January term"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Prose Is a Terrible API",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Interfaces exist so systems can trust each other",
+            "text": "You would never build a lab instrument that reports measurements as an essay. The oscilloscope hands your software a byte stream with a documented layout, because downstream code must parse it in constant time without guessing. A language model's default output is an essay. The moment your pipeline consumes model output - a quiz generator, a lesson JSON author, a firmware changelog extractor - you have built a system whose input is improvised prose. Everything downstream inherits that fragility."
+          },
+          {
+            "type": "text",
+            "heading": "'Return only JSON' only mostly works",
+            "text": "Asking in the prompt for JSON shifts the odds - strongly, but only odds. Per the OpenAI guide, prompt-requested JSON is the model complying with an instruction, which means each failure mode below remains possible on any given call. Asking harder does not remove the category; it just makes the category rarer. Rare-and-possible is exactly the profile you refuse in a wire joint, and it should fail your smell test here too."
+          },
+          {
+            "type": "list",
+            "heading": "The failure gallery, from lived experience",
+            "items": [
+              "Markdown fences wrapping the JSON - harmless in a chat window, fatal to json.loads",
+              "Chatty preamble: 'Here is the JSON you requested!' before the first brace",
+              "Trailing commas, single quotes, comments - dialects of JSON-like that no parser forgives",
+              "Invented keys: the model 'helpfully' renaming answer_index to correct_answer_index",
+              "Type drift: est_minutes arriving as the string '150' because nothing forbade it",
+              "Structural drift: nine quiz items because 'about ten' was the real specification you gave"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The professional response",
+            "text": "Two moves exist. Move one: make the constraint mechanical rather than conversational - that is structured outputs, step 4's business. Move two: validate on your side no matter what the provider promises, because your pipeline is the thing that breaks. Your hwsec-academy verifier block does both, and by the end of this lesson you will read it as a miniature of an industrial schema-enforcement stack."
+          }
+        ],
+        "checkpoint": "Pick any two entries from the failure gallery and name the concrete line of your verifier block that would catch each."
+      },
+      {
+        "step": 2,
+        "title": "Dissect the Lesson Schema, as a Schema",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Fourteen keys, four jobs",
+            "items": [
+              "IDENTITY: id, course, unit, title, subtitle - what this artifact is and where it belongs",
+              "PLANNING: session_plan, est_minutes, equipment - how a human consumes it",
+              "HONESTY: notes (citation log), hardware_status, math_dependency_flag - claims this lesson makes about itself",
+              "SUBSTANCE: steps, quiz, pass_threshold - the machine-graded payload"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Types are assertions, not suggestions",
+            "text": "When the verifier asserts est_minutes is an int and pass_threshold is a float, it is doing the same job OpenAI's strict mode does with additionalProperties:false and required-everything: closing the door on plausible-but-noncompliant output. The schema does not describe what the model usually produces; it defines what counts as success. Anything else is not a stylistic miss - it is a rejected part, the same way a resistor outside tolerance does not get soldered in."
+          },
+          {
+            "type": "text",
+            "heading": "Tagged unions: teaching steps versus drill steps",
+            "text": "The schema's sharpest trick is that step entries come in two shapes, discriminated by a single field: a step carrying body is a teaching step with exactly the keys body and checkpoint; a step without body is a drill with checkpoint, hint, solution, details - and never both mixes coexisting. In compiler terms this is a tagged union, and in schema terms it is why the verifier branches on 'body' in s. One discriminating field, two strict shapes, zero ambiguity about which validator applies."
+          },
+          {
+            "type": "text",
+            "heading": "Bounds beat adjectives",
+            "text": "Exactly 10 quiz items. Exactly 4 options. answer_index between 0 and 3. The schema refuses 'about ten' because 'about' cannot be asserted. Every adjective in a spec is a bug at specification time; convert it to a number or delete it. This is the same discipline as specifying a resistor as 5 percent tolerance instead of 'fairly precise'."
+          }
+        ],
+        "checkpoint": "A generated lesson arrives with quiz items of shape {q, opts, correct, reason}. Name every way this violates the schema, and which single assert line rejects it first."
+      },
+
+      {
+        "step": 3,
+        "title": "Watch: The Ladder from Prompting to Enforcement",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "eXHJAVtgocg",
+            "title": "Structured Output From LLMs: The Complete Guide",
+            "note": "One sitting, roughly 10 minutes. Track the four rungs of the ladder: prompting for JSON, tool calling, constrained decoding, and training for structure. The constrained-decoding segment is the keystone: the schema becomes a grammar and every illegal token's score is driven to negative infinity, so a violating output is not discouraged - it is unsampleable. Hold onto the video's closing caveat for step 4: the shape is guaranteed, the truth is not."
+          }
+        ],
+        "checkpoint": "In your own words: why is 'unsampleable' a stronger guarantee than 'instructed not to'? One sentence."
+      },
+      {
+        "step": 4,
+        "title": "The Ladder of Guarantees - and What Your Verifier Embodies",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Four rungs, increasing certainty",
+            "items": [
+              "RUNG 1 - Prompt-only: 'return only JSON'. Statistical pressure, no enforcement. The failure gallery lives here.",
+              "RUNG 2 - JSON mode: the response is guaranteed VALID JSON (parses), but fields, types, and counts are unconstrained. Legacy per current guidance.",
+              "RUNG 3 - Structured outputs / constrained decoding: schema match guaranteed at decode time. All fields required, no extra properties, enums respected.",
+              "RUNG 4 - Provider-independent: YOUR verifier. Whatever the model, whatever the API, the artifact is not accepted until json.tool parses it and every assert passes. The only rung you fully control."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why rung 4 is non-negotiable even at rung 3",
+            "text": "Constrained decoding guarantees the shape. It cannot guarantee the truth: an answer_index that is an integer within range can still point at the wrong option, and a notes field citing a video can still cite a video that does not exist - which is exactly why citation honesty is a separate, human-verifiable rule in your workflow. Schema enforcement and content verification are different layers. Your pipeline needs both, stacked: schema gates what the artifact IS; evaluation criteria gate what the artifact CLAIMS."
+          },
+          {
+            "type": "text",
+            "heading": "Your verifier block, read as an enforcement stack",
+            "text": "Four gates in one && chain, each catching what the one before could not: json.tool is the syntax gate (catches fences, trailing commas, truncation); the key-type asserts are the schema gate (catches invented keys, type drift, drill/teaching shape mixing); the count asserts are the bounds gate (exactly 10, exactly 4, answer_index in range); and the answer-spread count is the statistical gate, run by a checker that is deliberately not the generator - evaluator independence, the same reason nobody grades their own exam. Add the secrets audit on the staged diff and the chain even handles security. This block is why 'the model misbehaved' stopped being an acceptable incident category in your repo: misbehavior now has a named, failing assert."
+          }
+        ],
+        "checkpoint": "Match four failure-gallery entries from step 1 to the four verifier gates - syntax, schema, bounds, statistical. One entry will not match any gate; identify it and explain why it needs the citation-honesty rule instead."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Paragraph to Parseable - a JSON-Strict Extraction Prompt",
+        "duration_minutes": 30,
+        "checkpoint": "Deliverables: the six-slot extraction prompt, the assistant's JSON output, and your validator's verdict - passing or the exact assertion that failed. If it failed, one repair-loop iteration before declaring done.",
+        "hint": "Reuse les01's six slots. The output specification IS the schema fragment - paste it verbatim into the prompt. The evaluation criteria IS the validator script - write it before you send the prompt, so the model never sees a spec you cannot enforce.",
+        "solution": "Worked prompt: ROLE: You are a data extraction engine that emits JSON only. TASK: Convert the paragraph below into exactly one quiz-item object. CONTEXT: [paste a paragraph from any course lesson you own, e.g. Circuit Analysis on Ohm's law]. CONSTRAINTS: JSON only - no markdown fences, no preamble, no trailing commas; if information is absent use null, never invent. OUTPUT SPECIFICATION: an object with exactly these keys: question (string), options (array of exactly 4 strings), answer_index (integer 0-3), why (string citing which sentence of the paragraph supports the answer). EVALUATION CRITERIA: output will be parsed by json.loads and checked for the exact key set, 4 options, and 0-3 index; a rejected part gets resubmitted with the validator's error text appended. Validator: python3 one-liner loading the reply and running the same four asserts as the lesson verifier's quiz loop. Then the professional twist: send the SAME paragraph twice and diff the two outputs - constrained shape makes them comparable, and the differences you find are pure content variance, a preview of why reproducibility gets its own scrutiny later in the course.",
+        "details": "The drill's real target is the inversion of effort: amateurs write the prompt first and hope; professionals write the validator first and let the prompt describe what already passes. Your verifier block predates this course's lessons for exactly that reason. Against a local model via Ollama's OpenAI-compatible endpoint, the same drill runs with the paragraph never leaving your LUKS-encrypted disk - the structured-output discipline is unchanged, only the blast radius of a mistake."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The Repair Loop",
+        "duration_minutes": 25,
+        "checkpoint": "Deliverables: the repair script, before and after md5 of the corrupted sample, the validator verdict after repair, and your one-sentence verdict on when repair beats re-prompting.",
+        "hint": "Repair order matters: unwrap first, strip whitespace, THEN hunt trailing commas - because the fence prefix itself makes line-based fixes misfire. Validate after every transformation, not once at the end.",
+        "solution": "Repair script skeleton: read the raw reply as text; if it starts with a fence, slice from the first left brace to the last right brace; strip whitespace; remove trailing commas with a regex for comma-then-close-bracket; attempt json.loads; on failure, print the parser's error with line and column and STOP - do not hand-edit. Sample corrupted artifact to practice on: a quiz item wrapped in fences with a trailing comma after the fourth option. After mechanical repair passes json.loads, run the same key/count asserts as the lesson verifier. Re-prompt clause for when repair cannot help: append the validator's exact error text to the next prompt - 'your previous output failed: EXPECTED 4 OPTIONS, FOUND 3 - return the corrected object only.' The model receiving the precise failure datum is dramatically more reliable than receiving 'wrong, try again', because you have converted criticism into specification.",
+        "details": "The engineering principle: repair code is a shim at a known boundary, and shims get retired. Mechanical corruption (fences, whitespace, trailing commas) is deterministic and earns a script; semantic corruption (nine items, invented keys) means the prompt or schema was weak and the fix belongs upstream - in the spec, not the scrubber. The hwsec-academy workflow uses the same triage: if the spread checker fails, the rotation patch is applied and the WHY fields re-checked, not silently fudged. Also note what repair never does: change content. A script that fixes punctuation is a tool; a script that quietly rewrites an answer_index is tampering with the evidence."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What is the fundamental difference between asking for JSON in the prompt and using a structured-outputs feature?",
+        "options": [
+          "Prompting is faster because the schema adds no processing overhead",
+          "Prompting only shifts the odds of compliance; structured features enforce at decode time so violations cannot be produced",
+          "There is no practical difference with current-generation models",
+          "Prompting is more reliable because the model can adapt the format creatively"
+        ],
+        "answer_index": 1,
+        "why": "Step 1 and the step 3 video: prompt-requested JSON is instruction-following - statistical pressure - while constrained decoding makes violating tokens unsampleable. The speed option confuses formatting with latency mechanics, and the no-difference option is exactly the belief the failure gallery disproves."
+      },
+      {
+        "question": "According to the OpenAI guidance cited in this lesson, JSON mode guarantees that the output:",
+        "options": [
+          "Matches your schema including required fields",
+          "Contains no extra properties",
+          "Is parseable as valid JSON, but nothing about schema match",
+          "Has passed a provider-side plagiarism check"
+        ],
+        "answer_index": 2,
+        "why": "Step 4's ladder: JSON mode (rung 2) guarantees validity - it parses - while schema match is the rung 3 guarantee of structured outputs. The required-fields and no-extra-properties options are rung 3 features that require strict:true and additionalProperties:false."
+      },
+      {
+        "question": "Constrained decoding enforces a schema by:",
+        "options": [
+          "Driving the score of every schema-violating token to negative infinity so it cannot be sampled",
+          "Post-processing the output with a linter after generation completes",
+          "Sending the request twice and discarding mismatches",
+          "Encrypting the output with a schema-derived key"
+        ],
+        "answer_index": 0,
+        "why": "Step 3's video note: the schema becomes a grammar and illegal tokens become unsampleable. The post-processing option describes validation, which is your rung 4, not the provider's rung 3."
+      },
+      {
+        "question": "Within your hwsec-academy verifier block, running json.tool before the assert block exists to:",
+        "options": [
+          "Pretty-print the lesson for human review",
+          "Enforce the citation-honesty rule",
+          "Count the answer spread",
+          "Gate on syntax so the asserts receive only parseable input"
+        ],
+        "answer_index": 3,
+        "why": "Step 4: json.tool is the syntax gate - fences, trailing commas, and truncation die there, so the schema asserts can assume a parsed structure. Pretty-printing is incidental; spread counting is the statistical gate's job."
+      },
+      {
+        "question": "The verifier asserts the exact key set of every step object rather than checking a few important keys. This mirrors which structured-output discipline?",
+        "options": [
+          "Enum constraints on the options field",
+          "additionalProperties: false - no extra or missing properties permitted",
+          "The required-array pattern with optional fields",
+          "Recursive schema nesting to five levels"
+        ],
+        "answer_index": 1,
+        "why": "Step 2 and step 4: exact-key-set asserts are hand-rolled strict mode; additionalProperties:false is the same prohibition expressed in JSON Schema. The required-with-optionals pattern is the looser discipline this schema deliberately rejects."
+      },
+      {
+        "question": "Why does the workflow rule forbid the lesson generator from asserting its own answer spread, reserving the count for the checker?",
+        "options": [
+          "Because generators cannot do arithmetic reliably",
+          "Because the spread target changes every lesson",
+          "Because evaluator independence matters - the party producing work cannot also certify it",
+          "Because counting distractors requires the quiz freeze to lift"
+        ],
+        "answer_index": 2,
+        "why": "Step 4: the spread count is the statistical gate, and gating run by the producer is no gate - the same reason nobody grades their own exam. The arithmetic-capacity option is wrong; generators count fine, they just count with a conflict of interest."
+      },
+      {
+        "question": "Structured outputs guarantee the shape of a response. Which hazard explicitly survives that guarantee?",
+        "options": [
+          "Confidently wrong values - an in-range answer_index can point at the wrong option",
+          "Markdown fences around the JSON",
+          "Trailing commas crashing the parser",
+          "The schema being ignored after long conversations"
+        ],
+        "answer_index": 0,
+        "why": "Step 4: the shape is guaranteed, the truth is not - which is why schema enforcement and content verification are separate layers, with citation honesty handling claims the asserts cannot reach. The fences and trailing-commas options are rung 1 failure modes that constrained decoding eliminates."
+      },
+      {
+        "question": "The lesson schema pins quiz count to exactly 10 rather than 'roughly ten'. The engineering reason is that:",
+        "options": [
+          "Nine items would confuse the learner's pacing",
+          "Providers bill per item so budgets demand a fixed count",
+          "Eleven items exceed the context window",
+          "Machine-checked bounds prevent drift - 'roughly' cannot be asserted, so it cannot be enforced"
+        ],
+        "answer_index": 3,
+        "why": "Step 2: bounds beat adjectives - every adjective in a spec is a bug at specification time. The pacing, billing, and context-window options invent constraints the lesson never claimed."
+      },
+      {
+        "question": "A model returns schema-perfect JSON wrapped in markdown fences despite instructions. Per the repair-loop drill, the correct first move is:",
+        "options": [
+          "Hand-edit the fences out in the editor and move on",
+          "Mechanically strip them in code and re-validate from the repaired text",
+          "Report the model to the provider",
+          "Accept it - json.loads handles fences gracefully in recent versions"
+        ],
+        "answer_index": 1,
+        "why": "Step 6: mechanical corruption earns a mechanical repair script, and validation runs after every transformation. Hand-editing is silent tampering with the artifact; and json.loads does not tolerate fences in any version."
+      },
+      {
+        "question": "The schema requires quiz 'why' fields to reference distractors by their text, never by option index. The engineering reason is that:",
+        "options": [
+          "Text references survive option reordering, while index references silently rot",
+          "Longer explanations increase the model's measured accuracy",
+          "Distractor text is copyright-safe and indices are not",
+          "Index references slow the spread checker's regex"
+        ],
+        "answer_index": 0,
+        "why": "Step 2 and step 5: explanations become self-validating against the artifact as it actually exists - shuffle the options and a text reference still checks out while an index reference now points somewhere else. The accuracy and copyright options are invented benefits; the checker-regex option has the causality backwards."
+      }
+    ]
+  }
+}
