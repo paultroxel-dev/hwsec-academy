@@ -1,0 +1,248 @@
+{
+  "lesson": {
+    "id": "python-les01",
+    "course": "python",
+    "unit": 1,
+    "title": "The Bench Snake Comes Home: Why Python Owns the Toolchain",
+    "subtitle": "Warm-up: the REPL, venvs, and why every tool on your hardware-security bench already speaks Python",
+    "est_minutes": 180,
+    "equipment": [
+      "Pop!_OS laptop with Python 3 (system install is fine for tonight)",
+      "Terminal (GNOME Terminal or tmux)",
+      "No hardware needed tonight \u2014 Tigard/CH341A talk is demonstration only"
+    ],
+    "hardware_status": "None required. Cross-references to ChipWhisperer Husky, Tigard, CH341A, Bus Pirate 5, and ESP32-S3 are contextual (your ~/venvs/cw stack and flash dumps as motivation), not hands-on this lesson.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: warm-up lesson \u2014 nothing beyond the idea of a variable; numerics arrive gradually and tie into your Circuit Analysis course from les05 (NumPy waveforms) onward.",
+    "notes": "CITATION HONESTY LOG \u2014 all retrieved live 2026-12-14, this session: CS50P Lecture 0 video ID JP7ITIXGpHk verified on the official CS50 YouTube channel; CS50P Lecture 0 notes page at cs50.harvard.edu/python/notes/0; Think Python 3rd ed. free at greenteapress.com/wp/think-python-3rd-edition (3rd edition uses Python 3); Automate the Boring Stuff 3rd ed. free at automatetheboringstuff.com. Textbook blend this lesson: Downey ch.1 (concepts) + Sweigart 'Introduction' (practical frame). Video: CS50P Lecture 0 only this lesson (runtime ~1h45m; split across sittings is fine \u2014 the session plan is chunked for exactly that).",
+    "session_plan": [
+      "Read: warm-up framing \u2014 why Python on a hardware-security bench",
+      "Watch: CS50P Lecture 0, Functions & Variables (the spine)",
+      "Lab: build a fresh venv at ~/venvs/py-course (your ~/venvs/cw stays untouched)",
+      "Drill: REPL reps \u2014 expressions, variables, f-strings, the C I contrast",
+      "Drill: pip install and the packages this course will use",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Why Python Owns Your Bench (motivation, 10 min)",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The glue language of hardware security",
+            "text": "You built the C I course around the truth that firmware is C's country: the bare-metal blink.elf at ~/c-lab/blink exists because a compiler turned your source into machine code. But look at what surrounds that firmware on a real bench. ChipWhisperer's entire capture-and-analysis stack runs on Python \u2014 you launch it from ~/venvs/cw via Jupyter. flashrom dumps your Tigard-read W25Q32 SPI flash into a file, and something has to parse, search, and carve that binary blob. Your ESP32-S3 workflow talks over a serial port. In every one of these, C builds the target; Python interrogates it."
+          },
+          {
+            "type": "text",
+            "heading": "The division of labor you already live",
+            "text": "This is the professional pattern: compiled languages (C, C++) own the resource-constrained target; scripting languages (Python) own the host side \u2014 orchestration, analysis, parsing, plotting, automation. When you ran the C I four-stage pipeline (preprocess, compile, assemble, link), the tools themselves were C programs, but the shell looped them with && chains. Python replaces that shell glue with something you can grow arbitrarily: once your flash-dump parser needs an entropy scan or a string carve with context, shell stops scaling and Python begins. Interview rooms call this the 'right tool for the layer' question \u2014 and you can now answer it from lived bench experience, which beats memorized talking points every time."
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connection: your own ecosystem",
+            "text": "ChipWhisperer's Jupyter workflow (your ~/venvs/cw), the ECDSA/side-channel notebooks you'll run on the Husky, and the plot-heavy capture analysis coming in les05-06 are all Python. This course teaches the language using the exact environments your hardware already lives in \u2014 no toy 'Hello World' economy; your first real dataset will be your own flash dumps and CW captures."
+          },
+          {
+            "type": "list",
+            "heading": "What makes Python fit the host-side role",
+            "items": [
+              "Interpreted: instant feedback loop \u2014 the REPL answers back the moment you press Enter, no compile step in sight",
+              "Dynamically typed: variables attach to values, not declarations \u2014 fast exploration, at the price of runtime surprises C's compiler would have caught",
+              "Batteries-included standard library: struct, bytes/bytearray, pathlib, itertools \u2014 binary parsing and file wrangling ship with the language",
+              "Ecosystem: numpy and matplotlib are why every oscilloscope, SDR, and capture tool on earth has a Python export path"
+            ]
+          }
+        ],
+        "checkpoint": "In one sentence, spoken aloud or typed into your notes: what layer of the firmware workflow does C own, and what layer does Python own? If you can't say 'C owns the target, Python owns the host-side interrogation/analysis' fluently, re-read the two text blocks above."
+      },
+      {
+        "step": 2,
+        "title": "The Video Spine: CS50P Lecture 0",
+        "duration_minutes": 105,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "JP7ITIXGpHk",
+            "title": "CS50P - Lecture 0 - Functions, Variables",
+            "note": "The official CS50/Harvard recording, retrieved and verified this session. Malan covers the interpreter, functions, arguments, return values, variables, f-strings, and the debugging mindset \u2014 exactly tonight's territory. Companion notes: https://cs50.harvard.edu/python/notes/0"
+          }
+        ],
+        "checkpoint": "After watching: type `print(\"hello, bench\")` into a Python prompt somewhere \u2014 a scratch interpreter on any machine. Note that nothing compiled. That immediacy IS the point."
+      },
+      {
+        "step": 3,
+        "title": "Read: Think Python ch.1 + Automate Intro",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Tonight's reading blend",
+            "text": "Think Python 3rd ed., chapter 1 'The way of the program' (free at greenteapress.com/wp/think-python-3rd-edition): read for vocabulary \u2014 program, interpreter, high-level vs. low-level language, portability. Automate the Boring Stuff 3rd ed., the 'Introduction' section (free at automatetheboringstuff.com): skim for tone and terrain \u2014 you'll return to its practical chapters when we hit files, regexes, and parsing in later lessons. Downey gives you the computer-science words; Sweigart gives you the 'save yourself from drudgery' attitude. This course blends them on purpose."
+          }
+        ],
+        "checkpoint": "Vocabulary check, no notes allowed: what's the difference between a high-level and low-level language, and which side is C? Which side is Python?"
+      },
+      {
+        "step": 4,
+        "title": "Lab: Build Your Course Venv at ~/venvs/py-course",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Why a fresh venv (and why yours is sacred)",
+            "text": "You already live this pattern: your ChipWhisperer stack is quarantined at ~/venvs/cw precisely so experiments can't corrupt a pinned, working toolchain. Tonight you build the same quarantine for this course \u2014 ~/venvs/py-course \u2014 and the discipline transfers directly to professional practice: every project gets its own environment, dependency drift is physically impossible, and 'works on my machine' becomes 'works in this venv, which is reproducible.'"
+          },
+          {
+            "type": "list",
+            "heading": "The build, one command at a time",
+            "items": [
+              "mkdir -p ~/venvs && python3 -m venv ~/venvs/py-course \u2014 creates the environment",
+              "source ~/venvs/py-course/bin/activate \u2014 activates it; your prompt now shows (py-course)",
+              "which python \u2014 confirm it points INSIDE ~/venvs/py-course/bin/, not at /usr/bin/python3",
+              "python -m pip install --upgrade pip \u2014 bring pip current inside the venv only",
+              "deactivate \u2014 then reactivate; the on/off switch should feel boring by rep three"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "What just happened, mechanically",
+            "text": "The venv is a directory tree containing its own python binary shim, its own site-packages, and its own pip. Activating prepends ~/venvs/py-course/bin to your PATH \u2014 'which python' finding it first is the entire trick. There is no magic daemon; it's PATH manipulation, the same mechanism you used to reason about your shell in the C I course's toolchain lessons. That's worth internalizing: venvs demystify the moment you see them as PATH + a copied interpreter shim."
+          }
+        ],
+        "checkpoint": "`which python` inside the activated venv points to ~/venvs/py-course/bin/python AND `python --version` runs. If either fails, stop and re-run the five build commands in order \u2014 do not proceed with a broken lab environment."
+      },
+      {
+        "step": 5,
+        "title": "Drill: REPL Reps \u2014 Expressions, Variables, f-Strings",
+        "duration_minutes": 20,
+        "checkpoint": "You produced the three REPL outputs (greeting, one-liner, uppercase word) AND found the traceback you caused. Both parts done = checkpoint met.",
+        "hint": "For the traceback hunt: try adding an int to a string ('count: ' + 5), then fix it with an f-string or str(). For the one-liner: multiply a small string like 'AB-' by 8 first, then aim for exactly 108 characters once it works.",
+        "solution": "Three command transcripts, pasted into lesson notes: (1) name = 'Paul'; greeting = f\"Welcome to the bench, {name}.\" ; print(greeting) -> 'Welcome to the bench, Paul.' (2) '-' * 108 -> a full-width 108-char divider (nice for sectioning your flash-dump printouts later). (3) word = 'sigint'; word.upper() -> 'SIGINT' \u2014 string methods live on the object, dot-accessed. Traceback hunt: 'a' + 5 raises TypeError: can only concatenate str (not \"int\") to str; the fix 'a' + str(5) or f\"a{5}\" teaches both conversion and interpolation in one error.",
+        "details": "Run every command in the activated venv's REPL (type `python` with the venv active). (1) Set a variable to your name, build a greeting with an f-string, print it. (2) Produce a line of exactly 108 '-' characters in ONE line of REPL code (hint: remember multiplication works on strings). (3) Create a short lowercase string and make the REPL show it in uppercase \u2014 discover the method via dir('') if you don't know its name. (4) Cause a traceback ON PURPOSE: combine a string and a number with '+' and read every line of the error out loud \u2014 the last line names the exception type, the line above tells you where. This is desensitization training; tracebacks are Python talking to you, not shouting at you."
+      },
+      {
+        "step": 6,
+        "title": "Drill: pip and This Course's Stack",
+        "duration_minutes": 10,
+        "checkpoint": "`pip list` inside py-course shows ipython (and optionally rich) among a handful of packages \u2014 NOT the CW stack, NOT system packages. Clean room confirmed.",
+        "hint": "If `python -m pip install ipython` feels slow, that's normal (it's fetching wheels and resolving dependencies). If ipython won't start, check your prompt still shows (py-course) \u2014 the classic mistake is installing into the system Python from a cold terminal.",
+        "solution": "With the venv active: python -m pip install ipython rich, then `pip list` \u2014 expect roughly pip, setuptools, ipython (+ deps like jedi, prompt_toolkit), rich. Note what's absent: nothing from the CW stack (chipwhisperer, jupyter etc. stay in ~/venvs/cw), and nothing touched in /usr/lib/python3. Total time: minutes, all inside ~/venvs/py-course.",
+        "details": "Still inside the activated venv: (1) `python -m pip install ipython` \u2014 then run `ipython` instead of `python` for your future REPL sessions; tab-completion and syntax highlighting earn their keep the first time you probe a bytearray interactively. (2) Optional: `python -m pip install rich` \u2014 pretty, sane-colors printing that will make later flash-dump exploration dramatically more legible. (3) Run `pip list` and READ it: every package listed lives inside ~/venvs/py-course/lib \u2014 prove it with `pip show ipython` (the Location field names your venv). (4) Compare against the danger this prevents: WITHOUT a venv, every install lands in system site-packages shared with every tool on your Pop!_OS box \u2014 the dependency-drift mess you fenced off from your CW stack with ~/venvs/cw."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "On a hardware-security bench, which division of labor between C and Python reflects professional practice?",
+        "options": [
+          "C owns the resource-constrained target (firmware); Python owns host-side interrogation, parsing, and analysis",
+          "Python compiles to faster firmware than C, so it owns the target; C is only legacy",
+          "C and Python are interchangeable for any layer; teams pick one at random",
+          "Python runs inside the MCU's flash; C runs the host-side tooling"
+        ],
+        "answer_index": 0,
+        "why": "Step 1 establishes the pattern from your own ecosystem: bare-metal blink.elf is C (~/c-lab/blink), while ChipWhisperer's capture stack, flash-dump parsing, and plotting are Python. The reversed-layer distractor \u2014 Python living in constrained flash \u2014 is absurd on its face: an interpreter doesn't fit in an MCU's budget."
+      },
+      {
+        "question": "You just ran `source ~/venvs/py-course/bin/activate`. What mechanically makes `python` now resolve to the venv's interpreter?",
+        "options": [
+          "A daemon swaps the system Python binary for a virtual one",
+          "The venv's bin directory was prepended to PATH, so its python is found first",
+          "The shell rewrites all shebang lines in your scripts to point at the venv",
+          "Python reads a config file in your home directory at startup"
+        ],
+        "answer_index": 1,
+        "why": "Step 4's mechanics block: activation is PATH manipulation plus an interpreter shim \u2014 no magic. That's why `which python` pointing inside the venv is the entire correctness check."
+      },
+      {
+        "question": "In the REPL you evaluate `'-' * 108`. What is the result?",
+        "options": [
+          "A TypeError \u2014 strings cannot be multiplied by integers",
+          "The character '-' printed 108 times on separate lines",
+          "A single string of 108 hyphen characters",
+          "The integer 108 converted to the string '-'"
+        ],
+        "answer_index": 2,
+        "why": "Step 5's drill builds exactly this: sequence repetition in Python concatenates the string n times \u2014 one string of 108 hyphens, a divider trick you'll reuse for flash-dump printouts."
+      },
+      {
+        "question": "Which of these is a REAL advantage of the interpreter/REPL workflow over a compile-then-run cycle when probing unfamiliar hardware data?",
+        "options": [
+          "It catches type errors at compile time before any code runs",
+          "It eliminates bugs entirely, so debugging tools are unnecessary",
+          "It produces smaller binaries than a C compiler",
+          "Instant feedback \u2014 you can poke at a bytes object, see the result, and adjust the next command immediately"
+        ],
+        "answer_index": 3,
+        "why": "Step 1's list and Step 5's drills: the REPL's instant feedback loop is the exploratory superpower. The compile-time-error claim is backwards \u2014 dynamic typing surfaces type errors at RUNTIME (that's your deliberate traceback drill), which is Python's known trade-off, not a hidden feature."
+      },
+      {
+        "question": "Your greeting f-string is `f\"Welcome to the bench, {name}.\"` and `name = 'Paul'`. What prints?",
+        "options": [
+          "Welcome to the bench, {name}. \u2014 literally, braces and all",
+          "Welcome to the bench, Paul.",
+          "A NameError, because f-strings cannot read variables",
+          "Welcome to the bench, 'Paul'. \u2014 quotes included"
+        ],
+        "answer_index": 1,
+        "why": "Step 5's first drill: f-strings interpolate the variable's VALUE at evaluation time. The quotes-in-output distractor is the classic confusion \u2014 quotes are the REPL's display convention, not part of the string's contents \u2014 and the literal-braces output describes a plain string, not an f-string."
+      },
+      {
+        "question": "Deliberately typing `'count: ' + 5` in the REPL raises a TypeError. What is the correct, idiomatic fix?",
+        "options": [
+          "'count: ' + int(5), because int converts the string side",
+          "'count: %d' + 5, because % formatting binds with +",
+          "f\"count: {5}\" (or str(5) concatenated)",
+          "Nothing is wrong; Python auto-coerces numbers to strings in +"
+        ],
+        "answer_index": 2,
+        "why": "Step 5's traceback hunt prescribes exactly this pair of fixes: f-string interpolation or explicit str() conversion. Auto-coercion is exactly the lie the traceback disproves \u2014 that's the lesson of the drill."
+      },
+      {
+        "question": "Why does this course build a fresh venv at ~/venvs/py-course instead of installing packages system-wide on your Pop!_OS box?",
+        "options": [
+          "System-wide installs are impossible on Pop!_OS",
+          "Because python3 cannot import packages from system site-packages at all",
+          "venvs are required by law for ChipWhisperer certification",
+          "To reproduce the quarantine pattern of ~/venvs/cw: pinned environments prevent dependency drift and keep the CW stack untouchable"
+        ],
+        "answer_index": 3,
+        "why": "Step 4 opens with your own precedent: ~/venvs/cw exists so experiments can't corrupt a pinned toolchain. Same medicine, new patient. The 'required by law' distractor is a joke \u2014 and if it tempted you for even a second, revisit Step 1."
+      },
+      {
+        "question": "After `python -m pip install ipython`, which command BEST proves the package landed inside the course venv rather than the system Python?",
+        "options": [
+          "pip show ipython, reading the Location field",
+          "python --version, because the version number differs per venv",
+          "ls /usr/bin, because pip always mirrors installs there",
+          "cat /etc/os-release, because Pop!_OS tracks packages centrally"
+        ],
+        "answer_index": 0,
+        "why": "Step 6 drill (3): pip show's Location field literally names the directory tree (~/venvs/py-course/lib/...) where the package lives. `which python` confirms the INTERPRETER; pip show confirms the PACKAGE \u2014 two different proofs, both worth having in your fingers."
+      },
+      {
+        "question": "Per this lesson's reading blend, what distinguishes a low-level language from a high-level language?",
+        "options": [
+          "Speed of execution only \u2014 low-level languages are always faster in every benchmark",
+          "License terms \u2014 low-level languages are always proprietary",
+          "Abstraction distance from the hardware: low-level languages (assembly, C's runtime model) map closely to machine operations; high-level languages (Python) abstract the machine away",
+          "Compilation cost \u2014 high-level languages take longer to build because they are harder to parse"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's Downey reading defines the axis as abstraction distance. You lived the endpoints this month: assembly-adjacent bare-metal C at ~/c-lab/blink vs. never-thinking-about-registers Python in this REPL. Speed correlates with low level but isn't the definition \u2014 'always faster in every benchmark' is the trap."
+      },
+      {
+        "question": "Cross-connection check: when your Tigard/CH341A flash dump of a W25Q32 lands as a binary file, where does tonight's lesson say Python enters the workflow?",
+        "options": [
+          "Python re-flashes the chip directly over JTAG in this lesson",
+          "Python is the C compiler that produced the firmware",
+          "It doesn't; flash dumps are analyzed in Verilog",
+          "Python parses/carves/analyzes the dumped bytes on the host side \u2014 the job shell one-liners stop being able to do as analysis grows"
+        ],
+        "answer_index": 3,
+        "why": "Step 1 names the pattern: flashrom writes the dump; something must parse, search, and carve it; shell glue stops scaling once you need entropy scans or contextual string carving. Les04 makes this hands-on with struct. The Verilog distractor mixes up your Logic Design course \u2014 Verilog describes hardware, it doesn't analyze dumps."
+      }
+    ]
+  }
+}
