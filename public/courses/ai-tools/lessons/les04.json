@@ -1,0 +1,252 @@
+{
+  "lesson": {
+    "id": "ai-tools-les04",
+    "course": "ai-tools",
+    "unit": 1,
+    "title": "Agent Scaffolds and Tool Pipelines: Workflows, Agents, and the ACI",
+    "subtitle": "Your multi-assistant workflow as a field implementation of Anthropic's agent design guide",
+    "est_minutes": 140,
+    "equipment": [
+      "Any AI assistants you use regularly - this lesson dissects your existing pipeline",
+      "A text editor for the two drills",
+      "Optional: a local tool-calling model via Ollama for the step 6 drill"
+    ],
+    "hardware_status": "None required. Optional context: gpt-oss:20b on the Serval WS 5070 Ti was trained for tool calling per its open-weight design, making the local Ollama stack a genuine tool-calling lab for the step 6 ACI drill - tool specs tested against a real model that can actually invoke them. The drill also works against any cloud assistant on paper.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: control-flow vocabulary only - paths, loops, gates - with nothing computed. The habits reinforced are from logic design: state lives somewhere, transitions are explicit, and failures localize to the component that owns them.",
+    "notes": "CITATION HONESTY LOG - retrieved live 2026-12-14, this turn: Anthropic engineering article Building effective agents (anthropic.com/research/building-effective-agents, published Dec 19 2024), verified this turn via its own chapter listing: workflows orchestrated through predefined code paths versus agents where the LLM dynamically directs its own process; the augmented LLM as base unit; five workflow patterns (prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer); Appendix 2 titled Prompt engineering your tools. Video verified this turn: Building Effective AI Agents - Anthropic's Guide Pattern by Pattern, video ID yHftLCHcnak, transcript confirms pattern-by-pattern coverage of all five workflows, the agent loop, tool design, and traps. DAIR.AI spine carries forward as verified in the les01 authoring turn this session. Textbook blend this lesson: the Anthropic article as technical spine, the video as walkthrough.",
+    "session_plan": [
+      "Read: who holds the steering wheel - workflows versus agents",
+      "Work steps 1-2: the control-flow distinction, then the augmented LLM mapped onto your assistant stack",
+      "Watch: Building Effective AI Agents - Pattern by Pattern, one sitting, roughly 20 minutes",
+      "Work step 4: all five Anthropic patterns located in your own pipeline, plus the ACI",
+      "Work steps 5-6: the pattern-classification drill, then the tool-spec design drill",
+      "Defer: the 10-question quiz per the site-wide freeze - lifts with the January term"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Workflows versus Agents: Who Holds the Steering Wheel",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The one distinction that organizes everything",
+            "text": "Anthropic's guide draws a single architectural line and then builds a whole discipline on it. A WORKFLOW is a system where LLMs and tools are orchestrated through predefined code paths - your code decides the order of steps. An AGENT is a system where the LLM dynamically directs its own process and tool use - the model decides, at runtime, what to do next and when it is done. Neither is superior; they are answers to different questions. The engineering judgment is knowing which your task needs."
+          },
+          {
+            "type": "text",
+            "heading": "Your &&-chain is the purest workflow you own",
+            "text": "Look at a pour block: write artifact, json.tool, assert block, manifest registration, secrets audit, commit - every step fixed, every gate deterministic. A model AUTHORED the block, but once pasted, no model participates in execution: fail one gate and the chain breaks at a named line. That is why pour failures are debuggable in seconds - in a workflow, failure localizes to a step, exactly as in the logic-design circuits you study: an explicit transition either fires or it does not, and the oscilloscope of a workflow is the terminal output."
+          },
+          {
+            "type": "text",
+            "heading": "The hybrid your balloon actually runs",
+            "text": "Here is the architectural insight of this whole course: the balloon uses an AGENT at authoring time - Lumo planning the pour, retrieving citations, composing the block - and a WORKFLOW at execution time - the pasted chain executing deterministically with zero model discretion. Judgment where judgment is needed; deterministic plumbing everywhere else. This division is precisely Anthropic's guidance inverted into practice: agents for open-ended authoring no code could enumerate in advance, workflows for the parts where correctness must be mechanical. You have been running a hybrid agentic system for months; now you have its vocabulary."
+          }
+        ],
+        "checkpoint": "Classify each stage of your last pour - authoring the heredoc, and executing it - as workflow or agent, and justify each in one sentence."
+      },
+      {
+        "step": 2,
+        "title": "The Augmented LLM: Your Assistant Stack, Itemized",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The base unit of every agentic system",
+            "text": "Per the guide, the base unit is not a raw model but an AUGMENTED LLM: an LLM plus three attachments - retrieval, tools, and memory. Every assistant you use is an augmented LLM with a different augmentation profile, which is why the multi-assistant pipeline works: you are routing tasks to whichever augmented unit carries the strongest attachment for the job."
+          },
+          {
+            "type": "list",
+            "heading": "The three attachments, mapped onto your stack",
+            "items": [
+              "RETRIEVAL - pulling knowledge in at need: live web verification of citations, type-probes reading sibling lessons from disk, manifests consulted at authoring time. Les03's SELECT strategy lives here.",
+              "TOOLS - executing actions in the world: shell execution in agentic environments, artifact creation, file writes. This is where one assistant differs most from another - Venice's agentic execution versus Lumo's planning-and-artifacts.",
+              "MEMORY - state that survives the window: les03's whole ledger discipline. The attachment your workflow had to BUILD by hand, because no assistant ships it."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why the stack, not one assistant",
+            "text": "No single augmented LLM optimizes all three attachments simultaneously, and your pipeline history proves it empirically: Brave Leo was dropped for reliability failures - a weak tools attachment drowning a good model; the Opus-to-Sonnet switch on rate limits was routing around a capacity limit, not a capability verdict. Choosing per-task which augmented unit to engage is itself the ROUTING pattern, which step 4 formalizes. The professional framing: your assistant stack is a distributed augmented LLM you assembled from parts."
+          }
+        ],
+        "checkpoint": "For each assistant you currently use, name its strongest and weakest of the three attachments, with one piece of evidence from your own experience."
+      },
+      {
+        "step": 3,
+        "title": "Watch: The Guide, Pattern by Pattern",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "yHftLCHcnak",
+            "title": "Building Effective AI Agents: Anthropic's Guide, Pattern by Pattern",
+            "note": "One sitting, roughly 20 minutes. Track five things: the workflows-versus-agents line from step 1; the augmented LLM from step 2; all five workflow patterns as they arrive - you will recognize every one from step 4's mapping; the agent loop's stopping conditions; and the tool-design section, which previews step 6's ACI drill directly. When the video lists the traps at the end, check each against your own scar tissue from this balloon's paste collisions."
+          }
+        ],
+        "checkpoint": "Which of the five patterns did you NOT already have a name for, and which trap did you personally step in most recently?"
+      },
+      {
+        "step": 4,
+        "title": "Five Patterns, All Present in Your Pipeline",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "list",
+            "heading": "Anthropic's five workflow patterns, located in your workflow",
+            "items": [
+              "PROMPT CHAINING - sequential steps, each feeding the next: author heredoc, then json.tool, then asserts, then manifest, then commit - with gates between stages. Les02's structured-output ladder is a chain inside a chain.",
+              "ROUTING - directing tasks to different downstream processes: which assistant gets which task; the rate-limit model switch; easy questions to fast cheap models and hard ones to capable ones - the guide's own routing example.",
+              "PARALLELIZATION - multiple calls whose results combine: the same prompt cross-checked across multiple assistants, your standing practice for consequential claims - votes and cross-validation instead of single-source trust.",
+              "ORCHESTRATOR-WORKERS - a planner delegates subtasks to workers: Lumo planning the balloon and issuing handoff prompts for other threads to execute; the fresh-thread-per-course habit is this pattern meeting les03's ISOLATE strategy - the orchestrator's plan travels in the brief, workers run in clean contexts.",
+              "EVALUATOR-OPTIMIZER - one call evaluates another's output and drives revision: the spread checker judging the pour, the rotation patch revising, the recount verifying; les02's repair loop with the validator error fed back - failure converted into specification."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "When NOT to use an agent",
+            "text": "The guide's most valuable advice is restraint: find the simplest thing that could possibly work, and add agentic machinery only when simpler solutions fall short. The reasoning is quantitative in spirit - every extra LLM call adds latency, cost, and a chance to err, and errors compound along the chain. Your pipeline embodies this restraint: the pour itself is deliberately workflow, not agent - no model sits in the execution path deciding whether validation is 'probably fine.' Judgment is spent exactly where it earns its cost: authoring. This is also why your &&-chains refuse artificial-intelligence shortcuts like 'the model said the JSON looked good.'"
+          },
+          {
+            "type": "text",
+            "heading": "The ACI: tools are prompts aimed at a model",
+            "text": "Appendix 2 of the guide is titled Prompt engineering your tools, and the acronym it introduces is ACI - agent-computer interface, the deliberate cousin of API. An API is designed for human developers; an ACI is designed for the model that must call it. Tool names, descriptions, parameter schemas, and error messages are all PROMPTS - ambiguous descriptions are the most common root cause of agent failure, per the guide's diagnosis. The discipline: design the tool so the correct call is the easiest call to make, and document it like an API while writing it like a prompt. Your wiring rules have been doing this all along - the balloon brief specifies each tool's contract precisely because the model using them cannot see the code, only the description."
+          }
+        ],
+        "checkpoint": "Pick any two patterns from the list and name a moment from this balloon - not from past balloons - where each appeared, with the message or artifact as evidence."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Pattern-Classification Court",
+        "duration_minutes": 25,
+        "checkpoint": "Deliverable: for each of the six scenarios in the solution, a verdict - workflow or agent - plus the pattern name and a one-line justification. Five of six correct passes; the point is arguing the borderline ones.",
+        "hint": "Ask the control-flow question FIRST: at execution time, does code decide the next step, or does the model? Then name the pattern. Watch for scenarios that are workflows with an agent-shaped reputation.",
+        "solution": "The six scenarios with verdicts: (1) The pasted pour block - WORKFLOW, prompt chaining with gates: code paths, deterministic order, named failure points. (2) Lumo asking interactive questions before authoring - AGENT, model-directed: the model decided what to ask and when it had enough - no code path enumerates those questions in advance. (3) Switching assistants when one hits rate limits - WORKFLOW, routing: a dispatch rule, even though a human applies it; the classification question is control flow, not automation. (4) Sending the identical prompt to multiple assistants and comparing outputs - WORKFLOW, parallelization: fixed structure, fan-out and combine. (5) Spread checker, rotation patch, recount - WORKFLOW, evaluator-optimizer: the evaluation is mechanical counting, the revision is a deterministic patch. (6) A fresh thread opened per course with a state-restore brief - WORKFLOW at the boundary (orchestrator-workers): the orchestrator plans, workers execute in isolated contexts - but the planning INSIDE each worker session is agent. The trap: scenarios 3 and 6 feel agent-like because humans or models appear in them; control flow, not casting, decides the classification.",
+        "details": "The drill trains the interview-ready skill: being handed someone's 'AI system' description and correctly identifying which parts are load-bearing determinism and which parts are model discretion - the exact skill a hardware-security engineer needs when auditing an embedded system's firmware update flow: which steps are table-driven and which involve a runtime decision? The vocabulary transfers because the architecture is the same shape. Borderline calls are the point: the guide itself says the patterns blur into one another at the seams - composable ideas, not strict frameworks."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Design the Tool, Not Just the Prompt",
+        "duration_minutes": 25,
+        "checkpoint": "Deliverable: a complete tool specification - name, description, parameters with types, and three error messages - for a validate_lesson_json tool that an agent could call on your pipeline. Scored against the solution's checklist; 7 of 9 or better passes.",
+        "hint": "Write the description for a model that has never seen your repo. Then design the error messages as if the agent will debug ITSELF from them, with no human in the loop - because that is exactly what happens next.",
+        "solution": "Worked spec: NAME: validate_lesson_json. DESCRIPTION: Parses one hwsec-academy lesson file and reports schema compliance. Input is a filesystem path to a lesson JSON. Returns pass with a summary (lesson id, step count, quiz count, answer spread), or fail with the first violated rule and its location. Read-only: never modifies the file. PARAMETERS: path (string, required, absolute path ending in .json under the repo's public/courses directory). ERRORS: (1) E_NOT_FOUND: 'file does not exist at the given path - check that the lesson file was written before validation was called'; (2) E_PARSE: 'file is not valid JSON: parser error at line L, column C - likely truncation or a stray fence; re-write the file completely rather than hand-editing'; (3) E_SCHEMA: 'lesson key check failed: expected key X of type Y, found Z at location - regenerate the offending section rather than patching individual characters.' Checklist for scoring (9 items): name is a verb-phrase a model cannot misread; description states what it does, inputs, outputs, and side effects; side effects declared explicitly (read-only); parameters typed; path constraint given (stays in repo); error messages name the violated expectation; errors state WHERE the failure is; errors suggest the next action the agent should take; nothing in the spec requires seeing the source code.",
+        "details": "The ACI principle in action: each error message converts failure into specification, exactly like les02's repair loop taught at the prompt level - E_PARSE does not say 'invalid file,' it names the likely cause and prescribes the cure, because the reader is a model about to choose its next tool call. Note also what the spec deliberately omits: no implementation details, no repository history, no pastes of the validator source - the description carries exactly what a caller needs and nothing more, les03's attention-budget discipline applied to a tool. If the local Ollama stack is live, the bonus lap is real: register the tool with a function-calling loop against gpt-oss:20b and watch where the model's calls diverge from your intended usage - the fastest ACI debugging session money cannot buy, because the failure modes appear in your terminal, in your logs, on your machine."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What is the core architectural distinction Anthropic's guide draws between workflows and agents?",
+        "options": [
+          "Whether LLMs and tools are orchestrated through predefined code paths, or the model dynamically directs its own process at runtime",
+          "Whether the system runs in the cloud or on local hardware",
+          "Whether the system uses one model or several different models",
+          "Whether outputs are natural language or structured JSON"
+        ],
+        "answer_index": 0,
+        "why": "Step 1: the distinction is control flow - code decides the order of steps in a workflow; the model decides in an agent. The local-versus-cloud and model-count options describe deployment, not control flow, and output format is les02's subject."
+      },
+      {
+        "question": "A pasted pour block - write artifact, json.tool, assert block, secrets audit, commit - is best classified as:",
+        "options": [
+          "An agent, because a model authored it",
+          "An agent, because it uses AI-generated content",
+          "A workflow, because once pasted it executes through fixed code paths with no model discretion",
+          "A hybrid, because the commit message mentions AI"
+        ],
+        "answer_index": 2,
+        "why": "Step 1: authorship by a model does not make execution agentic - once pasted, every gate is deterministic and failure localizes to a named line. The classification question is who holds control AT EXECUTION TIME, not who wrote the code."
+      },
+      {
+        "question": "Per the guide, the strongest reason to prefer a workflow over an agent when the task structure is known is:",
+        "options": [
+          "Workflows can use larger context windows",
+          "Every extra LLM call adds latency, cost, and a chance to err - and errors compound along the chain",
+          "Agents cannot call tools reliably",
+          "Workflows produce better prose"
+        ],
+        "answer_index": 2,
+        "why": "Step 4: the guide's restraint principle is quantitative in spirit - inference cost is paid only at developer-chosen decision points in a workflow, while each agent step compounds error. The context-window option is les03 territory and irrelevant here, and the guide explicitly builds agents that call tools."
+      },
+      {
+        "question": "The spread checker, rotation patch, and recount loop from this balloon is an instance of which pattern?",
+        "options": [
+          "Parallelization",
+          "Routing",
+          "Evaluator-optimizer",
+          "Orchestrator-workers"
+        ],
+        "answer_index": 2,
+        "why": "Step 4: one process evaluates another's output and drives revision - the checker counts, the patch revises, the recount verifies. The same-prompt-cross-checking option is parallelization, and dispatching by task type is routing; neither involves revision driven by evaluation."
+      },
+      {
+        "question": "Opening a fresh thread per course, with the state carried in a handoff brief, maps onto which pattern pair from this lesson?",
+        "options": [
+          "Prompt chaining and routing",
+          "Parallelization and evaluator-optimizer",
+          "Routing and prompt chaining",
+          "Orchestrator-workers meeting the ISOLATE strategy from les03"
+        ],
+        "answer_index": 3,
+        "why": "Step 4: a planner delegates to workers executing in isolated contexts - the orchestrator's plan travels in the brief - which is the orchestrator-workers pattern implementing les03's sub-agent isolation. The step-5 drill flags this as the classic borderline: workflow at the boundary, agent inside the worker session."
+      },
+      {
+        "question": "Anthropic's 'augmented LLM' - the base unit of every agentic system - is an LLM plus:",
+        "options": [
+          "Retrieval, tools, and memory",
+          "Bigger parameters, more GPUs, and faster disks",
+          "A system prompt, a user prompt, and a temperature dial",
+          "Encryption, auditing, and rate limiting"
+        ],
+        "answer_index": 0,
+        "why": "Step 2: the three named attachments are retrieval, tools, and memory - and your assistant stack is a distributed augmented LLM assembled from parts, with memory the attachment you had to build by hand. The security options in the last choice are good engineering but not the article's triad."
+      },
+      {
+        "question": "The guide's Appendix 2, 'Prompt engineering your tools,' argues that tool descriptions and schemas deserve prompt-level care because:",
+        "options": [
+          "Longer descriptions improve model accuracy on unrelated tasks",
+          "Ambiguous tool descriptions are the most common root cause of agent failures",
+          "Providers reject short tool definitions at the API level",
+          "Descriptions are stored encrypted and must be padded"
+        ],
+        "answer_index": 1,
+        "why": "Step 4: the model calling the tool cannot see the code, only the description - so the description IS the interface, and its ambiguity becomes the agent's failure. The accuracy-on-unrelated-tasks option invents a spillover effect the lesson never claimed."
+      },
+      {
+        "question": "Why does your &&-chained pour refuse shortcuts like accepting 'the model said the JSON looked good' as validation?",
+        "options": [
+          "Modesty rules forbid praising models",
+          "The chain is a workflow by design - no model sits in the execution path deciding validation is probably fine",
+          "git rejects commit messages that mention AI",
+          "The schema forbids adjectives in commit messages"
+        ],
+        "answer_index": 1,
+        "why": "Steps 1 and 4: judgment is spent at authoring time only; execution is mechanical gates, so validation is never a matter of model opinion. The option about a model 'deciding validation is probably fine' is exactly the compounding-error risk the guide warns against, imported into your pipeline."
+      },
+      {
+        "question": "The step 6 drill's error-message design principle - errors should name the violated expectation, the location, and the next action - exists because:",
+        "options": [
+          "Human reviewers print error messages for audits",
+          "Regulators require three-part error messages",
+          "Shorter error messages compile faster",
+          "The reader is an agent that will debug itself from the message and choose its next tool call"
+        ],
+        "answer_index": 3,
+        "why": "Step 6: the ACI's error messages are prompts aimed at the model's next decision - failure converted into specification, the same principle as les02's repair loop where the validator's exact error text gets fed back. The three-part structure serves the model's self-correction, not paperwork."
+      },
+      {
+        "question": "The balloon's core architecture - a model plans and authors the pour, then a deterministic chain executes it - is best summarized as:",
+        "options": [
+          "Pure agency: the model controls the whole pipeline",
+          "Pure workflow: the model is decorative",
+          "Agent at authoring time, workflow at execution time - judgment where judgment earns its cost, mechanical gates everywhere else",
+          "Parallelization: authoring and execution run simultaneously"
+        ],
+        "answer_index": 2,
+        "why": "Step 1's hybrid insight: an agent handles the open-ended authoring no code could enumerate in advance, and the pasted chain executes with zero model discretion. The pure-agency and purely-decorative options each erase half the architecture, and nothing in the pipeline runs authoring and execution concurrently."
+      }
+    ]
+  }
+}
