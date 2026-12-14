@@ -1,0 +1,229 @@
+{
+  "lesson": {
+    "id": "python-les06",
+    "course": "python",
+    "unit": 1,
+    "title": "Plotting & the Capture-Analysis Capstone: The Figure Is the Deliverable",
+    "subtitle": "matplotlib's figure/axes anatomy, the OO interface, and a four-panel annotated DPA report that closes Unit 1",
+    "est_minutes": 155,
+    "equipment": [
+      "Pop!_OS laptop, ~/venvs/py-course venv active (built in les01)",
+      "python -m pip install matplotlib \u2014 the plotting layer (numpy already aboard from les05)",
+      "No hardware required \u2014 the capstone reuses the synthetic traces and attack from les05's drill files (synth_trace.py, dpa_min.py)"
+    ],
+    "hardware_status": "None required. The capstone pipeline is built on synthetic data end-to-end; when the Husky eventually produces real captures in ~/venvs/cw, the same figure code renders them \u2014 only the array provenance changes.",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: inherits les05's statistics (means, differences, ranking by max absolute difference); no new math \u2014 this lesson spends its budget on the plotting API and the capstone assembly.",
+    "notes": "CITATION HONESTY LOG \u2014 videos retrieved live 2026-12-14, this authoring turn: Keith Galli 'Python Plotting Tutorial w/ Matplotlib & Pandas' ID 0P7QnIQDBJY (chapters retrieved \u2014 line graph, histogram, pie chart, box & whisker; runtime NOT present in the retrieval, so none is claimed here); 'Matplotlib Python Tutorial: Complete Course for Beginners (Plots, Subplots, Styles, Projects)' ID DO-KjNqqe58 (transcript retrieved \u2014 figure/axes/artist anatomy, pyplot vs OO interfaces, subplots; channel name not present in the retrieval snippet, recorded honestly rather than guessed). A third retrieved video (Bro Code subplots, KFMs_ZZNgmo) was NOT adopted \u2014 two videos suffice. Textbook pages verified this session: Think Python 3e (greenteapress.com/wp/think-python-3rd-edition) and Automate the Boring Stuff 3e (automatetheboringstuff.com); matplotlib learned from the videos plus matplotlib.org docs.",
+    "session_plan": [
+      "Read: the figure as the bench's deliverable",
+      "Watch: Keith Galli \u2014 matplotlib plotting tutorial",
+      "Study: figure/axes anatomy, pyplot vs OO, subplots",
+      "Watch: matplotlib anatomy & interfaces short",
+      "Drill: trace plot with the leak window annotated",
+      "Capstone: the four-panel DPA report \u2014 saved, summarized, shipped",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Figure Is the Deliverable (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Analysis ends in a picture (plus numbers)",
+            "text": "Every ChipWhisperer notebook you will ever open is, structurally, matplotlib plus NumPy: capture into an ndarray, plot it, look for the visual signature. The reason is professional, not aesthetic \u2014 a spike at sample 118 in a difference trace is an ARGUMENT; a wall of 500 numbers is not. When you file a side-channel writeup, exhibit A is a figure with the leak annotated. Tonight closes Unit 1 by building exactly that artifact: a four-panel DPA report on your les05 synthetic attack, annotated and saved to disk \u2014 the same shape of deliverable a real capture analysis produces."
+          },
+          {
+            "type": "text",
+            "heading": "Cross-connections, all of them converging",
+            "text": "This lesson is Unit 1's meeting point: les04's carve_tools.py taught file-carving; les05's synth_trace.py manufactured the leak and dpa_min.py attacked it; tonight's matplotlib turns the attack's numbers into evidence. And the connection runs outward too \u2014 your CW Jupyter stack in ~/venvs/cw plots with this same library, your Physics E&M course has been plotting fields, and your eventual thesis-grade side-channel reports will be figure-first. Plotting is the shared interface of everything analytical you do."
+          }
+        ],
+        "checkpoint": "One sentence aloud: in a side-channel writeup, what does the annotated figure do that the raw numbers cannot? If 'communicates the finding to a reader who never opens your notebook' didn't appear, reread the first block."
+      },
+      {
+        "step": 2,
+        "title": "Video: Keith Galli \u2014 Matplotlib Plotting Tutorial",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "0P7QnIQDBJY",
+            "title": "Python Plotting Tutorial w/ Matplotlib & Pandas (Keith Galli)",
+            "note": "Retrieved and verified this session. Chapters: line graph, histogram, pie charts, box & whisker. It leans on pandas for data loading \u2014 you do NOT need pandas tonight; treat those segments as exposure to the ecosystem and watch for the plotting calls themselves: plt.plot, labels, legends, figure customization."
+          }
+        ],
+        "checkpoint": "From the video: name the three calls that put a title, x-label, and y-label on a plot (any interface). You will use their OO twins in tonight's drills \u2014 knowing both spellings is the point."
+      },
+      {
+        "step": 3,
+        "title": "Study: Anatomy, Two Interfaces, Subplots (20 min)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Figure, axes, artists \u2014 the hierarchy that explains everything",
+            "text": "The FIGURE is the whole canvas \u2014 the window, the thing that gets saved to a PNG. Inside it live one or more AXES objects \u2014 each axes is ONE plot: its own coordinate system, data, title, labels, ticks. (Confusing plural 'axes' \u2260 singular 'axis': the axis is a single x- or y-line with its ticks; the axes is the plotting region that OWNS both.) The lines, dots, text, and spans you draw are ARTISTS attached to the axes. This hierarchy is why every matplotlib question has the same diagnostic first move: which object am I actually talking to \u2014 the figure, the axes, or an artist?"
+          },
+          {
+            "type": "text",
+            "heading": "pyplot vs the OO interface",
+            "text": "plt.plot(...) is the state machine: it operates on whatever the 'current figure' happens to be. Fine for one quick plot; dangerous in a script that builds four panels \u2014 one stray call in the wrong context silently paints the wrong canvas. The professional pattern is object-oriented: fig, ax = plt.subplots() gets you explicit handles, and every subsequent call is unambiguous \u2014 ax.plot(...), ax.set_xlabel(...), fig.savefig(...). Scope safety, exactly like preferring explicit parameters over global state in any language you've met in C I. Tonight's capstone uses the OO interface exclusively; the pyplot spellings appear only where they are the correct entry point (creating the figure, calling show)."
+          },
+          {
+            "type": "text",
+            "heading": "subplots: one call, a grid, a tuple",
+            "text": "fig, axes = plt.subplots(2, 2) returns the figure AND a 2x2 array of axes; axes[0, 1] is the top-right panel, axes[1, 0] bottom-left. Unpacking the tuple immediately is convention. Each panel then gets its own plot, its own labels, its own annotations \u2014 four analyses, one saved image, one glance. That is the capstone's skeleton, learned before it is needed."
+          }
+        ],
+        "checkpoint": "Predict then run in ipython: fig, axes = plt.subplots(2, 2) \u2014 what is axes[1, 1], and how would you put a line plot only in the BOTTOM-left panel? If you hesitated on the indexing, reread the subplots block \u2014 panel addressing is tonight's load-bearing skill."
+      },
+      {
+        "step": 4,
+        "title": "Video: Anatomy & Interfaces Short",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "DO-KjNqqe58",
+            "title": "Matplotlib Python Tutorial: Complete Course for Beginners (Plots, Subplots, Styles, Projects)",
+            "note": "Retrieved and verified this session (channel name not present in the retrieval \u2014 recorded in the notes log). The transcript confirms it covers figure/axes/artist anatomy, the two interfaces, and subplots \u2014 step 3's content from a second voice, plus styles and export. Watch the anatomy and subplots segments attentively; skim the chart-type zoo you won't use tonight (violin, pie)."
+          }
+        ],
+        "checkpoint": "After watching: in one sentence each, define figure, axes, and artist \u2014 no notes. Then say why the OO interface is preferred in scripts. Both answers live in step 3; hearing them twice is the repetition your retention system wants."
+      },
+      {
+        "step": 5,
+        "title": "Drill: The Annotated Trace Plot",
+        "duration_minutes": 25,
+        "checkpoint": "trace_leak.png saved to disk showing the raw trace with the 110-129 window shaded and labeled, and its leak-sample mean printed in the console. File opened and eyeballed \u2014 you are the reviewer tonight.",
+        "hint": "ax.axvspan(110, 130, alpha=0.3) shades the window without covering the trace \u2014 alpha is transparency. For the annotation, ax.annotate(text, xy=(location, y-value)) places the callout. OO calls throughout: ax.plot, ax.set_xlabel, ax.set_title \u2014 the state machine stays retired.",
+        "solution": "from synth_trace import build_trace (or inline the les05 recipe); import matplotlib.pyplot as plt; fig, ax = plt.subplots(figsize=(10, 4)); ax.plot(trace); ax.axvspan(110, 130, alpha=0.3); ax.annotate('leak window', xy=(120, trace[110:130].mean())); ax.set_xlabel('sample'); ax.set_ylabel('power (arb.)'); ax.set_title('Synthetic trace: Hamming-weight leak at 110-129'); fig.savefig('trace_leak.png', dpi=150). Console check: trace[110:130].mean() \u2248 55 vs trace.mean() \u2248 50 \u2014 the two numbers your figure now makes visible at a glance.",
+        "details": "In the venv (matplotlib installed), reuse les05's trace generator (import from synth_trace.py or rebuild inline: secret 0xB5, window 110-129). Build the plot with the OO interface: figsize (10, 4) gives a wide capture-like aspect; ax.plot for the trace; ax.axvspan to shade the leak window with alpha transparency; ax.annotate to label it. Label both axes and title the figure. Save with fig.savefig('trace_leak.png', dpi=150) \u2014 NOT plt.show() first if you are running headless; savefig works without a display, which is how report scripts run on servers. Then open the PNG and actually LOOK at it \u2014 the drill is not done until a human eye has confirmed the annotation sits where the numbers said it would."
+      },
+      {
+        "step": 6,
+        "title": "Capstone: The Four-Panel DPA Report",
+        "duration_minutes": 45,
+        "checkpoint": "capstone_report.png saved: four titled panels (raw trace + shaded window; difference trace with leak-location line; top-5 guess ranking; score histogram with the winner distinguished). PLUS a printed summary dict with best_guess, leak_sample, margin over runner-up, and n_traces. Both artifacts in hand = Unit 1's capstone is complete.",
+        "hint": "Build the panel grid first: fig, axes = plt.subplots(2, 2, figsize=(12, 8)), then fill axes[0,0], axes[0,1], axes[1,0], axes[1,1] one at a time, testing each before the next \u2014 four small victories, not one big bang. axes[1,0].bar(...) takes labels and heights; the histogram panel is axes[1,1].hist(all_scores, bins=32).",
+        "solution": "Pipeline: reuse les05's dpa_min.py attack loop (or import its functions); collect per-guess scores (256-array), the correct guess's difference trace, its argmax location, and rank scores descending. Panels \u2014 [0,0]: raw trace + axvspan(110,130) titled 'Raw power trace (leak window shaded)'; [0,1]: the best guess's mean-difference trace + axvline(leak_sample) titled 'Difference of means, best guess (0xB5)'; [1,0]: bar chart of the top-5 scores by absolute value, x-ticks labeled with the hex guesses, titled 'Top-5 guesses by max |diff|'; [1,1]: hist of all 256 scores titled 'Score distribution: winner vs noise floor'. fig.suptitle('DPA Report \u2014 synthetic target, HW(XOR) model, 60 traces'); fig.tight_layout(); fig.savefig('capstone_report.png', dpi=150). Summary dict: {'best_guess': hex(best), 'leak_sample': int(leak), 'margin': float(scores_sorted[0]-scores_sorted[1]), 'n_traces': 60, 'model': 'HW(data XOR secret), top-bit partition'}. The margin number is the honest star: if noise nearly closed it, you have empirically demonstrated why real attacks stack more traces.",
+        "details": "Save capstone_report.py. (1) Assemble the data: either import from synth_trace.py and dpa_min.py or inline their logic \u2014 60 traces, HW(data^0xB5) leak, the 256-guess scoring loop. (2) Create fig, axes = plt.subplots(2, 2, figsize=(12, 8)) and fill ONE panel at a time, running the script after each panel until all four render \u2014 incremental assembly, the professional debugging rhythm (and exactly how you've been pouring this course, notice). (3) Annotate: shade the window on the raw panel, drop an axvline at the argmax on the difference panel, and title every panel so the figure stands alone without you. (4) fig.suptitle for the report headline, fig.tight_layout() to stop the panels colliding, then fig.savefig at dpi=150. (5) Print the summary dict \u2014 the machine-checkable twin of the picture. (6) Finally, the reviewer pass: open the PNG, read it as a stranger would, and answer \u2014 could a person who never saw your code locate the leak and the winning guess from this figure alone? If yes: congratulations, that is a portfolio-grade artifact, and it is the exact shape of the reports your ChipWhisperer work will produce once the Husky captures are real. This file closes Unit 1."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What does fig, ax = plt.subplots() hand you?",
+        "options": [
+          "A single merged canvas object with no plotting surface",
+          "Two lists of tick labels, x and y",
+          "A tuple: the figure (canvas) plus an axes (the plotting region) \u2014 the OO interface's explicit handles",
+          "The PNG bytes of a default figure"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's subplots block: one call returns the figure and the axes as explicit objects \u2014 every professional matplotlib script starts with this unpacking, and the capstone in step 6 depends on it four times over."
+      },
+      {
+        "question": "In matplotlib vocabulary, what is the difference between a figure and an axes?",
+        "options": [
+          "The figure is the whole canvas; an axes is a single plotting region owning its coordinate system, title, labels, and ticks \u2014 and a figure can hold several",
+          "A figure is 3D-only; an axes is 2D-only",
+          "They are aliases for the same underlying object",
+          "Axes refers to one x-axis line and nothing else"
+        ],
+        "answer_index": 0,
+        "why": "Step 3's anatomy block and step 4's video from a second voice: figure = the canvas that gets saved; axes = one plot inside it. The single-axis-line distractor is the axes-vs-axis confusion the lesson explicitly disarms."
+      },
+      {
+        "question": "You need the capstone figure as a file on a headless run. Which call writes it?",
+        "options": [
+          "plt.render('capstone_report.png') after a show call",
+          "plt.show() followed by savefig \u2014 show prepares the raster first",
+          "ax.export('capstone_report.png', dpi=150)",
+          "fig.savefig('capstone_report.png', dpi=150) \u2014 called on the figure object, and it works without any display"
+        ],
+        "answer_index": 3,
+        "why": "Step 5's drill made this explicit: savefig on the figure object needs no screen, which is how report scripts run on servers \u2014 and the OO call names the target canvas unambiguously."
+      },
+      {
+        "question": "Why do professionals prefer the object-oriented interface over pyplot's state machine for multi-panel analysis scripts?",
+        "options": [
+          "The OO interface renders plots orders of magnitude faster",
+          "Explicit fig/axes handles keep state unambiguous \u2014 no hidden 'current figure' for a stray call to mutate \u2014 and every panel in a grid is directly addressable",
+          "pyplot was deprecated in matplotlib 3.0",
+          "OO figures export at higher resolution by default"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's interface block: scope safety, the same discipline as explicit parameters over globals from your C I habits. The four-panel capstone would be a minefield of hidden state under the pyplot-only style."
+      },
+      {
+        "question": "When should you reach for ax.scatter(...) instead of ax.plot(...)?",
+        "options": [
+          "Never \u2014 scatter is legacy API",
+          "Only when plotting three-dimensional data",
+          "plot demands equal-length arrays; scatter does not",
+          "plot connects points with a line by default \u2014 right for continuous traces; scatter draws independent markers \u2014 right for highlighting individual samples or sparse points"
+        ],
+        "answer_index": 3,
+        "why": "Step 5 and step 6 chose per panel: traces are lines (continuity IS the information); the highlighted leak location and ranking points are discrete events. The equal-length-arrays distractor is false \u2014 both require matching arrays."
+      },
+      {
+        "question": "The capstone shades the leak window with axvspan and labels it. What analysis purpose does that serve?",
+        "options": [
+          "None \u2014 it is decorative polish for the portfolio",
+          "The annotation carries the verdict: the figure becomes self-documenting, so a reader locates the leak without opening your notebook \u2014 the deliverable requirement from step 1",
+          "Colored regions are required for savefig to render correctly",
+          "It speeds up rendering by clipping the data range"
+        ],
+        "answer_index": 1,
+        "why": "Step 1's thesis and step 6's reviewer pass converge: the annotated figure is the argument. Exhibit A in a writeup is a picture a stranger can read \u2014 the checkpoint literally asks whether a stranger could."
+      },
+      {
+        "question": "Why does the capstone's second panel plot the difference-of-means trace rather than the raw traces?",
+        "options": [
+          "Raw traces are mathematically forbidden from being plotted",
+          "The difference cancels the shared baseline and averages out noise, so the two partitions' genuine divergence stands out \u2014 the spike's location IS the leak sample, visible at a glance",
+          "matplotlib cannot render sixty traces in one axes",
+          "Differences halve the file size on disk"
+        ],
+        "answer_index": 1,
+        "why": "Step 6's panel [0,1] and step 4 of les05's drill (the dilution argument): the global mean barely noticed a 20-sample leak, but the partition difference isolates exactly where the groups diverge \u2014 the plot is the visual form of argmax."
+      },
+      {
+        "question": "What does ax.set_xlabel('samples') do that plt.xlabel('samples') does not guarantee?",
+        "options": [
+          "It sets the label on THAT specific axes object, regardless of which figure is 'current' \u2014 scope safety the state-machine call cannot promise",
+          "It rotates the label 90 degrees",
+          "Nothing \u2014 set_xlabel is the deprecated spelling",
+          "It applies the label simultaneously to every axes in the figure"
+        ],
+        "answer_index": 0,
+        "why": "Step 3's interface comparison: the set_-prefixed OO methods bind to their own axes \u2014 the exact scope-safety property a four-panel script needs, since the wrong 'current figure' is how state-machine scripts paint the wrong canvas."
+      },
+      {
+        "question": "The capstone ships a PNG AND prints a summary dict (best guess, leak sample, margin). Why the dict alongside the picture?",
+        "options": [
+          "PNGs cannot be reopened on Linux systems",
+          "It is a formality for the course record",
+          "The plot is decoration; the dict contains the real results",
+          "The figure persuades the eye, the dict is machine-checkable and reproducible \u2014 the two halves of a professional analysis deliverable, testable by a script and readable by a human"
+        ],
+        "answer_index": 3,
+        "why": "Step 6's deliverable logic: the margin number quantifies what the bar chart shows, a test can assert best_guess == 0xB5, and the pair travels together \u2014 the same argument that pairs validators with artifacts in every pour ritual you have run this balloon."
+      },
+      {
+        "question": "Cross-connection: your ChipWhisperer Jupyter stack in ~/venvs/cw displays capture plots. What is tonight's lesson relative to that stack?",
+        "options": [
+          "It replaces the CW stack's internals with hand-rolled plotting code",
+          "Nothing \u2014 the CW stack uses an unrelated graphics system",
+          "The same figure/axes machinery underlies those notebooks \u2014 tonight you learned the exact layer your CW workflow renders through, so future Husky captures meet code you already know how to read, modify, and annotate",
+          "Jupyter notebooks cannot embed matplotlib figures"
+        ],
+        "answer_index": 2,
+        "why": "Step 1's convergence block: matplotlib is the shared interface of everything analytical on your bench \u2014 the capstone's four-panel report is the synthetic rehearsal of the notebooks the Husky will one day fill with real arrays."
+      }
+    ]
+  }
+}
