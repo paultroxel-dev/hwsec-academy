@@ -46,34 +46,11 @@ export function renderHome(data) {
   const lessonsCompleted = authored.filter(lesson =>
     lessonStatus(lesson, progress).complete).length
 
-  const unitCards = units.map(unit => {
-    const unitLessons = unit.lessons
-      .map(id => lessons.get(id))
-      .filter(Boolean)
-
-    const complete = unitLessons.filter(lesson =>
-      lessonStatus(lesson, progress).complete).length
-
-    const planned = unit.status === 'planned'
-    const title = `${unit.title}${planned ? ' (roadmap)' : ''}`
-    const heading = planned
-      ? esc(title)
-      : `<a href="#/unit/${encodeURIComponent(unit.id)}">${esc(title)}</a>`
-
-    return `<div class="card"${planned ? ' style="opacity: .55"' : ''}>
-      <h3>${heading}</h3>
-      <p>${esc(unit.description)}</p>
-      <p>${complete} of ${unitLessons.length} authored lessons complete</p>
-    </div>`
-  }).join('')
-
   return `<h1>Welcome back</h1>
     ${currentCard}
     <div class="card">
       <strong>Steps completed:</strong> ${stepsCompleted} &nbsp;
       <strong>Lessons completed:</strong> ${lessonsCompleted} &nbsp;
       <strong>Current streak:</strong> ${currentStreak(rows)} days
-    </div>
-    <h2>Units</h2>
-    ${unitCards}`
+    </div>`
 }
