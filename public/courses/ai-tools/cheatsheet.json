@@ -1,0 +1,81 @@
+{
+  "course": "ai-tools",
+  "page_intro_addendum": "This cheatsheet is the ai-tools course's own pipeline made executable: every command below is one you run to pour, gate, commit, or locally serve course content. The course taught the theory; this page is the operator's card. Commands assume the repo root ~/hwsec-tracker and the in-repo checker tool hwacademy_check.py.",
+  "sections": [
+    {
+      "name": "Validating and pouring course content",
+      "commands": [
+        {
+          "cmd": "python3 hwacademy_check.py public/courses/<course>/<file>.json <second-file>.json",
+          "comment": "validate up to two artifacts per invocation; auto-detects lesson/glossary/cheatsheet/appendix/resources from the JSON's own top-level keys",
+          "why": "The checker - not the generator - verifies schema, key sets, step sequences, quiz counts, answer spread, and manifest registration from disk (evaluator independence, the course's most-replicated empirical result)",
+          "reference": "hwacademy_check.py, committed in-repo (commit ed47c01)"
+        },
+        {
+          "cmd": "python3 -m json.tool <file>.json > /dev/null",
+          "comment": "fast syntax gate before any deeper checks",
+          "why": "Catches markdown fences, trailing commas, and truncation before authoring effort compounds on a broken base - the cheapest gate in the ladder",
+          "reference": "https://docs.python.org/3/library/json.html"
+        },
+        {
+          "cmd": "ls -lt ~/Downloads | head -8",
+          "comment": "find what the browser ACTUALLY named your canvas downloads before copying",
+          "why": "Canvas saves use the panel title, not the suggested filename - checking first ends the cp-cannot-stat dance permanently",
+          "reference": "earned lesson, ai-tools balloon, 2026-12-14"
+        }
+      ]
+    },
+    {
+      "name": "Git commit gates",
+      "commands": [
+        {
+          "cmd": "git add public/courses/<course>/<file>.json && git diff --cached | grep -Eq 'SUPABASE_URL|service_role|eyJ[A-Za-z0-9_-]{10,}'",
+          "comment": "stage file-specific, then scan the staged diff for leaked credentials; abort the commit if anything matches",
+          "why": "The pre-commit secrets audit - wiring rule 2, never waived, because a leaked key cannot be unpasted",
+          "reference": "hwsec-academy standing convention; data minimization per OWASP LLM02"
+        },
+        {
+          "cmd": "git status --porcelain",
+          "comment": "verify nothing unexpected is dirty before a pour",
+          "why": "Parked changes (like the pending .gitignore and physics-em glossary edits) must never ride along inside a file-specific commit",
+          "reference": "ai-tools balloon ledger, 2026-12-14"
+        },
+        {
+          "cmd": "git log --oneline -3",
+          "comment": "receipt check after every commit",
+          "why": "Outcome verification per les05: the commit hash is the residue that proves the work happened - never accept the model's summary of success",
+          "reference": "les05, ai-tools course"
+        }
+      ]
+    },
+    {
+      "name": "Local AI via Ollama",
+      "commands": [
+        {
+          "cmd": "curl -fsSL https://ollama.com/install.sh | sh",
+          "comment": "install Ollama (MIT-licensed) with its systemd service",
+          "why": "Local open-weight inference keeps sensitive prompts on the LUKS-encrypted disk - privacy by architecture, not by policy promise",
+          "reference": "https://github.com/ollama/ollama"
+        },
+        {
+          "cmd": "ollama run gpt-oss:20b",
+          "comment": "run the 16 GB VRAM tier model that fits the RTX 5070 Ti",
+          "why": "14 GB weights plus roughly 1.5 GB KV cache at 64K context - full residency with small-model generation speed thanks to the MoE design",
+          "reference": "https://ollama.com"
+        },
+        {
+          "cmd": "ollama pull nomic-embed-text",
+          "comment": "embeddings model for RAG over course notes",
+          "why": "Runs fast even CPU-side; enables retrieval over your own materials with no data leaving the machine",
+          "reference": "https://github.com/ollama/ollama"
+        },
+        {
+          "cmd": "curl http://localhost:11434/v1/models",
+          "comment": "list models on the local OpenAI-compatible endpoint",
+          "why": "Confirms the service is up and exposes the same API shape as cloud providers - your structured-output code from les02 transfers one-to-one",
+          "reference": "https://github.com/ollama/ollama"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "course": "ai-tools",
+  "terms": [
+    {
+      "term": "ACI (agent-computer interface)",
+      "definition": "The interface a tool exposes TO THE MODEL - name, description, parameter schema, error messages - as opposed to an API designed for human developers. Per Anthropic's Building effective agents, ambiguous tool descriptions are the most common root cause of agent failure. Taught in les04.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Attention budget",
+      "definition": "The finite attention a model distributes across all tokens in its context; every low-signal token dilutes attention for the ones that matter. The reason context engineering seeks the smallest high-signal token set, and the reason preloading loses to retrieve-at-need. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Balloon (pour session)",
+      "definition": "A batch content-generation session for one hwsec-academy course, opened with a state-restore brief and closed on publish night. The unit of work this whole course's pipeline was engineered around.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Blast radius",
+      "definition": "In service vetting, the ranked inventory of what breaks if everything a service sees leaked tomorrow. First of the four vetting questions because it sizes every later judgment: a service seeing little cannot hurt you much; a service seeing much must prove much. Les06.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Compaction",
+      "definition": "Distilling a bloated context down to what still matters - summaries plus durable on-disk artifacts substituting for the lost window. Your 'resume from the canvas' habit after a frozen generation is compaction with a human in the loop. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Constrained decoding",
+      "definition": "Decode-time schema enforcement: the schema becomes a grammar and every illegal token's score is driven to negative infinity, so violating output is unsampleable rather than merely discouraged. The guarantee that separates structured outputs from polite requests. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Context engineering",
+      "definition": "Managing the holistic token state across turns - system instructions, tools, retrieved data, message history - rather than optimizing single prompts. Anthropic's named successor discipline to prompt engineering; your balloon briefs are its field implementations. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Context rot",
+      "definition": "Gradual degradation of recall and long-range reasoning as a context window fills - a performance gradient, not a hard cliff. Why bigger windows made curation matter more, not less. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Data minimization",
+      "definition": "Sending a model or service only the fields a task needs. The primary defense against sensitive information disclosure (OWASP 2026 LLM02) and a free privacy win from les03's token budgeting: minimized tokens are minimized exposure.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Evaluator independence",
+      "definition": "The principle that the party producing work cannot also certify it - the checker counts the answer spread, never the generator. Hardened empirically across this course's pours, where generator self-assertions repeatedly failed. Les05.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Excessive agency",
+      "definition": "OWASP 2026 LLM03: an agent holding more real-world authority than its task requires. Defense is least agency plus human approval on irreversible actions - your reserved-decision pattern is this control implemented. Rose to third place in the 2026 list. Les06.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Hallucination",
+      "definition": "Confident fabrication born of next-token prediction on sparse evidence. Per OpenAI's Why Language Models Hallucinate, benchmarks score an 'I don't know' identically to a wrong answer, so training statistically rewards guessing - confidence peaks exactly where knowledge is thinnest. Les05.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Handoff prompt",
+      "definition": "A serialized state packet carrying repo paths, settled decisions, constraints, and reserved decisions into a fresh thread - a state-restore so work survives the context window. Written for a stranger with no shared memory. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "JSON mode",
+      "definition": "Provider feature guaranteeing valid (parseable) JSON output WITHOUT schema match - rung 2 on the guarantee ladder, considered legacy versus structured outputs. Rung 4 is your own verifier: provider-independent, fully controlled. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "KV cache",
+      "definition": "The memory a transformer allocates to conversation context at inference time; on local models it shares VRAM with the weights (about 1.5 GB at 64K context for gpt-oss:20b), which makes context bloat a literal capacity cost. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Ledger",
+      "definition": "External memory file recording decisions and outstanding work - quiz counts, deferrals, freeze resolutions - so state survives thread death. Restated in every brief because decisions live in files and files outlive windows. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Manifest",
+      "definition": "The per-course JSON listing registered lesson IDs (for ai-tools: les01 through les06). Registration is guarded and post-write-verified from disk, now mechanically enforced by hwacademy_check.py. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Orchestrator-workers",
+      "definition": "Agentic workflow pattern where a planner delegates subtasks to workers in isolated contexts; your fresh-thread-per-course pattern with plans traveling in briefs. Meets les03's ISOLATE strategy at the boundary: workflow outside, agent inside. Les04.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Outcome check",
+      "definition": "Grading work by its verifiable residue - file on disk, commit hash, checker count - rather than the agent's fluent summary of success. The flight-agent lesson: the transcript said booked, the database said no. Les05.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Parallelization (agentic)",
+      "definition": "Workflow pattern: multiple model calls whose results combine - your cross-assistant cross-check of consequential claims, votes and comparison instead of single-source trust. Les04.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Pass@k and pass^k",
+      "definition": "Eval terms: at-least-one-success in k tries versus all-k-must-succeed. Chains of independent chances multiply, which is why deterministic gates beat luck - three consecutive clean runs at 75 percent each is only about 42 percent. Les05.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Prompt chaining",
+      "definition": "Sequential workflow pattern where each step's output feeds the next through a gate - your pour chain: author, json.tool, asserts, manifest registration, secrets audit, commit. Les04.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Prompt engineering",
+      "definition": "Optimizing single-turn instructions - writing one prompt so a model produces the desired output. Distinct from context engineering, which manages the whole token state across turns. Les01 opens here; les03 widens the lens.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Prompt injection",
+      "definition": "OWASP 2026 LLM01: attacker instructions smuggled through data the model consumes hijack its behavior. Input rides in through documents, emails, and tool results - not the user's own prompt. Your Signal-update vetting posture is the control in miniature. Les01, les06.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Routing",
+      "definition": "Workflow pattern dispatching tasks to different downstream processes or models - your per-task assistant selection, the rate-limit model switch, and the guide's own easy-to-cheap/hard-to-capable example. Les04.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Schema (JSON Schema)",
+      "definition": "A machine-readable contract defining required fields, types, and bounds - the 14-key lesson contract, the exact-key asserts, the ten-item quiz bound. Under structured outputs it becomes a grammar; under your verifier it becomes asserts. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Six-slot contract",
+      "definition": "The professional prompt skeleton: Role, Task, Context, Constraints, Output specification, Evaluation criteria. Slots scale with stakes - casual Q&A needs two; a deploy-gating contract deserves all six. Les01.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Spread (answer spread)",
+      "definition": "The distribution of correct answers across option positions in a quiz - target 2/3/3/2 per ten items. Counted only by an independent checker from disk; the deterministic rotation patch rebalances without invalidating any why, because distractors are referenced by text, never by index. Les02, les05.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Structured outputs",
+      "definition": "Provider-side feature guaranteeing schema match at decode time: all fields required, additionalProperties false, enums enforced. Rung 3 on the ladder - shape guaranteed, truth not. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Sub-agent isolation",
+      "definition": "Giving subtasks their own clean context windows so accumulated debris never dilutes the attention budget of the task at hand - your fresh-thread-per-course rule, now with its proper name. Les03.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Tagged union",
+      "definition": "A schema shape where one discriminating field selects between strict variants - a lesson step either has body (teaching step) or checkpoint/hint/solution/details (drill), never both. Your verifier branches on 'body' exactly like a compiler. Les02.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Threat model",
+      "definition": "The prerequisite statement of what you protect and from whom; your clarified model is advertiser and big-tech masking, not full anonymity. No service can pass or fail an undefined test - priced, accepted risk is a decision; unpriced risk is a default. Les06.",
+      "course": "ai-tools"
+    },
+    {
+      "term": "Workflow",
+      "definition": "Per Anthropic: a system where LLMs and tools are orchestrated through predefined code paths - versus an agent, where the model dynamically directs its own process. Control flow, not casting, decides the classification. Les04.",
+      "course": "ai-tools"
+    }
+  ]
+}
