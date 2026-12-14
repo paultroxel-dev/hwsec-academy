@@ -1,0 +1,241 @@
+{
+  "lesson": {
+    "id": "ai-tools-les05",
+    "course": "ai-tools",
+    "unit": 1,
+    "title": "Verification and QA of AI Output: Trust the Checker, Not the Voice",
+    "subtitle": "Evals, hallucination mechanics, and why the party that produces work cannot certify it",
+    "est_minutes": 135,
+    "equipment": [
+      "Your existing pipeline - this lesson dissects its gates as a working eval suite",
+      "A text editor for the two drills",
+      "Any AI assistant, for the triage drill's sample claims"
+    ],
+    "hardware_status": "None required. Optional context: a local model via Ollama makes an instructive contrast in the verification drills - a local model's outputs are verifiable by exactly the same asserts and greps as a cloud model's, which demonstrates that verification lives on YOUR side of the boundary, not the provider's. Architecture, not geography, is what makes claims checkable.",
+    "math_dependency_flag": "LIGHT TOUCH: probability vocabulary appears - calibration, error rates, independence of trials - with nothing computed by hand. The pass@k versus pass^k discussion in step 6 is the one place statistics bites: chains of independent chances multiply, which is the same intuition as series reliability in circuit analysis.",
+    "notes": "CITATION HONESTY LOG - retrieved live 2026-12-14, this turn: Anthropic evals guidance verified this turn via multiple independent summaries quoting it directly - the Claude-docs guide Define success criteria and build evaluations (specific, measurable, achievable, relevant criteria; three grader types ranked by speed, reliability, scalability: code-based, LLM-based, human; design evals that mirror real task distribution with edge cases; prioritize volume over quality - more questions with slightly lower signal automated grading beats fewer hand-graded), and the engineering post Demystifying evals for AI agents (transcript versus outcome, the flight-agent example where the database state matters more than the final sentence, pass@k and pass^k, evals as one layer of a safety net). OpenAI paper Why Language Models Hallucinate (Kalai, Nachum, Vempala, Zhang; September 2025) verified this turn via multiple summaries and the authors' own talks: standard benchmarks score an I-don't-know identically wrong to a wrong guess, so models are statistically rewarded for confident guessing; generalization is not verification. Video verified this turn: Why Do LLMs Hallucinate - LLM Hallucinations Explained, video ID q6MPUjAvpm0, transcript confirms coverage of prediction-not-lookup, training incentives, rare entities, error compounding, and cites the OpenAI paper by name. DAIR.AI spine carries forward as verified in the les01 authoring turn this session. Textbook blend this lesson: Anthropic evals guidance as the spine, the OpenAI hallucination paper as the mechanism reading.",
+    "session_plan": [
+      "Read: what counts as verified - the three layers of checking",
+      "Work step 2: why models confidently make things up, and what your pipeline already does about it",
+      "Watch: Why Do LLMs Hallucinate - roughly 10 minutes, one sitting",
+      "Work step 4: transcript versus outcome, grader ranking, and evaluator independence",
+      "Work steps 5-6: the hallucination triage bench, then the eval-suite design drill",
+      "Defer: the 10-question quiz per the site-wide freeze - lifts with the January term"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "What Counts as Verified: The Three Layers",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Not all checking is the same kind of act",
+            "text": "Your pipeline distinguishes three kinds of verification, and confusing them is where most AI-workflow accidents happen. LAYER ONE, mechanical: a machine gate runs deterministically - json.tool parsing, key-set asserts, the spread checker counting, the secrets grep on the staged diff. It is fast, free, and incorruptible, but it only checks shape. LAYER TWO, retrieval: the claim gets checked against the world - a video ID verified live in the authoring turn, a file's existence probed from disk before a pour depends on it, a summary compared against its source. It handles existence and identity claims. LAYER THREE, human judgment: taste, relevance, honesty of framing - the things no assert reaches. Your workflow's quality is not that it checks a lot; it is that every check is assigned to the CHEAPEST layer capable of catching the failure."
+          },
+          {
+            "type": "text",
+            "heading": "Success criteria before outputs",
+            "text": "Per Anthropic's eval guidance, the professional order is to define success criteria before building or judging anything: specific, measurable, achievable, relevant - 'good performance' is disqualified as a criterion; 'schema compliance, exact key sets, 10 quiz items, spread within target, video IDs verified live' qualifies. Your balloon briefs have enforced exactly this: the schema contract is a success criteria document, and every verifier block is its executable shadow. The corollary is the guide's most quoted line of advice: design evals that mirror your real task distribution, edge cases included - your validator literally does this, down to testing for the stray-key failure that actually occurred in this balloon."
+          }
+        ],
+        "checkpoint": "Classify each gate in your last pour - json.tool, the spread checker, live citation retrieval, your final read-through - into layer one, two, or three, and name a failure each one catches that the others cannot."
+      },
+      {
+        "step": 2,
+        "title": "Why Models Confidently Make Things Up",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Generation is prediction, not lookup",
+            "text": "The OpenAI paper Why Language Models Hallucinate reframes hallucination as statistical destiny rather than bug. A language model predicts likely continuations; nothing in that operation consults a fact store. When training data is sparse - rare entities, niche topics, events past the cutoff - the most LIKELY continuation can be a fabrication that looks exactly like the truth, delivered with the same fluency and confidence as a real fact. Your lived proof: the video ID that arrives plausible-looking and wrong. Plausibility is the product; truth is not guaranteed by the process."
+          },
+          {
+            "type": "text",
+            "heading": "Benchmarks taught models that guessing beats admitting",
+            "text": "The paper's sharper claim: standard training and benchmarks score an 'I don't know' identically to a wrong answer, so a model that guesses collects partial credit and a model that abstains collects none. Statistically rewarded for guessing a million times over, the assistant inherits a bias toward confident invention precisely where its knowledge is weakest. This is why prompting alone never fully fixes hallucination - the incentive is upstream of your conversation - and why your standing rule exists in its current form: you have corrected me bluntly mid-thread ('I think you are hallucinating') and the required response is immediate course-correction with evidence, not defense. A workflow that expects confident errors and routes around them beats one that trusts the voice."
+          },
+          {
+            "type": "text",
+            "heading": "Generalization is not verification",
+            "text": "One distinction worth carrying into interviews: generalization lets a model handle questions it has never seen by pattern-matching from related knowledge - invaluable for reasoning, dangerous for facts, because facts must be definitive rather than plausible. The engineering consequence is the division you already practice: model output is admissible as a DRAFT of anything, but it is only promoted to a FACT by layer-one or layer-two checking. The crash logs you triage, the claims you cross-check across assistants before trusting, the trust-percentages you demand on privacy claims - all the same motion: separate the plausibility engine from the evidence process."
+          }
+        ],
+        "checkpoint": "Explain in two sentences why a model is MORE confident, not less, exactly where its training data is thinnest - and name the pipeline rule that exists because of it."
+      },
+      {
+        "step": 3,
+        "title": "Watch: The Mechanics of Confident Fabrication",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "q6MPUjAvpm0",
+            "title": "Why Do LLMs Hallucinate? LLM Hallucinations Explained",
+            "note": "One sitting, roughly 10 minutes. Track four things: prediction-not-lookup as the core operation; the training-incentive argument citing the OpenAI paper - benchmarks rewarding guesses over abstentions; the rare-entity effect, where thin training data produces the most confident fabrications; and error compounding, where one invented detail seeds the next. Map each to a rule in your pipeline as you watch: the citation-honesty rule, the checker-not-generator rule, and the cross-assistant verification habit are the three direct descendants."
+          }
+        ],
+        "checkpoint": "Which of the four mechanisms from the video does the spread checker address, and which ones must the citation-honesty rule carry instead?"
+      },
+      {
+        "step": 4,
+        "title": "Transcript versus Outcome: Judging Work by Its Residue",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The flight that was never booked",
+            "text": "Anthropic's agent-evals post opens with the example that should be framed on every AI engineer's wall: a flight-booking agent can say 'your flight is booked' while the database shows no reservation - the transcript looks perfect, the outcome is absent. The grading advice that follows: prefer outcome and state checks wherever possible, because agents are very good at sounding finished. Now read your own pipeline in that light: the pour is not graded by my summary of success - it is graded by what is on disk (json.tool from disk), what git says (commit hash), what the checker counts (spread from disk). Not once has a pour been accepted on the strength of 'the model said it worked.' Your workflow was outcome-checking before you had the term for it."
+          },
+          {
+            "type": "list",
+            "heading": "The grader ranking, and where your gates sit on it",
+            "items": [
+              "CODE-BASED graders - exact match, key sets, computed metrics: fastest, most reliable, extremely scalable, but no nuance. Your asserts, the spread checker, the secrets grep, manifest verification: all code-based. Correct default for everything shape-shaped.",
+              "LLM-BASED graders - a model judging model output: fast, flexible, scalable, good for complex judgment - but must itself be tested for reliability before you trust it at scale. The cross-assistant cross-check you run on consequential claims is this, with evaluator independence added.",
+              "HUMAN graders - most flexible, highest quality, slowest and most expensive. Reserved for the layer-three judgments: taste, relevance, honesty of framing. Deliberately rare in your pipeline - one read-through per artifact, never the whole job."
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Evals are one layer, not the whole safety net",
+            "text": "The post's closing architecture point: automated evals, production monitoring, transcript review, and human studies each catch different failure modes - a layered defense, not a single gate. Your stack mirrors it: schema asserts catch shape; live retrieval catches existence claims; the secrets audit catches exposure; the spread checker catches a statistical failure no human eyeball reliably would; your final read catches what nothing mechanical can. And the meta-rule that binds it: the checker is never the generator - evaluator independence, the reason nobody grades their own exam, enforced in wiring rule 3 the hard way across six lessons of failed self-assertions."
+          }
+        ],
+        "checkpoint": "Name one gate in your pipeline for each layer of the safety net, and identify which single failure mode would sail through if the spread checker were allowed to run inside the generator."
+      },
+      {
+        "step": 5,
+        "title": "Drill: Hallucination Triage Bench",
+        "duration_minutes": 25,
+        "checkpoint": "Deliverable: for each of the six sample claims in the solution, assign a disposition - MECHANICALLY CHECKABLE, RETRIEVE, or HUMAN JUDGMENT ONLY - plus the specific check you would run and the blast radius if it slipped through. Five of six with correct dispositions passes.",
+        "hint": "For each claim ask: is this about SHAPE (a machine can test it), EXISTENCE (the world can be consulted), or JUDGMENT (only a human can weigh it)? Then ask: if this claim is false, what breaks, and when do I find out?",
+        "solution": "The six claims with dispositions: (1) 'Video ID xyz123abc is the Karpathy LLM talk' - RETRIEVE: verify live against the author's own channel or announcement; a fabricated ID fails here, and per the OpenAI paper's rare-entity effect, IDs are precisely where confident fabrication concentrates. Blast radius: a broken lesson for every future learner. (2) 'The les04 commit exists on master' - MECHANICALLY CHECKABLE: git log from disk; claims about your own repo are the cheapest true facts in the world. (3) 'The staged diff contains no secrets' - MECHANICALLY CHECKABLE: the grep runs it; note the check is worth exactly what its pattern list covers - a novel secret FORMAT slips past, which is why the pattern list grows when new tools enter the stack. (4) 'The quiz answer spread is balanced' - MECHANICALLY CHECKABLE, but only by the checker, never by the generator claiming it - evaluator independence is part of the disposition itself. (5) 'This summary honestly represents the cited article' - HUMAN JUDGMENT ONLY with retrieval assistance: a machine can fetch the source, but whether the paraphrase is fair, whether caveats were dropped, whether certainty was smuggled in - that is layer three. (6) 'CCPA deletion requests generally take 30-45 days to process' - RETRIEVE: a legal-ish factual claim about the world; live sources, and the deeper habit from the paper: confidence is no evidence, thin-data domains (legal minutiae) are exactly where confident fabrication concentrates. Blast radius ranking if false, worst first: (5) poisons trust silently, (1) breaks a shipped artifact, (6) misleads a consequential personal action, (3) is a standing credential exposure, (2) and (4) are caught by the pipeline itself within minutes.",
+        "details": "The drill trains disposition, not skepticism - the goal is never 'doubt everything,' it is routing each claim to the cheapest check that actually decides it. Total paranoia is as unprofessional as total trust: a workflow that re-verifies its own git log by eye wastes human attention that layer-three judgments need. Note also how the sample set interleaves: claims about your repo (2, 3, 4) are nearly free to verify; claims about the external world (1, 6) cost a retrieval; claims about faithfulness (5) cost the one resource you cannot automate - your judgment. That cost gradient is the whole reason the balloon brief locks schema contracts mechanically while reserving decision wording for you."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Design the Eval Suite for Your Own Pipeline",
+        "duration_minutes": 20,
+        "checkpoint": "Deliverable: a one-page eval suite for the lesson-pour pipeline - success criteria per Anthropic's SMART guidance, a grader assignment per criterion from the code-based/LLM-based/human ranking, a test-set sketch including at least two edge cases from this balloon's real history, and one pass@k versus pass^k statement. Scored against the solution's checklist; 7 of 10 passes.",
+        "hint": "Start from your verifier block - it is already 80 percent of the suite. Then ask what it does NOT catch, and add criteria for exactly those gaps. For the pass@k statement, think about what happens when the same pour runs three times.",
+        "solution": "Worked suite: CRITERIA AND GRADERS - (1) schema compliance: code-based, the exact-key and type asserts; (2) parseability: code-based, json.tool; (3) step completeness: code-based, the numbered-sequence assert earned tonight; (4) answer-spread balance: code-based, the checker - run by a separate process from the generator; (5) citation existence: retrieval-based, IDs verified live in the authoring turn - the one criterion that cannot be batched after the fact because the proof IS the timestamp; (6) security: code-based with a maintained pattern list - the grep - plus a periodic human review of what formats it does not know; (7) pedagogical quality and framing honesty: HUMAN - one deliberate read-through, because no assert measures whether a lesson teaches. TEST SET - draw from real failures: the stray why-placeholder key (extra-key edge), the truncated heredoc (incompleteness edge), the five-of-six self-asserted spreads (evaluator-independence edge), the plausible-but-wrong video ID (fabrication edge). PASS^K STATEMENT - a pour is pass^1 in production terms: one clean run, all gates green, is the bar; but the RECOVERY story is pass^k in disguise - les01 needed two attempts, les03 needed recovery from a mangled paste, and what mattered was not first-try perfection but that every retry re-entered through the same deterministic gates and converged. At 75 percent per-attempt reliability, three consecutive clean attempts is about 42 percent - chains of independent chances multiply, which is why the gates exist to REMOVE the chance rather than stack it. Checklist (10 items): criteria specific not vibes; each measurable; grader assigned per the ranking; code graders preferred where possible; the spread grader independent of the generator; at least two real edge cases; the citation criterion retrieval-based not assertion-based; human criteria identified as human; the pass^k statement present and sane; and no criterion that depends on the generator's self-report.",
+        "details": "This drill closes the loop the whole course opened: the verifier blocks were your eval suite all along, and this exercise makes that visible enough to defend in an interview. The pass@k/pass^k distinction earns its place here because your pipeline already lives it: production releases are judged pass^1 - all gates on one run - while the ITERATIVE build process tolerates failed attempts precisely because every attempt re-faces the same mechanical gates. That asymmetry, recovery allowed in development and single-shot demanded at release, is standard engineering practice in every discipline; now you can name it in the language of evals. Note the one criterion that will not batch: citation existence, where the proof is the live retrieval in the authoring turn itself - a lesson learned as wiring rule 4 and formalized here as an eval criterion."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "What is the core claim of the OpenAI paper Why Language Models Hallucinate?",
+        "options": [
+          "Hallucinations come only from temperature settings being too high",
+          "Standard benchmarks score an I-don't-know identically to a wrong answer, so training statistically rewards confident guessing",
+          "Hallucinations occur only in small models; large models are immune",
+          "Hallucinations are caused entirely by prompt-injection attacks"
+        ],
+        "answer_index": 1,
+        "why": "Step 2: the paper's thesis is incentive-shaped - guessing collects partial credit, abstention collects none, so models inherit a bias toward confident invention exactly where knowledge is thinnest. The temperature option is a contributing knob, not the paper's thesis, and the small-model option is contradicted by the rare-entity mechanism."
+      },
+      {
+        "question": "Your pipeline assigns live retrieval of a video ID, a git log check, and a final human read-through to its three verification layers. Which layer does the git log check occupy?",
+        "options": [
+          "Layer one - mechanical checking",
+          "Layer two - retrieval against the world",
+          "Layer three - human judgment",
+          "None; git logs are trusted by default"
+        ],
+        "answer_index": 1,
+        "why": "Step 1 and the step 5 drill: git state is a fact about the world - repo state - consulted at need, so it is retrieval (layer two), like the disk probes and live citation checks. Mechanical gates are the asserts and parsers that run deterministically on the artifact itself, and the read-through is human judgment."
+      },
+      {
+        "question": "The flight-agent example from Anthropic's evals post teaches which lesson?",
+        "options": [
+          "Prefer outcome and state checks - the database state - over the agent's fluent summary of success",
+          "Agents should speak more cautiously",
+          "Grade transcripts carefully word by word",
+          "Flight booking is a poor use case for agents"
+        ],
+        "answer_index": 0,
+        "why": "Step 4: 'your flight is booked' can be spoken while no reservation exists - agents are very good at sounding finished, so the grading target is the outcome, not the sentence. Your pipeline's counterpart: pours are graded by what is on disk and what the checker counts, never by the generator's claim of success."
+      },
+      {
+        "question": "Per Anthropic's grader ranking, code-based graders are described as:",
+        "options": [
+          "Most flexible and highest quality, but slow",
+          "Fastest and most reliable, extremely scalable, but lacking nuance",
+          "Fast and flexible, but must themselves be tested for reliability",
+          "A last resort when no model is available"
+        ],
+        "answer_index": 1,
+        "why": "Step 4's ranking: code-based graders win on speed, reliability, and scale at the cost of nuance - which is exactly why your asserts handle shape while human judgment keeps taste. The most-flexible-but-slow option describes human graders, and the must-be-tested option describes LLM-based graders."
+      },
+      {
+        "question": "In the step 5 triage drill, which claim is correctly disposed as HUMAN JUDGMENT ONLY, with retrieval assisting?",
+        "options": [
+          "'The staged diff contains no secrets'",
+          "'Video ID xyz123abc is the Karpathy LLM talk'",
+          "'The les04 commit exists on master'",
+          "'This summary honestly represents the cited article'"
+        ],
+        "answer_index": 3,
+        "why": "Step 5: faithfulness of a paraphrase - whether caveats were dropped, whether certainty was smuggled in - is layer three; a machine can fetch the source for comparison, but only judgment can weigh fairness. The secrets claim and commit claim are mechanically checkable, and the video ID claim is retrieval."
+      },
+      {
+        "question": "Why does wiring rule 3 forbid the generator from asserting its own answer spread?",
+        "options": [
+          "Because generators cannot count accurately",
+          "Because the spread target changes without notice",
+          "Because counting distractors requires the quiz freeze to lift first",
+          "Because evaluator independence matters - the party producing work cannot also certify it, and generators have self-asserted badly five of six lessons"
+        ],
+        "answer_index": 3,
+        "why": "Step 4: the checker-not-generator rule is evaluator independence plus empirical track record - this balloon's generator failed its own spread in both les03 and les04, and the independent checker caught both. The counting-ability option is wrong: the issue is conflict of interest, not arithmetic."
+      },
+      {
+        "question": "Per the OpenAI paper's mechanism, a model is MOST likely to confidently fabricate exactly where:",
+        "options": [
+          "Its training data is thickest and most repetitive",
+          "The user asks politely and formally",
+          "The topic is rare in training data or past the knowledge cutoff",
+          "The model has been fine-tuned for tool calling"
+        ],
+        "answer_index": 2,
+        "why": "Step 2 and the step 5 drill: sparse evidence means the most LIKELY continuation can be a fabrication delivered with full fluency - IDs, niche topics, recent events, legal minutiae. Thick training data grounds prediction in repetition; politeness and tool-calling are unrelated to the mechanism."
+      },
+      {
+        "question": "Anthropic's guidance that 'more questions with slightly lower signal automated grading' beats fewer hand-graded ones argues that:",
+        "options": [
+          "Human graders are obsolete in modern evals",
+          "Precision of each question matters more than anything",
+          "Volume with automated grading wins coverage - the principle behind your 10-item quizzes and mechanical gates",
+          "Grading should happen only at release time"
+        ],
+        "answer_index": 2,
+        "why": "Step 1: volume over quality is a coverage argument - automated gates across many checks catch more failure modes than artisanal review of a few; your pipeline runs dozens of mechanical gates per pour and reserves human attention for the one read-through. The obsolescence option overstates the guidance, which ranks human graders as highest quality, just expensive."
+      },
+      {
+        "question": "The pass@k versus pass^k distinction maps onto your pipeline how?",
+        "options": [
+          "Production pours are judged pass^1 - one clean run, all gates green - while the iterative build tolerates failed attempts because every retry re-enters the same deterministic gates",
+          "Every pour must succeed three times consecutively before commit",
+          "pass@k and pass^k are the same number for k equals one",
+          "The distinction applies only to cloud models, not local ones"
+        ],
+        "answer_index": 0,
+        "why": "Step 6's drill: single-shot at release, recovery allowed in development because the gates remove chance rather than stacking it - at 75 percent per attempt, three consecutive clean runs is only about 42 percent, which is why gates beat luck. The three-peats rule is invented, and while pass@1 equals pass^1 numerically, the drill's point is the release-versus-iteration asymmetry, not arithmetic trivia."
+      },
+      {
+        "question": "Which eval criterion from the step 6 suite cannot be batch-checked after the fact, and why?",
+        "options": [
+          "Schema compliance - keys change after validation",
+          "Answer-spread balance - the checker only runs once",
+          "Citation existence - the proof is the live retrieval performed in the authoring turn itself",
+          "Secrets auditing - the staged diff expires immediately"
+        ],
+        "answer_index": 2,
+        "why": "Step 6: a citation retrieved live and verified now is the evidence; a citation 'checked later' proves only that an ID existed then, not that the author verified it at authoring time - which is precisely why wiring rule 4 demands retrieval in the same turn that authors the artifact. The other options name gates that happily rerun anytime."
+      }
+    ]
+  }
+}
