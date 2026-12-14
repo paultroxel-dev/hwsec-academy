@@ -1,0 +1,247 @@
+{
+  "lesson": {
+    "id": "python-les04",
+    "course": "python",
+    "unit": 1,
+    "title": "Files & Real Binary Data: struct Meets Your Flash Dumps",
+    "subtitle": "open(), binary mode, chunked reads, and the struct module \u2014 the bridge from raw dump files to parsed firmware fields",
+    "est_minutes": 215,
+    "equipment": [
+      "Pop!_OS laptop, ~/venvs/py-course venv active (built in les01)",
+      "No hardware required \u2014 step 5 builds a synthetic dump.bin; every carver in step 6 also runs on a real W25Q32 dump unchanged if you have one",
+      "ipython recommended; the drills save scripts (fw_build.py, fw_parse.py, carve_tools.py) for les05-les06 reuse"
+    ],
+    "hardware_status": "None required. Drills generate and parse a synthetic dump.bin (~75 bytes) written by struct.pack. If a real W25Q32/Tigard flashrom dump exists on your disk, point the step-6 carvers at its path \u2014 they are path-agnostic by design.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: hexadecimal, offsets, and byte-count arithmetic only \u2014 continuous with les02 (bytes literacy) and les03 (modulo/alignment).",
+    "notes": "CITATION HONESTY LOG \u2014 videos retrieved live 2026-12-14, this authoring turn: CS50P Lecture 6 'File I/O' ID KD-Yoel6EVQ (official CS50 channel; transcript retrieved \u2014 open, read/write, appending; notes at cs50.harvard.edu/python/notes/6; runtime ~2h05m from the course playlist timestamps, split across sittings); 'Python: Interpreting Binary Structures (The struct Module)' ID bRrLgM1kFHs (transcript retrieved \u2014 pack/unpack, format strings, alignment, endianness; NOTE: retrieving snippet did not identify the channel, recorded here honestly rather than guessed). Textbook pages verified this session: Think Python 3e (greenteapress.com/wp/think-python-3rd-edition) and Automate the Boring Stuff 3e (automatetheboringstuff.com); reading assigned by topic (files, binary data) rather than pinned chapter numbers.",
+    "session_plan": [
+      "Read: files as the bench's persistence layer",
+      "Watch: CS50P Lecture 6 \u2014 File I/O (split across sittings)",
+      "Study: struct \u2014 format strings, endianness, calcsize",
+      "Watch: struct applied short \u2014 binary structures",
+      "Drill: build dump.bin with struct.pack, then parse it with guards",
+      "Drill: carve \u2014 hexdump rows, ASCII strings, erased-region run-lengths",
+      "Quiz: 10-question self-assessment, pass threshold 0.7"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Files: The Persistence Layer of Your Bench (15 min)",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Everything on your bench is a file",
+            "text": "Up to now your lessons lived in memory: variables, REPL sessions, dicts that vanish when the process ends. But the artifacts of your actual work are files \u2014 flashrom writes your W25Q32 dump to a file, ChipWhisperer saves captures as files (NumPy-flavored, arriving in les05), firmware images are files you will feed to binwalk and Ghidra. File I/O is where les02's bytes literacy meets the disk: today you read and write the same kind of file your Tigard produces."
+          },
+          {
+            "type": "list",
+            "heading": "The open-mode table, bench-translated",
+            "items": [
+              "'r' \u2014 read TEXT mode: bytes are decoded and newlines translated; right for source and logs, WRONG for dumps",
+              "'rb' \u2014 read BINARY mode: raw bytes, zero interpretation; the only honest way to open a dump",
+              "'w' / 'wb' \u2014 write mode: CREATES or TRUNCATES the file to zero length immediately \u2014 the old contents are gone the moment open succeeds",
+              "'a' / 'ab' \u2014 append mode: writes go to the end, existing data preserved; how you'd log serial sessions",
+              "with open(path, 'rb') as f: \u2014 the context manager: the file CLOSES automatically when the block exits, even if an exception detonates inside \u2014 professionals never sprinkle bare close() calls"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Chunked reading: the professional reflex",
+            "text": "f.read() slurps the whole file into memory \u2014 fine for a 4MB W25Q32 dump, reckless for a multi-gigabyte capture. The professional reflex is f.read(n) in a loop: fixed-size chunks, flat memory, works at any scale. The while True: chunk = f.read(16) pattern in tonight's hexdump drill is that reflex in miniature. Cross-connection: this is the same discipline as C I's fread(buffer, 1, CHUNK, fp) \u2014 Python just carries the size bookkeeping for you."
+          }
+        ],
+        "checkpoint": "No notes: (1) Which mode for opening a flash dump, and what does 'w' do to an existing file? (2) Why does the with-statement matter more than close()? If either answer is fuzzy, the mode table above is the re-read."
+      },
+      {
+        "step": 2,
+        "title": "Video: CS50P Lecture 6 \u2014 File I/O",
+        "duration_minutes": 125,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "KD-Yoel6EVQ",
+            "title": "CS50P - Lecture 6 - File I/O",
+            "note": "Official CS50/Harvard recording, retrieved and verified this session (~2h05m \u2014 split across sittings; the session plan assumes two). Malan covers open, reading and writing, appending, and the edit-in-place question. Notes page: cs50.harvard.edu/python/notes/6. Watch with tonight's lens: he teaches text files; every 'r' you see becomes 'rb' on the bench."
+          }
+        ],
+        "checkpoint": "After watching: explain to your notes why Malan says appending is easy but EDITING a line mid-file is not \u2014 and what that implies for patching firmware in place (les02's bytearray lesson knows the answer: load, mutate in memory, rewrite whole)."
+      },
+      {
+        "step": 3,
+        "title": "Study: struct \u2014 The Binary Rosetta Stone (20 min)",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Format strings are contracts with the bytes",
+            "text": "In C I you declared struct header { uint32_t magic; uint8_t version; uint16_t size; uint32_t crc; }; and the COMPILER laid it out \u2014 including padding, which your linker-script lessons made painfully concrete. Python's struct module is the read-side twin: a format string DESCRIBES the layout, and unpack turns bytes into Python values. The crucial upgrade over les02's int.from_bytes: struct handles multi-field layouts, documents them in one place, and errors loudly when the buffer is the wrong size."
+          },
+          {
+            "type": "list",
+            "heading": "The format-string grammar",
+            "items": [
+              "Byte-size codes: B = 1-byte unsigned, H = 2-byte unsigned, I = 4-byte unsigned, s = byte string (count prefix: 4s = exactly 4 bytes, null-padded if shorter)",
+              "Byte-order prefixes: '<' little-endian, '>' big-endian, '@' NATIVE \u2014 with native sizes AND C-style padding; on the bench you almost always want '<' or '>' explicitly, never '@'",
+              "calcsize(fmt) \u2014 how many bytes the format consumes; call it BEFORE slicing so offsets can never drift",
+              "unpack(fmt, buffer) \u2014 returns a TUPLE, always, even for one field: struct.unpack('<H', b'\\x00\\x10') is (4096,) not 4096",
+              "unpack_from(fmt, buffer, offset) \u2014 parse a header living INSIDE a larger blob without slicing first; the professional call for step 5",
+              "pack(fmt, v1, v2, ...) \u2014 the inverse: Python values to bytes, exactly what firmware builders do"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Padding, the C I reunion tour",
+            "text": "calcsize('<4sBHI') is 11: with '<' there is NO padding \u2014 fields butt against each other. calcsize('@4sBHI') on most platforms is 12, because native alignment pads before the H. This is your linker-script and struct-padding lessons resurfacing with a Python accent: the byte-order prefix isn't decoration, it's the difference between parsing the file the firmware ACTUALLY wrote and parsing a fantasy layout. When a real dump's fields look insane, the first suspect is always endianness or padding \u2014 say that in an interview and you sound like someone who has been burned before, because you have been (C I, happily)."
+          }
+        ],
+        "checkpoint": "Predict BEFORE pasting into ipython: struct.unpack('<H', b'\\x00\\x10'), struct.calcsize('<4sBHI'), and struct.calcsize('@4sBHI'). If your three predictions don't include '(4096,)', '11', and '12'-ish, reread the grammar list \u2014 the tuple return and the padding reunion are the two exam-grade traps."
+      },
+      {
+        "step": 4,
+        "title": "Video: struct Applied \u2014 Binary Structures",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "video",
+            "video_id": "bRrLgM1kFHs",
+            "title": "Python: Interpreting Binary Structures (The struct Module)",
+            "note": "Retrieved and verified this session (transcript retrieved; channel not identified in the retrieval \u2014 recorded in the notes log). Covers pack/unpack, format specifiers, endianness, parsing binary files. Watch it as reinforcement of step 3's grammar \u2014 if step 3 already clicked, watch at 1.5x."
+          }
+        ],
+        "checkpoint": "One sentence in your notes: what does the video say unpack gives you back, and what Python type is it? ('A tuple' must appear \u2014 step 3 drilled it, this confirms it from a second voice.)"
+      },
+      {
+        "step": 5,
+        "title": "Drill: Build dump.bin, Then Parse It With Guards",
+        "duration_minutes": 25,
+        "checkpoint": "fw_parse.py returns the correct dict for dump.bin AND None for both failure injections (wrong magic, truncated file). The parser uses unpack_from with offset 0 \u2014 no slicing of the header. Transcript pasted into lesson notes.",
+        "hint": "Build the format string '<4sBHI' FIRST, then pack your five... careful \u2014 four values into it: magic b'FW25', version 2, size 64, crc 0xDEADBEEF. If pack raises struct.error, count your arguments against your codes. In the parser, guards before logic \u2014 same shape as les03's parse_header(), now with real offsets.",
+        "solution": "HEADER_FMT = '<4sBHI' -> calcsize 11. Build: blob = struct.pack(HEADER_FMT, b'FW25', 2, 64, 0xDEADBEEF) + bytes(range(64)); with open('dump.bin','wb') as f: f.write(blob) -> 75 bytes on disk. Parse: parse_firmware('dump.bin') -> {'magic': b'FW25', 'version': 2, 'size': 64, 'crc': 3735928559 (0xDEADBEEF as int), 'payload_len': 64}. Failure injections: truncate to 5 bytes -> None (len < calcsize guard); flip magic by packing b'XXXX' -> None (magic guard). Both guards return None, neither crashes \u2014 the les03 discipline carried into binary territory intact.",
+        "details": "In the venv, save fw_build.py: import struct; define HEADER_FMT = '<4sBHI'; pack the header (magic b'FW25', version 2, size 64, crc 0xDEADBEEF), concatenate a 64-byte payload (bytes(range(64))), and write the 75-byte blob to dump.bin with a with-block in 'wb' mode. Verify with ls -l or os.path.getsize. Then save fw_parse.py: parse_firmware(path) with THREE guard clauses \u2014 file-too-short (len(data) < struct.calcsize(HEADER_FMT)), then a MAGIC GUARD (the unpacked 4s field must equal b'FW25') \u2014 and only then return the dict with magic, version, size, crc, and payload_len = len(data) - calcsize. Read the file with open(path,'rb').read(). Call it on dump.bin; then inject both failures (a truncated copy, a corrupted-magic copy) and confirm None, not crash. Finally: print struct.calcsize(HEADER_FMT) and reconcile it against step 3's padding prediction \u2014 11, not 12, because '<' forbids native padding."
+      },
+      {
+        "step": 6,
+        "title": "Drill: Carve \u2014 Hexdumps, Strings, Erased Regions",
+        "duration_minutes": 20,
+        "checkpoint": "carve_tools.py produces: a hexdump whose first row starts at offset 0 and whose ASCII column matches the payload, at least one carved string of length >= 4 from the payload region, and the correct longest 0xFF-run count (likely 0 on dump.bin \u2014 state WHY the synthetic dump has no erased regions, and what a REAL dump would show).",
+        "hint": "For the hexdump: f-string the offset with {:08x} to mimic professional tools (xxd style). For the carve: build the printable test with 0x20 <= b < 0x7f \u2014 the exact range your les03 classify_byte() used. For the 0xFF run: the while-loop run-length pattern from les03's census, retargeted at 0xFF.",
+        "solution": "Hexdump first row: '00000000  46 57 32 35 02 40 00 ef be ad de 00 01 02 03  | FW25 ...' \u2014 magic visible as ASCII in the right column, which is exactly the professional tells-you-both behavior of xxd/hexdump. Carve: the payload bytes 0x20-0x3f are all printable and contiguous -> one 32-character string ' !\"#$%&'()*+,-./0123456789:;<=>?'. Erased regions: longest 0xFF run on dump.bin is 0 \u2014 the synthetic payload never writes 0xFF \u2014 while a real W25Q32 dump would show LONG runs of 0xFF (erased flash reads as all-ones), which is why flash analysts treat 0xFF-run-length as an erased-region detector. That contrast IS the checkpoint's second half.",
+        "details": "Save carve_tools.py with three functions, each taking a path: (1) hexdump(path, row=16): read chunkwise with f.read(row) in a while loop, print offset (8-hex-digit), space-separated two-digit hex bytes, and the ASCII column via decode(errors='replace') \u2014 the chunked-read reflex from step 1 in real use. (2) carve_strings(path, minlen=4): scan the byte stream, accumulate runs of printable bytes (0x20 <= b < 0x7f), and yield every run at least minlen long \u2014 this is the poor-man's 'strings' command, and the direct ancestor of what you will run over a REAL dump. (3) longest_ff_run(path): the les03 while-loop run-length pattern, retargeted at 0xFF. Run all three on dump.bin; then, if you have a genuine W25Q32 flashrom dump on disk, run all three on IT and compare \u2014 the 0xFF runs should explode in size. These three functions are les06 capstone components: label the file for reuse."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [
+      {
+        "question": "You are opening a raw W25Q32 flash dump for parsing. Which open mode is correct, and why?",
+        "options": [
+          "open(path, 'r') \u2014 text mode is Python's default and always safe",
+          "open(path, 'rb') \u2014 binary mode returns raw bytes with no decoding or newline translation, the only honest container for a dump",
+          "open(path, 'w') \u2014 write mode also permits reading",
+          "open(path, 'a') \u2014 append mode preserves the bytes as it reads"
+        ],
+        "answer_index": 1,
+        "why": "Step 1's mode table: text mode decodes and translates \u2014 corruption risk on raw storage; 'rb' is the bench default, and step 5's parser used exactly it."
+      },
+      {
+        "question": "What does the with-statement around open() actually guarantee?",
+        "options": [
+          "Files are read faster inside a with-block",
+          "The file is encrypted at rest while the block runs",
+          "The file is closed automatically when the block exits \u2014 including when an exception is raised inside it",
+          "The file handle survives the function's return"
+        ],
+        "answer_index": 2,
+        "why": "Step 1's mode list: context managers close on ALL exits, normal or exceptional \u2014 which is why professionals never scatter bare close() calls. Your step 5 with-blocks relied on exactly this."
+      },
+      {
+        "question": "What is the value of struct.unpack('<H', b'\\x00\\x10')?",
+        "options": [
+          "16 \u2014 the bytes read big-endian",
+          "4096 \u2014 a plain integer",
+          "[16] \u2014 a one-element list",
+          "(4096,) \u2014 a one-element TUPLE: little-endian puts the 0x10 byte as most significant, and unpack always returns a tuple"
+        ],
+        "answer_index": 3,
+        "why": "Step 3's grammar list and step 3's checkpoint prediction: '<' means little-endian (low byte first: 0x00 then 0x10 -> 0x1000 = 4096), and unpack's tuple return is non-negotiable \u2014 les02's int.from_bytes probes return bare ints precisely to make this contrast unforgettable."
+      },
+      {
+        "question": "What does struct.calcsize('<4sBHI') return, and why that number?",
+        "options": [
+          "11 \u2014 with '<' the format uses standard sizes and NO padding: 4 + 1 + 2 + 4",
+          "12 \u2014 C compilers always pad structs to 12",
+          "10 \u2014 the '4s' count and 'B' overlap by one byte",
+          "16 \u2014 every format rounds up to a power of two"
+        ],
+        "answer_index": 0,
+        "why": "Step 3's padding reunion and step 5's final check: '<' forbids native alignment padding, so the fields butt together at 11 bytes \u2014 while '@' (native) would pad toward 12. This single number is the C I struct-padding lesson wearing a Python badge."
+      },
+      {
+        "question": "struct.pack('<H', 4096) produces which bytes?",
+        "options": [
+          "b'\\x10\\x00' \u2014 big-endian order for pack regardless of prefix",
+          "4096 \u2014 pack returns the integer itself",
+          "b'\\x00\\x10' \u2014 little-endian: low byte 0x00 first, high byte 0x10 second, the exact inverse of step 3's unpack",
+          "A struct.error \u2014 4096 does not fit in an unsigned short"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's grammar and step 5's build drill: pack('<H', 4096) emits 00 10 \u2014 and 4096 does fit (max 65535), so the error distractor is false. Pack/unpack round-tripping is the firmware-builder's proof of correctness."
+      },
+      {
+        "question": "In the format '<4sBHI', what does the code '4s' specify?",
+        "options": [
+          "Four separate one-character fields",
+          "A fixed 8-byte float-string hybrid",
+          "A 4-bit signed integer",
+          "A fixed 4-byte byte-string field \u2014 exactly 4 bytes, shorter values null-padded, longer values truncated"
+        ],
+        "answer_index": 1,
+        "why": "Step 3's grammar list: 's' with a count prefix is a fixed-width byte string \u2014 the magic-field idiom your b'FW25' header used in step 5, and the same trick real firmware formats use for signatures."
+      },
+      {
+        "question": "You must scan a multi-gigabyte capture without blowing up memory. What is the professional reading pattern?",
+        "options": [
+          "f.read() once \u2014 Python handles overflow gracefully",
+          "Read in fixed-size chunks with f.read(n) inside a loop (or mmap) \u2014 flat memory at any file size",
+          "Iterate line by line with a for loop \u2014 binary files have reliable line endings",
+          "Open the file 1000 times and read one byte from each handle"
+        ],
+        "answer_index": 0,
+        "why": "Step 1's chunked-reading block names f.read(n) in a loop as the reflex, and step 6's hexdump implements it in miniature with f.read(row). Whole-file slurps are a scale bomb \u2014 the C I fread discipline carried into Python."
+      },
+      {
+        "question": "A file named notes.txt already exists with today's session log. You run open('notes.txt', 'wb'). What happened to the old contents?",
+        "options": [
+          "They are appended after whatever you write",
+          "They are preserved until you call f.flush()",
+          "The open call raises FileExistsError to protect you",
+          "They are gone \u2014 'w' truncates the file to zero length the moment open succeeds, before you write a single byte"
+        ],
+        "answer_index": 3,
+        "why": "Step 1's mode table: 'w'/'wb' truncate on open, immediately. That is why step 5 wrote dump.bin deliberately (fresh file) and why the lecture's append-vs-edit question in step 2 matters \u2014 destructive truncation is a real footgun with real files."
+      },
+      {
+        "question": "While carving printable strings out of a binary file, which call survives encountering bytes that are invalid in your codec?",
+        "options": [
+          "chunk.decode('ascii') \u2014 strict is safest for firmware",
+          "chunk.decode('ascii', errors='replace') \u2014 invalid bytes become replacement characters so the carve keeps running instead of dying at the first bad byte",
+          "chunk.encode('utf-8', errors='ignore') \u2014 encode is the reading direction",
+          "str(chunk) \u2014 Python renders binary sensibly"
+        ],
+        "answer_index": 1,
+        "why": "Step 6's hexdump uses exactly this call for its ASCII column, and it is the les02 survivor lesson promoted to practice: firmware bytes are not obligated to be valid text, so errors='replace' is the carving default."
+      },
+      {
+        "question": "How does a struct format string relate to the C struct layouts you declared in the C I course?",
+        "options": [
+          "They are unrelated \u2014 struct only parses text files",
+          "struct.format generates C header files automatically",
+          "A format string is the Python-side DESCRIPTION of the same C layout: codes map to C types (B ~ uint8_t, H ~ uint16_t, I ~ uint32_t), and the byte-order prefix replaces the compiler's endianness assumptions",
+          "struct is a Python-to-C compiler invoked at import time"
+        ],
+        "answer_index": 2,
+        "why": "Step 3's opening block: format strings are the read-side twin of C struct declarations \u2014 same fields, same padding questions (the 11-vs-12 calcsize reunion), which is why your C I linker-script pain now pays dividends on every header you parse."
+      }
+    ]
+  }
+}
