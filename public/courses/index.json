@@ -38,7 +38,7 @@
       "order": 5
     },
     {
-      "id": "ai-for-engineers",
+      "id": "ai-tools",
       "title": "AI Power Tools for Engineers",
       "subtitle": "Prompt engineering, AI agents, and AI-assisted engineering workflows",
       "status": "building",
@@ -48,14 +48,14 @@
       "id": "c-programming",
       "title": "C Programming I",
       "subtitle": "Pointers, memory, and embedded-grade C",
-      "status": "planned",
+      "status": "building",
       "order": 7
     },
     {
       "id": "physics-em",
       "title": "Physics: Electricity & Magnetism",
       "subtitle": "Fields, potential, Gauss's law, and the bridge to circuits",
-      "status": "planned",
+      "status": "building",
       "order": 8
     }
   ]
