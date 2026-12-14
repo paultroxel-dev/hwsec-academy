@@ -1,0 +1,81 @@
+{
+  "course": "ai-tools",
+  "note": "Every URL below was retrieved and verified live during this balloon's authoring turns on 2026-12-14 - primary sources first, spines and tools second, then the course's own six verified lecture videos. No link on this page was banked from memory; the citation-honesty log in each lesson's notes field records its own retrieval turn.",
+  "sections": [
+    {
+      "name": "Primary sources (the course's technical spine)",
+      "items": [
+        {
+          "label": "DAIR.AI Prompt Engineering Guide (MIT-licensed open spine for the whole course)",
+          "url": "https://www.promptingguide.ai"
+        },
+        {
+          "label": "Anthropic - Building effective agents (workflows, agents, the five patterns, ACI appendix)",
+          "url": "https://www.anthropic.com/research/building-effective-agents"
+        },
+        {
+          "label": "Anthropic - Effective context engineering for AI agents (attention budget, context rot, compaction)",
+          "url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+        },
+        {
+          "label": "OpenAI - Introducing Structured Outputs in the API (strict mode, constrained decoding)",
+          "url": "https://openai.com/index/introducing-structured-outputs-in-the-api/"
+        },
+        {
+          "label": "OpenAI - Structured model outputs (developer guide: strict schema rules, JSON mode versus schema)",
+          "url": "https://developers.openai.com/api/docs/guides/structured-outputs"
+        },
+        {
+          "label": "OWASP Top 10 for LLM Applications, 2026 edition (GenAI Security Project)",
+          "url": "https://genai.owasp.org"
+        }
+      ]
+    },
+    {
+      "name": "Local AI stack and tools",
+      "items": [
+        {
+          "label": "Ollama - run open-weight models locally (install script, model library)",
+          "url": "https://ollama.com"
+        },
+        {
+          "label": "Ollama on GitHub - REST API, OpenAI-compatible endpoints, ecosystem clients",
+          "url": "https://github.com/ollama/ollama"
+        },
+        {
+          "label": "Python json module and the json.tool command-line interface (your syntax gate)",
+          "url": "https://docs.python.org/3/library/json.html"
+        }
+      ]
+    },
+    {
+      "name": "Course videos (all six IDs verified live in their authoring turns)",
+      "items": [
+        {
+          "label": "les01 - Intro to Large Language Models (1hr Talk) - Andrej Karpathy",
+          "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+        },
+        {
+          "label": "les02 - Structured Output From LLMs: The Complete Guide",
+          "url": "https://www.youtube.com/watch?v=eXHJAVtgocg"
+        },
+        {
+          "label": "les03 - AI's Attention Budget: Mastering Context Engineering for LLM Agents",
+          "url": "https://www.youtube.com/watch?v=dk7o2iFgRkY"
+        },
+        {
+          "label": "les04 - Building Effective AI Agents: Anthropic's Guide, Pattern by Pattern",
+          "url": "https://www.youtube.com/watch?v=yHftLCHcnak"
+        },
+        {
+          "label": "les05 - Why Do LLMs Hallucinate? LLM Hallucinations Explained",
+          "url": "https://www.youtube.com/watch?v=q6MPUjAvpm0"
+        },
+        {
+          "label": "les06 - OWASP Top 10 for LLM Applications Explained - AI Security Risks & Defenses",
+          "url": "https://www.youtube.com/watch?v=YnDoExOo6pU"
+        }
+      ]
+    }
+  ]
+}

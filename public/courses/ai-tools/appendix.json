@@ -1,0 +1,128 @@
+{
+  "course": "ai-tools",
+  "entries": [
+    {
+      "id": "local-ai-workbench",
+      "title": "Lab: Stand Up a Local AI Workbench on the Serval WS",
+      "type": "lab",
+      "est_minutes": 90,
+      "equipment": [
+        "System76 Serval WS (serw14) - RTX 5070 Ti 16 GB, 32 GB DDR5, Pop!_OS 24.04",
+        "Nothing else: the whole lab runs on the machine you already own"
+      ],
+      "hardware_status": "Requires only your existing daily-driver Serval WS with its factory 5070 Ti. The 16 GB VRAM tier fits gpt-oss:20b fully resident (about 14 GB weights plus roughly 1.5 GB KV cache at 64K context); close GPU-hungry applications before long-context sessions or cap context at 48K.",
+      "instructions": [
+        "Run the probe first: nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv - confirm 16 GB before pulling the 16 GB-tier model.",
+        "Install Ollama: curl -fsSL https://ollama.com/install.sh | sh - then verify the systemd service with systemctl status ollama.",
+        "Pull the tier model: ollama pull gpt-oss:20b, plus ollama pull nomic-embed-text for embeddings.",
+        "Verify the OpenAI-compatible endpoint: curl http://localhost:11434/v1/models - expect both models listed.",
+        "Smoke test with strict JSON: from a python3 one-liner, POST to http://localhost:11434/v1/chat/completions demanding a small schema-locked object, parse with json.loads, and note first-request versus later-request latency (model loading is the cold-start cost)."
+      ],
+      "beginner_steps": [
+        "Do the nvidia-smi probe before anything downloads - tier discipline beats download regret.",
+        "Confirm the service is active before debugging any client code.",
+        "Pull models one at a time; each pull is multiple gigabytes.",
+        "Run the smoke test with a 5-field schema, not a whole lesson schema - isolate inference from parsing.",
+        "Record your observed tokens/sec in your own notes - it is your machine's real number, replacing every estimate in the lessons."
+      ],
+      "hints": [
+        "If generation crawls, check whether the model spilled to CPU: VRAM pressure, not model size, is the usual suspect.",
+        "First request slow, later ones fast is normal - that is model loading, not a bug.",
+        "The endpoint is OpenAI-compatible by design; if your les02 extraction script works against a cloud API, point its base_url at localhost:11434/v1 and it works here."
+      ],
+      "resources": [
+        "Ollama install and REST API: https://ollama.com and https://github.com/ollama/ollama (verified live 2026-12-14)",
+        "The local-AI install prompt authored in the ai-tools balloon (probe, install, tier pull, smoke test) - run it in any fresh thread if you want a second set of hands"
+      ],
+      "skills_reinforced": [
+        "Service vetting rubric applied to local inference - architecture guarantees by physics (les06)",
+        "Structured output against an OpenAI-compatible endpoint (les02)",
+        "KV cache as literal VRAM budgeting (les03)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "structured-extraction-local",
+      "title": "Lab: Structured Extraction Against the Local Endpoint",
+      "type": "lab",
+      "est_minutes": 60,
+      "equipment": [
+        "The local Ollama stack from the previous lab (or any assistant - the lab degrades gracefully to cloud)",
+        "python3, any text file you own: a transcript, a datasheet excerpt, a lesson body block"
+      ],
+      "hardware_status": "None beyond the previous lab if running locally; zero hardware if run against a cloud assistant. The point of the lab is that the discipline is identical either way - only the blast radius changes.",
+      "instructions": [
+        "Pick a real text you own and write the extraction schema FIRST: exactly four keys, typed, bounded - the validator before the prompt, per les02.",
+        "Author the six-slot extraction prompt with the schema pasted verbatim into the output-specification slot.",
+        "Send it to the local endpoint; parse the reply with json.loads; run your four asserts.",
+        "Send the identical prompt a second time; diff the two outputs - constrained shape makes them comparable, and the differences are pure content variance.",
+        "If output is mangled (fences, preamble), run the repair script from les02's drill before re-prompting - mechanical corruption earns mechanical repair."
+      ],
+      "beginner_steps": [
+        "Schema first, validator second, prompt third - the inversion of effort that separates professionals from hopers.",
+        "Start with a 30-word text and a 3-key schema before scaling up.",
+        "Print the raw reply alongside the parsed object until you trust the pipeline.",
+        "Log every failure category you hit - you are building your own failure gallery."
+      ],
+      "hints": [
+        "json.loads dying on the reply is data, not disaster - check for fences and chatty preamble first.",
+        "If the model invents a key, your prompt's output specification was not verbatim enough - schemas belong in the prompt, not in your hopes.",
+        "Local models are more variable than frontier APIs at the margins; that is a feature for this lab - you see failure modes cloud providers sand away."
+      ],
+      "resources": [
+        "Structured output ladder and repair-loop drill: les02, this course",
+        "Structured Output From LLMs - The Complete Guide: https://www.youtube.com/watch?v=eXHJAVtgocg (ID verified live in the les02 authoring turn)",
+        "OpenAI structured outputs docs for the constrained-decoding background: https://developers.openai.com/api/docs/guides/structured-outputs (verified live 2026-12-14)"
+      ],
+      "skills_reinforced": [
+        "Validator-before-prompt discipline (les02)",
+        "The four-rung guarantee ladder, felt hands-on (les02)",
+        "Local-versus-cloud routing by content class (les06)"
+      ],
+      "videos": [
+        "eXHJAVtgocg"
+      ]
+    },
+    {
+      "id": "pipeline-audit-with-checker",
+      "title": "Lab: Checker-Driven Audit of a Sibling Course",
+      "type": "lab",
+      "est_minutes": 45,
+      "equipment": [
+        "The hwsec-tracker repo with hwacademy_check.py (in-repo, committed)",
+        "Any two sibling-course artifacts: python or c-programming lessons, any seed file"
+      ],
+      "hardware_status": "None. This lab runs entirely inside the repo - which is the point: verification lives on your side of every boundary.",
+      "instructions": [
+        "Pick two artifacts from a sibling course (python les01 plus its glossary makes a good pair) and run them through hwacademy_check.py.",
+        "Read the checker's output as an eval report: which gates ran, what each printed, what the md5 tells you.",
+        "Manufacture one failure on a COPY (never the original): add a stray key to a quiz item, or drop one glossary term out of alphabetical order into a scratch copy - then run the checker on the copy and watch the gate fire.",
+        "Restore or discard the copy; re-run on the originals to see a clean pass.",
+        "Write three sentences in your notes: which layer of les05's three-layer model each checker feature occupies (mechanical, retrieval, human)."
+      ],
+      "beginner_steps": [
+        "Copy first, mutate second - the originals are production artifacts.",
+        "One mutation per checker run; compound mutations muddy which gate fired.",
+        "Compare the checker's exit code behavior: nonzero on failure is what &&-chains depend on."
+      ],
+      "hints": [
+        "The glossary reordering happens silently when you mutate order - watch the checker re-sort and re-verify from disk.",
+        "If you break a manifest deliberately on a copy, expect the courseId-mismatch or registration-verification gate to speak up.",
+        "The spread patch prints its moves - read them as relocations of correct options, with every why still pointing at the same text it cited."
+      ],
+      "resources": [
+        "hwacademy_check.py, in-repo at the repo root (commit ed47c01)",
+        "Verification layers and grader ranking: les05, this course",
+        "Why hallucination makes self-assertion untrustworthy: https://www.youtube.com/watch?v=q6MPUjAvpm0 (ID verified live in the les05 authoring turn)"
+      ],
+      "skills_reinforced": [
+        "Evaluator independence, mechanically demonstrated (les05)",
+        "Outcome checking - the checker's from-disk count versus any claim about the content (les05)",
+        "The three-layer verification model, mapped onto a tool you own (les05)"
+      ],
+      "videos": [
+        "q6MPUjAvpm0"
+      ]
+    }
+  ]
+}
