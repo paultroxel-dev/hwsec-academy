@@ -7,7 +7,13 @@ alphabetizes glossaries, and registers lessons in their course manifest.
 Usage (run from the repo root, ~/hwsec-tracker):
     python3 ~/Downloads/hwacademy_check.py <file.json> [<file.json> ...]
 
-Handles two files per invocation by design. Auto-detects artifact type from
+    AMENDMENT 2026-12-15 (Option A, user-approved, flesh-out thread): accepts the
+    legacy five-course dialect - teaching steps may carry id/hint/solution/details
+    extras (consumed by the merged dual-schema renderer), heading-less text/list
+    body blocks (WARN), image body blocks, and quiz items using the legacy
+    {q, options, answer_index, explanation} key set.
+
+Handles two files per invocation by design. 2026-12-15 AMENDMENT: hybrid legacy dialect accepted (teaching steps may carry drill fields id/hint/solution/details; legacy quiz keys q/explanation accepted; heading-less text/list body blocks tolerated) to match the merged dual-schema renderer. Auto-detects artifact type from
 the JSON's own top-level keys - lessons, glossary, cheatsheet, appendix,
 resources - and applies the right gate set to each. Exits nonzero if any
 file fails, so &&-chains after it stay honest.
@@ -66,17 +72,26 @@ def check_lesson(path, data):
     for s in les['steps']:
         nums.append(s['step'])
         if 'body' in s:
-            if set(s) != {'step', 'title', 'duration_minutes', 'body', 'checkpoint'}:
+            req_t = {'step', 'title', 'duration_minutes', 'body', 'checkpoint'}
+            if not req_t <= set(s) or not set(s) <= req_t | {'id', 'hint', 'solution', 'details'}:
                 ok = bad(f'teaching step {s["step"]} key mismatch')
                 continue
             for b in s['body']:
                 t = b.get('type')
-                if t == 'text' and set(b) == {'type', 'heading', 'text'}:
+                if t == 'text' and set(b) in ({'type', 'heading', 'text'}, {'type', 'text'}):
+                    if 'heading' not in b:
+                        print('  [WARN] heading-less text block (legacy dialect; backfill pending)')
                     continue
-                if t == 'list' and set(b) == {'type', 'heading', 'items'} and all(isinstance(i, str) for i in b['items']):
+                if t == 'list' and set(b) in ({'type', 'heading', 'items'}, {'type', 'items'}) and all(isinstance(i, str) for i in b['items']):
+                    if 'heading' not in b:
+                        print('  [WARN] heading-less list block (legacy dialect; backfill pending)')
                     continue
                 if t == 'video' and set(b) == {'type', 'video_id', 'title', 'note'} and b['video_id']:
                     print(f'  video_id: {b["video_id"]} (verify against authoring-turn log by eye)')
+                    continue
+                if t == 'image' and set(b) in ({'type', 'src', 'caption', 'alt'}, {'type', 'url', 'caption', 'alt'}):
+                    continue
+                if t == 'links' and {'type', 'items'} <= set(b) <= {'type', 'heading', 'items', 'note'} and b['items'] and all({'label', 'url'} <= set(i) <= {'label', 'url', 'note'} for i in b['items']):
                     continue
                 ok = bad(f'step {s["step"]} malformed body block: {set(b)}')
         else:
@@ -97,14 +112,14 @@ def check_lesson(path, data):
     elif len(quiz) != 10:
         return bad(f'quiz count {len(quiz)} != 10')
     for q in quiz:
-        if set(q) != {'question', 'options', 'answer_index', 'why'}:
+        if set(q) not in ({'question', 'options', 'answer_index', 'why'}, {'q', 'options', 'answer_index', 'explanation'}):
             return bad(f'quiz item extra/missing keys: {set(q)}')
         if len(q['options']) != 4 or len(set(q['options'])) != 4:
-            return bad(f'options must be 4 unique strings: {q["question"][:50]}')
+            return bad(f'options must be 4 unique strings: {q.get("question", q.get("q", "?"))[:50]}')
         if not (isinstance(q['answer_index'], int) and 0 <= q['answer_index'] <= 3):
-            return bad(f'answer_index out of range: {q["question"][:50]}')
-        if not q['why']:
-            return bad(f'empty why: {q["question"][:50]}')
+            return bad(f'answer_index out of range: {q.get("question", q.get("q", "?"))[:50]}')
+        if not (q.get('why') or q.get('explanation')):
+            return bad(f'empty why: {q.get("question", q.get("q", "?"))[:50]}')
 
     # Idempotent spread patch - checker-driven, generator silent.
     before = Counter(q['answer_index'] for q in quiz)
