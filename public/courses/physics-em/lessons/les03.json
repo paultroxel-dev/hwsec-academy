@@ -13,7 +13,7 @@
     ],
     "hardware_status": "no bench gear required (paper + Python lesson per contract); multimeter optional for the 2-minute field-demo idea in step 8",
     "math_dependency_flag": "REAL MATH DEPENDENCY: continues spending the les01 vector toolkit (vector addition, unit vectors, magnitude). First appearance of a FIELD as a function of position — the conceptual on-ramp to line/surface integrals flagged for les04/les06 (Calc III preview).",
-    "notes": "CITATION HONESTY LOG — video Pd9HY8iLiCA (8.02x Lect 2, Lewin, 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video V9RLc9EX1so (OCT, 'Electric Field Due To Point Charges - Physics Problems') verified live with transcript 2026-12-13 same retrieval; video AtbaYUYTawg (OCT, 'How To Draw Electric Field Lines of Point Charges') verified live with transcript 2026-12-13 same retrieval. OpenStax UP2 5.4 'Electric Field' page (openstax.org/books/university-physics-volume-2/pages/5-4-electric-field) retrieved live in-session 2026-12-13 during the les02 verification sweep (contents shown: defining a field, superposition, direction of the field). The canonical 5.6 'Electric Field Lines' openstax.org URL was NOT directly retrieved (only mirrors/PDF), so the Ch 5 PDF link is reused instead and 5.6 remains a resources-pour item. The alternative OCW rehost JSa7_pEVdpA of the same Lewin lecture was also retrieved with transcript and is listed as fallback.",
+    "notes": "CITATION HONESTY LOG — video Pd9HY8iLiCA (8.02x Lect 2, Lewin, 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video V9RLc9EX1so (OCT, 'Electric Field Due To Point Charges - Physics Problems') verified live with transcript 2026-12-13 same retrieval; video AtbaYUYTawg (OCT, 'How To Draw Electric Field Lines of Point Charges') verified live with transcript 2026-12-13 same retrieval. OpenStax UP2 5.4 'Electric Field' page (openstax.org/books/university-physics-volume-2/pages/5-4-electric-field) retrieved live in-session 2026-12-13 during the les02 verification sweep (contents shown: defining a field, superposition, direction of the field). The canonical 5.6 'Electric Field Lines' openstax.org URL was NOT directly retrieved (only mirrors/PDF), so the Ch 5 PDF link is reused instead and 5.6 remains a resources-pour item. The alternative OCW rehost JSa7_pEVdpA of the same Lewin lecture was also retrieved with transcript and is listed as fallback.2026-12-15 CONTENT-POUR ADDENDUM — video IDs in the new content array retrieved live THIS session/turn with receipts in-chat: Pd9HY8iLiCA (Lewin 8.02x Lect 2 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles', Lectures by Walter Lewin channel) verified via transcript earlier this session and re-listed for this lesson's field-line spine; ZUYfbV-m9gw (Lewin 8.02x Module 01.01 'The Electric Field due to Two Point Charges', same channel, pub. 2015-02-16) verified via YouTube-hosted transcript THIS turn — its two-charge net-field component walkthrough is the drill companion. MIT 8.02 lecture index page (web.mit.edu/smcs/8.02) retrieved live earlier this session. No other new citations.",
     "session_plan": [
       "Orientation: the action-at-a-distance problem and the field fix (10 min)",
       "Defining E: force per unit charge, and why the definition erases the test charge (15 min)",
@@ -284,22 +284,22 @@
         "question": "The electric field at a point is DEFINED as:",
         "options": [
           "the force between two charges divided by their separation",
-          "the force per unit positive test charge that would act at that point",
           "the charge per unit volume at that point",
+          "the force per unit positive test charge that would act at that point",
           "the energy stored per unit area at that point"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2. E = F/q_test — the test charge divides out, leaving a property of the location. Units N/C = V/m."
       },
       {
         "question": "The field of a point charge +Q at distance r points and scales as:",
         "options": [
           "radially inward, kQ/r",
-          "radially outward, kQ/r^2",
           "radially outward, kQ/r",
+          "radially outward, kQ/r^2",
           "in a circle around the charge, kQ/r^2"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2. Positive source: field points away; inverse-square magnitude kQ/r^2 inherited from Coulomb's law with the test charge divided out."
       },
       {
@@ -328,11 +328,11 @@
         "question": "Two equal positive charges lie on the x-axis, symmetric about the origin. The field at the exact midpoint is:",
         "options": [
           "twice one charge's field, along +x",
-          "zero by symmetry — the two contributions cancel",
           "pointing from one charge to the other",
-          "undefined because the point is occupied"
+          "undefined because the point is occupied",
+          "zero by symmetry — the two contributions cancel"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 3 checkpoint. Equal charges, equal distances, opposite directions: vector sum cancels exactly — symmetry beats computation."
       },
       {
@@ -389,6 +389,82 @@
         ],
         "answer_index": 0,
         "why": "Drill 1. F = qE, so field zeros are force zeros for every charge — field language collapses les02's per-charge neutral-point discussion into one universal statement."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "Coulomb's law answers 'what force does charge A feel from charge B' — but every time the SOURCE configuration changes, you'd recompute a new force from scratch. The electric field is the great abstraction of electrostatics: divide the force by the test charge FIRST, and what remains is pure source information — a property of SPACE itself, existing whether or not anything is there to feel it. E = F/q_test, in N/C (or V/m, the same unit wearing les04's clothes). This move seems trivial; it is not. It is the step that lets you characterize a region once (your bench, a connector gap, the inside of a shielded enclosure) and then predict the force on ANY object you later place there — and it is the ancestor of every 'field' concept in your engineering future: potential fields (les04), magnetic fields (Unit 2), EM waves (Unit 4), even the near-field coupling your NFC antennas and Evil Crow RF board operate in. The definition also solves a puzzle your bench gear embodies: why can a nearby charged object disturb a circuit without contact? Answer: the charge fills space with a field; the circuit's charges sit IN that field and feel forces; no contact needed. The lesson builds the field from the test-charge trick, superposes it (the exact inheritance from les02), learns to read field-line maps like a DMM reads voltage, and — in the lab — promotes your les02 Coulomb simulator two lines into a FIELD MAPPER, the same promotion physics itself performs."
+      },
+      {
+        "type": "video",
+        "video_id": "Pd9HY8iLiCA",
+        "title": "8.02x Lect 2 — Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Walter Lewin)",
+        "note": "Spine video. Watch for: the field defined as force-per-unit-charge with the test charge divided out ('it's independent of the test charge... you've divided out the charge'); the grass-seed field-line demonstrations (charge polarity pairs, the 'hair dryer' effect of like charges); and his insistence that field lines tell you DIRECTION of force, not the path a moving charge follows — releasing a charge at rest makes it follow the lines only in the special straight-line case. That last distinction is a classic exam trap."
+      },
+      {
+        "type": "text",
+        "heading": "Defining E — force per unit charge, and the test-charge trick",
+        "text": "Definition: E(r) = F_on_test(r) / q_test, in the limit of a vanishingly small test charge (large test charges would disturb the source configuration and pollute the measurement — the same 'minimal perturbation' logic behind why oscilloscope probes are high-impedance: measure the field, don't load it). For a point charge source q: E = k·q/r² r̂, radially OUTWARD for positive q, INWARD for negative — direction is the force a POSITIVE test charge would feel, by convention. The two-charge problem (drill's core, Lewin's Module 01.01): at any point P, E_net = E₁ + E₂ by superposition — each field computed as if the other source were absent, then summed vectorially, exactly the inheritance from les02. The professional workflow drilled in the module: sketch both source vectors at P, resolve to components, sum per-axis, reassemble. Units sanity: k·q/r² gives N/C; the same field in V/m (les04 will show why these are identical — E = -dV/dr, field as potential's slope). Two habits to bank: (1) the field is defined AT A POINT — a function of position, so every E you write should answer 'where?'; (2) fields from UNSEEN charges can be inferred from trajectories and force measurements — the forensic direction (how do you know a hidden charge configuration exists? Its field gives it away) — which is exactly how probes like your H-field wand localize emission sources, running the inference backward."
+      },
+      {
+        "type": "video",
+        "video_id": "ZUYfbV-m9gw",
+        "title": "8.02x Module 01.01 — The Electric Field Due to Two Point Charges (Walter Lewin)",
+        "note": "The drill companion: a complete two-charge net-field computation with numbers (his E2 component lands at 84.4 N/C), executed by exactly the component method this lesson drills. Attempt Drill 1 first; then check every step of your method against his."
+      },
+      {
+        "type": "list",
+        "heading": "Field lines — reading the map",
+        "items": [
+          "WHAT A FIELD LINE IS: a curve whose tangent at every point gives the field's direction there. Not the trajectory of a moving charge — the direction of force on a POSITIVE test charge placed at that spot. A charge released from REST follows the lines only when they're straight; on curved lines the charge crosses them, because it carries inertia (Lewin's chalk-drop demo: gravity field lines are straight down here, and the chalk follows them — release it with sideways velocity and it doesn't).",
+          "DENSITY IS MAGNITUDE: lines drawn denser where the field is stronger. The number of lines through a patch of surface is visual flux — les06 formalizes exactly this picture into Gauss's law, where density-counting becomes charge-counting.",
+          "RULES THAT NEVER BREAK: lines start on positives, end on negatives (or at infinity); never cross (a crossing would claim two directions for one point — the E&U uniqueness guarantee from diff-eq les05, alive again); and they meet conductor surfaces PERPENDICULARLY (because surface charges would otherwise accelerate along the surface — a conductor rearranges until tangential field vanishes; les06 completes this argument).",
+          "THE FORENSICS SKILL (Drill 2): given a field-line diagram, RECONSTRUCT the sources — how many charges, what signs, roughly what magnitudes (line-count ratio). This is diagnostic reasoning: from observed field behavior back to hidden source structure. The same logic runs in reverse on your bench — a radiating PCB trace has a field signature, and near-field probing is reading that signature to find the source.",
+          "DIPOLE PREVIEW: two equal-and-opposite charges' field lines all run from + to -, bending gracefully — the configuration of every molecule with a dipole moment and every antenna's near field. It returns in Unit 2 as the radiation element."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "Real-world anchor — creepage, clearance, and probes",
+        "text": "The field concept lands hard on your datasheets. CREEPAGE and CLEARANCE distances (every HV datasheet's safety table) are field-statements: clearance is the straight-line gap through AIR that the field must span before breakdown (air ~3 MV/m, so a 3 mm gap specs roughly 3 kV working — margin derates it); creepage is the distance along a SURFACE, longer spec because surfaces contaminate and lower the effective breakdown. Both exist because E = k·q/r² concentrates at sharp geometry: field enhancement at points and edges is why HV hardware has smooth toroids, corona rings, and rounded pads — the same physics that makes a lightning rod work makes your PCB's sharp copper corners weak spots. Your bench manifestations: the divider on your bench PSU — the creepage slots cut in its PCB and the potting around its HV section — are engineered field-management, as is the conformal coating on any outdoor electronics. On the security side: your near-field probing kit (the H-field probe on the ChipWhisperer's EMC side and the Evil Crow RF's antenna trace) reads TIME-VARYING fields; the stronger and more exposed a trace's field, the easier the emission is to capture — which cuts both ways: it is how you FIND leaks (EM forensics, TEMPEST-style attack surface analysis) and how you DESIGN against them (ground planes, shielding cans, the Shield bag your gear ships in). The lab's field mapper plots exactly these fields for charge configurations you author — your first field-visualization tool, ancestor to the EM simulators used in real product bring-up."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 8.02 lecture index (Lewin, Spring 2002)",
+            "url": "https://web.mit.edu/smcs/8.02",
+            "note": "Topic-by-lecture map for the series — Lect 3 (flux, Gauss) is les06's spine, listed here for the road ahead."
+          },
+          {
+            "label": "Lectures by Walter Lewin — full 8.02x channel",
+            "url": "https://www.youtube.com/channel/UCiEHVhv0SBMpP75JbzJShqw",
+            "note": "Lect 2 and Module 01.01 are this lesson's spines; the module 'Electric Field of a Line Charge' (Module 01.02) extends the integration technique if you want a stretch problem."
+          },
+          {
+            "label": "Cross-link: Lesson 02 — the superposition being inherited",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "Field superposition IS force superposition divided through by q_test; if the drill stumbles, re-run les02's three-charge drill, then re-divide."
+          },
+          {
+            "label": "Cross-link: Lesson 04 — fields become potentials",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "Next lesson integrates E along paths to get V: the field map you build in the lab becomes the potential map your multimeter actually reads."
+          },
+          {
+            "label": "Cross-link: hardware-security — near-field EM probing",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Side-channel capture and EM-injection attacks are applied field reading — probe placement is field-line literacy with stakes."
+          },
+          {
+            "label": "Cross-link: Differential Equations — fields are vector fields",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "Direction fields (les05) and electric fields are first cousins: a vector attached to every point in space; the qualitative reading skills transfer directly."
+          }
+        ]
       }
     ]
   }
