@@ -4,7 +4,6 @@
     "title": "Euler's Method: The Direction Field with Arithmetic Attached",
     "unit": 1,
     "unit_title": "Unit 1 — First-Order ODEs, the Applied Way",
-    "estimated_minutes": 105,
     "pass_threshold": 0.7,
     "session_plan": [
       "Warm-up: three hand-steps of Euler on paper (15 min)",
@@ -15,7 +14,10 @@
       "Checkpoint + quiz + unit retrospective (10 min)"
     ],
     "calc_bridge_summary": "Taylor series makes its first appearance — as INTUITION only: 'a function is locally its tangent line' is the entire theoretical content used. The formal Taylor machinery lives in your future Calculus course; today needs only the tangent-line picture from Calc I. Flagged at its single point of use.",
-    "equipment": ["Laptop with Python 3 (PRIMARY tool this lesson — not optional)", "Notebook"],
+    "equipment": [
+      "Laptop with Python 3 (PRIMARY tool this lesson — not optional)",
+      "Notebook"
+    ],
     "hardware_status": "None needed. Software-only lesson: Python 3 with matplotlib if you have it (plain Python suffices for the tables; plotting is a bonus). This is the unit's capstone — everything converges here.",
     "interview_framing": "Interview question after this lesson: 'Every SPICE-like simulator is fundamentally solving ODEs numerically — what is actually happening under the hood?' The honest entry-level answer is Euler's method: discretize time, assume the tangent line locally, step, repeat — then admit real simulators use smarter integrators (RK4 and friends) built on the same skeleton. A candidate who can NAME the error-scaling behavior (halve the step, quarter the error for RK4; Euler is halve-step/halve-error) sounds like someone who has actually implemented a solver rather than clicked a simulate button.",
     "steps": [
@@ -25,14 +27,26 @@
         "title": "Warm-up — three hand-steps: Euler with zero code",
         "duration_minutes": 15,
         "body": [
-          { "type": "text", "text": "Euler's method must be felt in the hands before it is trusted in code. Take y' = y (the exponential's own equation — Lesson 02 gave you the exact answer y = e^t) with y(0) = 1, step size h = 0.5. Notebook out, build a table with columns: t_n, y_n, slope f(t_n, y_n), y_(n+1) = y_n + h*slope." },
-          { "type": "list", "items": [
-            "STEP 1: t = 0, y = 1, slope = 1 (since y' = y). New y = 1 + 0.5*1 = 1.5. You just jumped to (0.5, 1.5) along the tangent line.",
-            "STEP 2: t = 0.5, y = 1.5, slope = 1.5. New y = 1.5 + 0.5*1.5 = 2.25. Now at (1.0, 2.25).",
-            "STEP 3: t = 1.0, y = 2.25, slope = 2.25. New y = 2.25 + 0.5*2.25 = 3.375. At (1.5, 3.375)."
-          ] },
-          { "type": "text", "text": "THE VERDICT YOU ALREADY OWN: exact solution y(1) = e ≈ 2.718; Euler gave 2.25 after two steps — visibly UNDER. And y(1.5) = e^1.5 ≈ 4.482; Euler says 3.375. The underestimate is not bad luck: for a CONVEX rising solution, the tangent line always sits BELOW the curve, so forward Euler systematically undershoots growing exponentials. You can PREDICT the error's sign from curvature — that insight (not the arithmetic) is what today is building. WHY THIS WARM-UP MATTERS: when the Python lab shows the same undershoot, you will know it is the method's character, not a bug in your loop." },
-          { "type": "text", "text": "CALC BRIDGE (Calculus I + Taylor intuition, single flag): Euler assumes the function equals its tangent line over a short stretch — the first-order Taylor approximation stripped of its formalism. All error analysis today reduces to asking: how far does the curve bend away from its tangent line within one step?" }
+          {
+            "type": "text",
+            "text": "Euler's method must be felt in the hands before it is trusted in code. Take y' = y (the exponential's own equation — Lesson 02 gave you the exact answer y = e^t) with y(0) = 1, step size h = 0.5. Notebook out, build a table with columns: t_n, y_n, slope f(t_n, y_n), y_(n+1) = y_n + h*slope."
+          },
+          {
+            "type": "list",
+            "items": [
+              "STEP 1: t = 0, y = 1, slope = 1 (since y' = y). New y = 1 + 0.5*1 = 1.5. You just jumped to (0.5, 1.5) along the tangent line.",
+              "STEP 2: t = 0.5, y = 1.5, slope = 1.5. New y = 1.5 + 0.5*1.5 = 2.25. Now at (1.0, 2.25).",
+              "STEP 3: t = 1.0, y = 2.25, slope = 2.25. New y = 2.25 + 0.5*2.25 = 3.375. At (1.5, 3.375)."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "THE VERDICT YOU ALREADY OWN: exact solution y(1) = e ≈ 2.718; Euler gave 2.25 after two steps — visibly UNDER. And y(1.5) = e^1.5 ≈ 4.482; Euler says 3.375. The underestimate is not bad luck: for a CONVEX rising solution, the tangent line always sits BELOW the curve, so forward Euler systematically undershoots growing exponentials. You can PREDICT the error's sign from curvature — that insight (not the arithmetic) is what today is building. WHY THIS WARM-UP MATTERS: when the Python lab shows the same undershoot, you will know it is the method's character, not a bug in your loop."
+          },
+          {
+            "type": "text",
+            "text": "CALC BRIDGE (Calculus I + Taylor intuition, single flag): Euler assumes the function equals its tangent line over a short stretch — the first-order Taylor approximation stripped of its formalism. All error analysis today reduces to asking: how far does the curve bend away from its tangent line within one step?"
+          }
         ],
         "checkpoint": "Hand-compute the same IVP with h = 0.25 for two steps (to t = 0.5), then state whether the t = 0.5 estimate lands closer to e^0.5 ≈ 1.6487 than the h = 0.5 one-step estimate did.",
         "details": "h = 0.5 one step reached y(0.5) = 1.5. The finer grid should tighten toward 1.6487.",
@@ -45,14 +59,28 @@
         "title": "Core idea — the recursion, its logic, and its honesty",
         "duration_minutes": 20,
         "body": [
-          { "type": "text", "text": "THE ALGORITHM, STATED COLD: for y' = f(t, y), y(t0) = y0, pick step size h. Then iterate: t_(n+1) = t_n + h; y_(n+1) = y_n + h*f(t_n, y_n). That is the entire method — Lesson 05's direction field, walked instead of drawn: stand at a point, read the needle, walk a short distance along it, look up the NEW needle, repeat. The broken line you trace is a polygon approximation of the true solution curve." },
-          { "type": "list", "items": [
-            "WHY IT WORKS (the logic chain): (1) the solution exists locally (Lesson 05's theorem — this is where that lab was pre-loading), (2) over a SHORT stretch the solution is nearly its tangent line (Taylor intuition), (3) the ODE hands you the tangent's slope f(t_n, y_n) at every point for free. Chain the tangent segments and you hug the curve — tighter as h shrinks.",
-            "THE TWO ERROR SOURCES (say these aloud in interview terms): LOCAL error per step — the tangent-line betrayal within one step, proportional to h^2 (curvature times h-squared — the bending away from the line). GLOBAL error accumulated — steps times local error: (number of steps ~ 1/h) * h^2 = h. FIRST-ORDER METHOD: global error scales as h to the first power. Halve the step, halve the total error. That is the warm-up's observation, promoted to law.",
-            "WHY NOT JUST SHRINK H FOREVER: two honest walls. Wall 1 — ROUNDING: floats carry ~16 digits of significance; each of the 1/h steps adds round-off noise, so past some fineness the accumulated round-off beats the shrinking discretization error. Wall 2 — COST: halving error doubles work. The pros' answer is not infinite h-shrinking but HIGHER-ORDER methods (RK4: tangent plus mid-course corrections, error ~ h^4) — same skeleton, smarter steps. Name-drop honestly, do not pretend to derive."
-          ] },
-          { "type": "video", "video_id": "ukNbG7muKho", "title": "Euler's Method Differential Equations — The Organic Chemistry Tutor", "note": "Table-driven hand examples of Euler stepping with several IVPs. Verified: The Organic Chemistry Tutor, retrieved this session." },
-          { "type": "text", "text": "TERMINOLOGY WATCH: say 'step size' for h, 'discretization error' (never 'mistake') for the tangent-line betrayal, 'global error' for the accumulated drift, 'first-order method' for the h-scaling (NOT the ODE's order — Lesson 01's 'first-order equation' means derivative count; 'first-order method' means error scaling. Same words, different axes — this collision trips professionals constantly, so separating it cleanly is interview gold). Say 'integrator' for the stepper algorithm — that is what SPICE documentation calls them." }
+          {
+            "type": "text",
+            "text": "THE ALGORITHM, STATED COLD: for y' = f(t, y), y(t0) = y0, pick step size h. Then iterate: t_(n+1) = t_n + h; y_(n+1) = y_n + h*f(t_n, y_n). That is the entire method — Lesson 05's direction field, walked instead of drawn: stand at a point, read the needle, walk a short distance along it, look up the NEW needle, repeat. The broken line you trace is a polygon approximation of the true solution curve."
+          },
+          {
+            "type": "list",
+            "items": [
+              "WHY IT WORKS (the logic chain): (1) the solution exists locally (Lesson 05's theorem — this is where that lab was pre-loading), (2) over a SHORT stretch the solution is nearly its tangent line (Taylor intuition), (3) the ODE hands you the tangent's slope f(t_n, y_n) at every point for free. Chain the tangent segments and you hug the curve — tighter as h shrinks.",
+              "THE TWO ERROR SOURCES (say these aloud in interview terms): LOCAL error per step — the tangent-line betrayal within one step, proportional to h^2 (curvature times h-squared — the bending away from the line). GLOBAL error accumulated — steps times local error: (number of steps ~ 1/h) * h^2 = h. FIRST-ORDER METHOD: global error scales as h to the first power. Halve the step, halve the total error. That is the warm-up's observation, promoted to law.",
+              "WHY NOT JUST SHRINK H FOREVER: two honest walls. Wall 1 — ROUNDING: floats carry ~16 digits of significance; each of the 1/h steps adds round-off noise, so past some fineness the accumulated round-off beats the shrinking discretization error. Wall 2 — COST: halving error doubles work. The pros' answer is not infinite h-shrinking but HIGHER-ORDER methods (RK4: tangent plus mid-course corrections, error ~ h^4) — same skeleton, smarter steps. Name-drop honestly, do not pretend to derive."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "ukNbG7muKho",
+            "title": "Euler's Method Differential Equations — The Organic Chemistry Tutor",
+            "note": "Table-driven hand examples of Euler stepping with several IVPs. Verified: The Organic Chemistry Tutor, retrieved this session."
+          },
+          {
+            "type": "text",
+            "text": "TERMINOLOGY WATCH: say 'step size' for h, 'discretization error' (never 'mistake') for the tangent-line betrayal, 'global error' for the accumulated drift, 'first-order method' for the h-scaling (NOT the ODE's order — Lesson 01's 'first-order equation' means derivative count; 'first-order method' means error scaling. Same words, different axes — this collision trips professionals constantly, so separating it cleanly is interview gold). Say 'integrator' for the stepper algorithm — that is what SPICE documentation calls them."
+          }
         ],
         "checkpoint": "For the warm-up IVP, the error table read: h = 0.5 → error 0.149 at t = 0.5; h = 0.25 → error 0.086. Estimate the error at h = 0.125 WITHOUT computing it, and justify with the scaling law.",
         "details": "First-order scaling predicts roughly 0.086/2 ≈ 0.043. Estimation-before-computation is the professional habit: predict, then verify.",
@@ -65,29 +93,38 @@
         "title": "Lab A — Euler meets your exact RC solution (Python, the primary event)",
         "duration_minutes": 30,
         "body": [
-          { "type": "text", "text": "THE SETUP: Lesson 02 derived v(t) = V0*e^(-t/RC) for RC discharge. You now hold BOTH the exact answer AND the numerical machine — the strongest configuration an engineer can occupy: ground truth in one hand, approximation in the other, error measured honestly. Take R = 1k, C = 1 uF (tau = 1 ms), V0 = 5 V, integrate from t = 0 to 5*tau. Copy-paste, then read the code before running it:" },
-          { "type": "list", "items": [
-            "COPY-PASTE BLOCK 1 (the solver, ~10 lines):",
-            "def f(t, v): return -v / (R * C)",
-            "def euler(f, t0, v0, h, n):",
-            "    ts, vs = [t0], [v0]",
-            "    for _ in range(n):",
-            "        v0 = v0 + h * f(t0, v0)",
-            "        t0 = t0 + h",
-            "        ts.append(t0); vs.append(v0)",
-            "    return ts, vs",
-            "READ IT BEFORE RUNNING: the loop body IS the recursion from Step 2, verbatim — two lines. Notice f(t, v) never USES t: this equation is autonomous (Lesson 05 vocabulary, earning its keep — autonomous f's make the simplest integrators). Notice also: nothing in euler() knows about capacitors. THE SOLVER IS PROBLEM-AGNOSTIC — swap f and it integrates Newton cooling, logistics, anything. That separation (equation vs integrator) is the architecture of every serious simulation tool.",
-            "COPY-PASTE BLOCK 2 (the experiment):",
-            "R, C, V0 = 1e3, 1e-6, 5.0",
-            "tau = R * C",
-            "h = tau / 10          # 10 steps per tau",
-            "n = int(5 * tau / h)",
-            "ts, vs = euler(f, 0.0, V0, h, n)",
-            "errs = [abs(v - V0 * __import__('math').exp(-t / tau)) for t, v in zip(ts, vs)]",
-            "print('max error:', max(errs))",
-            "EXPECT BEFORE RUNNING: discharge is CONVEX falling — tangent lines sit ABOVE the curve — so forward Euler OVERSHOOTS decaying solutions (mirror-image of the warm-up's undershoot of growth). Prediction, then verify: if the printed error contradicts your convexity reasoning, trust NEITHER until reconciled — Lesson 03's debugging commandment, applied to your own code."
-          ] },
-          { "type": "text", "text": "PLOT IT (optional, 5 min, matplotlib): overlay Euler's polygon (ts, vs) on the exact e^(-t/tau) curve. The polygon should visibly hug early and drift late — and for DECAY, drift means hovering slightly above the true curve at every step, errors accumulating monotonically. Look for the staircase pattern in the residual if you plot error-vs-t: for first-order methods it GROWS roughly linearly with integration time. One glance at that graph explains why datasheet settling simulations use better integrators than naive Euler." }
+          {
+            "type": "text",
+            "text": "THE SETUP: Lesson 02 derived v(t) = V0*e^(-t/RC) for RC discharge. You now hold BOTH the exact answer AND the numerical machine — the strongest configuration an engineer can occupy: ground truth in one hand, approximation in the other, error measured honestly. Take R = 1k, C = 1 uF (tau = 1 ms), V0 = 5 V, integrate from t = 0 to 5*tau. Copy-paste, then read the code before running it:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "COPY-PASTE BLOCK 1 (the solver, ~10 lines):",
+              "def f(t, v): return -v / (R * C)",
+              "def euler(f, t0, v0, h, n):",
+              "    ts, vs = [t0], [v0]",
+              "    for _ in range(n):",
+              "        v0 = v0 + h * f(t0, v0)",
+              "        t0 = t0 + h",
+              "        ts.append(t0); vs.append(v0)",
+              "    return ts, vs",
+              "READ IT BEFORE RUNNING: the loop body IS the recursion from Step 2, verbatim — two lines. Notice f(t, v) never USES t: this equation is autonomous (Lesson 05 vocabulary, earning its keep — autonomous f's make the simplest integrators). Notice also: nothing in euler() knows about capacitors. THE SOLVER IS PROBLEM-AGNOSTIC — swap f and it integrates Newton cooling, logistics, anything. That separation (equation vs integrator) is the architecture of every serious simulation tool.",
+              "COPY-PASTE BLOCK 2 (the experiment):",
+              "R, C, V0 = 1e3, 1e-6, 5.0",
+              "tau = R * C",
+              "h = tau / 10          # 10 steps per tau",
+              "n = int(5 * tau / h)",
+              "ts, vs = euler(f, 0.0, V0, h, n)",
+              "errs = [abs(v - V0 * __import__('math').exp(-t / tau)) for t, v in zip(ts, vs)]",
+              "print('max error:', max(errs))",
+              "EXPECT BEFORE RUNNING: discharge is CONVEX falling — tangent lines sit ABOVE the curve — so forward Euler OVERSHOOTS decaying solutions (mirror-image of the warm-up's undershoot of growth). Prediction, then verify: if the printed error contradicts your convexity reasoning, trust NEITHER until reconciled — Lesson 03's debugging commandment, applied to your own code."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "PLOT IT (optional, 5 min, matplotlib): overlay Euler's polygon (ts, vs) on the exact e^(-t/tau) curve. The polygon should visibly hug early and drift late — and for DECAY, drift means hovering slightly above the true curve at every step, errors accumulating monotonically. Look for the staircase pattern in the residual if you plot error-vs-t: for first-order methods it GROWS roughly linearly with integration time. One glance at that graph explains why datasheet settling simulations use better integrators than naive Euler."
+          }
         ],
         "checkpoint": "Modify Block 1's f to Newton cooling T' = -0.05*(T - 70) with T(0) = 90 (no other changes needed — savor that) and run to t = 60. Verify against the exact solution T(t) = 70 + 20*e^(-0.05t) you can write by hand from Lesson 03 patterns. Report the max error and whether the error sign matches convexity logic.",
         "details": "The exact solution is Lesson 03's charging-formula costume: shift plus decaying exponential. Getting it without effort IS the applied-first payoff compounding.",
@@ -100,21 +137,33 @@
         "title": "Lab B — halve the step, measure the law",
         "duration_minutes": 20,
         "body": [
-          { "type": "text", "text": "THE EXPERIMENT: run the RC problem for h = tau/5, tau/10, tau/20, tau/40, tau/80 (doubling from coarse to fine — five runs, seconds of compute). Tabulate max error vs h. Then compute error ratios: err(h)/err(h/2) for each pair." },
-          { "type": "list", "items": [
-            "COPY-PASTE BLOCK 3 (the sweep):",
-            "import math",
-            "for k in [5, 10, 20, 40, 80]:",
-            "    h = tau / k",
-            "    n = int(5 * tau / h)",
-            "    ts, vs = euler(f, 0.0, V0, h, n)",
-            "    err = max(abs(v - V0 * math.exp(-t / tau)) for t, v in zip(ts, vs))",
-            "    print(f'h={h:.6f}  max_error={err:.6f}')",
-            "PREDICT THE RATIOS FIRST (write them down): first-order scaling says err(h)/err(h/2) ≈ 2.0 for every pair. THEN run and compare. Ratio table landing near 2.0 down the column is the CONVERGENCE LAW verified on your own machine — the same column a numerical-methods textbook prints, except you generated it.",
-            "WHAT TO EXPECT IF SOMETHING IS OFF: ratios near 4 instead of 2 suggests you accidentally implemented the MIDPOINT method or doubled a factor; ratios near 1 means h is already so fine that floating-point round-off dominates (the Wall 1 from Step 2 — visible in the wild if you push k absurdly high). Diagnosing WHICH wall you hit from the ratio table alone is a legitimately professional move."
-          ] },
-          { "type": "text", "text": "WHY THIS LAB IS THE UNIT'S CAPSTONE: it closes the loop on every lesson. Lesson 01 gave the physics-derived equation; Lesson 02 the exact solution; Lesson 03 the transient/steady-state decomposition; Lesson 04 the routing table proving no simpler door existed for general f's; Lesson 05 the existence-uniqueness license that says a unique curve EXISTS to approximate; today, the machine that walks any such curve — and the honesty apparatus (error measurement) that keeps the machine accountable. Six lessons, one arc: MODEL → SOLVE → SEE → COMPUTE. That arc IS engineering mathematics in miniature." },
-          { "type": "text", "text": "HW-SEC TIE-IN (honest, closing the unit's thread): real glitch work involves dynamics too fast or too nonlinear for closed forms — voltage-collapse cascades on rails, thermal runaway margins, metastability windows. Practitioners reason about these with exactly today's toolkit: discretize, step, bound the error, trust the answer only within the measured margin. When ChipWhisperer literature quotes simulation-backed glitch parameter sweeps, underneath is an integrator like yours making the same first-order promises. You have now stood on both sides of that promise." }
+          {
+            "type": "text",
+            "text": "THE EXPERIMENT: run the RC problem for h = tau/5, tau/10, tau/20, tau/40, tau/80 (doubling from coarse to fine — five runs, seconds of compute). Tabulate max error vs h. Then compute error ratios: err(h)/err(h/2) for each pair."
+          },
+          {
+            "type": "list",
+            "items": [
+              "COPY-PASTE BLOCK 3 (the sweep):",
+              "import math",
+              "for k in [5, 10, 20, 40, 80]:",
+              "    h = tau / k",
+              "    n = int(5 * tau / h)",
+              "    ts, vs = euler(f, 0.0, V0, h, n)",
+              "    err = max(abs(v - V0 * math.exp(-t / tau)) for t, v in zip(ts, vs))",
+              "    print(f'h={h:.6f}  max_error={err:.6f}')",
+              "PREDICT THE RATIOS FIRST (write them down): first-order scaling says err(h)/err(h/2) ≈ 2.0 for every pair. THEN run and compare. Ratio table landing near 2.0 down the column is the CONVERGENCE LAW verified on your own machine — the same column a numerical-methods textbook prints, except you generated it.",
+              "WHAT TO EXPECT IF SOMETHING IS OFF: ratios near 4 instead of 2 suggests you accidentally implemented the MIDPOINT method or doubled a factor; ratios near 1 means h is already so fine that floating-point round-off dominates (the Wall 1 from Step 2 — visible in the wild if you push k absurdly high). Diagnosing WHICH wall you hit from the ratio table alone is a legitimately professional move."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY THIS LAB IS THE UNIT'S CAPSTONE: it closes the loop on every lesson. Lesson 01 gave the physics-derived equation; Lesson 02 the exact solution; Lesson 03 the transient/steady-state decomposition; Lesson 04 the routing table proving no simpler door existed for general f's; Lesson 05 the existence-uniqueness license that says a unique curve EXISTS to approximate; today, the machine that walks any such curve — and the honesty apparatus (error measurement) that keeps the machine accountable. Six lessons, one arc: MODEL → SOLVE → SEE → COMPUTE. That arc IS engineering mathematics in miniature."
+          },
+          {
+            "type": "text",
+            "text": "HW-SEC TIE-IN (honest, closing the unit's thread): real glitch work involves dynamics too fast or too nonlinear for closed forms — voltage-collapse cascades on rails, thermal runaway margins, metastability windows. Practitioners reason about these with exactly today's toolkit: discretize, step, bound the error, trust the answer only within the measured margin. When ChipWhisperer literature quotes simulation-backed glitch parameter sweeps, underneath is an integrator like yours making the same first-order promises. You have now stood on both sides of that promise."
+          }
         ],
         "checkpoint": "RK4's global error scales as h^4 (the one name-drop you may use without derivation). If RK4 at step h matches Euler at step h/100 in accuracy, roughly how many TIMES more work is Euler doing per unit of accuracy? Set up the comparison ratio and state the engineering tradeoff in one sentence.",
         "details": "This is a back-of-envelope interview-style question — reasoning, not memorization, and it justifies why every real simulator skips naive Euler.",
@@ -127,14 +176,23 @@
         "title": "Drill — where Euler lies to you",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "Closed notebook except your error-table results. Conceptual speed round — each answer is one or two sentences, and every one resolves to something the unit already taught:" },
-          { "type": "list", "items": [
-            "(1) GROWING exponential (warm-up case): does forward Euler undershoot or overshoot, and why?",
-            "(2) DECAYING exponential (Lab A case): same question, opposite curvature.",
-            "(3) Near a SOLUTION BLOW-UP (Lesson 05's y' = y^2, y(0) = 1, blow-up at t = 1): what will Euler do as t approaches 1 — report a confident finite number? Explain the danger in assessment terms.",
-            "(4) The existence theorem fails at a point (y' = sqrt(y), y(0) = 0): Euler computes SOME polygon happily. Is the polygon trustworthy?"
-          ] },
-          { "type": "text", "text": "WHY (3) AND (4) ARE THE REAL DRILL: they are the HUMILITY items. A numerical method always returns numbers — it has no mechanism for doubt. Case (3): Euler marches straight through t = 1 reporting plausible-looking values where NO solution exists — the machine cannot warn you, only the THEOREM can (Lesson 05: the guarantee is local; the blow-up ends it). Case (4): among the infinitely many true solutions through (0, 0), Euler silently selects ONE — the machine answers a question (which solution?) that the mathematics declares ill-posed. Both cases vindicate the unit's architecture: computation is licensed by theory, never the reverse. Interviewers who probe numerical judgment are listening for exactly this hierarchy — CAN the solver lie, WHEN does it lie, and WHO (you or the theorem) catches it." }
+          {
+            "type": "text",
+            "text": "Closed notebook except your error-table results. Conceptual speed round — each answer is one or two sentences, and every one resolves to something the unit already taught:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "(1) GROWING exponential (warm-up case): does forward Euler undershoot or overshoot, and why?",
+              "(2) DECAYING exponential (Lab A case): same question, opposite curvature.",
+              "(3) Near a SOLUTION BLOW-UP (Lesson 05's y' = y^2, y(0) = 1, blow-up at t = 1): what will Euler do as t approaches 1 — report a confident finite number? Explain the danger in assessment terms.",
+              "(4) The existence theorem fails at a point (y' = sqrt(y), y(0) = 0): Euler computes SOME polygon happily. Is the polygon trustworthy?"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY (3) AND (4) ARE THE REAL DRILL: they are the HUMILITY items. A numerical method always returns numbers — it has no mechanism for doubt. Case (3): Euler marches straight through t = 1 reporting plausible-looking values where NO solution exists — the machine cannot warn you, only the THEOREM can (Lesson 05: the guarantee is local; the blow-up ends it). Case (4): among the infinitely many true solutions through (0, 0), Euler silently selects ONE — the machine answers a question (which solution?) that the mathematics declares ill-posed. Both cases vindicate the unit's architecture: computation is licensed by theory, never the reverse. Interviewers who probe numerical judgment are listening for exactly this hierarchy — CAN the solver lie, WHEN does it lie, and WHO (you or the theorem) catches it."
+          }
         ],
         "checkpoint": "Answers to all four, then one sentence summarizing the hierarchy the unit built.",
         "details": "(1)-(2) are convexity bookends; (3)-(4) are the humility pair. The summary sentence is the unit thesis.",
@@ -147,9 +205,18 @@
         "title": "Checkpoint — Unit 1 complete: the arc closes",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "EXIT TICKET. You should be able to: (a) hand-run Euler three steps on any IVP with a table, (b) explain local vs global error and first-order scaling with the halving law, (c) implement a clean problem-agnostic Euler solver in a dozen lines of Python, (d) predict error SIGN from convexity, (e) name the two walls (round-off, cost) and the two humility cases (blow-up, non-uniqueness), (f) state the unit thesis: theory licenses computation." },
-          { "type": "text", "text": "UNIT 1 RETROSPECTIVE (write this in the tracker — 5 minutes, it matters): one sentence per lesson on what it added to your ENGINEERING identity, not its math content. L01: you model systems, not just compute them. L02: the formulas you quote are derivations you own. L03: transient vs steady-state — the decomposition that structures all systems thinking. L04: method boundaries and routing — classification as the professional's first move. L05: equilibria, stability, and the courage to analyze without solving. L06: computation with error honesty, licensed by theory. That paragraph IS the interview answer to 'what did differential equations teach you' — richer than any single technique, because it is the ARC, not a fact." },
-          { "type": "text", "text": "WHAT COMES NEXT (Unit 2 preview): second-order equations — where oscillation finally becomes possible (the Lesson 05 cliff you stared over), where mass-springs and RLC circuits live, and where the characteristic equation introduces the eigenvalue thinking that Unit 4's systems and your control-theory courses run on. Units stack: every first-order trick returns wearing a second hat. CALC WARNING PRE-POSTED: Unit 2 leans hardest on complex numbers and Euler's FORMULA (e^(it) = cos + i*sin) — flag planted now, irrigation scheduled then." }
+          {
+            "type": "text",
+            "text": "EXIT TICKET. You should be able to: (a) hand-run Euler three steps on any IVP with a table, (b) explain local vs global error and first-order scaling with the halving law, (c) implement a clean problem-agnostic Euler solver in a dozen lines of Python, (d) predict error SIGN from convexity, (e) name the two walls (round-off, cost) and the two humility cases (blow-up, non-uniqueness), (f) state the unit thesis: theory licenses computation."
+          },
+          {
+            "type": "text",
+            "text": "UNIT 1 RETROSPECTIVE (write this in the tracker — 5 minutes, it matters): one sentence per lesson on what it added to your ENGINEERING identity, not its math content. L01: you model systems, not just compute them. L02: the formulas you quote are derivations you own. L03: transient vs steady-state — the decomposition that structures all systems thinking. L04: method boundaries and routing — classification as the professional's first move. L05: equilibria, stability, and the courage to analyze without solving. L06: computation with error honesty, licensed by theory. That paragraph IS the interview answer to 'what did differential equations teach you' — richer than any single technique, because it is the ARC, not a fact."
+          },
+          {
+            "type": "text",
+            "text": "WHAT COMES NEXT (Unit 2 preview): second-order equations — where oscillation finally becomes possible (the Lesson 05 cliff you stared over), where mass-springs and RLC circuits live, and where the characteristic equation introduces the eigenvalue thinking that Unit 4's systems and your control-theory courses run on. Units stack: every first-order trick returns wearing a second hat. CALC WARNING PRE-POSTED: Unit 2 leans hardest on complex numbers and Euler's FORMULA (e^(it) = cos + i*sin) — flag planted now, irrigation scheduled then."
+          }
         ],
         "checkpoint": "Take the quiz when energy allows. LEDGER UPDATE: Unit 1 quiz debt = les01-les06, all six due before the balloon-end deploy (push, build, Netlify drop, live-site walk). This is the LAST lesson of the unit — the quiz gate's promise comes due at balloon end.",
         "details": "Deferred under Waiver #1 policy — deferred, not cancelled. Six-for-six before deploy: that was the deal.",
@@ -161,34 +228,34 @@
       {
         "q": "Euler's method advances the solution by:",
         "options": [
-          "Integrating the right-hand side exactly each step",
           "Following the tangent line at the current point for distance h, then re-evaluating",
+          "Integrating the right-hand side exactly each step",
           "Averaging the slopes at the endpoints of each interval",
           "Fitting a parabola through three consecutive points"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "explanation": "Stand at the point, read the needle (Lesson 05's direction field), walk h along it, repeat. The other options describe quadrature, the trapezoid/improved Euler, and Simpson-type ideas — smarter methods built on the same skeleton."
       },
       {
         "q": "For a CONVEX RISING solution like e^t, forward Euler:",
         "options": [
           "Overshoots (predicts too high)",
-          "Undershoots — tangents lie below a convex curve",
           "Alternates above and below",
+          "Undershoots — tangents lie below a convex curve",
           "Is exact"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Convexity puts the curve above every tangent line, so tangent-following systematically lands low. The warm-up measured this: 2.25 estimated vs 2.718 true at t = 1."
       },
       {
         "q": "'First-order method' in numerical analysis means:",
         "options": [
           "It only solves first-order ODEs",
-          "Global error scales as h to the first power",
           "It uses one derivative evaluation per two steps",
+          "Global error scales as h to the first power",
           "Its answers are accurate to one decimal place"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Method order = error scaling exponent, NOT the ODE's derivative count — the vocabulary collision with 'first-order equation' that trips even professionals. Halve h, halve the global error."
       },
       {
@@ -206,33 +273,33 @@
         "q": "The two practical walls preventing infinite step-refinement are:",
         "options": [
           "Convergence failure and divergence",
-          "Accumulated floating-point round-off and computational cost",
           "Nonlinearity and stiffness",
+          "Accumulated floating-point round-off and computational cost",
           "The existence theorem and uniqueness"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Round-off grows as step count grows (each of ~1/h steps injects noise), while cost grows linearly — refinement has diminishing returns, which is precisely why higher-order integrators exist."
       },
       {
         "q": "In Lab A's architecture, swapping the RC equation for Newton cooling required changing ONLY the function f because:",
         "options": [
           "Both problems have the same solution",
-          "The solver is problem-agnostic — equation and integrator are separately swappable",
           "Python caches the constants",
-          "Both equations are linear"
+          "Both equations are linear",
+          "The solver is problem-agnostic — equation and integrator are separately swappable"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "The loop knows nothing about capacitors or coffee — it only consumes slopes. That separation is the architecture of every serious simulator: netlist defines f, engine integrates, neither knows the other's business."
       },
       {
         "q": "Near a finite-time blow-up like y' = y^2 through y(0) = 1, naive Euler will:",
         "options": [
           "Stop and warn the user",
-          "March straight through the singularity reporting plausible finite values",
           "Diverge to infinity in the output table",
-          "Refuse to compute"
+          "Refuse to compute",
+          "March straight through the singularity reporting plausible finite values"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "The machine has no mechanism for doubt — it sails past t = 1 handing you confident numbers where no solution exists. Only Lesson 05's finite-lifespan analysis flags the invalid region. The solver is oblivious BY CONSTRUCTION."
       },
       {
@@ -270,11 +337,102 @@
       }
     ],
     "sources": [
-      { "label": "Boyce & DiPrima, Section 2.7 area (Euler's method; error discussion) and Chapter 8 (numerical methods, for RK4 context)", "note": "Problem-picking authority per course contract" },
-      { "label": "Zill, A First Course in Differential Equations, Section 2.6 area (numerical approximations: Euler)", "note": "Gentle worked examples per course contract" },
-      { "label": "Lebl, Notes on Diffy Qs, Section 1.7 area (Euler's method) and Chapter on numerical methods for RK4 context", "note": "Freely linkable open text per course contract" },
-      { "label": "The Organic Chemistry Tutor, Euler's Method Differential Equations (YouTube, verified)", "note": "Embedded above — retrieved and verified this session" },
-      { "label": "MIT OCW 18.03, Lecture 2: Euler's Numerical Method for y'=f(x,y) and its Generalizations (Mattuck)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/", "note": "The MIT spine for this lesson — including the first-order error discussion and the generalizations this lesson name-drops as RK4's family. Access via the verified lecture-videos index; the correlation table on that page maps the video numbering." }
+      {
+        "label": "Boyce & DiPrima, Section 2.7 area (Euler's method; error discussion) and Chapter 8 (numerical methods, for RK4 context)",
+        "note": "Problem-picking authority per course contract"
+      },
+      {
+        "label": "Zill, A First Course in Differential Equations, Section 2.6 area (numerical approximations: Euler)",
+        "note": "Gentle worked examples per course contract"
+      },
+      {
+        "label": "Lebl, Notes on Diffy Qs, Section 1.7 area (Euler's method) and Chapter on numerical methods for RK4 context",
+        "note": "Freely linkable open text per course contract"
+      },
+      {
+        "label": "The Organic Chemistry Tutor, Euler's Method Differential Equations (YouTube, verified)",
+        "note": "Embedded above — retrieved and verified this session"
+      },
+      {
+        "label": "MIT OCW 18.03, Lecture 2: Euler's Numerical Method for y'=f(x,y) and its Generalizations (Mattuck)",
+        "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/",
+        "note": "The MIT spine for this lesson — including the first-order error discussion and the generalizations this lesson name-drops as RK4's family. Access via the verified lecture-videos index; the correlation table on that page maps the video numbering."
+      }
+    ],
+    "subtitle": "Euler's Method: The Direction Field with Arithmetic Attached",
+    "est_minutes": 105,
+    "course": "differential-equations",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: the method itself is pure arithmetic (multiply-add); Taylor-series reasoning appears only in the error-law derivation and is sketched, not rigorously derived; Python fluency sufficient to run a for-loop is the only lab prerequisite (boilerplate provided).",
+    "notes": "CITATION HONESTY LOG — all video IDs retrieved live this session (2026-12-15): MIT 18.03 Lec 2 LbKKzMag5Rc (Euler's Numerical Method) verified on the official MIT OpenCourseWare channel, transcript retrieved this turn; Lecture Note 2 PDF (MIT18_03S10_c02.pdf) URL retrieved live this turn, including the RK1/RK2/RK4 error table and catastrophic-overshoot discussion; 18.03SC numerical-methods session page retrieved live this turn. Textbook readings (Boyce 2.6 / Zill 9.1 / Lebl 3.1-3.3) carried over verbatim from prior-session steps — not re-retrieved. Existing 10-question quiz preserved VERBATIM per quiz-freeze policy; spread handled mechanically by the amended checker.",
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "Unit 1 closes where it always had to: at the door marked 'none of the above.' When an ODE is not separable, not linear, not exact, and immune to substitution — and most real equations are — you do not surrender; you COMPUTE. Euler's method is the ancestor of every numerical solver that has ever run on any machine you own: the ngspice engine behind your LTspice schematics, the transient simulators inside KiCad and SimulIDE, SPICE itself (born 1971, descendant of predictor-corrector ideas that trace straight back to Euler). The concept is almost embarrassingly simple — Lesson 05 gave you a field of tiny compass needles; Euler's method walks the needles, stepping from point to point using each local slope as if it held constant for one step — but from that simplicity comes the single most important practical skill in applied mathematics: quantified DISTRUST of computed answers. You will measure, with your own Python and your own exact RC solution from Lesson 02, exactly how Euler's error shrinks as the step shrinks (halve the step, the error halves — a first-order law), and you will meet the two ways Euler actively LIES: cumulative global error and the catastrophic overshoot that happens in regions where the direction field funnels solutions together. By the end you can never again look at a simulator output the same way: every transient plot you have ever trusted is an Euler-descendant making step-size promises, and this lesson is what teaches you to ask 'with what step, and can I afford to believe it?' That is the unit's true graduation certificate."
+      },
+      {
+        "type": "video",
+        "video_id": "LbKKzMag5Rc",
+        "title": "Lec 2 | MIT 18.03 — Euler's Numerical Method for y' = f(x,y)",
+        "note": "The spine lecture. Two moments to catch: Mattuck's history note that Euler invented the method as an EXISTENCE PROOF, not a calculator — the same existence theorem you met qualitatively in Lesson 05, provable by walking needles — and his remark that everyone programs this once in their career. Lab A is your once."
+      },
+      {
+        "type": "text",
+        "heading": "The recursion — derived in one line, honored for life",
+        "text": "Euler's method in its entirety: at point (x_n, y_n), the ODE says the slope is f(x_n, y_n). Assume that slope holds for a step of length h; step to y_(n+1) = y_n + h·f(x_n, y_n), x_(n+1) = x_n + h. Repeat. That is the whole algorithm — a multiply-add wearing a for-loop. Where it comes from is honest Taylor thinking: the true solution advances as y(x+h) = y + h·y' + (h²/2)y'' + ..., and Euler TRUNCATES after the first-order term. Everything about the method's behavior follows from what was thrown away. LOCAL ERROR (per step) is that discarded (h²/2)y'' term — small, and shrinking quadratically with h. GLOBAL ERROR (accumulated over the whole traverse) is the sum of roughly (length/h) local errors, so it scales like h — halve the step, halve the total error, quadruple the compute. That trade — accuracy bought only with CPU — is the first-order law Lab B measures empirically against your known RC solution. Engineering takeaways to carry to every simulator you ever run: error grows in regions of curvature (y'' large — bends are where the truncation hurts), the method is one leg of a family (Heun/RK2 corrects the slope by averaging both ends; RK4 samples four slopes and is the industrial default — Mattuck's notes include the table: on a test problem Euler at h=0.001 errs ~10^-3, RK4 at h=0.004 errs ~10^-15), and the step size that was fine on the flat part may be criminal where the solution bends steeply — which is why serious solvers ADAPT their step (the SPICE 'maximum timestep' knob you have seen in LTspice dialogs is exactly this)."
+      },
+      {
+        "type": "list",
+        "heading": "Where Euler lies to you — the drill's catalog of deceptions",
+        "items": [
+          "THE QUADRATIC LIE (local): each step's truncation error is (h²/2)y''. On gentle slopes it vanishes harmlessly. Near sharp bends — the exact places solutions do interesting things — it dominates. Euler steps cut corners like a driver who steers once per block.",
+          "THE ACCUMULATION LIE (global): local errors do not cancel out on average; they mostly stack. Global error ~ C·h means your answer is only as good as your budget of steps — and worse, the constant C grows with the solution's total curvature.",
+          "THE OVERSHOOT LIE (catastrophic): in funnels — regions where the direction field squeezes solutions toward an attracting curve — Euler's straight steps can leap ACROSS the attractor instead of settling onto it, and the next slope evaluation on the far side launches you further out. Mattuck's notes demonstrate the failure mode: step-size legal per the error law, answer wildly, visibly wrong. Numerical instability is not gradual decay of quality; it is a cliff.",
+          "THE PRECISION LIE (roundoff): halving h forever does NOT converge to machine-perfect truth — beyond some point, subtractive cancellation in the multiply-adds makes roundoff grow as h shrinks. The practical optimum is a valley between truncation error and roundoff error. Lab B is the first experiment; a spiral of diminishing returns is the honest result.",
+          "THE CALIBMIRATION ANTIDOTE (the professional habit): never trust a solver on a problem where you cannot ALSO state its expected error class. You calibrate on a known-answer problem (your exact RC exponential — that is Lab A's whole design) and then believe the solver on unknown-answer problems only insofar as the calibration carries over."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "Lab A and Lab B previews — Python meets your exact exponential",
+        "text": "Lab A is the unit's primary event: you implement Euler in a dozen lines of Python (boilerplate in the lab; adapt, don't transcribe) and aim it at the ONE first-order ODE you have solved exactly from day one: dv/dt = -(1/RC)·v. Exact answer in hand (V₀·e^(-t/RC) from Lesson 02), you run Euler at a coarse step and watch the staircase trace the exponential's path — visibly wrong, structurally right. Then you halve the step and watch the gap shrink. Lab B turns observation into LAW: at each of four step sizes (say h = τ, τ/2, τ/4, τ/8), compute the endpoint error |v_euler − v_exact| at t = 5τ, then log-log plot error against h. The points fall on a line of slope ~1 — the first-order convergence law, measured with your own hands, matching the (h²/2)·(τ/h)-scaled Taylor prediction. A slope of 1 on that plot is the signature of a first-order method; you will later see RK4 produce a slope of 4 on the same axes, which is the entire reason the industry runs RK4. Bench tie-ins: your NUCLEO-F446RE executes exactly this kind of fixed-step loop when you write an embedded filter or control loop — the sample period IS h, and choosing it IS this lab; and every LTspice '.tran' you have ever run was declaring an h grid for a fancier Euler descendant. After the labs, the drill catalogs the lie-modes above, and the checkpoint runs the unit retrospective: five lessons — modeling and classification (01), separation (02), linearity (03), exactness/substitution (04), qualitative vision (05) — now capped by the numerical engine that lets you compute WHAT the other methods cannot REACH. Unit 2 (second-order equations: oscillation, resonance, and the circuits that made EE a profession) opens next."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 18.03 Lecture Note 2 (PDF) — Euler's method and its errors",
+            "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/e3df34d59f3f16db89d2043b7125c7aa_MIT18_03S10_c02.pdf",
+            "note": "Source of the RK1/RK2/RK4 error table and the catastrophic-overshoot funneling example the drill itemizes — read the error-table paragraph twice."
+          },
+          {
+            "label": "18.03SC — Numerical Methods session (problems + video clips)",
+            "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-i-first-order-differential-equations/numerical-methods",
+            "note": "The scholar-session treatment with practice problems: extra drill ammunition for step-size reasoning beyond the lesson's own set."
+          },
+          {
+            "label": "MIT 18.03 playlist (full Mattuck series)",
+            "url": "https://www.youtube.com/playlist?list=PLEC88901EBADDD980",
+            "note": "Lec 2 is this lesson's spine; Unit 2 begins at Lec 9 (second-order linear ODEs)."
+          },
+          {
+            "label": "Cross-link: Lesson 05 — the field Euler walks",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "Direction fields are the geometry; Euler is the geometry plus arithmetic. Keep les05's sketches beside Lab A's staircases."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — LTspice transient analysis",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "The .tran statements and maximum-timestep settings you already use, re-read as step-size declarations on Euler descendants."
+          },
+          {
+            "label": "Cross-link: Python course — the lab's toolchain",
+            "url": "https://hwsec-academy.netlify.app/#/courses/python",
+            "note": "Lab A's numpy/matplotlib plotting assumes the Python course's NumPy waveforms work; patch there first if the plot syntax fights you."
+          }
+        ]
+      }
     ]
   }
 }
