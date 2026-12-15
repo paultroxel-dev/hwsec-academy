@@ -6,7 +6,11 @@
     "title": "Gauss's Law — The Shortcut Machine",
     "subtitle": "Flux counting, symmetry as a computational weapon, and the complete Faraday-cage / coax-shield / shielding-bag story Unit 1 has been promising you",
     "est_minutes": 135,
-    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "python3 terminal"
+    ],
     "hardware_status": "no bench gear required (paper + Python lesson per contract); optional props for the desk-side demos: the metallized shielding bag from your ESD kit and any coax cable on hand (visual aids only, no measurements needed)",
     "math_dependency_flag": "HARDEST MATH FLAG OF UNIT 1 (as promised in the arc table): Gauss's law is a SURFACE INTEGRAL — flux = closed-surface integral of (E dot dA) — a full Multivariable Calculus (Calc III) object, one rung above les04's line integral. The gentle ladder today: (1) flux as E*A for uniform fields on flat surfaces (pure multiplication, les01 dot product in disguise); (2) closed-surface counting arguments with NO integration (Lewin's potato-bag picture); (3) the three canonical symmetric cases where the integral collapses to arithmetic because symmetry kills the calculus. What you must OWN today: the E-perpendicular-to-dA dot product, the enclosed-charge-only logic, and when Gauss's law CANNOT help (no symmetry). The general surface integral is Calc III coursework, flagged and deferred honestly.",
     "notes": "CITATION HONESTY LOG — video Zu2gomaDqnM (8.02x Lect 3, Lewin, 'Electric Flux, Gauss' Law, Examples') verified by live page extraction WITH TRANSCRIPT in-session 2026-12-13 immediately before this pour, closing the loop on an ID first surfaced earlier in-session: direct extraction confirmed title and channel before embedding. Videos o0bcXCo2KFk (OCT, 'Gauss's Law Problems - Conducting Sphere, Spherical Conductor, Electric Flux & Field'), q1eor6oIuUo (OCT, 'Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk, Physics Problems'), 3u7m4M-FvOQ (OCT, 'Gauss Law Cylinder, Infinite Line of Charge, Electric Flux & Field, Physics Problems'), and r-j0vE8rHYE (OCT, 'Gauss Law Problems - Infinite Sheet of Charge and Parallel Plate Capacitor - Physics') ALL verified live with transcripts 2026-12-13 in the same retrieval pass — four walkthrough shorts embedded, the deepest verification of the balloon. OpenStax pages retrieved live 2026-12-13 with canonical openstax.org URLs: 6-introduction (chapter outline), 6-2-explaining-gausss-law (statement of the law, worked Example 6.5), 6-summary, 6-problems, 6-conceptual-questions. Canonical URLs for 6.1 (Electric Flux) and 6.3 (Applying Gauss's Law) were NOT individually retrieved and are omitted — the Chapter 6 PDF (theexpertta mirror, retrieved live) and the full UP2 WEB PDF (assets.openstax.org, retrieved live in the les05 pour) carry those sections; verify canonical URLs at the resources-seed pour.",
@@ -65,12 +69,6 @@
             "type": "text",
             "heading": "Units and the field-line translation",
             "text": "Flux units: (N/C)*m^2 = N*m^2/C. Lewin's translation (and OpenStax's summary agrees): flux is PROPORTIONAL to the number of field lines crossing the surface — les03's line-density convention was secretly building this. Positive flux = net lines exiting; negative = net lines entering. For curved surfaces or nonuniform fields, chop the surface into patches, flux each patch, and add — the sum of little E-dot-dA terms — which IS the surface integral, announced honestly and then immediately made harmless by symmetry in the cases we actually use."
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les06-flux-patch.jpg",
-            "alt": "Diagram: uniform field lines passing through a tilted flat surface, with the area vector A shown normal to the surface and the angle theta between E and A marked; E-perpendicular component highlighted",
-            "caption": "PLACEHOLDER — replace with your own sketch of the tilted-window picture with the E cos(theta) component drawn (pattern per contract)."
           },
           {
             "type": "text",

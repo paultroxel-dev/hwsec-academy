@@ -6,7 +6,11 @@
     "title": "Charge & Coulomb's Law — What Circuits Actually Move",
     "subtitle": "The cargo behind every amp: quantization, conservation, the inverse-square vector law, and why your ESD gear exists",
     "est_minutes": 110,
-    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "python3 terminal"
+    ],
     "hardware_status": "no bench gear required (paper + Python lesson per contract); ESD mat/wrist strap optional props for the triboelectric demo",
     "math_dependency_flag": "REAL MATH DEPENDENCY: this lesson SPENDS the les01 vector toolkit (components, unit vectors, vector addition). No new calculus — but if les01's drills felt shaky, redo them first; Coulomb problems are vector-addition problems with physics dressing.",
     "notes": "CITATION HONESTY LOG — video x1-SibwIPM4 (8.02x Lect 1, Lewin) verified by live retrieval with transcript in-session 2026-12-13 (same session, earlier retrieval shown before this pour); video kCp5yYjo9zE (Organic Chemistry Tutor, 'Coulomb's Law - Net Electric Force & Point Charges') verified live with transcript 2026-12-13 immediately before this pour; UP2 Chapter 5 PDF (theexpertta.com mirror of OpenStax University Physics Vol 2 Ch 5) and OpenStax Ch 5 Problems page both retrieved live 2026-12-13. The canonical openstax.org section URL for 5.3 Coulomb's Law was NOT directly retrieved (only a Maricopa mirror) and is therefore intentionally omitted — hunt and verify at the resources-seed pour. OpenStax College Physics Ch 18 links surfaced in search are algebra-based, not the calc-based spine, and were rejected for that reason.",
@@ -74,12 +78,6 @@
               "4. The countermeasures are pure E&M: the wrist strap makes YOU a conductor tied to earth ground so charge never accumulates (conservation + conduction); the ESD mat drains charge continuously; metallized shielding bags are Faraday cages (full physics in les04/les06).",
               "5. Latent defects are the security-relevant part: partially damaged gates pass testing, then fail in the field months later — and deliberate ESD-style stress is a documented destruction/fault technique. When you handle targets (Flipper boards, victim IoT units), the strap discipline IS opsec."
             ]
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les02-esd-wriststrap.jpg",
-            "alt": "Photo: ESD wrist strap and mat on a workbench, with annotation showing the conductive path to earth ground",
-            "caption": "PLACEHOLDER — replace with a photo of your own ESD mat and wrist strap setup (pattern per contract)."
           },
           {
             "type": "text",
@@ -302,7 +300,12 @@
       },
       {
         "question": "Two point charges exert a 1.2 N force on each other at separation r. At separation 2r the force is:",
-        "options": ["2.4 N", "0.6 N", "0.3 N", "0.15 N"],
+        "options": [
+          "2.4 N",
+          "0.6 N",
+          "0.3 N",
+          "0.15 N"
+        ],
         "answer_index": 2,
         "why": "Step 3. Inverse-square: doubling r quadruples the denominator, so the force drops to 1/4: 1.2/4 = 0.3 N."
       },

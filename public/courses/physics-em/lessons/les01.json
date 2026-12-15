@@ -6,7 +6,11 @@
     "title": "The Vector Toolkit — Your E&M Force Multiplier",
     "subtitle": "Warm-up lesson: the vector operations every field, force, and flux formula in this course is written in",
     "est_minutes": 120,
-    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "python3 terminal"
+    ],
     "hardware_status": "no bench gear required (paper + Python lesson)",
     "math_dependency_flag": "REAL MATH DEPENDENCY: vectors and the dot/cross products live in Multivariable Calculus (your future Calc III course build). This lesson teaches exactly the slice you need for E&M Unit 1. Flag inline, per contract.",
     "notes": "CITATION HONESTY LOG — video IDs PxCxlsl_YwY (MIT 18.02 Lec 1, Dot Product) and 9FLItlbBUPY (MIT 18.02 Lec 2, Determinants; Cross Product) were verified by live web retrieval with transcripts in-session on 2026-12-13 immediately before embedding. OpenStax University Physics Vol 2 chapter links follow the stable openstax.org URL pattern and are re-verifiable at pour of the resources seed. Placeholder image paths use the standard /images/physics-em/ pattern per contract.",
@@ -64,12 +68,6 @@
             "type": "text",
             "heading": "Components: the engineer's compression trick",
             "text": "Any vector in 3D decomposes along the standard unit vectors x-hat, y-hat, z-hat (written i, j, k in older texts — expect both in datasheets and papers): A = Ax*x-hat + Ay*y-hat + Az*z-hat. The scalars Ax, Ay, Az are the components. Why: storing three numbers and a coordinate frame is the only way to compute with vectors numerically — every simulation, every field solver, every bit of probe math you'll ever script reduces to component arithmetic. Magnitude is the Pythagorean assembly: |A| = sqrt(Ax^2 + Ay^2 + Az^2)."
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les01-vector-anatomy.jpg",
-            "alt": "Diagram: a 3D vector A with its components Ax, Ay, Az projected onto coordinate axes, and unit vectors x-hat, y-hat, z-hat",
-            "caption": "PLACEHOLDER — replace with own photo/drawing of a component decomposition on graph paper (pattern per contract)."
           },
           {
             "type": "text",
@@ -280,61 +278,111 @@
     "quiz": [
       {
         "question": "What does a vector carry that a scalar does not?",
-        "options": ["Magnitude only", "Magnitude and direction", "Direction only", "A coordinate system"],
+        "options": [
+          "Magnitude only",
+          "Magnitude and direction",
+          "Direction only",
+          "A coordinate system"
+        ],
         "answer_index": 1,
         "why": "Step 2. A vector is magnitude PLUS direction; the coordinate system is a bookkeeping choice, not part of the quantity."
       },
       {
         "question": "The electric field E(x, y, z), defined at every point in space, is properly called a:",
-        "options": ["scalar field", "vector field", "potential function", "phasor"],
+        "options": [
+          "scalar field",
+          "vector field",
+          "potential function",
+          "phasor"
+        ],
         "answer_index": 1,
         "why": "Step 2. One arrow per point in space = vector field — the central object of E&M."
       },
       {
         "question": "Compute A . B for A = (3, -2, 6) and B = (2, 2, -1).",
-        "options": ["-4", "4", "12", "0"],
+        "options": [
+          "-4",
+          "4",
+          "12",
+          "0"
+        ],
         "answer_index": 0,
         "why": "Drill 1: (3)(2) + (-2)(2) + (6)(-1) = 6 - 4 - 6 = -4."
       },
       {
         "question": "AC real power P = VI cos(phi) is a dot product because it computes:",
-        "options": ["the total magnitudes multiplied", "the component of current in phase with voltage", "the perpendicular remainder of current", "the frequency product"],
+        "options": [
+          "the total magnitudes multiplied",
+          "the component of current in phase with voltage",
+          "the perpendicular remainder of current",
+          "the frequency product"
+        ],
         "answer_index": 1,
         "why": "Step 4. Projection = 'how much of I points along V' — that is the dot product, and cos(phi) is the power factor."
       },
       {
         "question": "If A . B = 0 (both nonzero), the vectors are:",
-        "options": ["parallel", "antiparallel", "perpendicular", "equal magnitude"],
+        "options": [
+          "parallel",
+          "antiparallel",
+          "perpendicular",
+          "equal magnitude"
+        ],
         "answer_index": 2,
         "why": "Step 4. Zero projection means no shared direction — the perpendicularity detector used in Unit 2 for field lines vs. equipotentials."
       },
       {
         "question": "The cross product A x B in 3D produces:",
-        "options": ["a scalar", "a vector perpendicular to both A and B", "a vector parallel to A", "the angle between A and B"],
+        "options": [
+          "a scalar",
+          "a vector perpendicular to both A and B",
+          "a vector parallel to A",
+          "the angle between A and B"
+        ],
         "answer_index": 1,
         "why": "Step 6. Magnitude |A||B|sin(theta), direction by right-hand rule, perpendicular to the plane of A and B."
       },
       {
         "question": "B x A equals:",
-        "options": ["A x B", "-(A x B)", "|A||B|", "zero"],
+        "options": [
+          "A x B",
+          "-(A x B)",
+          "|A||B|",
+          "zero"
+        ],
         "answer_index": 1,
         "why": "Step 6. Anticommutativity — flip the curl of your right hand and the result vector flips."
       },
       {
         "question": "For r = (0.1, 0, 0) m and F = (0, 2, 0) N, the torque r x F is:",
-        "options": ["(0, 0, 0.2) N*m", "(0.2, 0, 0) N*m", "(0, 0.2, 0) N*m", "zero, since r and F are perpendicular"],
+        "options": [
+          "(0, 0, 0.2) N*m",
+          "(0.2, 0, 0) N*m",
+          "(0, 0.2, 0) N*m",
+          "zero, since r and F are perpendicular"
+        ],
         "answer_index": 0,
         "why": "Drill 2. x cross y gives z; perpendicular inputs MAXIMIZE the cross product (sin(90 deg) = 1), not zero it."
       },
       {
         "question": "In Coulomb's law F = k*q1*q2/r^2 * r-hat, the unit vector r-hat contributes:",
-        "options": ["the strength of the force", "only the direction", "the inverse-square falloff", "the sign of the charges"],
+        "options": [
+          "the strength of the force",
+          "only the direction",
+          "the inverse-square falloff",
+          "the sign of the charges"
+        ],
         "answer_index": 1,
         "why": "Step 2. Unit vectors are pure direction; the scalar out front carries strength. Separating the two is how field equations stay readable."
       },
       {
         "question": "Superposition — the field of many charges at a point — is computed by:",
-        "options": ["multiplying all field magnitudes", "adding the individual field VECTORS (component-wise)", "averaging the field directions", "taking the largest field only"],
+        "options": [
+          "multiplying all field magnitudes",
+          "adding the individual field VECTORS (component-wise)",
+          "averaging the field directions",
+          "taking the largest field only"
+        ],
         "answer_index": 1,
         "why": "Step 3. Vector sum of individual contributions — exactly what your vectors.py will do in les02's Coulomb lab."
       }

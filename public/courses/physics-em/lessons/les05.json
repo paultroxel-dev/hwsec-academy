@@ -6,7 +6,16 @@
     "title": "Capacitance — The Physics Under the CA Capacitor",
     "subtitle": "C = Q/V from plate geometry, energy stored in the FIELD, and the RC charging curve as a first-order ODE your bench can time",
     "est_minutes": 135,
-    "equipment": ["laptop", "notebook", "bench power supply", "multimeter (DMM)", "breadboard", "10 k-ohm resistor (Make: Electronics kit)", "electrolytic capacitor, 470-1000 microF (Make: Electronics kit)", "stopwatch function on phone"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "bench power supply",
+      "multimeter (DMM)",
+      "breadboard",
+      "10 k-ohm resistor (Make: Electronics kit)",
+      "electrolytic capacitor, 470-1000 microF (Make: Electronics kit)",
+      "stopwatch function on phone"
+    ],
     "hardware_status": "BENCH LAB (owned gear, tracked in public/data/hardware.json): bench PSU + DMM + breadboard + 10k resistor + electrolytic capacitor from the Make: Electronics kit. If your kit's largest electrolytic is smaller than 470 microF, the lab still works but timings shrink below comfortable stopwatch range — say so in the checkpoint paste and we adapt (parallel two caps). Paper/Python steps cover the field-energy and derivation side.",
     "math_dependency_flag": "REAL MATH DEPENDENCY: the RC charging curve is a first-order ordinary differential equation, dq/dt = (V_s - q/C)/R — the EXACT y' = -y/tau family from the Differential Equations balloon, with charge q standing in for y and tau = RC. No new calculus machinery today: the solution is quoted, understood, and measured at the bench, and re-derived by Euler integration in Python. Exponentials and logarithms are the working tools (DE cross-link).",
     "notes": "CITATION HONESTY LOG — video qyP1xZCB62E (8.02x Lect 7, Lewin, 'Capacitance, Electric Field Energy') verified by live page extraction WITH TRANSCRIPT in-session 2026-12-13 immediately before this pour, resolving an ID ambiguity: the candidate GAtAG938AQc turned out to be Lect 8 ('Polarization, Dielectrics, Van de Graaff, More on Capacitors') — ALSO extracted live with transcript and embedded here for the dielectrics step, so the ambiguity resolved into TWO verified videos, not a guess. Video PLQrPqYlPmI (OCT, 'RC Circuits Physics Problems, Time Constant Explained, Capacitor Charging and Discharging') verified live with transcript 2026-12-13. OpenStax pages retrieved live 2026-12-13: 8-1-capacitors-and-capacitance (canonical openstax.org URL with contents), 8-problems, 8-summary, chapter-8 answer key, and the complete UP2 WEB PDF at assets.openstax.org. Canonical URLs for 8.3 (Energy Stored) and 8.4 (Dielectric) were NOT individually retrieved and are omitted in favor of the retrieved set — verify at the resources-seed pour.",
@@ -66,12 +75,6 @@
             "type": "text",
             "heading": "Parallel-plate derivation — les03 + les04 assemble here",
             "text": "Two plates, area A, gap d, charges +Q and -Q. From les03: between the plates the field is (approximately) uniform, E = sigma/epsilon-0 = Q/(epsilon-0*A) — ignore edge fringing for now. From les04: uniform field gives V = E*d. Assemble: V = Q*d/(epsilon-0*A), so C = Q/V = epsilon-0*A/d. Read the design dials: BIGGER area -> more capacitance (more room for charge at the same sigma); SMALLER gap -> more capacitance (same charge, shorter distance, less potential cost per coulomb). Every electrolytic's '1000 microF in a thumbnail' and every MLCC's sub-millimeter footprint is this equation plus dielectric trickery (step 5)."
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les05-parallel-plate.jpg",
-            "alt": "Diagram: parallel-plate capacitor with +Q/-Q plates, uniform field lines between, area A and gap d labeled, and the C = epsilon-0*A/d result",
-            "caption": "PLACEHOLDER — replace with your own sketch or a photo of a torn-open electrolytic showing the rolled foil sandwich (pattern per contract)."
           },
           {
             "type": "text",
@@ -143,7 +146,8 @@
           {
             "type": "text",
             "heading": "The two experiments, again (Drill 1's pattern returns)",
-            "text": "With dielectric inserted and PSU ATTACHED: V fixed, weaker net field means... C = kappa*epsilon-0*A/d rose, so Q = CV rose — the PSU pumped MORE charge in. With PSU DETACHED: Q fixed, net field dropped, so V = Ed dropped — you got the same charge at LOWER voltage, i.e., more capacitance. Either way the dielectric increases C by kappa; the fixed variable decides whether you SEE it as extra charge or reduced voltage. Lewin runs both live; watch the ammeter respond (or pointedly not)."},
+            "text": "With dielectric inserted and PSU ATTACHED: V fixed, weaker net field means... C = kappa*epsilon-0*A/d rose, so Q = CV rose — the PSU pumped MORE charge in. With PSU DETACHED: Q fixed, net field dropped, so V = Ed dropped — you got the same charge at LOWER voltage, i.e., more capacitance. Either way the dielectric increases C by kappa; the fixed variable decides whether you SEE it as extra charge or reduced voltage. Lewin runs both live; watch the ammeter respond (or pointedly not)."
+          },
           {
             "type": "text",
             "heading": "Dielectric strength — the breakdown sequel",
@@ -224,12 +228,6 @@
               "6. DISCHARGE PROPERLY: PSU output OFF, then move the resistor to span the cap directly (or short cap leads THROUGH the 10k — never a direct short with your screwdriver on big caps; the spark scars metal and the surge abuses the part). Confirm ~0 V.",
               "7. Notebook deliverables: the data table, hand-drawn curve with 63.2% line, extracted tau vs. tau_pred, and ONE sentence on the biggest error source (probably reading latency at the steep start)."
             ]
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les05-rc-bench.jpg",
-            "alt": "Photo: breadboard with PSU leads, 10k resistor, electrolytic capacitor, DMM probes across the cap, notebook with data table",
-            "caption": "PLACEHOLDER — replace with your own bench photo mid-measurement (pattern per contract)."
           },
           {
             "type": "text",
@@ -369,7 +367,12 @@
       },
       {
         "question": "Doubling plate area AND halving the gap changes C by a factor of:",
-        "options": ["2", "4", "1/2", "8"],
+        "options": [
+          "2",
+          "4",
+          "1/2",
+          "8"
+        ],
         "answer_index": 1,
         "why": "Step 2 checkpoint. Area x2 doubles C; gap halved doubles it again: x4 total — independent design dials multiplying."
       },
@@ -397,19 +400,34 @@
       },
       {
         "question": "The RC charging time constant tau equals:",
-        "options": ["R + C", "R/C", "R*C", "C/R"],
+        "options": [
+          "R + C",
+          "R/C",
+          "R*C",
+          "C/R"
+        ],
         "answer_index": 2,
         "why": "Step 6. tau = RC (ohms times farads = seconds). Kilohms x microfarads conveniently lands in milliseconds — a units habit worth owning."
       },
       {
         "question": "At t = 2*tau on a charging capacitor, V_C has reached approximately:",
-        "options": ["50%", "63.2%", "86.5%", "99.3%"],
+        "options": [
+          "50%",
+          "63.2%",
+          "86.5%",
+          "99.3%"
+        ],
         "answer_index": 2,
         "why": "Step 6 + Drill 2. The milestone table: 1/e landmarks — 63.2%, 86.5%, 95.0%, 98.2%, 99.3% at 1-5 tau respectively."
       },
       {
         "question": "Reaching 90% of final voltage takes approximately:",
-        "options": ["1.5 tau", "2.3 tau", "3.7 tau", "5 tau"],
+        "options": [
+          "1.5 tau",
+          "2.3 tau",
+          "3.7 tau",
+          "5 tau"
+        ],
         "answer_index": 1,
         "why": "Drill 2. 1 - e^(-t/tau) = 0.9 -> t = tau*ln(10) ~ 2.303 tau. The ln-inversion variant is a standard interview probe."
       },

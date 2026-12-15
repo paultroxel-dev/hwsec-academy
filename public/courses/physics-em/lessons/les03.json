@@ -6,7 +6,11 @@
     "title": "The Electric Field — Force at a Distance, Solved",
     "subtitle": "E = F/q: charges sculpt space, and every voltage, probe reading, and clearance rule is a field statement",
     "est_minutes": 115,
-    "equipment": ["laptop", "notebook", "python3 terminal"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "python3 terminal"
+    ],
     "hardware_status": "no bench gear required (paper + Python lesson per contract); multimeter optional for the 2-minute field-demo idea in step 8",
     "math_dependency_flag": "REAL MATH DEPENDENCY: continues spending the les01 vector toolkit (vector addition, unit vectors, magnitude). First appearance of a FIELD as a function of position — the conceptual on-ramp to line/surface integrals flagged for les04/les06 (Calc III preview).",
     "notes": "CITATION HONESTY LOG — video Pd9HY8iLiCA (8.02x Lect 2, Lewin, 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video V9RLc9EX1so (OCT, 'Electric Field Due To Point Charges - Physics Problems') verified live with transcript 2026-12-13 same retrieval; video AtbaYUYTawg (OCT, 'How To Draw Electric Field Lines of Point Charges') verified live with transcript 2026-12-13 same retrieval. OpenStax UP2 5.4 'Electric Field' page (openstax.org/books/university-physics-volume-2/pages/5-4-electric-field) retrieved live in-session 2026-12-13 during the les02 verification sweep (contents shown: defining a field, superposition, direction of the field). The canonical 5.6 'Electric Field Lines' openstax.org URL was NOT directly retrieved (only mirrors/PDF), so the Ch 5 PDF link is reused instead and 5.6 remains a resources-pour item. The alternative OCW rehost JSa7_pEVdpA of the same Lewin lecture was also retrieved with transcript and is listed as fallback.",
@@ -141,12 +145,6 @@
             "type": "text",
             "heading": "Why field lines are more than decoration",
             "text": "Line density IS the field strength picture: a datasheet's 'electric field between plates is uniform' claim (les05) translates to evenly spaced parallel lines. Converging lines onto a point charge = the inverse-square concentration. And the no-crossing rule is a topological statement that makes Faraday cages visually obvious (lines can't enter a conductor's interior — les04/les06 finish that argument)."
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les03-field-lines.jpg",
-            "alt": "Diagram: field line patterns for a single positive charge, a dipole pair, and two equal positive charges showing the null point between them",
-            "caption": "PLACEHOLDER — replace with your own sketch or a matplotlib output from today's lab (pattern per contract)."
           },
           {
             "type": "text",

@@ -6,7 +6,14 @@
     "title": "Potential & Voltage — Where Your Multimeter Reading Comes From",
     "subtitle": "Work per unit charge, the first line integral, ground as a CHOICE, and conductors as equipotentials — with your bench PSU and DMM in the lab",
     "est_minutes": 135,
-    "equipment": ["laptop", "notebook", "bench power supply", "multimeter (DMM)", "breadboard", "assorted resistors (10k x2 from Make: Electronics kit)"],
+    "equipment": [
+      "laptop",
+      "notebook",
+      "bench power supply",
+      "multimeter (DMM)",
+      "breadboard",
+      "assorted resistors (10k x2 from Make: Electronics kit)"
+    ],
     "hardware_status": "BENCH LAB (owned gear, tracked in public/data/hardware.json): bench PSU + multimeter used honestly for DC potential measurements; breadboard + resistors from the owned Make: Electronics kit. Paper/Python steps cover the field-integral side where the bench can't reach.",
     "math_dependency_flag": "HARDEST MATH FLAG OF UNIT 1: potential difference is defined by a LINE INTEGRAL, delta-V = -integral(E dot dl), a Multivariable Calculus (Calc III) object. Handled gently here: (1) the uniform-field case collapses to multiplication, (2) the point-charge case is done for you, (3) the full general integral is Calc III coursework. What you must own TODAY: the dot product in the integrand (les01 Drill 1 reborn), path independence (conservative fields), and the delta-V = -E*d special case.",
     "notes": "CITATION HONESTY LOG — video QpVxj3XrLgk (8.02x Lect 4, Lewin, 'Electrostatic Potential, Electric Energy, Equipotential Surfaces') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video 0Ckmt2QyeqQ (OCT, 'What Is Electric Potential Difference?') verified live with transcript 2026-12-13 same retrieval; video 79xMsqRp6dE (Lewin Lec 05, 'E = -grad V, Conductors, Electrostatic Shielding (Faraday Cage)') was retrieved live with transcript earlier in this same session (during the les03 pour) and is embedded for the conductors/equipotentials step of this lesson. OpenStax pages retrieved live 2026-12-13: 7-1-electric-potential-energy (canonical openstax.org URL, contents shown), 7-introduction (chapter outline confirming sections 7.1-7.6), 7-problems (problem set). Canonical URLs for 7.2 and 7.5 were NOT directly retrieved (outline only) and are intentionally omitted — hunt and verify at the resources-seed pour.",
@@ -76,12 +83,6 @@
             "text": "Delta-V from B to A = -integral over the path of (E dot dl). In words: minus the work the field does per unit charge along the path. Path independence means you pick the EASIEST path, not the physical one — a genuine superpower for calculation. Special case you will use constantly: uniform field, displacement d along the field: delta-V = -E*d. Memorize the minus sign's meaning: potential DECREASES in the direction E points. Water flows downhill; positive charges 'fall' toward lower potential."
           },
           {
-            "type": "image",
-            "src": "/images/physics-em/les04-equipotential-map.jpg",
-            "alt": "Diagram: equipotential contour lines perpendicular to electric field lines around a point charge, with a highlighted path and the E-dot-dl interpretation",
-            "caption": "PLACEHOLDER — replace with your own sketch: field lines (arrows) crossing equipotential rings (circles) at right angles (pattern per contract)."
-          },
-          {
             "type": "text",
             "heading": "WHY IT MATTERS",
             "text": "Every 'volt' in your professional life — datasheet rails, logic thresholds, ADC references, ESD withstand ratings — is work-per-unit-charge between two points. Owning the definition means no electrical quantity you ever meet is magic."
@@ -140,11 +141,13 @@
           {
             "type": "text",
             "heading": "Battery as charge pump",
-            "text": "A 1.5 V cell performs 1.5 J of chemical work per coulomb it lifts from the negative terminal's potential to the positive terminal's. Chemical energy -> electrical potential energy, at a FIXED per-charge rate set by the chemistry (electrochemistry dictates the eV per electron — that's why lithium cells are ~3.6 V and alkalines ~1.5 V and no battery designer gets to vote). A bench PSU is the same statement with a regulator: it HOLDS a chosen potential difference, doing whatever pumping work the load demands (within its current limit)."},
+            "text": "A 1.5 V cell performs 1.5 J of chemical work per coulomb it lifts from the negative terminal's potential to the positive terminal's. Chemical energy -> electrical potential energy, at a FIXED per-charge rate set by the chemistry (electrochemistry dictates the eV per electron — that's why lithium cells are ~3.6 V and alkalines ~1.5 V and no battery designer gets to vote). A bench PSU is the same statement with a regulator: it HOLDS a chosen potential difference, doing whatever pumping work the load demands (within its current limit)."
+          },
           {
             "type": "text",
             "heading": "What the DMM actually does",
-            "text": "Your multimeter in DC-V mode passes a tiny standard current through its internal reference and measures the work per unit charge between the probe tips — mechanically it reports the potential of the RED tip RELATIVE TO the BLACK tip. The black lead is YOUR chosen zero. That's the entire mystery. Swap the leads and the sign flips — not a malfunction, an assertion that you changed the reference point. Today's lab makes you FEEL this by moving the black lead on purpose."},
+            "text": "Your multimeter in DC-V mode passes a tiny standard current through its internal reference and measures the work per unit charge between the probe tips — mechanically it reports the potential of the RED tip RELATIVE TO the BLACK tip. The black lead is YOUR chosen zero. That's the entire mystery. Swap the leads and the sign flips — not a malfunction, an assertion that you changed the reference point. Today's lab makes you FEEL this by moving the black lead on purpose."
+          },
           {
             "type": "text",
             "heading": "WHY IT MATTERS",
@@ -167,11 +170,13 @@
           {
             "type": "text",
             "heading": "Why a conductor is an equipotential",
-            "text": "Free charges in a conductor move until they feel no net force — E = 0 INSIDE (else charges would still be moving, contradicting 'static'). E = 0 inside means no potential differences inside: the whole conductor sits at ONE potential, an equipotential volume. Consequences you use weekly: (1) an ideal WIRE is an equipotential — CA's lumped-element model is this physics, idealized; (2) charges on a conductor reside on its SURFACE (mutual repulsion pushes them as far apart as possible); (3) field lines meet conductor surfaces at right angles (equipotential + perpendicularity rule); (4) a closed conducting shell shields its interior — field lines terminate on the shell's outer surface charges and the interior sees E = 0 regardless of external charges. That fourth point IS the Faraday cage: your ESD shielding bags, microwave-door mesh, and (physically) why your phone loses bars in a metal box."},
+            "text": "Free charges in a conductor move until they feel no net force — E = 0 INSIDE (else charges would still be moving, contradicting 'static'). E = 0 inside means no potential differences inside: the whole conductor sits at ONE potential, an equipotential volume. Consequences you use weekly: (1) an ideal WIRE is an equipotential — CA's lumped-element model is this physics, idealized; (2) charges on a conductor reside on its SURFACE (mutual repulsion pushes them as far apart as possible); (3) field lines meet conductor surfaces at right angles (equipotential + perpendicularity rule); (4) a closed conducting shell shields its interior — field lines terminate on the shell's outer surface charges and the interior sees E = 0 regardless of external charges. That fourth point IS the Faraday cage: your ESD shielding bags, microwave-door mesh, and (physically) why your phone loses bars in a metal box."
+          },
           {
             "type": "text",
             "heading": "Ground — the reference you CHOSE",
-            "text": "'Ground' is not the earth's mystical zero. It is whichever node you declared to be 0 V for bookkeeping. Earth ground (the third prong, a rod under your house) is a CONVENTENT choice because it is huge, conductive, and shared — but circuit 'ground' can be any node: a car chassis, a battery's negative terminal, a PCB's copper pour. Your split-switch bathroom wiring used a chosen neutral/ground reference; your GrapheneOS threat models assume a well-defined reference for USB data lines; every ADC has its V_ref- pin. The physics constraint is only CONSISTENCY: all potentials in one analysis share one reference. Mixing references accidentally is how engineers mis-measure things — and moving the black lead in today's lab is how you make that lesson physical."},
+            "text": "'Ground' is not the earth's mystical zero. It is whichever node you declared to be 0 V for bookkeeping. Earth ground (the third prong, a rod under your house) is a CONVENTENT choice because it is huge, conductive, and shared — but circuit 'ground' can be any node: a car chassis, a battery's negative terminal, a PCB's copper pour. Your split-switch bathroom wiring used a chosen neutral/ground reference; your GrapheneOS threat models assume a well-defined reference for USB data lines; every ADC has its V_ref- pin. The physics constraint is only CONSISTENCY: all potentials in one analysis share one reference. Mixing references accidentally is how engineers mis-measure things — and moving the black lead in today's lab is how you make that lesson physical."
+          },
           {
             "type": "text",
             "heading": "Hw-sec tie-in (earned): the shielding bag, formally",
@@ -219,12 +224,6 @@
               "6. REFERENCE SHIFT: now move ONLY the black lead to node M. Re-measure the PSU + node: it should read ~+2.5 V (relative to new reference M), and the PSU - node should read ~-2.5 V. Same circuit, same currents, all potentials translated. Write one sentence in your notebook about what this proves about 'ground.'",
               "7. Output OFF, tear down, resistors back in the kit bin. Total time ~20 minutes; the notebook entries are the deliverable."
             ]
-          },
-          {
-            "type": "image",
-            "src": "/images/physics-em/les04-bench-divider.jpg",
-            "alt": "Photo: breadboard with bench PSU leads, two-resistor divider, and DMM probes with the black lead at the midpoint",
-            "caption": "PLACEHOLDER — replace with your own bench photo at the reference-shift step (pattern per contract)."
           },
           {
             "type": "text",

@@ -1,0 +1,208 @@
+{
+  "course": "physics-em",
+  "note": "VERIFY-ALL CONVENTION: every URL below was retrieved live in-session on 2026-12-13 (web search with content shown, or direct page extraction with content shown) immediately before inclusion in this file. YouTube links embed the video IDs verified during the les01-les06 pours — each ID was confirmed against its title, channel, and (unless noted) transcript in the same session. Memory was never admissible: nothing appears here that was not retrieved the same day it was written. If any link later dies or moves, the lesson-level fallback hosts (OCW-archive rehosts) are listed beside the affected entries.",
+  "sections": [
+    {
+      "name": "physics-em-spine-textbook",
+      "items": [
+        {
+          "label": "OpenStax University Physics Vol 2 — complete book PDF (official)",
+          "url": "https://assets.openstax.org/oscms-prodcms/media/documents/University_Physics_Volume_2_-_WEB.pdf"
+        },
+        {
+          "label": "OpenStax UP2 5.3: Coulomb's Law",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/5-3-coulombs-law"
+        },
+        {
+          "label": "OpenStax UP2 5.4: Electric Field",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/5-4-electric-field"
+        },
+        {
+          "label": "OpenStax UP2 5.6: Electric Field Lines",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/5-6-electric-field-lines"
+        },
+        {
+          "label": "OpenStax UP2 6.1: Electric Flux",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-1-electric-flux"
+        },
+        {
+          "label": "OpenStax UP2 6.2: Explaining Gauss's Law",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-2-explaining-gausss-law"
+        },
+        {
+          "label": "OpenStax UP2 6.3: Applying Gauss's Law",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-3-applying-gausss-law"
+        },
+        {
+          "label": "OpenStax UP2 7.1: Electric Potential Energy",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-1-electric-potential-energy"
+        },
+        {
+          "label": "OpenStax UP2 7.2: Electric Potential and Potential Difference",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-2-electric-potential-and-potential-difference"
+        },
+        {
+          "label": "OpenStax UP2 7.5: Equipotential Surfaces and Conductors",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-5-equipotential-surfaces-and-conductors"
+        },
+        {
+          "label": "OpenStax UP2 8.1: Capacitors and Capacitance",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-1-capacitors-and-capacitance"
+        },
+        {
+          "label": "OpenStax UP2 8.3: Energy Stored in a Capacitor",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-3-energy-stored-in-a-capacitor"
+        },
+        {
+          "label": "OpenStax UP2 8.4: Capacitor with a Dielectric",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-4-capacitor-with-a-dielectric"
+        },
+        {
+          "label": "OpenStax UP2 Vol 2, Chapter 5: Electric Charges and Fields (chapter PDF mirror)",
+          "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf"
+        },
+        {
+          "label": "OpenStax UP2 Vol 2, Chapter 6: Gauss's Law (chapter PDF mirror)",
+          "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch6.%20Gauss%27s%20Law.pdf"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-problem-sets",
+      "items": [
+        {
+          "label": "OpenStax UP2 — Chapter 5 Problems (Coulomb/field reps)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/5-problems"
+        },
+        {
+          "label": "OpenStax UP2 — Chapter 6 Problems (flux/Gauss reps)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-problems"
+        },
+        {
+          "label": "OpenStax UP2 — Chapter 7 Problems (potential/eV reps)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-problems"
+        },
+        {
+          "label": "OpenStax UP2 — Chapter 8 Problems (capacitance reps)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/8-problems"
+        },
+        {
+          "label": "OpenStax UP2 — Chapter 6 Conceptual Questions (the interview filters)",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/6-conceptual-questions"
+        },
+        {
+          "label": "OpenStax UP2 — Chapter 7 Conceptual Questions",
+          "url": "https://openstax.org/books/university-physics-volume-2/pages/7-conceptual-questions"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-lecture-videos",
+      "items": [
+        {
+          "label": "8.02x Lect 1: Electric Charges, Forces, Coulomb's Law, Polarization (Lewin)",
+          "url": "https://www.youtube.com/watch?v=x1-SibwIPM4"
+        },
+        {
+          "label": "8.02x Lect 2: Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Lewin)",
+          "url": "https://www.youtube.com/watch?v=Pd9HY8iLiCA"
+        },
+        {
+          "label": "Lec 02 rehost (OCW-archive, same lecture) — fallback if the Lect 2 upload moves",
+          "url": "https://www.youtube.com/watch?v=JSa7_pEVdpA"
+        },
+        {
+          "label": "8.02x Lect 3: Electric Flux, Gauss' Law, Examples (Lewin)",
+          "url": "https://www.youtube.com/watch?v=Zu2gomaDqnM"
+        },
+        {
+          "label": "8.02x Lect 4: Electrostatic Potential, Electric Energy, Equipotential Surfaces (Lewin)",
+          "url": "https://www.youtube.com/watch?v=QpVxj3XrLgk"
+        },
+        {
+          "label": "Lec 05: E = -grad V, Conductors, Electrostatic Shielding / Faraday Cage (Lewin)",
+          "url": "https://www.youtube.com/watch?v=79xMsqRp6dE"
+        },
+        {
+          "label": "8.02x Lect 7: Capacitance, Electric Field Energy (Lewin)",
+          "url": "https://www.youtube.com/watch?v=qyP1xZCB62E"
+        },
+        {
+          "label": "8.02x Lect 8: Polarization, Dielectrics, Van de Graaff, More on Capacitors (Lewin)",
+          "url": "https://www.youtube.com/watch?v=GAtAG938AQc"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-problem-walkthroughs",
+      "items": [
+        {
+          "label": "Coulomb's Law - Net Electric Force & Point Charges (OCT)",
+          "url": "https://www.youtube.com/watch?v=kCp5yYjo9zE"
+        },
+        {
+          "label": "Electric Field Due To Point Charges - Physics Problems (OCT)",
+          "url": "https://www.youtube.com/watch?v=V9RLc9EX1so"
+        },
+        {
+          "label": "How To Draw Electric Field Lines of Point Charges (OCT)",
+          "url": "https://www.youtube.com/watch?v=AtbaYUYTawg"
+        },
+        {
+          "label": "What Is Electric Potential Difference? (OCT)",
+          "url": "https://www.youtube.com/watch?v=0Ckmt2QyeqQ"
+        },
+        {
+          "label": "RC Circuits, Time Constant, Charging and Discharging (OCT)",
+          "url": "https://www.youtube.com/watch?v=PLQrPqYlPmI"
+        },
+        {
+          "label": "Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk (OCT)",
+          "url": "https://www.youtube.com/watch?v=q1eor6oIuUo"
+        },
+        {
+          "label": "Gauss's Law Problems - Conducting Sphere (OCT)",
+          "url": "https://www.youtube.com/watch?v=o0bcXCo2KFk"
+        },
+        {
+          "label": "Gauss Law Cylinder, Infinite Line of Charge (OCT)",
+          "url": "https://www.youtube.com/watch?v=3u7m4M-FvOQ"
+        },
+        {
+          "label": "Gauss Law - Infinite Sheet and Parallel Plate Capacitor (OCT)",
+          "url": "https://www.youtube.com/watch?v=r-j0vE8rHYE"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-math-support",
+      "items": [
+        {
+          "label": "MIT 18.02 Lec 1: Dot Product (Auroux, Fall 2007)",
+          "url": "https://www.youtube.com/watch?v=PxCxlsl_YwY"
+        },
+        {
+          "label": "MIT 18.02 Lec 2: Determinants; Cross Product (Auroux, Fall 2007)",
+          "url": "https://www.youtube.com/watch?v=9FLItlbBUPY"
+        },
+        {
+          "label": "Poonen, MIT 18.02 lecture notes (Fall 2021)",
+          "url": "https://math.mit.edu/~poonen/02/notes.pdf"
+        },
+        {
+          "label": "MIT 18.02 Lec 2 transcript (OCW PDF)",
+          "url": "https://ocw.mit.edu/courses/18-02-multivariable-calculus-fall-2007/dbb68464177b369c84d3a38bc9f85d28_18_022007L02.pdf"
+        }
+      ]
+    },
+    {
+      "name": "physics-em-future-units-preview",
+      "items": [
+        {
+          "label": "8.02 Video Lectures index (MIT, 8.02 Spring 2002 — full lecture list)",
+          "url": "https://web.mit.edu/smcs/8.02"
+        }
+      ]
+    }
+  ]
+}
