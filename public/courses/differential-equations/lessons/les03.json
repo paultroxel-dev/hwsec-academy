@@ -4,7 +4,6 @@
     "title": "First-Order Linear Equations and the Integrating Factor: When Separation Fails",
     "unit": 1,
     "unit_title": "Unit 1 — First-Order ODEs, the Applied Way",
-    "estimated_minutes": 105,
     "pass_threshold": 0.7,
     "session_plan": [
       "Warm-up: product rule backwards — the whole method in disguise (10 min)",
@@ -15,7 +14,10 @@
       "Checkpoint + quiz (10 min)"
     ],
     "calc_bridge_summary": "Integrating factors demand Calc II mechanics: integration by parts and (in Lab A) partial-fractions-adjacent algebra with exponentials. Every integration is flagged where it happens. If integration by parts is rusty, that is the pre-work for this lesson — it is the single most load-bearing Calc II skill in the whole course.",
-    "equipment": ["Laptop (Python 3 or LTspice for the optional visualization)", "Notebook"],
+    "equipment": [
+      "Laptop (Python 3 or LTspice for the optional visualization)",
+      "Notebook"
+    ],
     "hardware_status": "None needed. Optional LTspice check of Lab A is honest here — you own it and the license is free — but the lesson is fully doable on paper.",
     "interview_framing": "Interview question after this lesson: 'A filter is driven by a signal that is not a simple sine or step — how do you find the output?' The engineer's answer is structurally 'I solve the linear ODE with an integrating factor, then decompose into transient plus steady-state.' That decomposition vocabulary — transient, steady-state — is exactly what Mattuck names in the MIT spine lecture for this lesson, and it is the same vocabulary used in every op-amp and PLL datasheet you will ever read.",
     "steps": [
@@ -25,14 +27,26 @@
         "title": "Warm-up — the product rule, run backwards",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "Today's entire method compresses into one recognition: the product rule for derivatives, reversed. Before any ODE work, run it forwards and backwards on paper." },
-          { "type": "list", "items": [
-            "(a) FORWARD: d/dt [ t*e^(2t) ] = ? Do it by the product rule: (1)*e^(2t) + t*(2e^(2t)) = e^(2t)(1 + 2t).",
-            "(b) BACKWARDS: integral of e^(2t)*(1 + 2t) dt = ? You should recognize it instantly now — it is t*e^(2t) + C, by reversing (a).",
-            "(c) THE RECOGNITION SKILL: integral of e^(t^2)*(2t) dt — see the derivative of the exponent sitting outside, substitute, done: e^(t^2) + C."
-          ] },
-          { "type": "text", "text": "WHY THIS WARM-UP DECIDES THE LESSON: the integrating factor works by MANUFACTURING a product-rule situation — it multiplies the ODE by a cleverly chosen function so the left side becomes a single derivative of a product. If running the product rule backwards feels mechanical, today will feel inevitable. If it fights you, drill (a)-(c) variations for fifteen more minutes first; skipping this warm-up is how students end up memorizing an opaque formula they cannot rebuild." },
-          { "type": "text", "text": "CALC BRIDGE (Calculus I): the product rule itself. Also note integration by parts IS the product rule reversed at scale — same skeleton, which is why the Calc II warning attaches to this lesson." }
+          {
+            "type": "text",
+            "text": "Today's entire method compresses into one recognition: the product rule for derivatives, reversed. Before any ODE work, run it forwards and backwards on paper."
+          },
+          {
+            "type": "list",
+            "items": [
+              "(a) FORWARD: d/dt [ t*e^(2t) ] = ? Do it by the product rule: (1)*e^(2t) + t*(2e^(2t)) = e^(2t)(1 + 2t).",
+              "(b) BACKWARDS: integral of e^(2t)*(1 + 2t) dt = ? You should recognize it instantly now — it is t*e^(2t) + C, by reversing (a).",
+              "(c) THE RECOGNITION SKILL: integral of e^(t^2)*(2t) dt — see the derivative of the exponent sitting outside, substitute, done: e^(t^2) + C."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY THIS WARM-UP DECIDES THE LESSON: the integrating factor works by MANUFACTURING a product-rule situation — it multiplies the ODE by a cleverly chosen function so the left side becomes a single derivative of a product. If running the product rule backwards feels mechanical, today will feel inevitable. If it fights you, drill (a)-(c) variations for fifteen more minutes first; skipping this warm-up is how students end up memorizing an opaque formula they cannot rebuild."
+          },
+          {
+            "type": "text",
+            "text": "CALC BRIDGE (Calculus I): the product rule itself. Also note integration by parts IS the product rule reversed at scale — same skeleton, which is why the Calc II warning attaches to this lesson."
+          }
         ],
         "checkpoint": "Compute integral of e^(-3t)*(1 - 3t) dt, and say what function's derivative you recognized.",
         "details": "Pattern-match to (b): the 1 - 3t is the 'derivative-of-the-other-factor-plus-something' shape.",
@@ -45,17 +59,34 @@
         "title": "Core idea — standard form and the integrating factor, derived not memorized",
         "duration_minutes": 25,
         "body": [
-          { "type": "text", "text": "STANDARD FORM first: a first-order LINEAR ODE is written as dy/dt + p(t)*y = q(t). Coefficient of dy/dt normalized to 1, all y-terms on the left, the forcing q(t) alone on the right. Putting an equation in standard form is a 30-second chore that determines p and q — and picking the WRONG p (sign errors from moving terms) is the most common integrating-factor failure. Slow down at this step forever." },
-          { "type": "list", "items": [
-            "THE PROBLEM: for dy/dt + p(t)y = q(t), the y and the t are glued by ADDITION on the left. Separation (Lesson 02) is dead. We need a new machine.",
-            "THE IDEA: multiply both sides by a mystery function mu(t) chosen so the LEFT side becomes d/dt [ mu(t) * y ]. Then integrating both sides is a warm-up-(b) recognition problem — the ODE unravels in one integration.",
-            "THE DERIVATION (do it on paper, do not skip): we need d/dt [ mu*y ] = mu*dy/dt + (dmu/dt)*y to equal mu*(dy/dt + p*y). Comparing term by term forces dmu/dt = p*mu — which is a Lesson 02 separable equation!",
-            "SOLVING FOR MU: dmu/mu = p dt gives ln|mu| = integral of p dt, so mu(t) = e^(integral of p(t) dt). THE INTEGRATING FACTOR, EARNED. No constant of integration needed in mu — any constant multiples mu, and a constant multiple of both sides changes nothing. That is not sloppiness; it is a free simplification you should TAKE.",
-            "THE FINISH: with the left side now d/dt [mu*y] = mu*q, integrate both sides: mu*y = integral of mu*q dt + C, so y = (1/mu) * [ integral of mu*q dt + C ]. The general solution of EVERY first-order linear ODE, built from two integrals and one recognition."
-          ] },
-          { "type": "video", "video_id": "gd1FYn86P0c", "title": "First Order Linear Differential Equations — The Organic Chemistry Tutor", "note": "The standard-form / integrating-factor procedure worked end to end with several examples. Verified: The Organic Chemistry Tutor, retrieved this session." },
-          { "type": "text", "text": "WHY THIS IS THE MOST-USED TRICK IN APPLIED EE: every linear differential equation — first-order today, second-order in Unit 2, systems later — ultimately runs on the same 'manufacture a perfect derivative, then integrate' logic. The frequency-domain methods you will meet in later courses (impedance, transfer functions, Laplace) are what you get when you apply this pattern to exponential inputs systematically. The integrating factor is not a trick for chapter 2; it is the trick the whole subject keeps reusing with costumes on." },
-          { "type": "text", "text": "TERMINOLOGY WATCH: say 'standard form' when you normalize the leading coefficient. Say 'integrating factor' — never 'magic multiplier.' And reserve 'forcing function' for q(t): in Lab A the forcing is the voltage source, and reading the ODE as 'response driven by forcing' is exactly how filter analysis is spoken in professional EE." }
+          {
+            "type": "text",
+            "text": "STANDARD FORM first: a first-order LINEAR ODE is written as dy/dt + p(t)*y = q(t). Coefficient of dy/dt normalized to 1, all y-terms on the left, the forcing q(t) alone on the right. Putting an equation in standard form is a 30-second chore that determines p and q — and picking the WRONG p (sign errors from moving terms) is the most common integrating-factor failure. Slow down at this step forever."
+          },
+          {
+            "type": "list",
+            "items": [
+              "THE PROBLEM: for dy/dt + p(t)y = q(t), the y and the t are glued by ADDITION on the left. Separation (Lesson 02) is dead. We need a new machine.",
+              "THE IDEA: multiply both sides by a mystery function mu(t) chosen so the LEFT side becomes d/dt [ mu(t) * y ]. Then integrating both sides is a warm-up-(b) recognition problem — the ODE unravels in one integration.",
+              "THE DERIVATION (do it on paper, do not skip): we need d/dt [ mu*y ] = mu*dy/dt + (dmu/dt)*y to equal mu*(dy/dt + p*y). Comparing term by term forces dmu/dt = p*mu — which is a Lesson 02 separable equation!",
+              "SOLVING FOR MU: dmu/mu = p dt gives ln|mu| = integral of p dt, so mu(t) = e^(integral of p(t) dt). THE INTEGRATING FACTOR, EARNED. No constant of integration needed in mu — any constant multiples mu, and a constant multiple of both sides changes nothing. That is not sloppiness; it is a free simplification you should TAKE.",
+              "THE FINISH: with the left side now d/dt [mu*y] = mu*q, integrate both sides: mu*y = integral of mu*q dt + C, so y = (1/mu) * [ integral of mu*q dt + C ]. The general solution of EVERY first-order linear ODE, built from two integrals and one recognition."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "gd1FYn86P0c",
+            "title": "First Order Linear Differential Equations — The Organic Chemistry Tutor",
+            "note": "The standard-form / integrating-factor procedure worked end to end with several examples. Verified: The Organic Chemistry Tutor, retrieved this session."
+          },
+          {
+            "type": "text",
+            "text": "WHY THIS IS THE MOST-USED TRICK IN APPLIED EE: every linear differential equation — first-order today, second-order in Unit 2, systems later — ultimately runs on the same 'manufacture a perfect derivative, then integrate' logic. The frequency-domain methods you will meet in later courses (impedance, transfer functions, Laplace) are what you get when you apply this pattern to exponential inputs systematically. The integrating factor is not a trick for chapter 2; it is the trick the whole subject keeps reusing with costumes on."
+          },
+          {
+            "type": "text",
+            "text": "TERMINOLOGY WATCH: say 'standard form' when you normalize the leading coefficient. Say 'integrating factor' — never 'magic multiplier.' And reserve 'forcing function' for q(t): in Lab A the forcing is the voltage source, and reading the ODE as 'response driven by forcing' is exactly how filter analysis is spoken in professional EE."
+          }
         ],
         "checkpoint": "Put dy/dt = y - t in standard form, compute the integrating factor, and solve the IVP with y(0) = 1/2.",
         "details": "This is THE canonical Boyce example. The standard form is dy/dt - y = -t; the minus sign on p is where half of all student errors happen.",
@@ -68,16 +99,28 @@
         "title": "Lab A — the AC-driven RL circuit (the applied anchor)",
         "duration_minutes": 25,
         "body": [
-          { "type": "text", "text": "THE SETUP: an inductor L in series with a resistor R, driven by a source V*cos(w*t) (w = omega, the driving angular frequency). From KVL: L*di/dt + R*i = V*cos(wt). Task: find i(t). This is the lesson-01 drill equation (8) COMING BACK for its solution — the applied-first payoff. Notebook out:" },
-          { "type": "list", "items": [
-            "BABY STEP 1 — STANDARD FORM: di/dt + (R/L)*i = (V/L)*cos(wt). Identify p(t) = R/L (a constant!) and q(t) = (V/L)*cos(wt).",
-            "BABY STEP 2 — INTEGRATING FACTOR: mu = e^(integral of (R/L) dt) = e^(Rt/L). Constants make mu trivial — and note Rt/L is dimensionless, UNITS CHECK: ohms*seconds/henries = (V*s/A)*s/(V*s/A) ... verify R/L has units of 1/time on paper. It must, to multiply t.",
-            "BABY STEP 3 — MULTIPLY AND RECOGNIZE: d/dt [ e^(Rt/L) * i ] = (V/L)*e^(Rt/L)*cos(wt). Left side manufactured; the ODE is now one integral.",
-            "BABY STEP 4 — INTEGRATE THE RIGHT SIDE: integral of (V/L)*e^(Rt/L)*cos(wt) dt. This is integration by parts TWICE (or the tabular shortcut), the hardest integral in Unit 1 — flagged loudly. CALC BRIDGE: this is Calc II's 'exponential times trig' case, the canonical by-parts loop. The result: e^(Rt/L)*(R*cos(wt) + w*L*sin(wt))/(R^2 + (wL)^2) * (V/L) + C.",
-            "BABY STEP 5 — DIVIDE BY MU and tidy: i(t) = C*e^(-Rt/L) + (V/(R^2 + (wL)^2)) * ( R*cos(wt) + wL*sin(wt) )."
-          ] },
-          { "type": "text", "text": "STOP AND READ THE STRUCTURE OF THE ANSWER. It is TWO PIECES: a decaying exponential C*e^(-Rt/L) and a forever-oscillating combination of cos and sin at the DRIVE frequency. The exponential piece dies at the rate R/L — the circuit's own natural time constant (tau = L/R — the RL sibling of RC). The oscillating piece persists forever, shaped by the drive. Those two pieces have NAMES — the lab continues." },
-          { "type": "text", "text": "OPTIONAL LTspice CHECK (5 min, honest use of your bench software): transient sim of a series RL driven by a sine source; watch the startup wiggle die out over a few L/R and the current settle into a pure shifted sine. This is EXACTLY what Baby Step 5's formula predicts. If the sim and formula disagree, trust NEITHER until you find the discrepancy — that habit is professional-grade debugging and it transfers directly to hardware work." }
+          {
+            "type": "text",
+            "text": "THE SETUP: an inductor L in series with a resistor R, driven by a source V*cos(w*t) (w = omega, the driving angular frequency). From KVL: L*di/dt + R*i = V*cos(wt). Task: find i(t). This is the lesson-01 drill equation (8) COMING BACK for its solution — the applied-first payoff. Notebook out:"
+          },
+          {
+            "type": "list",
+            "items": [
+              "BABY STEP 1 — STANDARD FORM: di/dt + (R/L)*i = (V/L)*cos(wt). Identify p(t) = R/L (a constant!) and q(t) = (V/L)*cos(wt).",
+              "BABY STEP 2 — INTEGRATING FACTOR: mu = e^(integral of (R/L) dt) = e^(Rt/L). Constants make mu trivial — and note Rt/L is dimensionless, UNITS CHECK: ohms*seconds/henries = (V*s/A)*s/(V*s/A) ... verify R/L has units of 1/time on paper. It must, to multiply t.",
+              "BABY STEP 3 — MULTIPLY AND RECOGNIZE: d/dt [ e^(Rt/L) * i ] = (V/L)*e^(Rt/L)*cos(wt). Left side manufactured; the ODE is now one integral.",
+              "BABY STEP 4 — INTEGRATE THE RIGHT SIDE: integral of (V/L)*e^(Rt/L)*cos(wt) dt. This is integration by parts TWICE (or the tabular shortcut), the hardest integral in Unit 1 — flagged loudly. CALC BRIDGE: this is Calc II's 'exponential times trig' case, the canonical by-parts loop. The result: e^(Rt/L)*(R*cos(wt) + w*L*sin(wt))/(R^2 + (wL)^2) * (V/L) + C.",
+              "BABY STEP 5 — DIVIDE BY MU and tidy: i(t) = C*e^(-Rt/L) + (V/(R^2 + (wL)^2)) * ( R*cos(wt) + wL*sin(wt) )."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "STOP AND READ THE STRUCTURE OF THE ANSWER. It is TWO PIECES: a decaying exponential C*e^(-Rt/L) and a forever-oscillating combination of cos and sin at the DRIVE frequency. The exponential piece dies at the rate R/L — the circuit's own natural time constant (tau = L/R — the RL sibling of RC). The oscillating piece persists forever, shaped by the drive. Those two pieces have NAMES — the lab continues."
+          },
+          {
+            "type": "text",
+            "text": "OPTIONAL LTspice CHECK (5 min, honest use of your bench software): transient sim of a series RL driven by a sine source; watch the startup wiggle die out over a few L/R and the current settle into a pure shifted sine. This is EXACTLY what Baby Step 5's formula predicts. If the sim and formula disagree, trust NEITHER until you find the discrepancy — that habit is professional-grade debugging and it transfers directly to hardware work."
+          }
         ],
         "checkpoint": "From Baby Step 5's solution: what does i(t) look like after 'a long time'? Express the persistent oscillating piece as a single shifted cosine A*cos(wt - phi), identifying amplitude A and phase shift phi in terms of R, L, w, V.",
         "details": "Combining R*cos(wt) + wL*sin(wt) into one shifted cosine uses the trig identity a*cos + b*sin = M*cos(wt - phi) with M = sqrt(a^2 + b^2) and tan(phi) = b/a. This is the first appearance of PHASE — the concept impedance is built from.",
@@ -90,14 +133,26 @@
         "title": "Lab B — transient and steady-state: naming what you built",
         "duration_minutes": 20,
         "body": [
-          { "type": "text", "text": "VOCABULARY INSTALL: the dying exponential piece is the TRANSIENT (also 'natural response' — set by the circuit's own R/L, utterly indifferent to what drove it). The persistent oscillating piece is the STEADY-STATE (also 'forced response' — it wears the drive's frequency and remembers nothing of the initial condition). Decomposition: TOTAL RESPONSE = TRANSIENT + STEADY-STATE. This is Mattuck's Lecture 3 vocabulary, and it is load-bearing in every datasheet sentence of the form 'settles in 2 ms to within 1%' — the 2 ms is transient lifetime; the 'settles to' is steady-state." },
-          { "type": "list", "items": [
-            "TEST 1 — WHICH GOVERNS: after roughly 5*(L/R), the transient is under 1% and the circuit 'forgets' its initial condition. Everything before that is the SETTLING WINDOW — the same five-tau rule from Lesson 02, now with a second costume.",
-            "TEST 2 — WHO SETS WHAT: initial conditions set ONLY the transient's coefficient C. The drive sets ONLY the steady-state's shape. This separation of concerns is why filter design is possible: you design steady-state behavior (gain vs frequency) without worrying about where the system started.",
-            "TEST 3 — THE HW-SEC ANGLE (honest tie-in): when a glitcher injects a fault pulse into a clock rail, the question 'did the glitch survive long enough to corrupt the logic?' is literally 'was the TRANSIENT of the injected perturbation still above threshold during the critical clock edge?' — transient-vs-steady-state reasoning on a nanosecond timescale. Same vocabulary, smaller tau. This is the genuine meeting point of this course and your hardware-security path."
-          ] },
-          { "type": "text", "text": "WHY THIS LAB IS PURE GOLD FOR INTERVIEWS: 'walk me through what happens when you switch power into an RL load' is a standard screening question. The candidate who says 'transient dies in about five L-over-R, then you see the forced response at the drive frequency with amplitude V over root R-squared plus omega-L-squared' has just demonstrated Unit 1 of differential equations in four sentences. That candidate gets the technical follow-ups." },
-          { "type": "text", "text": "CALC BRIDGE (Calculus II, final flag of the lesson): Test 2's 'drive sets steady-state' claim gets its rigorous proof in later courses (convolution), but the MECHANICS you needed today were: by parts (twice), trig combining, and the product rule backwards. All flagged where they occurred. If by-parts felt like the weak link — and for most returning students it is — that is THE drill before Lesson 04." }
+          {
+            "type": "text",
+            "text": "VOCABULARY INSTALL: the dying exponential piece is the TRANSIENT (also 'natural response' — set by the circuit's own R/L, utterly indifferent to what drove it). The persistent oscillating piece is the STEADY-STATE (also 'forced response' — it wears the drive's frequency and remembers nothing of the initial condition). Decomposition: TOTAL RESPONSE = TRANSIENT + STEADY-STATE. This is Mattuck's Lecture 3 vocabulary, and it is load-bearing in every datasheet sentence of the form 'settles in 2 ms to within 1%' — the 2 ms is transient lifetime; the 'settles to' is steady-state."
+          },
+          {
+            "type": "list",
+            "items": [
+              "TEST 1 — WHICH GOVERNS: after roughly 5*(L/R), the transient is under 1% and the circuit 'forgets' its initial condition. Everything before that is the SETTLING WINDOW — the same five-tau rule from Lesson 02, now with a second costume.",
+              "TEST 2 — WHO SETS WHAT: initial conditions set ONLY the transient's coefficient C. The drive sets ONLY the steady-state's shape. This separation of concerns is why filter design is possible: you design steady-state behavior (gain vs frequency) without worrying about where the system started.",
+              "TEST 3 — THE HW-SEC ANGLE (honest tie-in): when a glitcher injects a fault pulse into a clock rail, the question 'did the glitch survive long enough to corrupt the logic?' is literally 'was the TRANSIENT of the injected perturbation still above threshold during the critical clock edge?' — transient-vs-steady-state reasoning on a nanosecond timescale. Same vocabulary, smaller tau. This is the genuine meeting point of this course and your hardware-security path."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY THIS LAB IS PURE GOLD FOR INTERVIEWS: 'walk me through what happens when you switch power into an RL load' is a standard screening question. The candidate who says 'transient dies in about five L-over-R, then you see the forced response at the drive frequency with amplitude V over root R-squared plus omega-L-squared' has just demonstrated Unit 1 of differential equations in four sentences. That candidate gets the technical follow-ups."
+          },
+          {
+            "type": "text",
+            "text": "CALC BRIDGE (Calculus II, final flag of the lesson): Test 2's 'drive sets steady-state' claim gets its rigorous proof in later courses (convolution), but the MECHANICS you needed today were: by parts (twice), trig combining, and the product rule backwards. All flagged where they occurred. If by-parts felt like the weak link — and for most returning students it is — that is THE drill before Lesson 04."
+          }
         ],
         "checkpoint": "A DC source V drives an RC circuit that ALREADY sits at steady state when, at t = 0, the source is REPLACED by a different DC source 2V (no discharge in between). Sketch v(t) across the capacitor and say which piece (transient/steady-state) each part of the response is.",
         "details": "This tests whether you can apply the decomposition to a NEW situation, not just recite the RL case.",
@@ -110,14 +165,25 @@
         "title": "Drill — three equations separation cannot touch",
         "duration_minutes": 15,
         "body": [
-          { "type": "text", "text": "Closed notebook. Each drill forces the full pipeline: standard form (careful signs) → integrating factor → manufactured derivative → integrate → IC. The integrating factors escalate from constant to exponential to genuinely t-dependent." },
-          { "type": "list", "items": [
-            "(1) dy/dt + 2y = 4, y(0) = 1. [constant p — mu is e^(2t); solution should feel like charging]",
-            "(2) dy/dt + (1/t)*y = 3*t, y(1) = 2, t > 0. [p = 1/t — mu = t; watch the DOMAIN: t > 0 declared up front]",
-            "(3) dy/dt + t*y = t, y(0) = 1. [p = t — mu = e^(t^2/2); the right side integrates to a warm-up-(c)-style recognition — spot the derivative of the exponent]"
-          ] },
-          { "type": "text", "text": "WHY (2) MATTERS MORE THAN IT LOOKS: mu = t is only valid for t > 0 because integrating 1/t demanded ln|t| — the absolute value from Lesson 02's warm-up (a) RETURNING with consequences. An integrating factor can flip SIGN across t = 0, and pretending p = 1/t is harmless there is the kind of silent error that produces plausible-looking wrong answers. Declaring the domain isn't pedantry; it is the fence that keeps the algebra honest — a preview of Lesson 05's existence theorem in working clothes." },
-          { "type": "text", "text": "TERMINOLOGY WATCH: drill (1)'s solution has a constant steady state — say 'the steady state is q/p, when both are constant' (here 4/2 = 2). That little formula — steady state = forcing over coefficient — is worth saying out loud in interviews for first-order systems; it reads the equilibrium straight off standard form without integrating ANYTHING."
+          {
+            "type": "text",
+            "text": "Closed notebook. Each drill forces the full pipeline: standard form (careful signs) → integrating factor → manufactured derivative → integrate → IC. The integrating factors escalate from constant to exponential to genuinely t-dependent."
+          },
+          {
+            "type": "list",
+            "items": [
+              "(1) dy/dt + 2y = 4, y(0) = 1. [constant p — mu is e^(2t); solution should feel like charging]",
+              "(2) dy/dt + (1/t)*y = 3*t, y(1) = 2, t > 0. [p = 1/t — mu = t; watch the DOMAIN: t > 0 declared up front]",
+              "(3) dy/dt + t*y = t, y(0) = 1. [p = t — mu = e^(t^2/2); the right side integrates to a warm-up-(c)-style recognition — spot the derivative of the exponent]"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY (2) MATTERS MORE THAN IT LOOKS: mu = t is only valid for t > 0 because integrating 1/t demanded ln|t| — the absolute value from Lesson 02's warm-up (a) RETURNING with consequences. An integrating factor can flip SIGN across t = 0, and pretending p = 1/t is harmless there is the kind of silent error that produces plausible-looking wrong answers. Declaring the domain isn't pedantry; it is the fence that keeps the algebra honest — a preview of Lesson 05's existence theorem in working clothes."
+          },
+          {
+            "type": "text",
+            "text": "TERMINOLOGY WATCH: drill (1)'s solution has a constant steady state — say 'the steady state is q/p, when both are constant' (here 4/2 = 2). That little formula — steady state = forcing over coefficient — is worth saying out loud in interviews for first-order systems; it reads the equilibrium straight off standard form without integrating ANYTHING."
           }
         ],
         "checkpoint": "Full solutions for (2) and (3), each with the integrating factor identified BEFORE integrating, and the domain of (2) stated.",
@@ -131,9 +197,18 @@
         "title": "Checkpoint — the unit's engine room is now installed",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "EXIT TICKET. You should be able to: (a) put any first-order linear ODE in standard form without sign errors, (b) DERIVE mu = e^(integral of p dt) from the product rule rather than reciting it, (c) solve driven-RL and driven-RC problems end to end, (d) decompose any total response into transient + steady-state and say what each is set by, (e) explain why the steady state of a constant-coefficient first-order system is q/p. Any wobble goes in the tracker — this lesson is the one the rest of the course stands on." },
-          { "type": "text", "text": "NEXT LESSON PREVIEW: Lesson 04 widens the toolbox: EXACT equations (a different solvability structure hiding a potential function — your Calc III partial derivatives finally report for duty) and substitution methods that turn non-separable equations into separable ones. Embedded video already verified: Professor Dave's Exact First-Order Differential Equations. CALC WARNING PRE-POSTED: Lesson 04 is the first lesson leaning on partial derivatives — Calculus III territory, flagged in every step where a d/dx-of-a-two-variable-function appears." },
-          { "type": "text", "text": "INTERVIEW-FRAME CLOSE: you can now do something most candidates cannot — trace a filter's behavior from KVL to closed form without quoting a datasheet. The remaining Unit 1 lessons (qualitative analysis, Euler's method) convert this analytic power into the GEOMETRIC and NUMERICAL pictures, which is where debugging actually happens. Keep the notebook pages from Labs A and B — Lesson 06's Euler lab re-approximates this exact RL circuit, and comparing exact vs numerical on YOUR OWN solved example is the deepest lab in the unit." }
+          {
+            "type": "text",
+            "text": "EXIT TICKET. You should be able to: (a) put any first-order linear ODE in standard form without sign errors, (b) DERIVE mu = e^(integral of p dt) from the product rule rather than reciting it, (c) solve driven-RL and driven-RC problems end to end, (d) decompose any total response into transient + steady-state and say what each is set by, (e) explain why the steady state of a constant-coefficient first-order system is q/p. Any wobble goes in the tracker — this lesson is the one the rest of the course stands on."
+          },
+          {
+            "type": "text",
+            "text": "NEXT LESSON PREVIEW: Lesson 04 widens the toolbox: EXACT equations (a different solvability structure hiding a potential function — your Calc III partial derivatives finally report for duty) and substitution methods that turn non-separable equations into separable ones. Embedded video already verified: Professor Dave's Exact First-Order Differential Equations. CALC WARNING PRE-POSTED: Lesson 04 is the first lesson leaning on partial derivatives — Calculus III territory, flagged in every step where a d/dx-of-a-two-variable-function appears."
+          },
+          {
+            "type": "text",
+            "text": "INTERVIEW-FRAME CLOSE: you can now do something most candidates cannot — trace a filter's behavior from KVL to closed form without quoting a datasheet. The remaining Unit 1 lessons (qualitative analysis, Euler's method) convert this analytic power into the GEOMETRIC and NUMERICAL pictures, which is where debugging actually happens. Keep the notebook pages from Labs A and B — Lesson 06's Euler lab re-approximates this exact RL circuit, and comparing exact vs numerical on YOUR OWN solved example is the deepest lab in the unit."
+          }
         ],
         "checkpoint": "Take the quiz when energy allows. Ledger: Unit 1 quiz debt = les01, les02, les03; balloon-end deploy gated on all six.",
         "details": "Deferred under Waiver #1 policy — deferred, not cancelled.",
@@ -145,12 +220,12 @@
       {
         "q": "A first-order ODE must be put in standard form before applying the integrating-factor method. Standard form is:",
         "options": [
-          "dy/dt = q(t) - p(t)y, all on one side",
           "dy/dt + p(t)*y = q(t), leading coefficient 1, forcing isolated right",
+          "dy/dt = q(t) - p(t)y, all on one side",
           "p(t)*dy/dt + y = q(t)",
           "dy/dt + q(t)*y = p(t)"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "explanation": "Normalize the derivative's coefficient to 1, isolate the forcing. Misreading p's SIGN at this step poisons every step downstream — the most common error in the entire method."
       },
       {
@@ -167,56 +242,56 @@
       {
         "q": "When integrating to find mu, the constant of integration:",
         "options": [
-          "Must be kept and carried through",
           "Can be dropped because a constant multiple of mu changes nothing",
+          "Must be kept and carried through",
           "Must be set to 1 by law",
           "Is added to the final answer instead"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "explanation": "mu multiplies BOTH sides; scaling both sides of an equation by the same constant preserves it. Dropping the constant is a legitimate simplification, not sloppiness — one of the rare free lunches in calculus."
       },
       {
         "q": "The integrating factor works by manufacturing which situation?",
         "options": [
           "A separable equation",
-          "A single derivative of a product on the left side",
           "A second-order equation",
+          "A single derivative of a product on the left side",
           "A homogeneous equation"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Multiply through by mu and the left side BECOMES d/dt [mu*y] — then one integration finishes the job. It is the warm-up's product-rule-reversal, industrialized."
       },
       {
         "q": "For the driven RL circuit L*di/dt + R*i = V*cos(wt), the transient piece of i(t) decays at rate:",
         "options": [
           "w (the drive frequency)",
-          "R/L — the circuit's own time constant, independent of the drive",
           "V/L",
+          "R/L — the circuit's own time constant, independent of the drive",
           "It does not decay; it persists forever"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "The transient is set by the SYSTEM (R/L), the steady-state shape by the DRIVE (w). Confusing which controls which is the conceptual error this whole lesson exists to prevent."
       },
       {
         "q": "In the same RL circuit, the long-run (steady-state) current oscillates:",
         "options": [
           "At a frequency set by R/L",
-          "At the drive frequency w, with amplitude V/sqrt(R^2 + (wL)^2), lagging the voltage",
           "In antiphase with the voltage always",
-          "With amplitude growing over time"
+          "With amplitude growing over time",
+          "At the drive frequency w, with amplitude V/sqrt(R^2 + (wL)^2), lagging the voltage"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "Steady state wears the drive's frequency, with amplitude shrinking as w grows (inductors choke high frequencies) and phase lag arctan(wL/R). You derived impedance behavior before ever meeting the word impedance."
       },
       {
         "q": "A constant-coefficient first-order system dy/dt + p*y = q (p, q constants, p > 0) has steady state:",
         "options": [
           "Zero always",
-          "q/p — readable directly from standard form without integrating",
           "q*p",
-          "e^(-q/p)"
+          "e^(-q/p)",
+          "q/p — readable directly from standard form without integrating"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "Set dy/dt = 0: p*y = q. Reading equilibria off the equation without solving is the qualitative habit this unit keeps drilling — and a handy interview one-liner."
       },
       {
@@ -254,11 +329,108 @@
       }
     ],
     "sources": [
-      { "label": "Boyce & DiPrima, Section 2.1 (linear equations; integrating factor; steady-state/transient)", "note": "Problem-picking authority per course contract" },
-      { "label": "Zill, A First Course in Differential Equations, Sections 2.4-2.5 (linear first-order)", "note": "Gentle worked examples per course contract" },
-      { "label": "Lebl, Notes on Diffy Qs, Section 1.4-1.5 (linear equations and IVPs)", "note": "Freely linkable open text per course contract" },
-      { "label": "The Organic Chemistry Tutor, First Order Linear Differential Equations (YouTube, verified)", "note": "Embedded above — retrieved and verified this session" },
-      { "label": "MIT OCW 18.03, Lecture 3: Solving First-order Linear ODEs (Mattuck)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/", "note": "MIT spine for this lesson — steady-state and transient vocabulary comes straight from this lecture. Access via the verified lecture-videos index; the correlation table on that page maps the video numbering." }
+      {
+        "label": "Boyce & DiPrima, Section 2.1 (linear equations; integrating factor; steady-state/transient)",
+        "note": "Problem-picking authority per course contract"
+      },
+      {
+        "label": "Zill, A First Course in Differential Equations, Sections 2.4-2.5 (linear first-order)",
+        "note": "Gentle worked examples per course contract"
+      },
+      {
+        "label": "Lebl, Notes on Diffy Qs, Section 1.4-1.5 (linear equations and IVPs)",
+        "note": "Freely linkable open text per course contract"
+      },
+      {
+        "label": "The Organic Chemistry Tutor, First Order Linear Differential Equations (YouTube, verified)",
+        "note": "Embedded above — retrieved and verified this session"
+      },
+      {
+        "label": "MIT OCW 18.03, Lecture 3: Solving First-order Linear ODEs (Mattuck)",
+        "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-videos/",
+        "note": "MIT spine for this lesson — steady-state and transient vocabulary comes straight from this lecture. Access via the verified lecture-videos index; the correlation table on that page maps the video numbering."
+      }
+    ],
+    "subtitle": "First-Order Linear Equations and the Integrating Factor: When Separation Fails",
+    "est_minutes": 105,
+    "course": "differential-equations",
+    "math_dependency_flag": "MODERATE MATH DEPENDENCY: product-rule differentiation fluency assumed; integration by parts appears once in the AC-drive lab and is walked through; Euler's formula is used heuristically (complex exponentials get their own dedicated lesson later).",
+    "notes": "CITATION HONESTY LOG — all video IDs retrieved live this session (2026-12-15): MIT 18.03 Lec 3 tVzaX9u6YAE verified on the official MIT OpenCourseWare channel (transcript retrieved this turn: 'Solving First-order Linear ODE's; Steady-state and Transient Solutions'); MIT 18.03SC problem-solving video BwIZ0VzKEDg ('First-order Constant Coefficient Linear ODE's') verified via YouTube-hosted transcript this turn; worked-example walkthrough gd1FYn86P0c verified via transcript this turn. MIT 18.03 Lecture Note 4 (integrating factors) PDF URL at ocw.mit.edu retrieved live. Textbook readings (Boyce 2.1-2.3, Zill 2.4-2.5, Lebl 1.4-1.5) carried over verbatim from prior-session steps — not re-retrieved this turn. Existing 10-question quiz preserved VERBATIM per quiz-freeze policy; spread handled mechanically by the amended checker.",
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "Lesson 02 ended on a cliff: dy/dt = t + y refuses to separate, and no amount of algebraic coaxing changes that — addition glues the variables together in a way multiplication never does. Yet that equation is LINEAR, and linearity is a promise: every first-order linear ODE, no exceptions, can be solved by one systematic method — the integrating factor. This is the first genuinely POWERFUL tool in your kit, because separability is a lucky accident of an equation's shape while linearity is a structural property you can depend on. Real bench work agrees: the AC-driven RL circuit (Lab A) is not separable, and neither are most forced systems — sensor readouts with bias drift, power rails with switching noise riding a decaying transient, thermal models with time-varying ambient. The integrating factor handles all of them identically. Better yet, the method decomposes every solution into TRANSIENT + STEADY-STATE parts — the single most load-bearing idea in circuit analysis and signal work, and the exact lens your ChipWhisperer captures demand: what dies away (the transient, carrying the initial-condition fingerprint, and therefore the side-channel secret) versus what persists (the steady state, carrying the input's signature). Today you derive the method from the product rule rather than memorizing it, run it on a real RL circuit, and name the decomposition you produce."
+      },
+      {
+        "type": "video",
+        "video_id": "tVzaX9u6YAE",
+        "title": "Lec 3 | MIT 18.03 — Solving First-order Linear ODEs; Steady-state and Transient Solutions",
+        "note": "The spine lecture for this entire lesson: standard form, why linearity is the guarantee, and the steady-state/transient split that Lab B formalizes. Mattuck's framing — 'the single most important equation' — sets the stakes."
+      },
+      {
+        "type": "text",
+        "heading": "The method, derived not memorized",
+        "text": "Put the equation in standard form: y' + p(t)y = q(t) — derivative isolated, coefficient of y equal to one. The integrating factor u(t) is defined by one demand: multiplying through by it must make the left side a PERFECT derivative of a product. The product rule says (uy)' = uy' + u'y; your equation's left side is y' + py. For u(y' + py) to equal (uy)' you need uy' + upy = uy' + u'y, which forces u' = pu — itself a separable equation! Solve it: du/u = p dt, so u = e^(∫p dt). That is the entire mystery of the integrating factor: it is the unique (up to constant multiples) function that turns your left side into the derivative of a product, and finding it only ever requires the separation technique you already own. Then integrate: (uy)' = uq, so uy = ∫u q dt + C, and divide out. Workflow discipline: normalize to standard form FIRST (misidentifying p(t) is the #1 error — it inherits a sign if you move terms), compute u = e^(∫p dt) (constant of integration omitted; any multiple works), multiply through, recognize the collapsed product derivative, integrate the right side (integration by parts may appear — that is the honest prerequisite), and apply the initial condition. The formula looks memorizable; resist. The derivation takes ten seconds once you own it, and in an interview, deriving it on a whiteboard is the difference between 'knows a recipe' and 'understands the tool.'"
+      },
+      {
+        "type": "list",
+        "heading": "Transient + steady-state: naming what you built",
+        "items": [
+          "THE DECOMPOSITION IS ADDITIVE: every solution of a linear ODE with a forcing term splits as y = y_transient + y_steady. The steady-state part is ANY particular solution of the forced equation; the transient is the general solution of the associated homogeneous equation.",
+          "THE TRANSIENT CARRIES THE INITIAL CONDITION: it is the only part of the solution that knows about y(0). Decay it away (wait 5 tau) and the system forgets its starting point entirely — the mathematical statement of 'the capacitor has discharged.'",
+          "THE STEADY STATE CARRIES THE INPUT'S SIGNATURE: for a sinusoidal drive, the steady state is sinusoidal at the SAME frequency, with shifted amplitude and phase. This is phasor analysis waiting to happen — Circuit Analysis II's core tool, pre-derived here in the time domain.",
+          "SIDE-CHANNEL READING: on your ChipWhisperer, the transient IS the interesting part. The steady-state power draw of a target is the crowd; the transient — the first microseconds after a trigger, when the pipeline fills and the crypto state first touches silicon — is the fingerprint. Fixed-vs-random corpus analysis on power traces is literally transient hunting.",
+          "WHY LINEARITY GUARANTEES THE SPLIT: superposition. The homogeneous solution dies exponentially (when ∫p > 0); the particular solution persists. Nonlinear equations do NOT decompose this way — one more gift of linearity to bank before the course goes nonlinear later."
+        ]
+      },
+      {
+        "type": "video",
+        "video_id": "BwIZ0VzKEDg",
+        "title": "First-order Constant Coefficient Linear ODE's | MIT 18.03SC — worked recitation",
+        "note": "Watch the instructor COMPUTE rather than admire: x-dot + kx = 1, integrating factor e^(kt), collapse, integrate, repeat for a sinusoidal right side. Note his remark that the integrating factor depends only on the LEFT side — the same u serves every forcing. That observation is the seed of transfer-function thinking."
+      },
+      {
+        "type": "text",
+        "heading": "Lab A preview — the AC-driven RL circuit",
+        "text": "Step 3 builds and solves the circuit your bench knows intimately: a resistor and inductor in series driven by Vs·cos(ωt). KVL: L(di/dt) + Ri = Vs·cos(ωt). Standard form: i' + (R/L)i = (Vs/L)cos(ωt). This is NOT separable — the sum ruins it — which is the whole point: the integrating factor succeeds where separation surrender. Compute u = e^(∫R/L dt) = e^(Rt/L); multiply; the left side collapses to (e^(Rt/L)·i)'; integrate the right side (∫e^(Rt/L)cos(ωt)dt — integration by parts twice, walked in the lab); solve for i(t). The result has exactly two species of term: exponentials that die (the transient, carrying i(0)) and a persistent cosine with SHIFTED amplitude and phase (the steady state). The phase shift is physically mandatory — an inductor's voltage LEADS its current — and here the mathematics produces it without anyone decreeing it. The time constant τ = L/R takes its seat beside τ = RC from Lesson 02: same role, different furniture. When your ESP32-S3 board's buck converter responds to a load step, the inductor current's settling is THIS equation at megahertz speeds. The lesson ends by pointing at where this road goes: the complex-exponential shortcut (replace cos(ωt) with e^(iωt), solve, take real parts) that makes phasors and eventually impedance analysis possible — the dedicated complex-numbers lesson in this course finishes that bridge."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 18.03 Lecture Note 4 (PDF) — integrating factors",
+            "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/17138787c3f8592b01dbdc312765cc7a_MIT18_03S10_c04.pdf",
+            "note": "The written derivation this lesson's Step 2 follows, including the Newtonian-cooling example and the general IF formula."
+          },
+          {
+            "label": "Worked examples: first-order linear DEs (walkthrough)",
+            "url": "https://www.youtube.com/watch?v=gd1FYn86P0c",
+            "note": "Multiple full worked examples with every algebra step explicit — use as the drill companion when Step 5 stumps you."
+          },
+          {
+            "label": "MIT 18.03 playlist (full Mattuck series)",
+            "url": "https://www.youtube.com/playlist?list=PLEC88901EBADDD980",
+            "note": "Lec 3 is this lesson's spine; keep the playlist open in a pinned tab for the whole term."
+          },
+          {
+            "label": "Cross-link: Lesson 02 — separation and its limits",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "The t+y failure case that motivated this lesson lives in les02's drill; revisit it after Step 2 and watch it fall to the integrating factor in one line."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — RL/RC step response and phasors",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "Lab A's circuit, seen from the circuit-analysis side: same physics, and the phasor shortcut that replaces the integration by parts."
+          },
+          {
+            "label": "Cross-link: hardware-security — ChipWhisperer transient capture",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Power-trace triggers, transient vs steady-state power, and why the first microseconds of a crypto operation leak: the decomposition from this lesson, weaponized."
+          }
+        ]
+      }
     ]
   }
 }
