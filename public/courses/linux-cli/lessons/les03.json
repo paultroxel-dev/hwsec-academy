@@ -1,0 +1,204 @@
+{
+  "lesson": {
+    "id": "linux-cli-les03",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "Pipes, Redirection, and Text Triage: Turning Output Into Intelligence",
+    "subtitle": "File descriptors, the secrets-audit pipeline you already run, and the grep/sort/uniq idiom that turns raw output into answers",
+    "est_minutes": 180,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator",
+      "~/hwsec-tracker with at least two committed courses (the labs mine its real history)",
+      "Optional hands-on: Tigard + W25Q128 SPI flash module on the bench (step 6 has a full no-hardware path)"
+    ],
+    "hardware_status": "Optional and integrated: step 6's session-capture drill runs a real flashrom read against the Tigard + W25Q128 if the bench is wired, and a dmesg/lsusb capture path if it isn't — both paths produce the identical professional artifact. No hardware is required to pass the lesson.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: the only arithmetic is counting (wc -l, uniq -c) and octal permission numerics, which are deferred to les04. This lesson is pure composition and filtration.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) MIT Missing Semester 2020 Lecture 4 'Data Wrangling', YouTube video_id sz_dsktIjt4 — ID retrieved live this turn, cross-confirmed by the Wikimedia Commons archive mirror of the same lecture; notes page at https://missing.csail.mit.edu/2020/data-wrangling retrieved live this turn, including the rustup 'grep | sed | xargs' pipeline used as a case study; course hub CC BY-NC-SA. (2) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — I/O redirection chapter; page verified live earlier this thread (same day), re-pointed here rather than re-asserted fresh. (3) Cross-course anchors used without external citation: the C Programming course's fd 0/1/2 model (printf/perror), les01 step 4's glob-vs-regex distinction, les02's child-process environment inheritance. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.\n\nCONTENT-BACKFILL (2026-12-14): content array added per the flesh-out standard; depth benchmarked against public/lessons/wk01_les01.json (7 blocks: text lead-in, videos, closing texts). Embedded video_id sz_dsktIjt4 re-verified live in THIS authoring turn against the YouTube lecture page (186,357 views) and the Wikimedia Commons archive mirror of the same lecture (File:Lecture 4 - Data Wrangling (2020)-sz dsktIjt4.webm); prior-pour retrieval treated as a lead, never banked. Quiz remains deferred under the site-wide freeze (lifts with the January term).",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — the I/O redirection chapter (> >> 2> |) and the grep/text-processing chapters of Part 3.",
+      "Watch: MIT Missing Semester 2020, Lecture 4 — Data Wrangling (video_id sz_dsktIjt4); companion notes https://missing.csail.mit.edu/2020/data-wrangling.",
+      "Lab: streams and redirection mastered on real commands — separate stdout from stderr, capture a flashrom-class invocation both to screen and disk.",
+      "Drill: the five-rep one-liner gauntlet on your own repo history — pipelines that answer real questions about the academy.",
+      "Drill: build the session-capture pattern — the timestamped tee-into-log ritual that makes every bench run auditable.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les03 joins the deferred ledger; session ends at the step-6 checkpoint."
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Streams and File Descriptors: The Three Channels Every Process Owns",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Plumbing you already know from C",
+            "text": "Every process on the system is born with three open connections called file descriptors: fd 0 is standard input, fd 1 is standard output, fd 2 is standard error. You have met these before without ceremony — the C Programming course's printf writes to fd 1 and perror writes to fd 2, because C's stdio is the SAME model. By default all three attach to your terminal, which is why command output and error messages both appear on screen, interleaved. But they are separate channels, and the entire power of this lesson comes from the fact that you can rewire each channel independently: send stdout to a file while stderr stays on screen, save errors and discard output, or feed output into another program while logging a copy."
+          },
+          {
+            "type": "list",
+            "heading": "The redirection operators — each one is a wire",
+            "items": [
+              "cmd > file — fd 1 rewired to file, truncated first; the command's screen output vanishes INTO the file",
+              "cmd >> file — same, appended; the professional's default for logs that accumulate",
+              "cmd 2> file — fd 2 (errors only) captured; stdout still on screen",
+              "cmd > file 2>&1 — both channels into one file; the order matters: fd 1 must point at the file BEFORE fd 2 is told to follow fd 1",
+              "cmd 2>/dev/null — errors swallowed entirely; also the classic way to make a find-for-SUID sweep readable, arriving in les04",
+              "cmd < file — fd 0 fed from a file instead of the keyboard"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why 2>&1 deserves its reputation",
+            "text": "The expression 2>&1 reads as 'point descriptor 2 wherever descriptor 1 currently points.' It is not 'send both somewhere' — it is a follow order. That is why cmd 2>&1 > file actually sends ERRORS to the screen and output to the file, which surprises everyone exactly once. The correct full-capture incantation is cmd > file 2>&1, or bash's shorthand cmd &> file (a bash-ism — know it, but prefer the portable form, because embedded teams ship scripts to shells that are not bash). Interview lens: 'what does 2>&1 do and why does its position matter' is a real screening question for any Linux-touching role, and now you hold the mechanism, not a memorized spell."
+          },
+          {
+            "type": "video",
+            "video_id": "sz_dsktIjt4",
+            "title": "MIT Missing Semester (2020) — Lecture 4: Data Wrangling",
+            "note": "The full lecture is this lesson's spine. Watch for the log-data sections especially — they use exactly the grep/sed/sort/uniq idiom that step 3 formalizes. ID retrieved live at authoring time."
+          }
+        ],
+        "checkpoint": "Run ls ~/hwsec-tracker /no/such/path in one command — it produces BOTH a success listing (fd 1) and an error line (fd 2). Capture the listing into out.txt and the error into err.txt in a single invocation, then cat both files to prove the channels routed correctly."
+      },
+      {
+        "step": 2,
+        "title": "Pipes: Small Programs Wired Into Machines",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "You already run a production pipeline every single commit",
+            "text": "The Unix pipe, written |, connects fd 1 of the left program directly to fd 0 of the right one, and both programs run CONCURRENTLY — data flows through as it is produced, no intermediate file. Here is the part you should find delightful: your own secrets audit, run before every commit in this repo, is a two-stage pipeline — git diff --cached | grep -nE 'SUPABASE_URL|service_role|JWT'. Stage one emits a diff on fd 1; stage two reads it on fd 0 and answers the only question that matters (is there a secret in the staged diff?). You have been composing Unix tools professionally for weeks. This lesson just makes you conscious of it, and consciousness is what lets you build new pipelines on demand instead of by accident."
+          },
+          {
+            "type": "list",
+            "heading": "The pipe-stage vocabulary — filters you will wire daily",
+            "items": [
+              "wc -l — count lines; the cheapest 'how big is this?' meter",
+              "head -n 5 / tail -n 5 — trim the stream from either end; tail -n 20 is the live-log posture",
+              "tee file — the T-junction: stream continues to your screen AND lands in the file; the foundation of step 6's session capture",
+              "less — make any stream paginated and searchable; anything | less is a readable dashboard",
+              "sort, uniq, grep, cut, sed, awk — the triage toolkit; each gets its own treatment in the next two steps"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The exit-status subtlety every debugging engineer eventually meets",
+            "text": "In a pipeline, the $? you read afterward is the exit status of the LAST stage — the right-hand program — not the first. Your &&-chained pour gates depend on $? semantics, so this matters operationally: cat missing-file | wc -l prints a clean 0 and exits SUCCESS even though cat failed at stage one, because wc succeeded at stage two. When a pipeline lies to you like that, bash's built-in answer is set -o pipefail, which makes the pipeline report failure if ANY stage failed. Park that fact; it becomes load-bearing steel in les06, when your hardened bench script refuses to log success over a failed flashrom."
+          }
+        ],
+        "checkpoint": "Take your real secrets-audit line and run it once with a harmless diff staged. Then decompose it: run git diff --cached alone, explain what fd carries its output, and state in one sentence which stage's exit status the && chain actually responds to. Finish by proving wc -l masks a cat failure with cat /no/such/file | wc -l; echo $?"
+      },
+      {
+        "step": 3,
+        "title": "The Triage Toolkit: grep, cut, sort, uniq",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "grep: the filter that pays the rent",
+            "text": "grep selects lines matching a pattern — and it is the single most-used filter on any engineering machine. The flags that matter: -n shows line numbers, -i ignores case, -v INVERTS (lines that do NOT match — how you filter noise out), -c counts matches instead of printing them, -l lists only filenames, -r recurses through directories. Recall les01 step 4's promise: regexes and globs finally meet here. Inside grep, your pattern is a regular expression — dot matches any character, .* matches anything, ^ and $ anchor line start and end — whereas the SHEML-level globbing you drilled in les01 was performed by the shell on filenames. Two pattern languages, two expanders, one you. Misreading which one is active is the single most common junior mistake with grep, and you now hold the distinction."
+          },
+          {
+            "type": "list",
+            "heading": "The supporting filters",
+            "items": [
+              "cut -d, -f2 — split each line on commas, emit field 2; the quick column extractor",
+              "sort — alphabetize; sort -n for numeric order; sort -rn for biggest-first",
+              "uniq -c — collapse ADJACENT duplicate lines into counts; only correct after sort, a classic trap",
+              "nl — number lines of any stream, handy for citing line numbers in commit messages",
+              "The canonical idiom: ... | sort | uniq -c | sort -rn — a histogram of anything, descending"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The histogram idiom, aimed at your own academy",
+            "text": "The pattern sort | uniq -c | sort -rn turns 'how many of each?' into a one-liner: log analysis (which events dominate?), git history (commits per day?), any noisy stream (which domains does this device contact most? — the exact analysis you ran on the Fun Print printer's traffic, just at the command line instead of PCAPdroid). Its generality is the point: it is not a tool, it is a QUESTION SHAPE — 'rank the things' — and once you own the shape, you reach for it unconsciously. That unconscious reach is what fluency means in this course."
+          }
+        ],
+        "checkpoint": "From the repo root, produce the academy's lesson histogram in one pipeline: a count of lesson JSON files per course, largest course first, using ls on a les01-style glob piped through cut, sort, and uniq -c. Verify the totals against a plain file count."
+      },
+      {
+        "step": 4,
+        "title": "sed and awk: Enough to Be Dangerous",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "sed, the stream editor, in its breadwinning form",
+            "text": "Full sed is a programming language, but 90 percent of professional sed use is one shape: sed 's/old/new/' — substitute the first 'old' with 'new' on each line, where the slashes are just delimiters (sed 's_old_new_' works too, which matters when your pattern contains slashes, like paths). Add the g flag to replace every occurrence per line, not just the first. The powerful/risky upgrade is sed -i, which edits the FILE in place — that flag has burned every engineer at least once, so the professional habit is to run the substitution WITHOUT -i first, verify the output, and only then re-run with -i (or work on a copy). The Missing Semester's rustup cleanup pipeline from your reading — grep nightly, then sed 's/-x86.*//' to strip a suffix — is the exact replace-and-strip workflow you will use on tool output for the rest of your career."
+          },
+          {
+            "type": "text",
+            "heading": "awk, the column shark",
+            "text": "awk's everyday form is awk '{print $2}' — emit whitespace-delimited field 2 of every line. Set a different separator with -F: (awk -F: '{print $1}' /etc/passwd is the canonical demonstration, pulling usernames off the passwd database). But awk is secretly a whole C-flavored language — patterns, actions, variables — and you are exactly the right student for it later, because its braces-and-conditionals grammar will feel like coming home after your C Programming track. Scope honesty, per this course's discipline: les06 scripting and a later unit will grow awk from one-liner into program. Today you keep the breadwinning forms: field extraction and the occasional filtered print."
+          },
+          {
+            "type": "list",
+            "heading": "Breadwinner combos on your own machine",
+            "items": [
+              "ls -l | awk '{print $1, $NF}' — permission bits and filename only, the distilled listing (ties straight back to les01's ls -la decode)",
+              "git log --oneline | awk '{print $1}' — just the checksums; checksum-only lists are the seed of every automation that processes history",
+              "grep -r 'flashrom' ~/hwsec-tracker/public/courses | sed 's/:.*//' | sort -u — every lesson file mentioning flashrom, deduplicated — a course-content audit in one line",
+              "ip -br a | awk '{print $1, $3}' — interface and address columns of your network state, no scrolling"
+            ]
+          }
+        ],
+        "checkpoint": "Three-part checkpoint: (1) Turn ls -la's size column into a bare sorted number list with awk and sort -n. (2) Strip the quotes from a quoted word with sed s-shape substitution. (3) Write one line that lists every UNIQUE command name mentioned in your own ~/.bash_history — history expanded, field-isolated, sorted, uniqued. That last one is a security-flavored self-audit of your own habits."
+      },
+      {
+        "step": 5,
+        "title": "Drill: The Five-Rep One-Liner Gauntlet",
+        "duration_minutes": 25,
+        "checkpoint": "All five questions answered with pipelines (not by opening a file manager or eyeballing), each pipeline written down before its output, and at least one answer cross-checked by a second, different pipeline that reaches the same number.",
+        "hint": "Every rep is a three-to-four stage pipe over data you already own: git log metadata, the courses tree, or the lesson JSONs. Reach for the step-3 toolkit before anything exotic — grep, awk, sort, uniq -c, wc solve all five. If a stage prints too much, remember head -n 10 exists to quiet the firehose while you inspect intermediate output stage by stage. Debug pipelines ONE JOINT AT A TIME: run the first stage alone, add the second, add the third.",
+        "solution": "(1) Commits per day: git log --pretty=format:%ad --date=short | sort | uniq -c | sort -rn | head -n 5 — your five busiest build days, ranked. (2) Lesson-file census per course: ls public/courses/*/lessons/*.json | cut -d/ -f3 | sort | uniq -c | sort -rn — cut's -d/ splits the path on slashes and -f3 grabs the course-id field. (3) Ten most recently touched lesson JSONs: ls -lt public/courses/*/lessons/*.json | head -n 10, then | awk '{print $NF}' if you want just names. (4) Which lessons cite a video: grep -l video_id public/courses/*/lessons/*.json — the -l flag turns grep into a filename-only detector; add | cut -d/ -f3 | sort -u to reduce it to a course roster. (5) Count total quiz questions sitting in ONE existing live course (say logic-design): grep -h answer_index public/courses/logic-design/lessons/*.json | wc -l — a cross-check of the quiz ledger against disk, which is precisely the due-diligence instinct this academy runs on.",
+        "details": "The discipline here is compositional thinking: every question decomposes into stages, and each stage is one small filter. Train the joint-debug habit — build pipelines left to right, observing the stream at every weld — because that is how professionals debug a 6-stage monster without guessing which stage corrupted the data. Rep (2) teaches cut on a REAL delimiter (slashes in paths), which is the form people fumble; rep (4) shows grep -l as a file-discovery tool rather than a line-printer, a mode change that unlocks lots of audit workflows; rep (5) quietly reconciles your site's own ledger against the files on disk — trust the checker, not the voice, applies to quiz counts too. If your counts disagree with expectations, the discrepancy itself is the lesson: dig before you patch."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The Session-Capture Pattern — A Repeatable Bench Ritual",
+        "duration_minutes": 25,
+        "checkpoint": "One timestamped capture exists in a permanent log directory (default ~/bench-logs), captured with a tee-based line you can re-run from memory, and the log file's contents reproduce the session faithfully — command echo or header, full output, and if hardware was attached, the flash dump plus its md5 recorded alongside.",
+        "hint": "The skeleton is: mkdir -p ~/bench-logs, then run your real work as a pipeline ending in tee with a date-stamped filename: use $(date +%F-%H%M) inside the path so every session lands in its own file — the shell (les01's expansion lesson!) fills the timestamp BEFORE the command runs. Don't forget 2>&1 before the pipe, or your errors escape the record. If the Tigard is attached, the flashrom read from the hardware-security course (sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r dump.bin) is the ideal subject; if not, sudo dmesg or lsusb output works and exercises the identical pattern.",
+        "solution": "The canonical capture line, hardware path: mkdir -p ~/bench-logs && sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r ~/bench-logs/dump-$(date +%F).bin > ~/bench-logs/session-$(date +%F-%H%M).log 2>&1; md5sum ~/bench-logs/dump-*.bin >> ~/bench-logs/session-*.log — note BOTH channels captured via 2>&1, filename stamped by shell expansion, and the checksum APPENDED to the same log so the dump and its provenance live together. Screen-visibility variant with tee: sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 2>&1 | tee ~/bench-logs/probe-$(date +%F-%H%M).log — tee keeps the live terminal AND the record. No-hardware path: lsusb > ~/bench-logs/usb-snapshot-$(date +%F-%H%M).log 2>&1 then dmesg | tail -n 40 appended the same way. Verify with cat and ls -l: the file exists, timestamps align, the content tells the story.",
+        "details": "This drill converts the whole lesson into one professional reflex: real bench sessions get CAPTURED, timestamped, and checksummed, every time, no exceptions — because in hardware security, an undocumented result did not happen. Every ingredient is a concept this course already taught: 2>&1 is step 1's channel-following; tee is step 2's T-junction; $(date ...) is shell expansion from les01/les02; md5sum chains the record to integrity evidence (the same hash discipline you already apply to lesson JSON drafts and APK splits). When les06 arrives, this ritual graduates from a memorized line into a hardened, reusable script — argument parsing, mandatory log directory, checksum-on-success-only. Note deliberately: capture FIRST, analyze LATER — the log-and-move-on rhythm keeps a 30-second bench action from becoming a 5-minute documentation ordeal, which is exactly the kind of workflow realism that survives contact with a busy term."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Orientation: command output is a raw material",
+        "text": "Shift how you categorize the things your terminal prints. That wall of text from git log, from a flashrom probe, from an nmap sweep of your LAN — none of it is noise to scroll past. It is RAW MATERIAL, and the pipe operator is the conveyor belt that moves it between small, specialized machines that each do one transformation well. A professional never thinks 'I need to read 400 lines of log'; a professional thinks 'which two or three filters stand between me and the answer?' That inversion — from reading data to PROCESSING it — is the entire subject of this lesson, and it is the difference between tolerating the command line and wielding it. By the end you will routinely compress a thousand-line stream into a one-line answer, and you will do it with programs so small you can hold their whole behavior in your head."
+      },
+      {
+        "type": "text",
+        "heading": "You already run a production pipeline every single commit",
+        "text": "Here is the delightful secret hiding in your daily workflow: your pre-commit secrets audit IS a pipeline. git diff --cached | grep -nE 'SUPABASE_URL|service_role|JWT' — stage one emits the staged diff on standard output; stage two reads it on standard input and answers the only question that matters. You built this before taking this course, which means the pipe concept is already in your hands; the lesson's job is to make you conscious of the machinery underneath it: the three file descriptors every process is born with (stdin, stdout, stderr — the same fd 0/1/2 your C Programming track uses when printf goes to stdout and perror goes to stderr), the redirection operators that rewire those channels to files, and the subtle behaviors that bite the unaware — why a pipeline's exit status is the LAST stage's (so a failed cat upstream can masquerade as success downstream), and why 2>&1 must come AFTER the > it follows. These are not trivia; they are the exact failure modes that make automation lie to its author, and les06's hardened scripts exist to refuse those lies."
+      },
+      {
+        "type": "video",
+        "video_id": "sz_dsktIjt4",
+        "title": "MIT Missing Semester (2020) — Lecture 4: Data Wrangling",
+        "note": "The spine lecture, and the best single hour on this topic anywhere. Watch for the log-data sections especially — the instructors wrangle a live system log with the identical grep/sed/sort/uniq idiom this lesson's step 3 formalizes, and the rustup cleanup pipeline from the companion notes is your step 4 case study. The lecture also demonstrates wrangling with regular expressions, which extends — deliberately beyond — this lesson's scope; treat the regex depth as enrichment and let the step bodies set the working baseline. Companion notes: https://missing.csail.mit.edu/2020/data-wrangling."
+      },
+      {
+        "type": "text",
+        "heading": "The histogram idiom: pipelines as question shapes",
+        "text": "One pattern deserves its own billing because it answers so many different questions: sort | uniq -c | sort -rn. Feed it anything line-shaped — commit dates, hardware events, domains contacted by a device — and it returns a ranked count: 'which of these dominates?' It is not a tool but a QUESTION SHAPE, and owning the shape means you reach for it unconsciously: which command do I type most (audit your own ~/.bash_history — a genuinely security-relevant self-examination), which courses have the most lessons, which log messages recur, which hosts dominate a packet capture. This is the same analysis you performed on the Fun Print printer's traffic, just at the command line instead of through PCAPdroid — the lesson quietly trains the analyst's reflex, not just the typist's. Alongside it sit the smaller acts of triage: grep with its invert and count flags, cut slicing columns on real delimiters, and the ever-important distinction (from les01) between the SHELL's glob expansion and grep's regular expressions — two pattern languages that look alike and behave nothing alike."
+      },
+      {
+        "type": "text",
+        "heading": "sed, awk, and the discipline of restraint",
+        "text": "sed and awk are full programming languages, and this lesson deliberately teaches you only their breadwinning forms: sed 's/old/new/' substitution (with the professional habit of previewing before the in-place -i flag ever touches a file) and awk '{print $2}' column extraction. That restraint is itself a professional skill — the senior engineer's sed usage in code review looks almost boring, because the exotic one-liner that takes twenty minutes to write and forever to read is a liability, not a flex. Full awk arrives later in the course, where its C-flavored conditionals and variables will feel like a homecoming from your C track; for now, field extraction and filtered printing carry most of the daily load. What matters more than either tool is the DEBUGGING posture you build in step 5: assemble pipelines left to right, observing the stream at every weld, so a corrupted stage announces itself the moment it joins the chain — the same isolation discipline you already apply when bisecting a broken circuit one node at a time."
+      },
+      {
+        "type": "text",
+        "heading": "Cross-course connections and working the lesson",
+        "text": "This lesson is the bridge between literacy (les01–les02) and power (les05–les06): les05's journalctl log-hunting is pipelines applied to the system's own records; les06's hardened scripts chain the very commands you drill here, wrapped in pipefail armor. Across the academy: the hardware-security course's session-capture ritual (step 6 of this lesson makes it yours permanently) means every bench run leaves a timestamped, checksummed record — an undocumented result did not happen; the C Programming course meets this lesson from the other side of the same pipe (your C programs' stdout IS the raw material some future pipeline will consume — write tools that emit clean, line-oriented output and they compose forever); and the python course's parsing work is the heavy-duty sibling of today's text triage, for when the data outgrows one-liners. Budget three hours: an hour across reading and video, ninety minutes for the lab and both drills, and leave slack — the five-rep gauntlet rewards persistence over speed. As always: write the pipeline before running it, predict the output, and treat every mismatch as the lesson."
+      }
+    ]
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "lesson": {
+    "id": "linux-cli-les04",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "Permissions and Privilege: chmod, sudo, and Why flashrom Demands Root",
+    "subtitle": "Octal modes decoded, SUID exposed as a security primitive, umask unmasked — the lesson where the hardware bench finally meets the security model",
+    "est_minutes": 180,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator",
+      "~/hwsec-tracker (used for harmless permission experiments on scratch files)",
+      "Optional hands-on: Tigard + W25Q128 module (step 6's real sudo flashrom run)"
+    ],
+    "hardware_status": "Optional and integrated: step 6 executes the real sudo flashrom read from the hardware-security course, now with full comprehension of WHY root was demanded. The no-hardware path audits SUID binaries system-wide instead — arguably the more security-relevant drill. Nothing plugs in until step 6, and both paths pass.",
+    "math_dependency_flag": "LIGHT MATH DEPENDENCY: octal mode arithmetic is the lesson's one mathematical scaffold — base-8 digits built from r=4, w=2, x=1 place values (binary triplets underneath). If bit-fields are unfamiliar, the C Programming course's register/bitfield material covers the same concept; the arithmetic stops at three-bit sums.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-14), never banked: (1) 'Linux chmod and chown Tutorial: File Permissions Explained', YouTube video_id d5kJo3Khyzc — ID, title, and chapter timestamps (4:52 numeric permissions explained, 5:57 example giving a script 755, 6:22 why the SSH private key needs 600, 10:20 umask) retrieved live this turn; timestamps map directly onto steps 2, 3, and 5. (2) Secondary video: 'Ubuntu Linux Security Fundamentals - File Permissions' video_id -CYW8zX2ngk — ID and description (chmod exercise list, SUID discussion) retrieved live this turn; used as the SUID/security-attack-angle supplement in steps 3 and 6. (3) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — Permissions chapter (chmod/octal/umask) and 'Opening Up the SUID Gate' material; page verified live earlier this thread, re-pointed rather than re-asserted fresh. (4) Cross-course anchors used without external citation: GrapheneOS's attack-surface thinking (privacy/threat-model parallels in step 6), the secrets-audit grep chain (used here again for permission auditing). QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.\n\nCONTENT-BACKFILL (2026-12-14): content array added per the flesh-out standard; depth benchmarked against public/lessons/wk01_les01.json (7 blocks: text lead-ins, videos, closing texts). Embedded video_id d5kJo3Khyzc re-verified live in THIS authoring turn against the YouTube video page (chapter timestamps 4:52/5:38/6:22/10:20 confirmed intact); prior-pour retrieval treated as a lead, never banked. Quiz remains deferred under the site-wide freeze (lifts with the January term).",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — the Permissions chapter (owners, groups, chmod, umask) and the SUID material.",
+      "Watch: 'Linux chmod and chown Tutorial' (video_id d5kJo3Khyzc) — the full walkthrough, especially 4:52 numeric modes through 6:22 the SSH key example; plus the Ubuntu Security Fundamentals permissions segment (video_id -CYW8zX2ngk) for the SUID security angle.",
+      "Lab: octal fluency on scratch files in ~/cli-lab — set, predict, and verify modes until the three-digit decode is reflex.",
+      "Drill: the four-mode gauntlet — read a mode string, write its octal, and reverse, from ls -la output on your own machine.",
+      "Drill: the SUID census — sweep the system for SUID binaries with find and classify each hit as legitimate or suspicious.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les04 joins the deferred ledger; session ends at the step-6 checkpoint."
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Model: Owner, Group, World — and the ls Line You Learned to Read",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Every file answerable to three identities",
+            "text": "Linux assigns every file THREE permission bundles: one for its owner (the user who created it, typically you), one for its group (a named team of users), and one for the world (everyone else — often called 'others'). Inside each bundle sit three switches: read (r), write (w), and execute (x). Nine switches, three audiences. You have already SEEN all nine in every ls -la line since les01 — the -rw-rw-r-- block — but now we open the panel. That block is not decoration: it is the machine's entire access-control verdict for that file, decoded as owner-bundle, group-bundle, world-bundle, read left to right. When a professional glances at a listing and says 'world-writable, that's a finding,' they are reading this line the way you read a resistor color code — pattern to verdict, instantly."
+          },
+          {
+            "type": "list",
+            "heading": "Directory semantics — where r and x change meaning",
+            "items": [
+              "On a DIRECTORY, r grants listing contents (ls works), w grants creating/deleting entries INSIDE it, and x grants TRAVERSING through it (cd-ing in, or reaching a file beyond it by path)",
+              "The counterintuitive consequence: x on a directory without r lets you pass THROUGH to a known file, but not list the directory's contents",
+              "Read access to a file is meaningless without x on every directory in its path — traversal is checked at each level, like chained access badges",
+              "A directory with w but no x lets you rename files out of it but not read them — weird states exist, and ls -la is how you notice them"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why this model at all?",
+            "text": "Unix's designers needed sharing WITHOUT chaos: multiple humans, one machine, mutual non-interference. The owner/group/world split is a three-ring trust model — full trust for the owner, negotiated trust for a named group, minimal trust for everyone else. Twenty-first-century security thinking (defense in depth, least privilege, minimal attack surface) maps onto it directly: every permission you grant is attack surface, every permission you withhold is blast-radius reduction. You already reason this way about GrapheneOS app permissions — sensor denies, per-app network toggles — and file permissions are the exact same philosophy at the OS's own layer. Interview lens: 'explain the Unix permission model' is the soft-ball opener of half of all Linux-flavored interviews; nail it and the harder questions get easier."
+          }
+        ],
+        "checkpoint": "Decode three REAL lines from your own ls -la ~/hwsec-tracker output aloud in full sentences — file type, owner bundle, group bundle, world bundle, and one security verdict each ('safe', 'loose', or 'find'). For contrast, decode a directory's drwxr-xr-x line and explain why 'others' can traverse but not create."
+      },
+      {
+        "step": 2,
+        "title": "Octal Modes: chmod and the Arithmetic of Access",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "From nine switches to three digits",
+            "text": "Writing rw- out longhand gets old, so Unix compresses each bundle into one octal digit: r=4, w=2, x=1, and the digit is their sum. rw- is 4+2=6. r-x is 4+1=5. rwx is 7. A full mode is three digits, owner-group-world: 644 means rw- for owner, r-- for group, r-- for world — the default for text files. 755 means rwx for owner, r-x for everyone else — the default for directories and executable programs. Underneath the octal is pure binary: 7 is 111, 6 is 110, 5 is 101 — three bit-flags per audience, which is why the C Programming course's bitfield thinking transfers here perfectly. chmod changes modes: chmod 644 file.txt, or symbolically with chmod u+x script.sh (owner gains execute), chmod g-w (group loses write), chmod o-r (world loses read). Both forms exist because octal SETS the complete state and symbolic EDITS it — professionals use octal when they know the target state, symbolic when adjusting."
+          },
+          {
+            "type": "list",
+            "heading": "Modes you will set for real, with reasons",
+            "items": [
+              "chmod 700 ~/.ssh — owner-only access to your SSH directory; ssh REFUSES weak modes here on purpose (the tutorial's 6:22 chapter covers the private-key 600 twin)",
+              "chmod 600 secret-material — keys, dumps with sensitive content: readable by you, invisible to everyone else",
+              "chmod 755 script.sh — the classic give-a-script-execute move; the tutorial's 5:57 chapter does exactly this",
+              "chmod 644 report.md — the humble default: you edit, everyone reads",
+              "chmod u+x build.sh — symbolic micro-adjustment when 755 would over-share; x for owner only"
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "d5kJo3Khyzc",
+            "title": "Linux chmod and chown Tutorial: File Permissions Explained",
+            "note": "Spine video. 4:52 decodes the numeric/oc tal scheme exactly as taught here; 5:57 walks the 755-on-a-script scenario; 6:22 covers the SSH key's 600 and WHY ssh enforces it; 10:20 reaches umask, previewing step 5. Retrieved live at authoring time."
+          }
+        ],
+        "checkpoint": "In ~/cli-lab: create mode-lab.txt, set 640, and PREDICT the ls -la output before pressing Enter. Verify. Then hand your partner-less drill: convert three more targets to octal (rwxr-x---, r--r-----, rw----r--) on paper, set them with chmod, and confirm each with ls. Prediction-before-verification, same discipline as les01's glob census."
+      },
+      {
+        "step": 3,
+        "title": "Root, sudo, and the Fourth Bit: SUID",
+        "duration_minutes": 35,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The root account and why it exists",
+            "text": "Root (UID 0) bypasses the entire permission model — it reads, writes, and executes everything, touches every device node, and reloads every kernel module. That omnipotence is necessary (someone must administer the machine) and catastrophic in bulk (a typo as root can brick the system, and every attacker's first goal is BECOMING root). Modern distributions therefore disable standing root logins and give administrators sudo instead — a broker program that grants temporary elevation for one command, logged, restricted to authorized users via the /etc/sudoers policy (never edited directly; visudo exists because a broken sudoers file locks you out of your own machine). The professional norm you already live: work UNPRIVILEGED by default, escalate per-command, drop back immediately. You have been running this doctrine every time you typed sudo flashrom — root only for the microseconds the hardware requires, never for the shell around it."
+          },
+          {
+            "type": "text",
+            "heading": "Why flashrom demands root — the real answer",
+            "text": "You have run sudo flashrom dozens of times; now the mechanism. Your Tigard is an FT2232H USB device, and the OS does not expose USB hardware to users directly — it exposes DEVICE NODES, files under /dev (like /dev/bus/usb/... for USB). Those nodes are owned by root, mode typically rw for root's group only. A bare flashrom runs as YOUR uid, tries to open that /dev node, and the permission model DENIES it — the exact nine-switch verdict from step 1. sudo re-runs flashrom as uid 0, which bypasses the check. THAT is the whole answer: flashrom needs root not because it is special, but because its RAW HARDWARE ACCESS arrives through a file your user cannot write. It is the permission model all the way down."
+          },
+          {
+            "type": "text",
+            "heading": "SUID: when the EXECUTABLE escalates itself",
+            "text": "There is a fourth permission bit, and it is the security-interesting one: SUID (Set User ID), shown as an s where an owner-x would sit (e.g. -rwsr-xr-x). A SUID binary, when ANY user runs it, executes with the EFFECTIVE UID OF ITS OWNER — usually root. This is how the system squares circles that sudo cannot: /usr/bin/passwd must edit /etc/shadow (root-only) even when a mere mortal runs it, so passwd carries the SUID bit and momentarily becomes root on your behalf. It is a deliberate, auditable exception to the model — and it is ALSO the attack primitive your hardware-security instincts should light up at: a misconfigured or vulnerable SUID binary is a standing privilege-escalation path, a pre-positioned doorway to root that any user can attempt. SUID is why 'find the misplaced SUID binaries' is a canonical post-compromise reconnaissance step, and why step 6 has you censusing them on your own machine."
+          },
+          {
+            "type": "video",
+            "video_id": "-CYW8zX2ngk",
+            "title": "Ubuntu Linux Security Fundamentals: File Permissions",
+            "note": "The security-angle supplement. Its chmod exercises and SUID discussion frame permissions as an attack surface — the same framing this lesson uses throughout step 3 and step 6. Retrieved live at authoring time."
+          }
+        ],
+        "checkpoint": "Answer from the model, not memory: (1) Why does bare flashrom fail but sudo flashrom work — name the file, the identity, and the denied switch. (2) Run ls -l /usr/bin/passwd and decode its mode line including the s. (3) In one sentence each: why is SUID indispensable for passwd, and why is a world-writable directory containing a SUID script a catastrophe waiting to happen?"
+      },
+      {
+        "step": 4,
+        "title": "Drill: The Four-Mode Gauntlet — Decode, Encode, Verify",
+        "duration_minutes": 20,
+        "checkpoint": "All twelve gauntlet items answered (four decodes, four encodes, four verifications), at least ten of twelve correct on first attempt, and every miss diagnosed to its specific bit (was it the group digit? the x=1 confusion? transposed bundles?).",
+        "hint": "Decode algorithm, every time: split the nine characters 3-3-3 (owner, group, world), score each bundle r4+w2+x1, concatenate. Never decode 'left to right as one number.' Encode is the same walk in reverse. For verification, ls -la is the oracle — paper first, oracle second, exactly like les01's glob census and les02's man drills. If a mode looks strange when set (an s appearing where you expected x), you have brushed SGID or sticky — those are the GROUP bit and the DIRECTORY-deletion bit variants of SUID; note them and move on, they return in a later unit.",
+        "solution": "(1) Decode rwxr-xr-x: bundles rwx(7), r-x(5), r-x(5) → 755. (2) Decode rw-r-----: rw-(6), r--(4), ---(0) → 640. (3) Decode rwsr-xr-t: contains SUID (s in owner slot) and sticky (t in world slot) — the /tmp classic: decode the underlying as 755 PLUS those special bits. (4) Encode u=rwx,g=rx,o=none: 7+5+0 → 750. (5) Encode 'owner reads/writes, group reads, world nothing': 640. (6) Encode 'everyone traverses a directory, only owner creates': 755. (7) Encode 'my venv script: only I run it': 700. (8) Encode 'lab dump: I read/write, group reads': 640. Verification items 9-12: touch four files in ~/cli-lab, chmod each per items 4-8's encodings, ls -la, and match ls's rendered symbols (-rwxr-x--- etc.) back to your paper octals. An s or t appearing where x was means your chmod included a 4xxx or 1xxx mode — numerically, SUID adds 4000 to the mode; that is the octal arithmetic peeking through.",
+        "details": "Fluency here is a throughput skill: the faster you decode ls output, the faster every subsequent skill in this course runs, because permissions ride alongside EVERYTHING — git working trees, script execution, /dev node access, log directories. The scoring trick (4-2-1 per bundle) is rote, but rote that frees your attention for the SECURITY VERDICT layer above it: is this mode APPROPRIATE for what the file is? A 777 on a shell script is functional and wrong; a 600 on a shared lab report is protective and obstructive. The professional's reflex is verdict-first: scan a listing, flag anomalies (world-writable executables, group-readable keys, SUID in unexpected places), THEN decode specifics. That is the same anomaly-hunting posture you bring to the graphviz of a circuit — topology verdict first, component values second. Items 3 and 8 quietly introduce the special-bit octal arithmetic (4000+755, 1000+...) without dwelling; full SUID/SGID/sticky treatment arrives in the process-management unit where /tmp's sticky bit makes operational sense."
+      },
+      {
+        "step": 5,
+        "title": "umask and chown: Defaults, Ownership, and the Fix-It Pair",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "umask: why files are BORN 644 and directories 755",
+            "text": "Who decided your new text file gets rw-r--r--? umask did. The mask (displayed with the bare umask command, typically 002 or 022 on Pop!_OS) is subtracted from the system's DEFAULT MAXIMUM: files start at 666 (rw for all, no x — execute is never granted implicitly) and directories at 777 (x means traverse). Mask 002 → files 664, dirs 775: your group can write files you create, which is why teams set shared-group umasks. Mask 022 → files 644, dirs 755: group and world read-only — the paranoid default for servers. The mask is INHERITED per shell and settable (umask 077 makes everything you touch private: rw-------/rwx------), which is also the privacy-conscious move for scratch dirs holding dumps and key material — the same least-privilege posture you apply to Android app permissions, now at the filesystem layer."
+          },
+          {
+            "type": "list",
+            "heading": "chown and chgrp — the ownership verbs",
+            "items": [
+              "chown user file — change a file's owner (usually needs sudo: ownership is guarded)",
+              "chown user:group file — set owner AND group in one stroke",
+              "chgrp group file — group-only move, allowed if YOU own the file and are a member of the target group",
+              "chown -R user:group dir/ — recursive ownership transfer; the -R that needs a double-check before pressing Enter, because it rewrites an entire subtree's identity",
+              "On single-user bench machines chown is rare; it matters when scripts create root-owned files (via sudo runs) that later block your non-root edits — a trap this drill pre-empts"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The classic trap this step exists to defuse",
+            "text": "Run a script under sudo that writes output into YOUR working directory, and the file it creates is owned by ROOT — because the writer was root, and ownership follows the creator. Later, your normal user tries to append to that file and gets Permission denied from a file sitting in your own home directory. Diagnosis path, now fully armed: ls -la shows root root in the owner/group columns (les01's column decode), the mode maybe says you SHOULD be able to write (group rw), but you are not in THAT group — verdict: ownership mismatch, not mode mismatch. Fix: sudo chown $USER: file. Recognizing ownership-versus-mode as the first fork in any Permission denied is a professional debugging instinct, and you now hold the whole decision tree."
+          }
+        ],
+        "checkpoint": "Run umask and write your machine's answer plus what it implies about your group's write access to your new files. Then set umask 077 in your current shell, touch a file and mkdir a directory in ~/cli-lab, ls -la them, and RESTORE the original umask (do not leave 077 as your session default — you will want teammates in a shared-team repo someday, and group-read surprises during the term are worse than the five seconds of typing umask 002 back)."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The SUID Census — Sweep, Classify, Judge",
+        "duration_minutes": 40,
+        "checkpoint": "A saved census file listing every SUID binary on your system (excluding obvious library/software-noise paths), your classified verdict for at least ten entries (legitimate-name vs investigate, with a one-phrase reason each), AND — hardware path — one real sudo flashrom session logged with a root-created artifact afterwards correctly identified, chowned back, and re-verified. Both the census judgment and the ownership round-trip done = checkpoint met.",
+        "hint": "The sweep: sudo find / -perm -4000 -type f 2>/dev/null — the -perm -4000 predicate matches files whose SUID bit is set, and the 2>/dev/null you now fully understand from les03 silences permission-denied noise from root-only directories while the sweep (running as root) walks past them. Sort and filter with the les03 toolkit: | sort, and grep -vE against noisy paths (/proc, /snap, flatpak runtime dirs) to expose the interesting tail. For classification: the baseline expectation is a SHORT list of familiar system binaries (passwd, sudo, mount, su, chsh, pkexec...) — anything with an unexpected name, an odd location (NOT /usr/bin or /usr/sbin), or a recent mtime is your investigation candidate. For the hardware ownership round-trip, recall the step-5 trap: a sudo-run flashrom writing into your dir creates root-owned files.",
+        "solution": "The census: sudo find / -perm -4000 -type f 2>/dev/null | sort > ~/cli-lab/suid-census.txt; expected population on Pop!_OS: roughly a dozen /usr/bin entries — sudo, passwd, chsh, chfn, su, mount, umount, newgrp, pkexec, gpasswd, fusermount variants — plus a handful of snap/flatpak plumbing paths. Classification criteria, written form: (1) KNOWN-GOOD if the name matches a documented system function you can explain in one phrase (passwd: edits shadow, mount: mounts filesystems for non-root users, sudo: IS the escalation broker). (2) INVESTIGATE if: the binary lives outside /usr/bin|/usr/sbin, the name is unfamiliar, the mtime is recent relative to your install, or ls -la reveals world-writable anything nearby. The follow-up move for any INVESTIGATE hit — and this is the audit mindset becoming permanent: dpkg -S /path/to/binary answers 'which package owns this file' (an installed-package answer is strong legitimacy evidence; a no-answer is a genuine finding worth researching before deletion). Hardware round-trip: run the les03 session-capture flashrom line against the Tigard + W25Q128 (sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r ~/cli-lab/dump.bin ...), then ls -la ~/cli-lab/dump.bin → root root ownership revealed (created by root's write); the Permission denied appears when your user tries to move/append it; fix with sudo chown $USER: ~/cli-lab/dump.bin; re-verify with ls -la and a successful non-root md5sum. No-hardware variant: sudo touch ~/cli-lab/root-made.txt reproduces the identical ownership situation in five seconds.",
+        "details": "This drill is the security payoff of the whole lesson: it converts the SUID concept from a definition into an ACTIONABLE post-compromise/pre-compromise audit you can run on ANY Linux system in sixty seconds. The census technique is canonical — it appears in hardening guides, CTF checklists, and professional incident-response playbooks, because an attacker who gains a foothold as an unprivileged user immediately enumerates SUID binaries hunting an escalation path; defenders run the same sweep hoping to find the misplaced finding BEFORE the attacker does. Note the connection to your threat model: this is host hardening in miniature — your GrapheneOS posture (attack-surface minimization, permission starvation) translated to the desktop. The ownership round-trip completes the arc back through step 5's trap: root-created artifacts in user trees are a REAL recurring nuisance in your own workflow (sudo-run hardware tools writing dumps), and being able to diagnose-and-fix it in three commands instead of confusion is exactly the kind of bench fluency this course exists to build. As a lasting artifact: keep suid-census.txt in ~/cli-lab and re-run the sweep after every major system change or package binge — a diff of censuses (les03 toolkit!) is the cheapest host-integrity alarm you can own."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Orientation: the permission model is the machine's constitution",
+        "text": "Every file on your system answers to the same nine questions before anything touches it: may the OWNER read, write, execute? May the GROUP? May the WORLD? That three-audience, three-switch grid — owner, group, world crossed with r, w, x — is the Unix permission model, and it is not an obstacle course your work must dodge; it is the constitution your whole bench operates under. You have been staring at its verdicts since les01's ls -la decode: every -rw-rw-r-- block IS a ruling, and this lesson finally opens the courtroom. The model is what makes multi-user computing survivable, what stands between a typo and a bricked system, what your GrapheneOS posture (attack-surface minimization, permission starvation) looks like when translated from Android apps down to the OS's own files. And for the hardware-security minded: the permission model is also the ATTACK SURFACE MAP — knowing which bits, when loosened, open doors, is half of host hardening."
+      },
+      {
+        "type": "text",
+        "heading": "The mystery you've typed past fifty times: why flashrom demands sudo",
+        "text": "You have run sudo flashrom dozens of times, and the reason has been a black box until now. Here is the whole answer, and it is beautiful in its smallness: your Tigard is an FT2232H USB device, and the OS does not expose hardware to users directly — it exposes DEVICE NODES, files under /dev, owned by root, mode rw for root only. Bare flashrom runs as YOUR uid, tries to open that /dev node, and the nine-switch grid says NO. sudo re-runs flashrom as uid 0, which bypasses the check entirely. Flashrom needs root not because it is special but because its RAW HARDWARE ACCESS arrives through a file your user cannot write. It is the permission model all the way down — the same -rw-rw-r-- decode from les01, now applied to the files that gate physical hardware. Once you see that, every sudo on your bench stops being an incantation and starts being a design decision you can explain in one sentence — and 'why does flashrom need root?' is a genuinely strong interview answer, because most candidates have typed it without ever asking."
+      },
+      {
+        "type": "video",
+        "video_id": "d5kJo3Khyzc",
+        "title": "Linux chmod and chown Tutorial: File Permissions Explained",
+        "note": "Spine video. 4:52 decodes the numeric 4-2-1 octal scheme exactly as this lesson teaches it; 5:38 walks the 755-on-a-script scenario you'll drill; 6:22 explains WHY ssh refuses weak permissions on your key directory — the same enforcement philosophy as step 1's three-ring trust model; 10:20 covers umask, closing the loop on why files are 'born 644.' Retrieved live and re-verified in the authoring turn, chapter timestamps included."
+      },
+      {
+        "type": "text",
+        "heading": "SUID: where the model deliberately breaks its own rules — and attackers look first",
+        "text": "There is a fourth bit, and it is the security-interesting one. SUID — shown as an s where the owner's x would sit — makes a binary run with the EFFECTIVE UID OF ITS OWNER, usually root, no matter who executed it. It exists to solve problems sudo cannot: /usr/bin/passwd must edit root-owned /etc/shadow when a mere mortal runs it, so passwd carries SUID and momentarily becomes root on your behalf. It is a deliberate, auditable exception — and it is ALSO the attack primitive that should light up your hardware-security instincts: a misplaced or vulnerable SUID binary is a standing privilege-escalation path, a pre-positioned doorway to root that ANY user on the machine can try. That is why 'enumerate the SUID binaries' appears in every post-compromise playbook AND every hardening checklist — attackers hunt the bit, defenders audit it, and step 6's census has you running both sweeps on your own machine. The one-liner — sudo find / -perm -4000 -type f 2>/dev/null — is sixty seconds of your time for a host-integrity baseline you'll keep and re-diff after every system change."
+      },
+      {
+        "type": "text",
+        "heading": "Root, sudo, and the doctrine you already live",
+        "text": "The root account (UID 0) bypasses the entire permission model — necessary for administration, catastrophic in bulk, and the single prize every attacker plays for. Modern systems therefore disable standing root sessions and hand administrators sudo instead: per-command escalation, logged, policy-restricted, dropped immediately after. You have been running that doctrine every time you typed sudo flashrom — root only for the microseconds the hardware requires, never for the shell around it. This lesson makes the doctrine's machinery explicit: how sudo's broker works, why the sudoers policy is edited through visudo (a syntax error there locks you out of your own machine), why umask 077 makes a privacy-hardened default for scratch directories holding dumps and key material, and — the classic trap every bench engineer eventually meets — why a sudo-run script writing into your working directory creates a ROOT-OWNED file that later blocks your own edits, plus the three-command diagnosis-and-fix for it. Owning the decision tree for Permission denied (mode mismatch vs ownership mismatch vs sudo-invocation mismatch) is a professional debugging instinct you will exercise weekly for the rest of your career."
+      },
+      {
+        "type": "text",
+        "heading": "Cross-course connections and working the lesson",
+        "text": "This lesson closes a loop the whole course has been building and opens the ones that follow. les03's session-capture pipelines meet their permission twin in step 6: the census and the hardware run both end in files, and the ownership round-trip (root creates, you chown back) rehearses the trap for real on your bench. les05 builds directly on this foundation — systemd, journalctl, and signal handling all operate on root's turf, and every journalctl inquiry you run is another lesson-04 moment. Across the academy: the hardware-security course's device-node access is the lesson's spine case study made permanent — SPI programmers, JTAG dongles, and USB analyzers all reach hardware through /dev, so this lesson is effectively the theoretical complement to the bench course you're already running; the C Programming course meets the same model from the other side (your C programs are subject to the same mode strings, and chmod 755 on a compiled binary is how it becomes runnable); and your GrapheneOS expertise rhymes throughout — the same least-privilege philosophy, at the layer beneath the layer you already hardened. Budget three hours: an hour across reading and video, ninety minutes for the lab and both drills, slack for the census — the INVESTIGATE hits deserve their follow-up lookups. As always: predict every mode before you set it, verify against ls, and treat every surprise (that s where x should be!) as a live specimen for your notebook."
+      }
+    ]
+  }
+}
