@@ -363,6 +363,14 @@
       "used_in_units": [],
       "image_path": "serval-ws-serw14.jpg",
       "notes": "Existing daily-driver workstation, factory-configured System76; added to the ledger 2026-12-14 during inventory reconciliation. Pop!_OS, 32GB RAM, dual NVMe. RTX 5070 Ti earmarked for local-AI workload labs."
+    },
+    {
+      "name": "CHIPNEW DIP IC assortment kit (30 values, 60 pcs)",
+      "category": "components",
+      "status": "in_hand",
+      "used_in_units": [],
+      "image_path": "chipnew-dip-kit.jpg",
+      "notes": "ARRIVED 2026-12-15. 74HC-series logic (00/02/04/10/74/125/138/157/164/165/244/245/374/574/595/4052), CD4000-series (4020/4052/4053/4093/4094), LM317/324/358/393/386, NE555, ULN2003/2803 — 2 of each. Feeds logic-design breadboard labs and circuit-analysis analog experiments."
     }
   ],
   "suggested": [
