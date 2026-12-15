@@ -3,7 +3,7 @@
     "id": "c-programming-les01",
     "course": "c-programming",
     "unit": 1,
-    "title": "Where Software Meets Silicon \u2014 Why C, and What gcc Actually Does",
+    "title": "Where Software Meets Silicon — Why C, and What gcc Actually Does",
     "subtitle": "Warm-up lesson: the seven-layer stack from volts to variables, the anatomy of a C program, and the four-stage pipeline behind every firmware image you will ever attack",
     "est_minutes": 125,
     "equipment": [
@@ -12,12 +12,12 @@
       "nano or your preferred terminal editor",
       "Reference silicon for reasoning only, no flashing required: NUCLEO-F446RE (STM32F446), ESP32-S3, x86-64 host CPU"
     ],
-    "hardware_status": "host-side only \u2014 no bench gear required this lesson; reference boards discussed for ABI reasoning, with ChipWhisperer, Bus Pirate 5, and Tigard named as consumers of the artifacts this pipeline produces",
+    "hardware_status": "host-side only — no bench gear required this lesson; reference boards discussed for ABI reasoning, with ChipWhisperer, Bus Pirate 5, and Tigard named as consumers of the artifacts this pipeline produces",
     "math_dependency_flag": "LIGHT MATH DEPENDENCY: this lesson needs no math beyond arithmetic; les02's operators assume binary and hexadecimal fluency, which your Logic Design course already covered",
-    "notes": "CITATION HONESTY LOG \u2014 video ID cwtpLIWylAw (CS50x 2024, Lecture 1: C, Harvard verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; no other video IDs or URLs appear in this lesson. Textbook assignments (King, K&R, Gustedt) are by title/chapter only \u2014 user sources the books separately. Lesson schema cloned from physics-em les01 via structural dump taken in-session, same day.",
+    "notes": "CITATION HONESTY LOG — video ID cwtpLIWylAw (CS50x 2024, Lecture 1: C, Harvard verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; no other video IDs or URLs appear in this lesson. Textbook assignments (King, K&R, Gustedt) are by title/chapter only — user sources the books separately. Lesson schema cloned from physics-em les01 via structural dump taken in-session, same day. | 2026-12-15 CONTENT-POUR ADDENDUM — all video IDs in the new content array retrieved live this session, receipts in-chat: YoyKDZlXCUM ('Introduction to Compiling for Linux with gcc') located via live web search and verified against its retrieved transcript describing preprocessing, compilation (-S dot-s files), assembly, and linking in the GNU toolchain before this file was authored.",
     "session_plan": [
       "Orientation: the seven-layer stack from transistors to C (15 min)",
-      "Anatomy of a C program: translation units, main, return codes \u2014 with CS50 Lecture 1 video (20 min)",
+      "Anatomy of a C program: translation units, main, return codes — with CS50 Lecture 1 video (20 min)",
       "The four-stage pipeline: preprocess, compile, assemble, link; cross-compilation and flag literacy (25 min)",
       "Drill 1: triage the 'it compiles but won't build' link error, with hint and solution (10 min)",
       "Lab: staged builds with gcc -E/-S/-c, objdump, and the word-width probe (30 min)",
@@ -27,161 +27,161 @@
     "steps": [
       {
         "step": 1,
-        "title": "The volt-to-variable stack \u2014 where C lives and why it survived 50 years",
+        "title": "The volt-to-variable stack — where C lives and why it survived 50 years",
         "duration_minutes": 15,
         "body": [
           {
             "type": "text",
             "heading": "Seven layers from volts to variables",
-            "text": "You've worked the bottom of this stack in your other courses. Circuit Analysis gave you resistors, diodes, transistors \u2014 devices obeying Kirchhoff's laws. Physics E&M gave you the fields that make them switch. Logic Design arranged them into gates, registers, and ALUs. Here is the full stack, bottom to top: (1) transistors switching, (2) logic gates, (3) functional units like ALUs and register files, (4) the instruction set architecture (ISA) \u2014 the CPU's documented vocabulary of binary operations, such as ARMv8 on your Pixel or ARMv7-M Thumb on the STM32F446 that sits on your ChipWhisperer targets, (5) assembly \u2014 human-readable spellings of those instructions, (6) C \u2014 the closest portable language to the metal, and (7) everything else (Python, JavaScript, your browser) riding on top, usually through interpreters or compilers written in C."
+            "text": "You've worked the bottom of this stack in your other courses. Circuit Analysis gave you resistors, diodes, transistors — devices obeying Kirchhoff's laws. Physics E&M gave you the fields that make them switch. Logic Design arranged them into gates, registers, and ALUs. Here is the full stack, bottom to top: (1) transistors switching, (2) logic gates, (3) functional units like ALUs and register files, (4) the instruction set architecture (ISA) — the CPU's documented vocabulary of binary operations, such as ARMv8 on your Pixel or ARMv7-M Thumb on the STM32F446 that sits on your ChipWhisperer targets, (5) assembly — human-readable spellings of those instructions, (6) C — the closest portable language to the metal, and (7) everything else (Python, JavaScript, your browser) riding on top, usually through interpreters or compilers written in C."
           },
           {
             "type": "text",
             "heading": "Why C is still the firmware language in 2026",
-            "text": "C occupies a unique chair: high enough to be portable across CPUs, low enough that its constructs map almost one-to-one onto machine operations. A C pointer IS a memory address. A C struct IS a layout of bytes. That is why, half a century after 1972, virtually every firmware image, bootloader, kernel, and device driver you will ever attack is compiled from C \u2014 including every hardened component of GrapheneOS's boot chain, the firmware inside your Bus Pirate 5 and Tigard, and the blobs you pull off SPI flash with your CH341A. When you dump firmware and disassemble it in Ghidra, you are reading the ghosts of someone's C code. This course teaches you to speak the language those ghosts spoke \u2014 so that eventually you stop being a tourist in your own targets."
+            "text": "C occupies a unique chair: high enough to be portable across CPUs, low enough that its constructs map almost one-to-one onto machine operations. A C pointer IS a memory address. A C struct IS a layout of bytes. That is why, half a century after 1972, virtually every firmware image, bootloader, kernel, and device driver you will ever attack is compiled from C — including every hardened component of GrapheneOS's boot chain, the firmware inside your Bus Pirate 5 and Tigard, and the blobs you pull off SPI flash with your CH341A. When you dump firmware and disassemble it in Ghidra, you are reading the ghosts of someone's C code. This course teaches you to speak the language those ghosts spoke — so that eventually you stop being a tourist in your own targets."
           },
           {
             "type": "text",
             "heading": "Interview framing",
-            "text": "'Why is C still used for embedded systems?' is a screening-question staple. Strong answer: predictable resource use (no garbage collector, no runtime surprise), direct hardware access (pointers map to memory-mapped registers), portability across ISAs with a small language surface, and mature toolchains. That last word \u2014 toolchain \u2014 is exactly what you operate today."
+            "text": "'Why is C still used for embedded systems?' is a screening-question staple. Strong answer: predictable resource use (no garbage collector, no runtime surprise), direct hardware access (pointers map to memory-mapped registers), portability across ISAs with a small language surface, and mature toolchains. That last word — toolchain — is exactly what you operate today."
           }
         ],
         "checkpoint": "In one sentence: which layer of the stack does a C compiler translate FROM and TO?"
       },
       {
         "step": 2,
-        "title": "Anatomy of a C program \u2014 translation units, main, and return codes",
+        "title": "Anatomy of a C program — translation units, main, and return codes",
         "duration_minutes": 20,
         "body": [
           {
             "type": "text",
-            "heading": "The translation unit \u2014 C's unit of compilation",
-            "text": "The unit of compilation in C is the TRANSLATION UNIT: one .c file after preprocessing, with all its #included headers textually spliced in. Not 'the program' \u2014 the translation unit. This matters enormously in embedded work: a firmware project is dozens of translation units compiled separately, then welded together by the linker. That welding step is why 'undefined reference' errors happen at link time, not compile time \u2014 a confusion Drill 1 will burn out of you, and one you should be able to explain in an interview by les03."
+            "heading": "The translation unit — C's unit of compilation",
+            "text": "The unit of compilation in C is the TRANSLATION UNIT: one .c file after preprocessing, with all its #included headers textually spliced in. Not 'the program' — the translation unit. This matters enormously in embedded work: a firmware project is dozens of translation units compiled separately, then welded together by the linker. That welding step is why 'undefined reference' errors happen at link time, not compile time — a confusion Drill 1 will burn out of you, and one you should be able to explain in an interview by les03."
           },
           {
             "type": "list",
             "heading": "The four working parts of hello, world",
             "items": [
-              "#include <stdio.h> \u2014 a PREPROCESSOR directive: paste the standard I/O declarations here before compiling. Headers declare; they rarely define.",
-              "int main(void) \u2014 the entry point the runtime calls. 'void' in the parameter list means 'takes no parameters' \u2014 distinct from an empty (), which in C means unspecified parameters (a subtlety interviewers love).",
-              "printf(...) \u2014 a library FUNCTION, itself written in C, whose declaration you just pasted in via the header.",
-              "return 0; \u2014 the process exit status. Zero means success; nonzero codes are how every CLI tool you run (gcc, flashrom, make) reports failure to the shell and to scripts."
+              "#include <stdio.h> — a PREPROCESSOR directive: paste the standard I/O declarations here before compiling. Headers declare; they rarely define.",
+              "int main(void) — the entry point the runtime calls. 'void' in the parameter list means 'takes no parameters' — distinct from an empty (), which in C means unspecified parameters (a subtlety interviewers love).",
+              "printf(...) — a library FUNCTION, itself written in C, whose declaration you just pasted in via the header.",
+              "return 0; — the process exit status. Zero means success; nonzero codes are how every CLI tool you run (gcc, flashrom, make) reports failure to the shell and to scripts."
             ]
           },
           {
             "type": "video",
             "video_id": "cwtpLIWylAw",
-            "title": "CS50x 2024 \u2014 Lecture 1: C (Harvard, free open course)",
-            "note": "Long lecture (~1h45m) \u2014 watch the first half through the compilation material now; the memory portions re-air alongside our les06/les07. Video ID live-verified by web search this session (2026-12-13)."
+            "title": "CS50x 2024 — Lecture 1: C (Harvard, free open course)",
+            "note": "Long lecture (~1h45m) — watch the first half through the compilation material now; the memory portions re-air alongside our les06/les07. Video ID live-verified by web search this session (2026-12-13)."
           },
           {
             "type": "text",
             "heading": "Homework pairing (tonight, before les02)",
-            "text": "K.N. King, 'C Programming: A Modern Approach,' Chapter 1 (Introducing C); K&R Section 1.1 (Getting Started) as the primary-source 11-line tour; Jens Gustedt, 'Modern C' (free PDF), Level 0 opening chapters. Three-book blend from day one, exactly as contracted \u2014 King for the structured backbone, Gustedt for the modern-standard framing, K&R for the primary source interview credibility."
+            "text": "K.N. King, 'C Programming: A Modern Approach,' Chapter 1 (Introducing C); K&R Section 1.1 (Getting Started) as the primary-source 11-line tour; Jens Gustedt, 'Modern C' (free PDF), Level 0 opening chapters. Three-book blend from day one, exactly as contracted — King for the structured backbone, Gustedt for the modern-standard framing, K&R for the primary source interview credibility."
           }
         ],
         "checkpoint": "Why does #include behave like a copy-paste rather than an import?"
       },
       {
         "step": 3,
-        "title": "The four-stage pipeline \u2014 what 'gcc hello.c' actually does",
+        "title": "The four-stage pipeline — what 'gcc hello.c' actually does",
         "duration_minutes": 25,
         "body": [
           {
             "type": "text",
             "heading": "Four machines inside one command",
-            "text": "Stage 1, PREPROCESS: gcc -E pastes headers, expands macros, strips comments \u2192 output is still C, in a .i file. Stage 2, COMPILE: gcc -S translates C into assembly for your host ISA \u2192 a .s file. Open it: load/store/move instructions, and suddenly assembly stops being exotic \u2014 it is simply C unpacked. Stage 3, ASSEMBLE: gcc -c turns assembly into an OBJECT FILE (.o), a container of raw machine code plus a symbol table \u2014 the table of contents the linker will need. Stage 4, LINK: gcc (invoking the linker) welds your object file with the standard library and startup code into an EXECUTABLE. Interview-grade phrasing: 'Compilation is per translation unit; linking is per program.'"
+            "text": "Stage 1, PREPROCESS: gcc -E pastes headers, expands macros, strips comments → output is still C, in a .i file. Stage 2, COMPILE: gcc -S translates C into assembly for your host ISA → a .s file. Open it: load/store/move instructions, and suddenly assembly stops being exotic — it is simply C unpacked. Stage 3, ASSEMBLE: gcc -c turns assembly into an OBJECT FILE (.o), a container of raw machine code plus a symbol table — the table of contents the linker will need. Stage 4, LINK: gcc (invoking the linker) welds your object file with the standard library and startup code into an EXECUTABLE. Interview-grade phrasing: 'Compilation is per translation unit; linking is per program.'"
           },
           {
             "type": "text",
-            "heading": "Cross-compilation \u2014 the embedded norm",
-            "text": "This identical pipeline runs on your embedded targets with one substitution: the CROSS-COMPILER. Your laptop compiles x86-64 code it can also run; arm-none-eabi-gcc or xtensa-esp-elf-gcc run on your laptop but EMIT ARM/Xtensa code for the STM32F446/ESP32-S3 \u2014 you cannot execute the output on the host, only flash it. 'Compiling' and 'cross-compiling' are the same four stages with different back ends; ESP-IDF and STM32Cube workflows are wrappers around exactly this. When a firmware build fails, professionals bisect by STAGE: preprocessing (missing header)? compilation (type errors)? linking (undefined symbols)? Naming the stage is half the debugging."
+            "heading": "Cross-compilation — the embedded norm",
+            "text": "This identical pipeline runs on your embedded targets with one substitution: the CROSS-COMPILER. Your laptop compiles x86-64 code it can also run; arm-none-eabi-gcc or xtensa-esp-elf-gcc run on your laptop but EMIT ARM/Xtensa code for the STM32F446/ESP32-S3 — you cannot execute the output on the host, only flash it. 'Compiling' and 'cross-compiling' are the same four stages with different back ends; ESP-IDF and STM32Cube workflows are wrappers around exactly this. When a firmware build fails, professionals bisect by STAGE: preprocessing (missing header)? compilation (type errors)? linking (undefined symbols)? Naming the stage is half the debugging."
           },
           {
             "type": "text",
             "heading": "Flag literacy, learned once, reused forever",
-            "text": "'-std=c17' selects the C standard dialect; '-Wall -Wextra' turns on warnings that catch real bugs \u2014 always on, both, from tonight onward, non-negotiable habit in this course; '-O' controls optimization (later lesson: watching -O2 erase your variables teaches volatility, a concept the ChipWhisperer side of your brain will recognize from glitch timing)."
+            "text": "'-std=c17' selects the C standard dialect; '-Wall -Wextra' turns on warnings that catch real bugs — always on, both, from tonight onward, non-negotiable habit in this course; '-O' controls optimization (later lesson: watching -O2 erase your variables teaches volatility, a concept the ChipWhisperer side of your brain will recognize from glitch timing)."
           }
         ],
         "checkpoint": "Name the gcc flag that isolates each of the four stages, and the file suffix each stage emits."
       },
       {
         "step": 4,
-        "title": "Drill 1 \u2014 Triage the Build Error",
+        "title": "Drill 1 — Triage the Build Error",
         "duration_minutes": 10,
-        "checkpoint": "A teammate says: 'It compiles but won't build \u2014 undefined reference to calc_checksum.' (a) Which of the four stages failed? (b) Was the failure detected per translation unit or per program? (c) Interview twist: with three .c files in the project, state in one sentence how you would bisect the failure.",
+        "checkpoint": "A teammate says: 'It compiles but won't build — undefined reference to calc_checksum.' (a) Which of the four stages failed? (b) Was the failure detected per translation unit or per program? (c) Interview twist: with three .c files in the project, state in one sentence how you would bisect the failure.",
         "hint": "'Undefined reference' is the linker complaining that a NAME was declared and called but never DEFINED anywhere it was given. Which stage knows about all translation units at once?",
-        "solution": "(a) LINK \u2014 compilation succeeded, meaning each translation unit's C was valid; the linker could not resolve the symbol calc_checksum. (b) Per program: linking is the only stage that sees all translation units together. (c) Compile each .c separately with gcc -c: all will pass (proving it's not a compile error), so the bug is that calc_checksum is either declared but never defined, or defined in a file left out of the link command \u2014 'compile all, then hunt the missing definition.'",
-        "details": "WHY THIS DRILL MATTERS: 'compile error vs link error' triage is the first professional vocabulary this course installs. Every firmware build system (ESP-IDF, STM32Cube, plain Makefiles) reports these differently, but the four-stage model you learned in step 3 classifies them all \u2014 and being the person on the team who says 'that's a link error, add the missing source or fix the prototype' is day-one competence."
+        "solution": "(a) LINK — compilation succeeded, meaning each translation unit's C was valid; the linker could not resolve the symbol calc_checksum. (b) Per program: linking is the only stage that sees all translation units together. (c) Compile each .c separately with gcc -c: all will pass (proving it's not a compile error), so the bug is that calc_checksum is either declared but never defined, or defined in a file left out of the link command — 'compile all, then hunt the missing definition.'",
+        "details": "WHY THIS DRILL MATTERS: 'compile error vs link error' triage is the first professional vocabulary this course installs. Every firmware build system (ESP-IDF, STM32Cube, plain Makefiles) reports these differently, but the four-stage model you learned in step 3 classifies them all — and being the person on the team who says 'that's a link error, add the missing source or fix the prototype' is day-one competence."
       },
       {
         "step": 5,
-        "title": "Lab \u2014 Staged Builds, objdump, and the Word-Width Probe",
+        "title": "Lab — Staged Builds, objdump, and the Word-Width Probe",
         "duration_minutes": 30,
         "body": [
           {
             "type": "text",
             "heading": "Setup",
-            "text": "Open a terminal and run 'gcc --version' \u2014 if it's missing, 'sudo apt install build-essential'. Create tonight's directory: 'mkdir -p ~/c-lab/les01 && cd ~/c-lab/les01'. All labs in this course compile real C with gcc on Pop!_OS \u2014 no toy simulators."
+            "text": "Open a terminal and run 'gcc --version' — if it's missing, 'sudo apt install build-essential'. Create tonight's directory: 'mkdir -p ~/c-lab/les01 && cd ~/c-lab/les01'. All labs in this course compile real C with gcc on Pop!_OS — no toy simulators."
           },
           {
             "type": "list",
-            "heading": "Drills 1\u20134: witness the pipeline four ways",
+            "heading": "Drills 1–4: witness the pipeline four ways",
             "items": [
-              "Drill 1 \u2014 Create pipeline.c with nano: the classic hello program (printf greeting, return 0). Compile and run in one shot: 'gcc -std=c17 -Wall -Wextra pipeline.c -o pipeline && ./pipeline'.",
-              "Drill 2 \u2014 Staged build: 'gcc -std=c17 -E pipeline.c -o pipeline.i' (inspect: your 5-line file became thousands of lines of pasted header), 'gcc -S pipeline.i -o pipeline.s' (read the .s file \u2014 find the printf call in assembly), 'gcc -c pipeline.s -o pipeline.o', then 'gcc pipeline.o -o pipeline_staged' and './pipeline_staged'. Same output, four witnesses.",
-              "Drill 3 \u2014 Peek at the machine code: 'objdump -d pipeline_staged | head -40'. Even without knowing opcodes, find the '<main>:' label and notice '.text' \u2014 program logic \u2014 versus what you saw in pipeline.i. You are now reading the same kind of artifact as a firmware image pulled off SPI flash.",
-              "Drill 4 \u2014 Word-width probe: create width_probe.c printing sizeof for char, short, int, long, long long, and a pointer (printf(\"sizeof(int) = %zu\\n\", sizeof(int)); style). Predict BEFORE running (see Drill 2 in step 6): which values change between your x86-64 laptop and the 32-bit STM32F446/ESP32-S3? Write your predictions as comments, then run on the laptop and record every value."
+              "Drill 1 — Create pipeline.c with nano: the classic hello program (printf greeting, return 0). Compile and run in one shot: 'gcc -std=c17 -Wall -Wextra pipeline.c -o pipeline && ./pipeline'.",
+              "Drill 2 — Staged build: 'gcc -std=c17 -E pipeline.c -o pipeline.i' (inspect: your 5-line file became thousands of lines of pasted header), 'gcc -S pipeline.i -o pipeline.s' (read the .s file — find the printf call in assembly), 'gcc -c pipeline.s -o pipeline.o', then 'gcc pipeline.o -o pipeline_staged' and './pipeline_staged'. Same output, four witnesses.",
+              "Drill 3 — Peek at the machine code: 'objdump -d pipeline_staged | head -40'. Even without knowing opcodes, find the '<main>:' label and notice '.text' — program logic — versus what you saw in pipeline.i. You are now reading the same kind of artifact as a firmware image pulled off SPI flash.",
+              "Drill 4 — Word-width probe: create width_probe.c printing sizeof for char, short, int, long, long long, and a pointer (printf(\"sizeof(int) = %zu\\n\", sizeof(int)); style). Predict BEFORE running (see Drill 2 in step 6): which values change between your x86-64 laptop and the 32-bit STM32F446/ESP32-S3? Write your predictions as comments, then run on the laptop and record every value."
             ]
           },
           {
             "type": "text",
             "heading": "What you just produced",
-            "text": "Those four artifacts (.i, .s, .o, executable) are the same species of file your Ghidra sessions consume \u2014 object and executable sections, symbols, disassembly. The linker's symbol table is what lets a debugger attach names to addresses, the mechanism gdb exploits when it debuts in les07. Tonight you operated, by hand, the pipeline that built every binary on your system."
+            "text": "Those four artifacts (.i, .s, .o, executable) are the same species of file your Ghidra sessions consume — object and executable sections, symbols, disassembly. The linker's symbol table is what lets a debugger attach names to addresses, the mechanism gdb exploits when it debuts in les07. Tonight you operated, by hand, the pipeline that built every binary on your system."
           }
         ],
         "checkpoint": "From Drill 2's four files: which artifacts are still 'source' and which are 'binary', and which stage draws the line?"
       },
       {
         "step": 6,
-        "title": "Drill 2 \u2014 Predict the Machine: Word Widths Across ABIs",
+        "title": "Drill 2 — Predict the Machine: Word Widths Across ABIs",
         "duration_minutes": 10,
-        "checkpoint": "Your probe printed sizeof(long) = 8 on the laptop. (a) What will the identical program print on the ESP32-S3, and why? (b) Who decided that \u2014 the C standard, or something else? (c) Interview twist: in one sentence, why does firmware and flash-dump parsing code use uint32_t from stdint.h instead of plain int?",
-        "hint": "The standard guarantees only MINIMUM widths (char \u2265 8 bits, int \u2265 16) and exact widths for nothing before C23's _Bit(N). Something else \u2014 a platform-level contract with a three-letter name \u2014 decides the rest. Think about what changes when the machine's natural word is 32 bits.",
-        "solution": "(a) 4 bytes \u2014 the ESP32-S3 is a 32-bit platform whose ABI (ILP32) fixes long at 4 bytes, versus your laptop's LP64 where long is 8. (b) The ABI \u2014 the platform's binding contract about data layout \u2014 not the C standard, which only sets minimums. (c) Explicit-width types pin the layout regardless of ABI, so the same parser reads a Tigard flash dump identically on a 64-bit laptop, a 32-bit MCU, and anywhere else; plain int's width is platform-dependent, and undefined-width types in wire-format parsers are a genuine, recurring embedded-security bug class \u2014 'it worked on my machine' has a body count in this field.",
-        "details": "WHY THIS DRILL MATTERS: this is your first taste of the discipline that separates firmware developers from application developers \u2014 never let the PLATFORM decide what your data layout is; decide it yourself with stdint.h types. This habit pays directly in hardware security: struct overlays on captured buffers, register definitions, and exploit payload layouts all require exact widths."
+        "checkpoint": "Your probe printed sizeof(long) = 8 on the laptop. (a) What will the identical program print on the ESP32-S3, and why? (b) Who decided that — the C standard, or something else? (c) Interview twist: in one sentence, why does firmware and flash-dump parsing code use uint32_t from stdint.h instead of plain int?",
+        "hint": "The standard guarantees only MINIMUM widths (char ≥ 8 bits, int ≥ 16) and exact widths for nothing before C23's _Bit(N). Something else — a platform-level contract with a three-letter name — decides the rest. Think about what changes when the machine's natural word is 32 bits.",
+        "solution": "(a) 4 bytes — the ESP32-S3 is a 32-bit platform whose ABI (ILP32) fixes long at 4 bytes, versus your laptop's LP64 where long is 8. (b) The ABI — the platform's binding contract about data layout — not the C standard, which only sets minimums. (c) Explicit-width types pin the layout regardless of ABI, so the same parser reads a Tigard flash dump identically on a 64-bit laptop, a 32-bit MCU, and anywhere else; plain int's width is platform-dependent, and undefined-width types in wire-format parsers are a genuine, recurring embedded-security bug class — 'it worked on my machine' has a body count in this field.",
+        "details": "WHY THIS DRILL MATTERS: this is your first taste of the discipline that separates firmware developers from application developers — never let the PLATFORM decide what your data layout is; decide it yourself with stdint.h types. This habit pays directly in hardware security: struct overlays on captured buffers, register definitions, and exploit payload layouts all require exact widths."
       },
       {
         "step": 7,
-        "title": "Wrap-up \u2014 Flashcards, Cross-Connections, and What les02 Brings",
+        "title": "Wrap-up — Flashcards, Cross-Connections, and What les02 Brings",
         "duration_minutes": 15,
         "body": [
           {
             "type": "list",
-            "heading": "Flashcards \u2014 tonight's eight terms",
+            "heading": "Flashcards — tonight's eight terms",
             "items": [
-              "TRANSLATION UNIT \u2014 one .c file post-preprocessing; the unit of compilation",
-              "PREPROCESS \u2192 COMPILE \u2192 ASSEMBLE \u2192 LINK \u2014 the four stages; .i, .s, .o, executable",
-              "CROSS-COMPILATION \u2014 compiling on host A for target B; the embedded norm (arm-none-eabi-gcc, xtensa-esp-elf-gcc)",
-              "ISA \u2014 the CPU's documented instruction vocabulary (ARMv8 on your Pixel, ARMv7-M on the STM32F446, x86-64 on the laptop)",
-              "ABI \u2014 the platform contract deciding data widths and layout; why 'long' differs between laptop and MCU",
-              "OBJECT FILE \u2014 compiled binary plus symbol table, awaiting the linker",
-              "RETURN CODE \u2014 the process exit status; 0 = success; how the CLI tools you run daily communicate",
-              "SANITIZERS \u2014 memory/error detection tools (ASan, USan); join every lab from les04 onward, deliberately absent tonight so you meet the raw pipeline first"
+              "TRANSLATION UNIT — one .c file post-preprocessing; the unit of compilation",
+              "PREPROCESS → COMPILE → ASSEMBLE → LINK — the four stages; .i, .s, .o, executable",
+              "CROSS-COMPILATION — compiling on host A for target B; the embedded norm (arm-none-eabi-gcc, xtensa-esp-elf-gcc)",
+              "ISA — the CPU's documented instruction vocabulary (ARMv8 on your Pixel, ARMv7-M on the STM32F446, x86-64 on the laptop)",
+              "ABI — the platform contract deciding data widths and layout; why 'long' differs between laptop and MCU",
+              "OBJECT FILE — compiled binary plus symbol table, awaiting the linker",
+              "RETURN CODE — the process exit status; 0 = success; how the CLI tools you run daily communicate",
+              "SANITIZERS — memory/error detection tools (ASan, USan); join every lab from les04 onward, deliberately absent tonight so you meet the raw pipeline first"
             ]
           },
           {
             "type": "text",
             "heading": "Cross-connections",
-            "text": "Circuit Analysis and Physics E&M live below this lesson's subject matter (transistor switching up through the ISA), Logic Design built the middle layers you walked down today, and your hardware-security bench \u2014 ChipWhisperer Husky, Bus Pirate 5, Tigard \u2014 consumes artifacts produced by exactly the pipeline you operated. Diff Eq tie-in for later: real-time firmware delay loops exist because someone counted cycles at this pipeline's compile stage \u2014 the RC-response delays you modeled mathematically are enforced in silicon by instruction counting."
+            "text": "Circuit Analysis and Physics E&M live below this lesson's subject matter (transistor switching up through the ISA), Logic Design built the middle layers you walked down today, and your hardware-security bench — ChipWhisperer Husky, Bus Pirate 5, Tigard — consumes artifacts produced by exactly the pipeline you operated. Diff Eq tie-in for later: real-time firmware delay loops exist because someone counted cycles at this pipeline's compile stage — the RC-response delays you modeled mathematically are enforced in silicon by instruction counting."
           },
           {
             "type": "text",
             "heading": "What les02 brings",
-            "text": "Les02 takes the warm-up's promise into the language itself: the full type system, operators, and control flow \u2014 opening with your width-probe results as exhibit A, and a bitwise-operations teaser aimed squarely at register-level work you already do conceptually (setting and clearing bits in peripheral registers is daily embedded life). Homework pacing note: CS50 Lecture 1 remainder plus King Chapter 2 opening before les02 is the intended load \u2014 about 2 hours total, split across two sittings if that serves your focus better."
+            "text": "Les02 takes the warm-up's promise into the language itself: the full type system, operators, and control flow — opening with your width-probe results as exhibit A, and a bitwise-operations teaser aimed squarely at register-level work you already do conceptually (setting and clearing bits in peripheral registers is daily embedded life). Homework pacing note: CS50 Lecture 1 remainder plus King Chapter 2 opening before les02 is the intended load — about 2 hours total, split across two sittings if that serves your focus better."
           }
         ],
-        "checkpoint": "Recite the four pipeline stages from memory, unprompted. Which one produced a file you could still open and read in a text editor \u2014 and which one produced the first file you couldn't?"
+        "checkpoint": "Recite the four pipeline stages from memory, unprompted. Which one produced a file you could still open and read in a text editor — and which one produced the first file you couldn't?"
       }
     ],
     "pass_threshold": 0.7,
@@ -190,44 +190,44 @@
         "question": "Which layer of the volt-to-variable stack sits immediately BELOW C?",
         "options": [
           "Logic gates",
+          "Assembly — human-readable spellings of the ISA's instructions",
           "The instruction set architecture (ISA)",
-          "High-level scripting languages like Python",
-          "Assembly \u2014 human-readable spellings of the ISA's instructions"
+          "High-level scripting languages like Python"
         ],
-        "answer_index": 3,
-        "why": "Step 1. The stack runs transistors \u2192 gates \u2192 functional units \u2192 ISA \u2192 assembly \u2192 C \u2192 everything else. Assembly is the layer directly beneath C; Python rides above."
+        "answer_index": 1,
+        "why": "Step 1. The stack runs transistors → gates → functional units → ISA → assembly → C → everything else. Assembly is the layer directly beneath C; Python rides above."
       },
       {
         "question": "In C, what exactly is a translation unit?",
         "options": [
+          "One .c file after preprocessing, with all headers textually spliced in",
           "The compiled .o object file",
           "A single function definition",
-          "One .c file after preprocessing, with all headers textually spliced in",
           "The whole program after linking"
         ],
-        "answer_index": 2,
+        "answer_index": 0,
         "why": "Step 2. The translation unit is the unit of compilation: one .c file post-preprocessing. Linking, by contrast, is per program."
       },
       {
         "question": "Why does #include behave like copy-paste rather than an import?",
         "options": [
           "The compiler links against the header's binary at runtime",
+          "The preprocessor is a pure text engine that runs before real compilation and physically pastes the header's contents into your file",
           "The linker resolves #include directives during symbol resolution",
-          "Headers are compiled into a shared library loaded on demand",
-          "The preprocessor is a pure text engine that runs before real compilation and physically pastes the header's contents into your file"
+          "Headers are compiled into a shared library loaded on demand"
         ],
-        "answer_index": 3,
-        "why": "Step 2. #include is a preprocessor directive; the preprocessor understands directives, not C functions, so it literally pastes text \u2014 which is why the same technique can paste register definitions or generated tables in firmware builds."
+        "answer_index": 1,
+        "why": "Step 2. #include is a preprocessor directive; the preprocessor understands directives, not C functions, so it literally pastes text — which is why the same technique can paste register definitions or generated tables in firmware builds."
       },
       {
         "question": "A C program returns 0 from main. What does that conventionally tell the shell?",
         "options": [
-          "Failure \u2014 nonzero means the program completed",
+          "Failure — nonzero means the program completed",
+          "Success — nonzero exit codes report failure or status information",
           "Nothing; return values from main are ignored",
-          "Success \u2014 nonzero exit codes report failure or status information",
           "The program consumed 0 bytes of memory"
         ],
-        "answer_index": 2,
+        "answer_index": 1,
         "why": "Step 2. The return code is the process exit status: 0 = success, nonzero = failure/status. It's how gcc, flashrom, and make report outcomes to scripts."
       },
       {
@@ -244,31 +244,31 @@
       {
         "question": "Which stage welds object files into a runnable program and resolves symbols like calc_checksum?",
         "options": [
-          "PREPROCESS \u2014 it resolves all includes and macros",
-          "ASSEMBLE \u2014 it merges all object files into one",
-          "COMPILE \u2014 it resolves every function name to an address",
-          "LINK \u2014 the only stage that sees all translation units together"
+          "PREPROCESS — it resolves all includes and macros",
+          "ASSEMBLE — it merges all object files into one",
+          "COMPILE — it resolves every function name to an address",
+          "LINK — the only stage that sees all translation units together"
         ],
         "answer_index": 3,
-        "why": "Step 3 and Drill 1. Compilation is per translation unit; linking is per program \u2014 'undefined reference' is the linker speaking, which is why the error appears even though everything 'compiles.'"
+        "why": "Step 3 and Drill 1. Compilation is per translation unit; linking is per program — 'undefined reference' is the linker speaking, which is why the error appears even though everything 'compiles.'"
       },
       {
         "question": "What does a cross-compiler like xtensa-esp-elf-gcc do that your host gcc does not?",
         "options": [
           "It encrypts the binary for secure flashing",
           "It compiles C programs twice as fast by using multiple cores",
-          "It runs on your laptop but emits machine code for a different ISA \u2014 code you can flash but not execute on the host",
+          "It runs on your laptop but emits machine code for a different ISA — code you can flash but not execute on the host",
           "It compiles C directly into bitstream data for FPGAs"
         ],
         "answer_index": 2,
-        "why": "Step 3. Cross-compilation is the same four-stage pipeline with a different back end: run on host A, emit for target B. It's the embedded norm \u2014 ESP-IDF and STM32Cube wrap exactly this."
+        "why": "Step 3. Cross-compilation is the same four-stage pipeline with a different back end: run on host A, emit for target B. It's the embedded norm — ESP-IDF and STM32Cube wrap exactly this."
       },
       {
         "question": "Per this course's standing policy, what are -Wall -Wextra?",
         "options": [
           "Optimization levels you enable only for release builds",
           "Legacy flags from C89 that modern gcc ignores",
-          "Warning flags \u2014 always on, both, from lesson one onward, non-negotiable",
+          "Warning flags — always on, both, from lesson one onward, non-negotiable",
           "Debugger symbols you strip before flashing"
         ],
         "answer_index": 2,
@@ -277,13 +277,13 @@
       {
         "question": "The same width-probe program prints sizeof(long) = 8 on your x86-64 laptop. What does it print on the ESP32-S3, and who decides?",
         "options": [
-          "4 bytes \u2014 the ESP32-S3's ILP32 ABI decides it; the C standard only guarantees minimum widths",
-          "16 bytes \u2014 embedded compilers over-allocate long for alignment",
-          "8 bytes \u2014 the C standard fixes long at 8 everywhere",
-          "Undefined \u2014 the program crashes on a 32-bit machine"
+          "4 bytes — the ESP32-S3's ILP32 ABI decides it; the C standard only guarantees minimum widths",
+          "16 bytes — embedded compilers over-allocate long for alignment",
+          "8 bytes — the C standard fixes long at 8 everywhere",
+          "Undefined — the program crashes on a 32-bit machine"
         ],
         "answer_index": 0,
-        "why": "Drill 2 (step 6). LP64 (laptop) gives long = 8 bytes; ILP32 (STM32F446, ESP32-S3) gives 4. The ABI \u2014 the platform's data-layout contract \u2014 decides; the standard only sets minimums."
+        "why": "Drill 2 (step 6). LP64 (laptop) gives long = 8 bytes; ILP32 (STM32F446, ESP32-S3) gives 4. The ABI — the platform's data-layout contract — decides; the standard only sets minimums."
       },
       {
         "question": "Why do firmware and flash-dump parsers use uint32_t from stdint.h instead of plain int?",
@@ -295,6 +295,70 @@
         ],
         "answer_index": 2,
         "why": "Drill 2 (step 6). Plain int's width is ABI-dependent; undefined-width types in wire-format parsers are a recurring embedded-security bug class. Explicit-width types make layout a decision, not an accident."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why C still owns the metal — and why this lesson starts at your bench",
+        "text": "Every tool on your workbench speaks C, whether it admits it or not. The NUCLEO-F446RE runs STM32 HAL firmware written in C. The ESP32-S3 boots an SDK whose core is C. The W25Q128 flash chips you read and write with the Tigard and the CH341A store bytes that a C toolchain emitted months or years before you clipped on. Even your Pop!_OS bench — the System76 laptop itself — is a C artifact: the kernel, the init system, the very shell you type commands into. When you learn C you are not learning one more programming language; you are learning the native language of the entire hardware-security stack you are building this academy around. That is why this course exists, and why it sits upstream of hardware-security: you cannot credibly dissect firmware you could not have written, and you cannot write it until you understand what the toolchain does to your source between the moment you save the file and the moment silicon executes it."
+      },
+      {
+        "type": "text",
+        "heading": "The one-sentence answer to 'what does gcc actually do?'",
+        "text": "gcc does not turn hello.c into an executable in one magical step. It drives a pipeline of four cooperating programs — preprocessor, compiler proper, assembler, linker — each consuming and producing a concrete file you can stop the pipeline to inspect. This matters for you twice over. First, professionally: when Step 5 of this lesson has you freeze the belt at each station, you are rehearsing exactly the forensic motion you will later use in reverse, when Ghidra loads a W25Q dump and you must mentally walk the object code back toward source. Second, diagnostically: nearly every 'my program does something weird' mystery in embedded work — undefined references at link time, code that vanished because the optimizer ate it, a #include shadowing a symbol — is legible once you know which stage of the pipeline owns the failure. Watch the whole pipeline assembled end to end before the steps unpack each station:"
+      },
+      {
+        "type": "video",
+        "title": "Introduction to Compiling for Linux with gcc",
+        "video_id": "YoyKDZlXCUM",
+        "note": "Spine video for this lesson: the four-stage GNU toolchain pipeline — preprocessing, compilation, assembling, linking — with the gcc stop-flags mapped to each intermediate file type. Live-verified this session via retrieved transcript."
+      },
+      {
+        "type": "list",
+        "heading": "The four stations of the pipeline — and the artifact each hands downstream",
+        "items": [
+          "Preprocessor (cpp, driven by gcc -E): strips comments, expands #define macros, and textually pastes every #include into one translation unit. Output: hello.i — pure C, no directives left.",
+          "Compiler proper (gcc -S): parses, type-checks, optimizes, and emits assembly for your exact target architecture. Output: hello.s — human-readable mnemonics, the last stage you can still read fluently.",
+          "Assembler (as, driven by gcc -c): translates mnemonics to object code with relocation stubs for everything not yet resolved. Output: hello.o — ELF relocatable, runnable by nothing.",
+          "Linker (ld, driven by plain gcc): resolves cross-file and library symbols, assigns final addresses, emits the executable. Output: ELF binary — a file format worth knowing by name, since every firmware dump you take with the Tigard or CH341A is this format's stripped-down cousin."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "The mirror-image skill: reading the pipeline backwards",
+        "text": "Here is the part no other C course will tell you but this academy will insist on: the same pipeline runs in reverse during every hardware-security engagement. When the hardware-security course has you clip the SOIC8 test clamp to a W25Q128 and pull a dump with flashrom, the bytes you extract are what the linker emitted. When Ghidra auto-analyzes that dump, it is reconstructing a guess about what the compiler proper consumed. When you spot a reusable function boundary, you are exploiting the calling convention — a contract the compiler and assembler made that you will meet in les03. The seven steps of this lesson are deliberately sequenced so that each stage you freeze on the bench maps to a technique you will later use against someone else's binary. That cross-course thread (logic-design covers the flip side: Tang Nano 20K Verilog describes hardware that runs no C at all; the course pair marks the exact boundary between hardware description and imperative software) is why this lesson leans so hard on 'what gcc actually does' rather than syntax drill."
+      },
+      {
+        "type": "text",
+        "heading": "How this lesson is wired — foreshadow so nothing surprises you",
+        "text": "The steps ahead do not lecture at you for an hour before touching the terminal. Step 2 puts a width probe in your hands immediately — a tiny C program whose results you can verify against math, and whose surprises set up les02's entire discussion of why 'an int' is a lie until you ask the compiler. Steps 3 and 4 walk the pipeline stations one belt-stop at a time, stopping at each with a concrete gcc flag and a concrete intermediate file to open in nano. Step 5 turns you loose to read the assembly gcc emits for your own code — the first time you will see your C rendered as mnemonics, a skill the hardware-security course will demand later. Steps 6 and 7 close with translation units (why 'translation unit' is the precise term, not 'file') and return codes — including the /usr/bin/true convention that scripts and CI pipelines lean on. Budget note: this content section is the map; the steps are the job site. If your session is short, the video above plus Step 2 alone is a coherent half-session that les02 can pick up cleanly."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "GCC online documentation",
+            "url": "https://gcc.gnu.org/onlinedocs/",
+            "note": "The authoritative reference for every flag this lesson exercises"
+          },
+          {
+            "label": "C translation phases — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/translation_phases",
+            "note": "The standard's rigorous version of 'what the preprocessor does'"
+          },
+          {
+            "label": "Executable and Linkable Format (ELF)",
+            "url": "https://en.wikipedia.org/wiki/Executable_and_Linkable_Format",
+            "note": "The file format of every gcc-produced binary on your Pop!_OS bench and every embedded image you will dissect"
+          },
+          {
+            "label": "Invoking GCC — GNU Compiler Manual",
+            "url": "https://gcc.gnu.org/onlinedocs/gcc/Invoking-GCC.html",
+            "note": "Stage-stopping flags -E, -S, -c documented straight from the source"
+          }
+        ]
       }
     ]
   }
