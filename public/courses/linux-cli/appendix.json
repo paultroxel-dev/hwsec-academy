@@ -1,0 +1,119 @@
+{
+  "course": "linux-cli",
+  "entries": [
+    {
+      "id": "linux-cli-apx01",
+      "title": "Lab: The SUID Census as a Living Host-Integrity Alarm",
+      "type": "lab",
+      "est_minutes": 60,
+      "equipment": [
+        "System76 laptop running Pop!_OS 24.04",
+        "~/cli-lab (scratch space)",
+        "The les04 step-6 census file if you kept it"
+      ],
+      "hardware_status": "None required. Purely host-side. This lab upgrades les04 step 6's one-time census into a repeatable diff-based monitoring habit — run it now, then re-run after every major package install or system change.",
+      "instructions": [
+        "Take a fresh SUID census and store it as a dated snapshot: sudo find / -perm -4000 -type f 2>/dev/null | sort > ~/cli-lab/suid-$(date +%F).txt",
+        "Compare snapshots with diff: diff ~/cli-lab/suid-old.txt ~/cli-lab/suid-new.txt — added lines are new escalation surfaces, removed lines are gone ones",
+        "For any ADDED binary, run the legitimacy checks from les04 step 6: dpkg -S /path/to/binary (which package owns it), ls -la for location and mode, and a one-phrase verdict in a log",
+        "Automate the habit: a benchflash-style wrapper (les06 patterns) that censuses, diffs against the last snapshot, and prints only the delta",
+        "Keep every snapshot; the census history becomes your host's escalation-surface audit trail"
+      ],
+      "beginner_steps": [
+        "Start with one census and eyeball it before any automation — the dozen familiar /usr/bin names (passwd, sudo, mount) should become visually boring to you.",
+        "Diff by date: sort both files first, because find's traversal order is not guaranteed stable."
+      ],
+      "hints": [
+        "If diff shows noise from snap/flatpak plumbing paths, filter them out of BOTH files with grep -vE before diffing — a filtered comparison beats a noisy one.",
+        "The les03 histogram idiom (sort | uniq -c) can summarize your census history: how many SUID binaries per snapshot date, a trend line of attack surface."
+      ],
+      "resources": [
+        "Shotts, The Linux Command Line, 7th Internet Edition, free PDF: https://linuxcommand.org/tlcl.php (Permissions chapter; verified live 2026-12-14)",
+        "MIT Missing Semester hub: https://missing.csail.mit.edu (CC BY-NC-SA; verified live 2026-12-14)"
+      ],
+      "skills_reinforced": [
+        "find with -perm and -type predicates",
+        "diff as a monitoring instrument",
+        "dpkg -S package-ownership verification",
+        "snapshot-and-diff thinking (census-as-baseline)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "linux-cli-apx02",
+      "title": "Lab: Long-Running OpenOCD Sessions — Job Control on the Real Bench",
+      "type": "lab",
+      "est_minutes": 75,
+      "equipment": [
+        "System76 laptop running Pop!_OS 24.04",
+        "NUCLEO-F446RE board (or any supported debug target)",
+        "OpenOCD toolchain from the ~/c-lab/blink setup"
+      ],
+      "hardware_status": "Hands-on when a target board is at the bench. This lab rehearses les05's job control against a REAL long-running process: the OpenOCD GDB server, which must survive while you work in other windows. If no board is handy, substitute any long-running server (python3 -m http.server) and the mechanics are identical.",
+      "instructions": [
+        "Launch OpenOCD as a background job exactly as les05 step 2 teaches: openocd -f board/st_nucleo_f4.cfg & — note the job number and PID the shell reports",
+        "Verify it survives prompt-returns while you keep working: jobs, then ps -o pid,stat,cmd -p <PID>",
+        "Attempt the naive shutdown (close the terminal): predict the SIGHUP outcome first, then OBSERVE it — the server died, exactly as les05 said it would",
+        "Restart it, then apply the professional options in order: disown (survives terminal close), then a tmux session if installed (detachable, reattachable), and note the trade-offs of each",
+        "Terminate it properly at session end: identify the PID (jobs -l or ss -ltnp on the GDB port 3333), send SIGTERM, verify the port freed — les05 step 5's drill, applied to your bench's actual long-runner"
+      ],
+      "beginner_steps": [
+        "Before backgrounding anything, confirm openocd runs in the FOREGROUND first (Ctrl-C to quit) — background a known-working command, not a broken one.",
+        "Keep jobs and echo $$ in view: knowing the shell's PID and each job's PID prevents the wrong-process kills this lab exists to prevent."
+      ],
+      "hints": [
+        "The GDB server listens on TCP 3333 by default — ss -ltnp | grep 3333 is the evidence-based PID finder, not a guess.",
+        "If disown feels hacky for daily bench use, that intuition is correct: it is the quick one-off tier. The les06 architectural tiers are one-off (disown), session (tmux), and supervision (systemd) — choose per importance."
+      ],
+      "resources": [
+        "MIT Missing Semester 2020 Lecture 5, Command-line Environment, video_id e8BO_dYxk5c (verified live 2026-12-15)",
+        "MIT Missing Semester 2020 lecture hub: https://missing.csail.mit.edu/2020 (verified live 2026-12-15)"
+      ],
+      "skills_reinforced": [
+        "backgrounding long-running servers with &",
+        "SIGHUP consequences of terminal closure",
+        "disown and tmux as survival tiers",
+        "evidence-based process termination (ss -ltnp before kill)"
+      ],
+      "videos": []
+    },
+    {
+      "id": "linux-cli-apx03",
+      "title": "Lab: Bus Pirate 5 Arrival Lab — First Contact, CLI Style",
+      "type": "lab",
+      "est_minutes": 90,
+      "equipment": [
+        "Bus Pirate 5 (currently SHIPPING/ON ORDER — this lab is pre-written to be ready at the mailbox)",
+        "USB-C data cable",
+        "The les06 benchflash patterns"
+      ],
+      "hardware_status": "WAITING: Bus Pirate 5 is on order as of the 2026-12-14 inventory reconciliation; the Tigard remains the primary bench programmer meanwhile. This lab is deliberately authored ahead of arrival (the hwsec-course precedent for WAITING gear) so the first session at the mailbox is guided, not improvised.",
+      "instructions": [
+        "On arrival: verify USB enumeration first — lsusb before and after plugging in, and watch the kernel's opinion with journalctl -kf while inserting it (les05's live-follow, meeting new hardware)",
+        "Identify the serial device the kernel assigns: ls /dev/ttyACM* or /dev/ttyUSB* — the Bus Pirate 5 enumerates as a USB CDC device; note the node name and its ownership with ls -la (les04's /dev-node lesson, live)",
+        "First contact with the interactive console using a terminal emulator over serial (picocom, minicom, or screen — install one, then open the node; the exact recipe arrives with the hardware's own docs)",
+        "Take a session transcript of the entire first-contact session with the les03 capture pattern — this device's first conversation on YOUR bench belongs in ~/bench-logs with a timestamp and a checksum of any firmware dump you take",
+        "Cross-reference everything against the hardware-security course's SPI unit when you reach it — the Bus Pirate's mode menus are the interactive CLI twin of flashrom's non-interactive one, and comparing the two interfaces is the lab's real lesson"
+      ],
+      "beginner_steps": [
+        "Enumeration is the new-hardware ritual: lsusb, journalctl -kf, ls -la /dev — three commands, before any communication attempt. If the device does not enumerate, no serial terminal will save you.",
+        "If the serial node is root-owned and you face a permission denied, you have met les04's device-node lesson in person: diagnose the owner/group columns before reaching for sudo."
+      ],
+      "hints": [
+        "Do not fear the interactive console: every mode menu the Bus Pirate presents is a CLI you are now trained to read — commands, arguments, help, and all.",
+        "Resist dumping flash in the first five minutes. Enumeration, console contact, and a LOGGED session prove the bench relationship first; the dumps come after the ritual is proven."
+      ],
+      "resources": [
+        "Hardware inventory context: public/data/hardware.json in this repo (owned/on-order ledger, updated 2026-12-14)",
+        "Shotts, The Linux Command Line, 7th Internet Edition, free PDF: https://linuxcommand.org/tlcl.php (device files and permissions chapters; verified live 2026-12-14)"
+      ],
+      "skills_reinforced": [
+        "USB enumeration triage (lsusb, journalctl -k)",
+        "serial device nodes under /dev",
+        "session capture discipline on new hardware",
+        "connecting interactive CLI consoles to lessons 1-6"
+      ],
+      "videos": []
+    }
+  ]
+}

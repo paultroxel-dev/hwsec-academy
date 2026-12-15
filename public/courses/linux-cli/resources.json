@@ -1,0 +1,77 @@
+{
+  "course": "linux-cli",
+  "note": "Every URL below was retrieved and verified live during this course's authoring turns (2026-12-14 and 2026-12-15). Re-verify anything before relying on it months later — the citation honesty rule applies to readers too. The Udemy pointers reference courses on your existing subscription.",
+  "sections": [
+    {
+      "name": "Primary sources (the course's technical spine)",
+      "items": [
+        {
+          "label": "William Shotts — The Linux Command Line, 7th Internet Edition (free PDF, CC BY-NC-ND)",
+          "url": "https://linuxcommand.org/tlcl.php"
+        },
+        {
+          "label": "William Shotts — Adventures with the Linux Command Line (free sequel, 14 chapters, maker-oriented)",
+          "url": "https://linuxcommand.org/tlcl.php"
+        },
+        {
+          "label": "MIT — The Missing Semester of Your CS Education (course hub, lecture notes and exercises)",
+          "url": "https://missing.csail.mit.edu"
+        },
+        {
+          "label": "MIT Missing Semester — 2020 Data Wrangling lecture notes (companion to les03)",
+          "url": "https://missing.csail.mit.edu/2020/data-wrangling"
+        },
+        {
+          "label": "MIT Missing Semester — official lecture-notes source repository (video IDs verifiable in each lecture's frontmatter)",
+          "url": "https://github.com/missing-semester/missing-semester"
+        }
+      ]
+    },
+    {
+      "name": "Course videos (all verified live in their authoring turns)",
+      "items": [
+        {
+          "label": "Missing Semester 2026 — Lecture 1: Course Overview + Introduction to the Shell (les01/les02 spine)",
+          "url": "https://www.youtube.com/watch?v=MSgoeuMqUmU"
+        },
+        {
+          "label": "Missing Semester 2020 — Lecture 1: Course Overview + The Shell (les02 discovery spine)",
+          "url": "https://www.youtube.com/watch?v=Z56Jmr9Z34Q"
+        },
+        {
+          "label": "Missing Semester 2020 — Lecture 4: Data Wrangling (les03 spine)",
+          "url": "https://www.youtube.com/watch?v=sz_dsktIjt4"
+        },
+        {
+          "label": "Linux chmod and chown Tutorial: File Permissions Explained (les04 spine)",
+          "url": "https://www.youtube.com/watch?v=d5kJo3Khyzc"
+        },
+        {
+          "label": "Ubuntu Linux Security Fundamentals — File Permissions (les04 SUID supplement)",
+          "url": "https://www.youtube.com/watch?v=-CYW8zX2ngk"
+        },
+        {
+          "label": "Missing Semester 2020 — Lecture 5: Command-line Environment (les05 spine)",
+          "url": "https://www.youtube.com/watch?v=e8BO_dYxk5c"
+        },
+        {
+          "label": "Missing Semester 2020 — Lecture 2: Shell Tools and Scripting (les06 spine)",
+          "url": "https://www.youtube.com/watch?v=kgII-YWo3Zw"
+        }
+      ]
+    },
+    {
+      "name": "Udemy pointers (on your existing subscription)",
+      "items": [
+        {
+          "label": "Jason Cannon — Linux Command Line Essentials: Become a Linux Power User (history expansion, sudo !!, !$)",
+          "url": "https://www.udemy.com/course/linux-command-line"
+        },
+        {
+          "label": "Jason Cannon — Linux Shell Scripting: A Project-Based Approach to Learning (exit statuses, getopts — the les06 capstone's companion)",
+          "url": "https://www.udemy.com/course/linux-shell-scripting-projects"
+        }
+      ]
+    }
+  ]
+}
