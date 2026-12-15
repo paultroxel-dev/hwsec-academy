@@ -16,7 +16,7 @@
     ],
     "hardware_status": "BENCH LAB (owned gear, tracked in public/data/hardware.json): bench PSU + multimeter used honestly for DC potential measurements; breadboard + resistors from the owned Make: Electronics kit. Paper/Python steps cover the field-integral side where the bench can't reach.",
     "math_dependency_flag": "HARDEST MATH FLAG OF UNIT 1: potential difference is defined by a LINE INTEGRAL, delta-V = -integral(E dot dl), a Multivariable Calculus (Calc III) object. Handled gently here: (1) the uniform-field case collapses to multiplication, (2) the point-charge case is done for you, (3) the full general integral is Calc III coursework. What you must own TODAY: the dot product in the integrand (les01 Drill 1 reborn), path independence (conservative fields), and the delta-V = -E*d special case.",
-    "notes": "CITATION HONESTY LOG — video QpVxj3XrLgk (8.02x Lect 4, Lewin, 'Electrostatic Potential, Electric Energy, Equipotential Surfaces') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video 0Ckmt2QyeqQ (OCT, 'What Is Electric Potential Difference?') verified live with transcript 2026-12-13 same retrieval; video 79xMsqRp6dE (Lewin Lec 05, 'E = -grad V, Conductors, Electrostatic Shielding (Faraday Cage)') was retrieved live with transcript earlier in this same session (during the les03 pour) and is embedded for the conductors/equipotentials step of this lesson. OpenStax pages retrieved live 2026-12-13: 7-1-electric-potential-energy (canonical openstax.org URL, contents shown), 7-introduction (chapter outline confirming sections 7.1-7.6), 7-problems (problem set). Canonical URLs for 7.2 and 7.5 were NOT directly retrieved (outline only) and are intentionally omitted — hunt and verify at the resources-seed pour.",
+    "notes": "CITATION HONESTY LOG — video QpVxj3XrLgk (8.02x Lect 4, Lewin, 'Electrostatic Potential, Electric Energy, Equipotential Surfaces') verified by live retrieval with transcript in-session 2026-12-13 immediately before this pour; video 0Ckmt2QyeqQ (OCT, 'What Is Electric Potential Difference?') verified live with transcript 2026-12-13 same retrieval; video 79xMsqRp6dE (Lewin Lec 05, 'E = -grad V, Conductors, Electrostatic Shielding (Faraday Cage)') was retrieved live with transcript earlier in this same session (during the les03 pour) and is embedded for the conductors/equipotentials step of this lesson. OpenStax pages retrieved live 2026-12-13: 7-1-electric-potential-energy (canonical openstax.org URL, contents shown), 7-introduction (chapter outline confirming sections 7.1-7.6), 7-problems (problem set). Canonical URLs for 7.2 and 7.5 were NOT directly retrieved (outline only) and are intentionally omitted — hunt and verify at the resources-seed pour.2026-12-15 CONTENT-POUR ADDENDUM — video IDs in the new content array retrieved live THIS turn with receipts in-chat: QpVxj3XrLgk (Lewin 8.02x Lect 4 'Electrostatic Potential, Electric Energy, Equipotential Surfaces', Lectures by Walter Lewin channel) verified via YouTube-hosted transcript this turn; JhV-GOS4y8g (Lewin 8.02x Lect 5 'E= - grad V, Conductors, Electrostatic Shielding (Faraday Cage)', same channel, pub. 2015-02-13) verified via transcript this turn, including the AM-radio-inside-the-cage demonstration. MIT 8.02 lecture index page (web.mit.edu/smcs/8.02) retrieved live earlier this session for lecture/topic correspondence. No other new citations.",
     "session_plan": [
       "Orientation: voltage is work-per-charge — the payoff of the applied-first arc (10 min)",
       "From les01 Drill 1 to potential energy to potential: U, V = U/q, and the line integral (HARD flag, gently) (20 min)",
@@ -314,55 +314,55 @@
         "question": "Voltage (potential difference) between two points is physically:",
         "options": [
           "the force per unit charge between them",
-          "the work per unit charge to move a test charge between them",
           "the total charge stored at each point",
+          "the work per unit charge to move a test charge between them",
           "the electric field strength between them"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 1-2. Delta-V = work per unit charge — energy accounting. Force-per-charge is E (les03); field strength is its own quantity."
       },
       {
         "question": "The formal definition of potential difference involves:",
         "options": [
-          "a line integral of E dot dl along a path",
           "a surface integral of E over a sphere",
           "the vector sum of fields at a point",
-          "the product q1*q2 over r squared"
+          "the product q1*q2 over r squared",
+          "a line integral of E dot dl along a path"
         ],
-        "answer_index": 0,
+        "answer_index": 3,
         "why": "Step 2. Delta-V = -integral(E dot dl) — the course's first line integral (Calc III flag), which collapses to -E*d for uniform fields along straight paths."
       },
       {
         "question": "A uniform 500 V/m field points in +x. Moving 0.40 m in +x, the potential:",
         "options": [
           "increases by 200 V",
-          "decreases by 200 V",
           "increases by 125 V",
+          "decreases by 200 V",
           "stays constant — the field is uniform"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2 checkpoint + quiz. delta-V = -E*d = -(500)(0.40) = -200 V: potential DECREASES in the direction E points — charges 'fall' downhill."
       },
       {
         "question": "The potential of a point charge q at distance r (V = 0 at infinity) is:",
         "options": [
           "V = kq/r^2, a vector",
-          "V = kq/r, a scalar",
           "V = -kq/r^2, a scalar",
+          "V = kq/r, a scalar",
           "undefined for negative charges"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 3. One power of r cancels the dr in the integral; potential is SCALAR — multi-charge potentials superpose algebraically, no components."
       },
       {
         "question": "Field lines and equipotential surfaces meet:",
         "options": [
           "at 45 degrees everywhere",
-          "at right angles — moving along an equipotential costs zero work",
           "tangentially, sharing direction",
-          "they never interact"
+          "they never interact",
+          "at right angles — moving along an equipotential costs zero work"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 3. Along an equipotential, delta-V = 0, so E dot dl = 0 for every step — E has no component along the surface; perpendicularity is the dot-product detector from les01 doing real physics."
       },
       {
@@ -419,6 +419,82 @@
         ],
         "answer_index": 1,
         "why": "Step 5. Energy per electron in eV equals the potential difference in volts: 9 eV = 9 * 1.602e-19 J ~ 1.44e-18 J. The eV exists to make this conversion trivial."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "You have used voltage every day of your engineering life — every DMM reading, every battery label, every '3.3V rail' — but Circuit Analysis deliberately postponed the question of what voltage IS. Here is the answer, and it is not 'electrical pressure' (a metaphor that stalls the moment you interrogate it). Voltage is POTENTIAL — work per unit charge: the amount of work you must do to haul a positive test charge from a reference point to the point in question, divided by that charge. That definition contains the ladder this lesson climbs rung by rung: WORK (force dot displacement, les01's dot product doing paid labor) → POTENTIAL ENERGY (work banked against the electric field) → POTENTIAL (energy per unit charge — source-only information, exactly the les03 abstraction performed one more time: divide out the test charge, keep the landscape). The payoff is enormous: potential is a SCALAR. No vectors, no components, no parallelogram additions — just numbers you add. That is why every circuit solver on Earth (SPICE, your DMM's brain, the node-potential method from Circuit Analysis) works in potentials and never in fields: superposition of scalars beats superposition of vectors on every axis of convenience. This lesson also retires a quiet misconception: KVL — which you have applied as holy writ since CA les01 — is not a law of nature. It is a THEOREM, derived from the conservative nature of electrostatic fields (path-independence of the work integral), and its validity expires the moment fields become non-conservative (time-varying magnetic flux — Lewin's famous two-meter demo territory, Unit 2). Knowing WHY KVL works and WHEN it doesn't is the difference between an operator and an engineer, and this lesson is where that understanding is built."
+      },
+      {
+        "type": "video",
+        "video_id": "QpVxj3XrLgk",
+        "title": "8.02x Lect 4 — Electrostatic Potential, Electric Energy, Equipotential Surfaces (Walter Lewin)",
+        "note": "Spine video. Watch for: the infinity-to-P march ('I, Walter Lewin, have to push and push and push... the closer I get the harder I have to push') — the work integral made physical; W = q·V_B as the definition in action (his Lobby-7-to-point-B walk with charge in pocket); and the Maxwell-drawn equipotential contour maps — geography for fields, where the terrain analogy clicks permanently."
+      },
+      {
+        "type": "text",
+        "heading": "The ladder — work, potential energy, potential",
+        "text": "Rung 1, WORK: moving a charge q through a field E along a path, the field does work W = q∫E·dl — a line integral of the dot product of field with the little path step (les01's projection accumulation: only the field component ALONG the path counts). Rung 2, POTENTIAL ENERGY: U(r) = -W_field(from ∞ to r) — the work YOU do against the field, banked. For a point-charge source: U = k·q·q₀/r (positive for like charges: you had to push them together; the system stores your effort and will give it back as they fly apart). Rung 3, POTENTIAL: V(r) = U/q₀ — per-unit-charge energy, in joules per coulomb, which is VOLTS. One volt IS one joule per coulomb — that is not an analogy, that is the definition, and it is why your power supply's '5V 2A' rating literally promises 5 joules of work per coulomb delivered, 10 coulombs' worth per second. For a point charge: V = k·q/r — scalar superposition: add the k·qᵢ/rᵢ numbers algebraically, signs included, no vector work at all. THE SIGN CONVENTIONS, stated honestly because they trip everyone: V is positive near positive charges, negative near negative charges; a POSITIVE charge 'falls downhill' from high V to low V (spontaneous, like a ball down stairs); a NEGATIVE charge climbs uphill toward positive sources (electrons do this — 'current' flows opposite electron motion because Franklin's convention and physics conspired). THE UNIFORM-FIELD SHORTCUT (drill's second half): between parallel plates with field E, V = E·d exactly — potential rises linearly along the field's opposite, E = -ΔV/Δx. That minus sign is the single most load-bearing glyph in the course: fields point DOWNHILL in potential. Terrain language locks it in: equipotentials are contour lines, E is the steepest-descent direction, and the field's magnitude is the terrain's steepness (V per meter — the second name for N/C, now understood)."
+      },
+      {
+        "type": "list",
+        "heading": "Conservative fields and equipotentials — the geometry under KVL",
+        "items": [
+          "CONSERVATIVE = PATH-INDEPENDENT: for electrostatic fields, the work around ANY closed loop is zero — ∮E·dl = 0. You can move a charge from A to B along any route; the work is the same. This is the mathematical fingerprint of a field derived from charges (and the exact same condition you met in diff-eq les04 as EXACTNESS: the E-field is minus the gradient of the potential — a conservative field is one whose 'contour map' exists at all).",
+          "EQUIPOTENTIAL SURFACES: the sets V = constant — contour lines of the electric terrain. Field lines ALWAYS cross equipotentials perpendicularly (movement along an equipotential costs zero work; the field component along it must therefore be zero). Your multimeter's two probes always measure ΔV between two equipotential-adjacent points — every node in a circuit is an equipotential island.",
+          "KVL DEMOTED TO THEOREM: 'the sum of voltages around a loop is zero' is exactly the statement ∮E·dl = 0 — true because electrostatics is path-independent, and FALSE the moment a time-varying magnetic flux threads the loop (Induction, Unit 2). The famous consequence: two DMMs on the same two nodes can read DIFFERENT values in a flux-threaded loop — Lewin's beloved demonstration, and the deepest 'voltage is not always well-defined' lesson in the course.",
+          "GROUND IS A CHOICE: the zero of potential is arbitrary — you pay no physical price for relocating the reference. 'Earth' on schematics means 'this node is our V=0 convention', nothing mystical. BUT the choice has engineering consequences: reference placement sets which node everyone agrees to call zero, and sloppy grounding topology (ground loops, shared return paths) manufactures real ΔV errors between components that 'should' share a potential. The bench lab makes you MOVE the reference physically and watch readings shift by exactly the predicted amounts.",
+          "SUPERPOSITION OF SCALARS: V_net = ΣVᵢ — numbers, not vectors. This is why the node-potential method (drill 2, OCT-style bookkeeping) scales to circuits with hundreds of nodes: each source contributes an independent scalar term, and SPICE's matrix is built from exactly these sums."
+        ]
+      },
+      {
+        "type": "video",
+        "video_id": "JhV-GOS4y8g",
+        "title": "8.02x Lect 5 — E = -grad V, Conductors, Electrostatic Shielding / Faraday Cage (Walter Lewin)",
+        "note": "Conductor half of the lesson. Watch for: the conductor-as-equipotential argument (free charges flow until the surface is one potential — any tangential field component would drive endless current, so electrostatics forbids it); the charge-on-the-outside-only result your ESD shield bag exploits; and the cage demo with the AM radio — shielding is excellent for static fields but 'not perfect for fast changing electric fields'. That caveat is the door to RF shielding engineering and TEMPEST realities: attenuation, not magic."
+      },
+      {
+        "type": "text",
+        "heading": "The electron volt, the battery, and your multimeter's secret",
+        "text": "Three practical translations close the lesson. THE ELECTRON VOLT: energies of single charges are absurdly tiny in joules (an electron across 1 V: q·V = 1.602e-19 J), so physics adopted the eV — the energy a charge e gains crossing 1 volt. It is the native energy unit of everything at the particle scale: band gaps in semiconductors (silicon ~1.1 eV — why silicon PV cells are built as they are), X-ray photon energies, your Geiger-counter readings' meaning. When a datasheet says a FET's gate withstands 20 V, it means the gate oxide barrier is a few eV thick — and your ESD spark (kilovolts) dwarfs it by three orders of magnitude: ESD damage IS electron-scale bulldozing. THE BATTERY: a chemical factory that maintains a fixed potential DIFFERENCE between its terminals by pumping charge uphill chemically — every coulomb that exits the positive terminal carries V_batt joules of electrostatic promise, which the circuit spends component by component and returns to the negative terminal. Potential is never 'used up'; the DIFFERENCE is spent per coulomb looping. YOUR MULTIMETER'S SECRET: it never measures potential — only ΔV between its two probes, and it does so by letting a calibrated trickle of current flow (internal high resistance, the les03 minimal-perturbation principle again) and Ohm-law-ing the drop. The DMM's 'COM' probe is YOUR arbitrary zero — the instrument agreeing with you that ground is a choice. The bench lab tests all of this on real hardware: compare the PSU's displayed and actually-delivered potentials (rated vs. real), probe a resistive divider, then MOVE the reference node and re-measure — every reading shifts by exactly the reference step, KVL arithmetic stays internally consistent, and the multimeter reveals itself as a ΔV instrument, not a voltmeter in the naive sense."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 8.02 lecture index (Lewin, Spring 2002)",
+            "url": "https://web.mit.edu/smcs/8.02",
+            "note": "Lect 4 and Lect 5 are this lesson's spines; Lect 6 (high-voltage breakdown, lightning) continues the arc if the bench lab leaves you wanting more spark physics."
+          },
+          {
+            "label": "Lectures by Walter Lewin — full 8.02x channel",
+            "url": "https://www.youtube.com/channel/UCiEHVhv0SBMpP75JbzJShqw",
+            "note": "The demonstration spine for the whole course; the cage and radio segments of Lect 5 are the ones to rewatch before the ESD-bag discussion in les06."
+          },
+          {
+            "label": "Cross-link: Lesson 03 — the field this potential came from",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "E = -grad V connects this lesson to les03's field maps: the potential is the contour map of exactly that terrain. Keep both open during Drill 1."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — node method and KVL",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "KVL and the node-potential method, re-derived from first principles here; the 'ground is a choice' section explains CA's 'reference node' step properly."
+          },
+          {
+            "label": "Cross-link: Differential Equations — exactness and path independence",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "The conservative-field condition is the exact-equation condition from diff-eq les04 wearing physics clothes: potential functions exist exactly when the field passes the mixed-partials test."
+          },
+          {
+            "label": "Cross-link: hardware-security — eV-scale gate damage and shield bags",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "ESD thresholds in eV against gate-oxide barriers; why metallic shielding bags work (Lect 5's physics) and why they attenuate rather than perfectly block fast fields (the radio's lesson)."
+          }
+        ]
       }
     ]
   }
