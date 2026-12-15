@@ -11,7 +11,7 @@
     ],
     "hardware_status": "host-side only — the walking-the-buffer lab uses a synthetic flash-image array; identical code runs on Tigard dump files the day you point it at one",
     "math_dependency_flag": "LIGHT MATH DEPENDENCY: hex offsets and stride arithmetic (Logic Design lineage, exercised every lesson since les02) are the whole of tonight's math",
-    "notes": "CITATION HONESTY LOG — video IDs SKa6d9bUlO0 (Jacob Sorber, Problems with Pointer Arithmetic — offsets into memory blocks via a packet struct) and 8T0WOABe7OY (Jacob Sorber, What about Pointer Arithmetic with Void Pointers?) were both live-verified by web search earlier in this session, 2026-12-13, before entering this file; Sorber's pointer-arith video had already been retrieved with full transcript earlier in the session. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "notes": "CITATION HONESTY LOG — video IDs SKa6d9bUlO0 (Jacob Sorber, Problems with Pointer Arithmetic — offsets into memory blocks via a packet struct) and 8T0WOABe7OY (Jacob Sorber, What about Pointer Arithmetic with Void Pointers?) were both live-verified by web search earlier in this session, 2026-12-13, before entering this file; Sorber's pointer-arith video had already been retrieved with full transcript earlier in the session. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only. | 2026-12-15 CONTENT-POUR ADDENDUM — all video IDs in the new content array retrieved live this session, receipts in-chat: r-OWje-Csq8 ('The Relationship Between Pointers and Arrays in C Explained (A[i] vs *(A+i))', Wisdomers - Computer Science and Engineering) located via live web search and verified against its retrieved transcript — which proves A[i] is syntax sugar for *(A+i), explains why no & is needed to assign an array to a pointer, and traverses arrays with pure pointer math — before this file was authored.",
     "session_plan": [
       "Orientation: why arrays kept behaving like pointers behind the curtain (10 min)",
       "The duality law: arr decays to &arr[0], p[i] IS *(p+i) — with Sorber's pointer-arith video (20 min)",
@@ -195,12 +195,12 @@
       {
         "question": "What does 'arr' become in most expressions, per the decay rule?",
         "options": [
-          "A copy of the whole array on the heap",
           "A pointer to its first element — &arr[0] — with the array's element type",
+          "A copy of the whole array on the heap",
           "The array's length encoded in a size_t",
           "A const pointer to its last element"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "why": "Step 2. Decay underlies why arr[i] and *(arr+i) are the same thing by definition, and why buffer parameters are pointers in disguise."
       },
       {
@@ -301,6 +301,71 @@
         ],
         "answer_index": 3,
         "why": "Lab Drill 3. Type lenses impose interpretation: endianness mismatches, alignment assumptions, and stride errors are the three failure modes of cast-walking memory — the classic stumbles in real flash-dump analysis, rehearsed safely in the lab."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Unit 1's closing move — the duality law, where arrays stop pretending",
+        "text": "Since les04, arrays have been quietly behaving like pointers behind the curtain: you passed buf to a function and something followed it around. This lesson pulls the curtain down with the single most load-bearing identity in C: arr[i] IS *(arr + i). Indexing is not a distinct operation the compiler performs on arrays — it is syntax sugar over pointer arithmetic, applied to the address of the first element, scaled by the size of the element type. Once that law clicks, a dozen scattered facts you have been accepting on faith snap into one picture: why no & is needed when you assign an array to a pointer (arr already decays to &arr[0]); why sizeof(arr) inside a function differs from outside (decay shed the length); why p++ hops sizeof(T) bytes instead of one; and why walking an array with a cursor pointer (for (p = a; p < lim; p++)) is idiomatic C rather than showing off. This is the capstone lesson of Unit 1 because every later unit assumes it silently — dynamic memory, structs, linked data, and every parser you will write against a firmware blob."
+      },
+      {
+        "type": "text",
+        "heading": "Stride, one-past-the-end, and the two places arrays do NOT decay",
+        "text": "Three refinements separate professionals from tutorial graduates. First, stride: pointer arithmetic scales — a uint32_t* advances 4 bytes per ++, a uint16_t* 2, and the type on the pointer is the contract for the stride (which is why void* arithmetic is illegal in standard C: no type, no stride, and GCC's byte-stride extension is exactly that — an extension). Second, the one-past-the-end pointer: computing &arr[N] is legal C, dereferencing it is not — the idiom p < a + n relies on that address existing while forbidding the read, and half the off-by-one bugs you will ever make live in that gap. Third, decay is not universal: sizeof(arr) and &arr are the two expressions where the array stays an array — sizeof yields the whole array's size (element count times width, tying straight back to les02), and &arr is a pointer of a different type (int(*)[N], pointing at the whole array, where +1 jumps N elements). Learning where decay pauses is what stops you from confidently writing sizeof inside a function and shipping a wrong answer. Watch the duality proven, not asserted:"
+      },
+      {
+        "type": "video",
+        "title": "The Relationship Between Pointers and Arrays in C (A[i] vs *(A+i))",
+        "video_id": "r-OWje-Csq8",
+        "note": "Spine video for this lesson: array name as first-element address, the A[i] == *(A+i) proof, why arrays assign to pointers without &, and traversal by pointer math. Live-verified this session via retrieved transcript."
+      },
+      {
+        "type": "list",
+        "heading": "The duality law's consequences — what flips from trivia to toolkit",
+        "items": [
+          "Indexing commutes: arr[i] is *(arr + i), and since addition commutes, i[arr] compiles. Yes, 3[arr] is arr[3]. You will never write it; you should be able to read it — it proves the law.",
+          "Pointer subtraction yields element counts, not bytes: p - q on two T*s gives the number of T's between them — the standard's definition of how many elements a span covers, and what your own my_strlen cursors will return.",
+          "Decay sheds length: the array's element count survives in exactly one owner (the declaring scope's sizeof) — hence the length-parameter convention (void f(const int *a, size_t n)) every professional C API uses, including the ones in the STM32 HAL.",
+          "Cursor iteration beats index iteration for parsers: while (p < end) reads memory in the order hardware delivers it — and the packet-struct pointer walks in the Sorber videos attached to this lesson's steps are this idiom applied to network data.",
+          "One-past-the-end is a sentinel, not a target: for (p = a; p != a + n; p++) is correct; *end is a bug the sanitizer lesson (les04) trained you to hear about from ASan first."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "The cross-course threads — where this lesson connects",
+        "text": "As Unit 1's closer, this lesson deliberately wires the whole neighborhood. Toward hardware-security: every protocol parser you will audit or write is pointer arithmetic over a buffer — cast a dumped W25Q128 region to a byte pointer, walk headers at stride 1, chase an offset field to a struct pointer — and the classic length-confusion vulnerabilities are precisely a stride or bound computed with the wrong type. When the hardware-security course hands you real firmware to carve into sections, the carving is cursor loops. Toward logic-design: stride scaling is hardware too — the address the CPU hands memory is (base + index * width), a multiply-and-add the logic-design course builds from adders on the Tang Nano 20K; when you build that datapath you will have programmed its software twin here. Toward this course's own arc: les04 gave arrays contiguity, les05 gave addresses first-class status, and this lesson fuses them — the exam-grade summary being that an array is storage with a compile-time length, a pointer is a value, decay is the compiler handing the pointer where storage was asked for, and the duality law governs everything after. Unit 2 (memory, the heap, structs) begins from exactly this sentence."
+      },
+      {
+        "type": "text",
+        "heading": "How this lesson is wired — foreshadow so nothing surprises you",
+        "text": "The steps close Unit 1 with proofs before habits: you will demonstrate the duality law empirically on your own bench (same address printed from arr, &arr[0], and a decaying pointer; sizeof split proving where decay pauses), run the pointer-subtraction length-counter against les04's hand-rolled strlen to see the standard-idiom version of the same muscle, walk a cursor through a byte buffer pretending it is a flash image header (an appetizer-sized firmware-carving exercise), and finish with a Unit-1 capstone: audit-and-fix a small parser that mixes strides and lengths incorrectly — the bug is realistic, the fix generalizes, and the misfix is left in your hands. Budget note: the video plus the empirical-demonstration step is a coherent half-session; the capstone audit deserves a fresh session where Unit 2 can pick up its momentum."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "Array to pointer decay — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/array#Array-to-pointer_decay",
+            "note": "The standard's exact list of where decay happens and pauses"
+          },
+          {
+            "label": "Pointer arithmetic — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/operator_arithmetic#Pointer_arithmetic",
+            "note": "Stride scaling, subtraction, and the one-past-the-end rule, formally"
+          },
+          {
+            "label": "Comp.lang.c FAQ — Arrays and Pointers",
+            "url": "https://c-faq.com/aryptr/index.html",
+            "note": "The legendary FAQ section that settles every are-arrays-pointers argument, question by question"
+          },
+          {
+            "label": "CWE-129: Improper Validation of Array Index",
+            "url": "https://cwe.mitre.org/data/definitions/129.html",
+            "note": "Where wrong stride and bound math becomes a security finding"
+          }
+        ]
       }
     ]
   }
