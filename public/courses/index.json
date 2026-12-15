@@ -71,6 +71,20 @@
       "subtitle": "Shell fluency for the Pop!_OS bench and beyond",
       "status": "building",
       "order": 10
+    },
+    {
+      "id": "cryptography",
+      "title": "Cryptography",
+      "subtitle": "From classical ciphers to AES, RSA, and the primitives behind hardware security",
+      "status": "planned",
+      "order": 11
+    },
+    {
+      "id": "engineering-software",
+      "title": "Engineering Software Skills",
+      "subtitle": "Tool proficiency: CAD, SPICE, version control, documentation, and the professional toolchain",
+      "status": "planned",
+      "order": 12
     }
   ]
 }
