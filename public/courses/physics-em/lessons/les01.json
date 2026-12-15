@@ -13,7 +13,7 @@
     ],
     "hardware_status": "no bench gear required (paper + Python lesson)",
     "math_dependency_flag": "REAL MATH DEPENDENCY: vectors and the dot/cross products live in Multivariable Calculus (your future Calc III course build). This lesson teaches exactly the slice you need for E&M Unit 1. Flag inline, per contract.",
-    "notes": "CITATION HONESTY LOG — video IDs PxCxlsl_YwY (MIT 18.02 Lec 1, Dot Product) and 9FLItlbBUPY (MIT 18.02 Lec 2, Determinants; Cross Product) were verified by live web retrieval with transcripts in-session on 2026-12-13 immediately before embedding. OpenStax University Physics Vol 2 chapter links follow the stable openstax.org URL pattern and are re-verifiable at pour of the resources seed. Placeholder image paths use the standard /images/physics-em/ pattern per contract.",
+    "notes": "CITATION HONESTY LOG — video IDs PxCxlsl_YwY (MIT 18.02 Lec 1, Dot Product) and 9FLItlbBUPY (MIT 18.02 Lec 2, Determinants; Cross Product) were verified by live web retrieval with transcripts in-session on 2026-12-13 immediately before embedding. OpenStax University Physics Vol 2 chapter links follow the stable openstax.org URL pattern and are re-verifiable at pour of the resources seed. Placeholder image paths use the standard /images/physics-em/ pattern per contract.2026-12-15 CONTENT-POUR ADDENDUM — all video IDs in the new content array retrieved live this session, receipts in-chat: eu6i7WJeinw (3B1B 'Cross products, Ch 10, Essence of Linear Algebra', official channel, pub. 2016-08-31) and BaM7OCEm3G0 (3B1B 'Cross products in the light of linear transformations, Ch 11', official channel) verified via YouTube-hosted transcripts/URLs in web retrieval; x1-SibwIPM4 (Walter Lewin '8.02x Lect 1 - Electric Charges and Forces - Coulomb's Law - Polarization', Lectures by Walter Lewin channel) verified via transcript this turn. Link items: 3blue1brown.com essence-of-linear-algebra chapter index page retrieved live this turn (dot-products lesson linked from it); Lewin channel page UCiEHVhv0SBMpP75JbzJShqw retrieved live this turn. No other new citations.",
     "session_plan": [
       "Orientation: why E&M is written in vectors and what breaks if you pretend otherwise (10 min)",
       "Vector anatomy: magnitude, direction, components, unit vectors (15 min)",
@@ -246,22 +246,22 @@
               {
                 "label": "MIT 18.02 Lec 1: Dot Product (Auroux, Fall 2007) — spine video",
                 "url": "https://www.youtube.com/watch?v=PxCxlsl_YwY",
-                "why": "Vector addition, components, and both faces of the dot product. ID verified live 2026-12-13."
+                "note": "Vector addition, components, and both faces of the dot product. ID verified live 2026-12-13."
               },
               {
                 "label": "MIT 18.02 Lec 2: Determinants; Cross Product (Auroux, Fall 2007) — spine video",
                 "url": "https://www.youtube.com/watch?v=9FLItlbBUPY",
-                "why": "Determinant recipe for the cross product with geometric meaning. ID verified live 2026-12-13."
+                "note": "Determinant recipe for the cross product with geometric meaning. ID verified live 2026-12-13."
               },
               {
                 "label": "Poonen, MIT 18.02 lecture notes (Fall 2021) — dot/cross product formal definitions",
                 "url": "https://math.mit.edu/~poonen/02/notes.pdf",
-                "why": "Free, linkable, rigorous reference matching the spine videos' conventions. Retrieved live 2026-12-13."
+                "note": "Free, linkable, rigorous reference matching the spine videos' conventions. Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2 — The Physics of Electricity and Magnetism (vector prerequisites are introduced in Vol 1, Sec. 2.3 'Vectors and Scalars' and Ch. 20 electrostatics)",
                 "url": "https://openstax.org/books/university-physics-volume-1/pages/2-3-coordinates-and-components-in-two-dimensions",
-                "why": "Free linkable spine text; Vol 1 vector sections are the gentle pre-read for this lesson, Vol 2 Chapter 18.1 'Electrical Charges, Conservation of Charge...' opens les02. URL follows stable OpenStax pattern, re-verify at resources pour."
+                "note": "Free linkable spine text; Vol 1 vector sections are the gentle pre-read for this lesson, Vol 2 Chapter 18.1 'Electrical Charges, Conservation of Charge...' opens les02. URL follows stable OpenStax pattern, re-verify at resources pour."
               }
             ]
           },
@@ -280,22 +280,22 @@
         "question": "What does a vector carry that a scalar does not?",
         "options": [
           "Magnitude only",
-          "Magnitude and direction",
           "Direction only",
+          "Magnitude and direction",
           "A coordinate system"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2. A vector is magnitude PLUS direction; the coordinate system is a bookkeeping choice, not part of the quantity."
       },
       {
         "question": "The electric field E(x, y, z), defined at every point in space, is properly called a:",
         "options": [
           "scalar field",
-          "vector field",
           "potential function",
+          "vector field",
           "phasor"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2. One arrow per point in space = vector field — the central object of E&M."
       },
       {
@@ -313,11 +313,11 @@
         "question": "AC real power P = VI cos(phi) is a dot product because it computes:",
         "options": [
           "the total magnitudes multiplied",
-          "the component of current in phase with voltage",
           "the perpendicular remainder of current",
-          "the frequency product"
+          "the frequency product",
+          "the component of current in phase with voltage"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 4. Projection = 'how much of I points along V' — that is the dot product, and cos(phi) is the power factor."
       },
       {
@@ -335,11 +335,11 @@
         "question": "The cross product A x B in 3D produces:",
         "options": [
           "a scalar",
-          "a vector perpendicular to both A and B",
           "a vector parallel to A",
-          "the angle between A and B"
+          "the angle between A and B",
+          "a vector perpendicular to both A and B"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 6. Magnitude |A||B|sin(theta), direction by right-hand rule, perpendicular to the plane of A and B."
       },
       {
@@ -385,6 +385,82 @@
         ],
         "answer_index": 1,
         "why": "Step 3. Vector sum of individual contributions — exactly what your vectors.py will do in les02's Coulomb lab."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "E&M is the first physics course where the quantities stop being numbers and start being ARROWS. Force, field, flux, torque, magnetic force — every one of them is a vector, and every law in this course is a statement about vector magnitudes AND directions simultaneously. Coulomb's law? A vector equation. The work your multimeter implies? A dot product. The motor effect? A cross product. If your vector mechanics are shaky, every lesson downstream wobbles; if they are SOLID, the entire course becomes vector algebra wearing physics costumes — which is why this lesson exists BEFORE charge does. The toolkit you build here (magnitude, direction, unit vectors, components, dot, cross) is precisely the mathematical furniture of Unit 1: the dot product returns in les03 (electric flux needs E·A) and les04 (work and potential energy ARE dot products), and the cross product returns in Unit 2 as the Lorentz force and every motor you have ever seen spin. The bench ties are immediate and personal: power factor (the dot product between voltage and current phasors) is why your Circuit Analysis course cares about cos(θ); the right-hand rule that orients every cross product is the same right-hand rule you will use to check current directions in inductors; and your ChipWhisperer's H-field probe orientation — why the probe reads strongest when aligned with the field and nulls when perpendicular — is literally the cosine dependence of a projection, measured in millivolts."
+      },
+      {
+        "type": "video",
+        "video_id": "x1-SibwIPM4",
+        "title": "8.02x Lect 1 — Electric Charges and Forces, Coulomb's Law, Polarization (Walter Lewin)",
+        "note": "The course-orientation film. Lewin opens with 'what holds our world together,' runs the balloon-and-glass-rod polarization demos, and does introduce Coulomb's law near the end — which les02 then re-derives and treats in full vector depth with superposition. Watch for his framing: 'the book supports my lectures, my lectures support the book' — the study rhythm this whole course runs on."
+      },
+      {
+        "type": "text",
+        "heading": "Vector anatomy — the four facts that do all the work",
+        "text": "A vector is magnitude plus direction; everything else is bookkeeping. FACT 1 — COMPONENTS ARE PROJECTIONS: writing A = (Ax, Ay, Az) means recording how much of A lies along each axis; Ax = |A|cos(α) where α is the angle from the x-axis. Decomposing is honest work: it converts geometry into arithmetic. FACT 2 — UNIT VECTORS ARE DIRECTION EXTRACTED: Â = A/|A| has magnitude 1 and points along A; any vector equals (its length) times (its unit vector). When Coulomb's law hands you a direction as 'the unit vector from source to target' (les02), this is the extraction you will perform. FACT 3 — ADDITION IS COMPONENTWISE: head-to-tail pictures justify it; (Ax+Bx, Ay+By) executes it. Superposition — the single most powerful principle in electrostatics (les02, les03) — is just this fact applied to forces: net force = vector sum, no matter how many charges contribute. FACT 4 — MAGNITUDE FROM COMPONENTS: |A| = sqrt(Ax² + Ay² + Az²), Pythagoras in three acts. The drill discipline from the steps: do every small computation BOTH ways — once geometrically (arrows on paper) and once in components (numbers) — until the two views fuse. That fusion is the actual learning objective; the arithmetic is just reps."
+      },
+      {
+        "type": "text",
+        "heading": "The dot product — projection, work, and the power factor you already knew",
+        "text": "The dot product A·B = |A||B|cos(θ) takes two vectors and returns a NUMBER — the signed length of B's shadow onto A. Component recipe: A·B = AxBx + AyBy + AzBz. Both formulas, one object; equating them is how you solve for angles in practice. Signatures to burn in: perpendicular vectors dot to zero (crucial — 'the field is perpendicular to the equipotential' in les04 is a dot-product-zero statement); parallel vectors dot to the product of magnitudes; the dot product is commutative and linear — the friendliest product in physics. Where you have ALREADY met it: electrical power p = v·i is instantaneous, but average power in AC circuits is (V_rms·I_rms)·cos(θ) — the power factor — which IS a dot product between voltage and current phasors. When your Circuit Analysis course writes P = VIcos(φ), this lesson is what that formula means geometrically: current's component ALIGNED with voltage is the only part doing real work; the quadrature component sloshes energy back and forth (reactive power — the imaginary part, which Unit 3's inductors will make physical). In les04, the work done moving a charge through a potential difference is W = q∫E·dl — a dot product accumulating projections along a path, and the seed of the potential-energy ladder. The mini-problem drill uses component form; resist the urge to look up θ first — components are the professional route when angles are not handed to you."
+      },
+      {
+        "type": "video",
+        "video_id": "eu6i7WJeinw",
+        "title": "Cross Products | Essence of Linear Algebra Ch 10 — 3Blue1Brown",
+        "note": "The geometric core: v×w as SIGNED AREA of the parallelogram — bigger when the vectors are perpendicular, ZERO when parallel (why: parallel vectors span no area). Order matters, b×a = −(a×b): the antisymmetry you will feel again as Lenz's law in Unit 2. Grant's parallelogram picture is the one to retain."
+      },
+      {
+        "type": "video",
+        "video_id": "BaM7OCEm3G0",
+        "title": "Cross Products in the Light of Linear Transformations | Ch 11 — 3Blue1Brown",
+        "note": "The deeper 'why' behind the determinant mnemonic: the cross product's output is the unique vector whose dot product with any vector reproduces the signed volume. Optional depth for this lesson — but watch it before Unit 2, because the duality argument is what makes the Lorentz force's perpendicularity feel inevitable rather than decreed."
+      },
+      {
+        "type": "text",
+        "heading": "The cross product — torque, normals, and the Lorentz preview",
+        "text": "The cross product A×B returns a VECTOR: magnitude |A||B|sin(θ) — the parallelogram's area — and direction perpendicular to BOTH, oriented by the RIGHT-HAND RULE (fingers along first vector, curl toward second, thumb is the result). Component recipe via the determinant mnemonic with î, ĵ, k̂ — but the right-hand rule is the physical content; the determinant is clerical. Antisymmetry (A×B = −B×A) means ORDER ENCODES PHYSICAL ROLES — swapping source and target flips the answer, which in les02 will distinguish 'force ON charge 2 due to 1' from its mirror. Where it earns its keep in this course: TORQUE τ = r×F (the rotational work done by a force depends on the lever arm's perpendicular component — your torque wrench intuition, formalized); the NORMAL to a surface (les03's flux integrals need a consistent perpendicular direction for every surface patch — that direction is a cross product of the patch's edges); and the LORENTZ FORCE F = qv×B previewed in Step 6 — a charged particle moving in a magnetic field feels force perpendicular to BOTH its velocity and the field, maximum when perpendicular, ZERO when parallel. That last zero is not a footnote: it is why magnetic fields do no work on charges, why particles spiral along field lines instead of accelerating, and why your RFID/NFC antennas care desperately about orientation — align the coil's normal with the field or the induced EMF nulls. The right-hand rule drill from the steps (five random pairs, predict direction before computing) is building the reflex that Unit 2 runs on constantly."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "3Blue1Brown — Essence of Linear Algebra chapter index (incl. Dot Products and Duality)",
+            "url": "https://www.3blue1brown.com/essence-of-linear-algebra-page",
+            "note": "The full chapter index page; Chapter 9 (dot products and duality — the projection-times-length picture and the dual-vector view) is the dot-product companion to this lesson's middle sections."
+          },
+          {
+            "label": "Lectures by Walter Lewin — full 8.02x playlist channel",
+            "url": "https://www.youtube.com/channel/UCiEHVhv0SBMpP75JbzJShqw",
+            "note": "The channel carrying all of 8.02x — this course's demonstration spine; Lect 2 (electric fields and superposition) feeds les03."
+          },
+          {
+            "label": "Cross-link: Lesson 02 — Coulomb's law, the first vector equation",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "Every tool forged here (unit vectors, superposition, components) gets fired at real charges in the very next lesson."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — power factor and phasors",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "P = VIcos(φ) re-read as a dot product; the reactive-vs-real power split this lesson previews."
+          },
+          {
+            "label": "Cross-link: hardware-security — H-field probe orientation",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Why near-field EMC probes null when rotated 90°: cosine projection, physically felt in your hand during TEM/RFI work."
+          },
+          {
+            "label": "Cross-link: Logic Design — the magnetic dimension",
+            "url": "https://hwsec-academy.netlify.app/#/courses/logic-design",
+            "note": "Right-hand-rule intuition recurs when magnetometers and Hall sensors appear in embedded interfaces — direction sensing IS vector sensing."
+          }
+        ]
       }
     ]
   }
