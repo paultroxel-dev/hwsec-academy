@@ -4,7 +4,6 @@
     "title": "Qualitative Analysis and Existence: Seeing Solutions Without Solving",
     "unit": 1,
     "unit_title": "Unit 1 — First-Order ODEs, the Applied Way",
-    "estimated_minutes": 95,
     "pass_threshold": 0.7,
     "session_plan": [
       "Warm-up: cash in the finite-lifespan IOUs (10 min)",
@@ -15,7 +14,11 @@
       "Checkpoint + quiz (10 min)"
     ],
     "calc_bridge_summary": "Lightest calculus load in Unit 1: graph-reading, continuity (Calc I), and partial-derivative adjacency from Lesson 04 only for stating the theorem. Deliberately placed as the breather between Lesson 04's partial derivatives and Lesson 06's numerical lab.",
-    "equipment": ["Laptop (Python 3 for the optional slope-field plots)", "Notebook", "Graph paper (or plain paper and a straight edge)"],
+    "equipment": [
+      "Laptop (Python 3 for the optional slope-field plots)",
+      "Notebook",
+      "Graph paper (or plain paper and a straight edge)"
+    ],
     "hardware_status": "None needed. This is the most paper-native lesson of the unit — the core skill is sketching, and sketching by hand builds the intuition faster than plotting does.",
     "interview_framing": "Interview question after this lesson: 'You have no closed-form solution — how do you know the system behaves?' The professional answer is qualitative: equilibria, stability, and direction fields. Being able to say 'stable equilibrium, so perturbations decay; the existence theorem guarantees a unique response given any initial condition' is how control engineers, power-systems engineers, and firmware developers speak when the math stops cooperating — which is most of the time in real systems.",
     "steps": [
@@ -25,13 +28,22 @@
         "title": "Warm-up — cashing the finite-lifespan IOUs",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "Three IOUs were planted earlier. Collect them now: (1) Lesson 02 drill (1): y = 2/(1 - 3t^2) blew up at t = ±sqrt(1/3). (2) Lesson 02 drill (4): y = sin(t) from y' = sqrt(1 - y^2) STOPPED existing at y = ±1. (3) Lesson 03 drill (2): mu = t forced the domain declaration t > 0. All three are the same phenomenon wearing three costumes: SOLUTIONS ARE ONLY GUARANTEED TO EXIST WHERE THE EQUATION IS WELL-BEHAVED. Today that sentence becomes a theorem with hypotheses you can check in ten seconds." },
-          { "type": "list", "items": [
-            "For IOU (1): at the blow-up time, y is enormous — the RATE y^2 is astronomical — runaway. The equation does not stop existing; the solution escapes to infinity in finite time.",
-            "For IOU (2): the right side sqrt(1 - y^2) only EXISTS for |y| <= 1 — the function itself has holes. Different disease, same lesson.",
-            "For IOU (3): p(t) = 1/t has a hole at t = 0 — again the FUNCTION'S health, not the method's, limits the domain."
-          ] },
-          { "type": "text", "text": "WHY THIS LESSON EXISTS: an engineer who can only solve equations is helpless the first time no closed form exists — which, in real systems, is immediately. Qualitative analysis extracts BEHAVIOR (does it converge? oscillate? blow up?) from the equation's SHAPE without ever integrating. It is the single most transferable skill of this course: your hardware-security work is full of systems (rail responses, thermal dynamics, clock recovery loops) whose exact solutions nobody writes down — but whose stability everybody reasons about." }
+          {
+            "type": "text",
+            "text": "Three IOUs were planted earlier. Collect them now: (1) Lesson 02 drill (1): y = 2/(1 - 3t^2) blew up at t = ±sqrt(1/3). (2) Lesson 02 drill (4): y = sin(t) from y' = sqrt(1 - y^2) STOPPED existing at y = ±1. (3) Lesson 03 drill (2): mu = t forced the domain declaration t > 0. All three are the same phenomenon wearing three costumes: SOLUTIONS ARE ONLY GUARANTEED TO EXIST WHERE THE EQUATION IS WELL-BEHAVED. Today that sentence becomes a theorem with hypotheses you can check in ten seconds."
+          },
+          {
+            "type": "list",
+            "items": [
+              "For IOU (1): at the blow-up time, y is enormous — the RATE y^2 is astronomical — runaway. The equation does not stop existing; the solution escapes to infinity in finite time.",
+              "For IOU (2): the right side sqrt(1 - y^2) only EXISTS for |y| <= 1 — the function itself has holes. Different disease, same lesson.",
+              "For IOU (3): p(t) = 1/t has a hole at t = 0 — again the FUNCTION'S health, not the method's, limits the domain."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY THIS LESSON EXISTS: an engineer who can only solve equations is helpless the first time no closed form exists — which, in real systems, is immediately. Qualitative analysis extracts BEHAVIOR (does it converge? oscillate? blow up?) from the equation's SHAPE without ever integrating. It is the single most transferable skill of this course: your hardware-security work is full of systems (rail responses, thermal dynamics, clock recovery loops) whose exact solutions nobody writes down — but whose stability everybody reasons about."
+          }
         ],
         "checkpoint": "For each of the three IOUs, classify in one sentence: did the SOLUTION die, or did the EQUATION die, at the boundary?",
         "details": "IOU (1): solution ran away (equation fine). IOUs (2) and (3): equation's right-hand function developed holes. Two distinct failure modes — distinguishing them is today's theorem in miniature.",
@@ -44,14 +56,28 @@
         "title": "Core idea A — direction fields: the ODE as a field of tiny compass needles",
         "duration_minutes": 25,
         "body": [
-          { "type": "text", "text": "THE GEOMETRIC REFRAME (Mattuck's Lecture 1, the MIT spine's opening move): the equation y' = f(t, y) does not say 'find a formula' — it says 'at every point (t, y) of the plane, the solution passing through has THIS slope.' The ODE is a terrain of arrows; solutions are the curves that flow along the arrows. Draw the field, follow the needles, and you have SEEN all solutions without computing any." },
-          { "type": "list", "items": [
-            "SKETCH PROTOCOL (do on graph paper, it must be hand-done once): for y' = -y, evaluate at grid points. At (0, 1): slope -1. At (0, 2): slope -2 (steep down). At (1, 0): slope 0 (horizontal needle). At (0, -1): slope +1 (uphill). Plot a dozen needles — the exponential decay landscape from Lesson 02 should EMERGE from the arrows. This is the payoff of drawing: the formula you derived is the unique curve family that threads the needle-field.",
-            "ISOCLINES (the efficiency hack): curves where the slope is CONSTANT — for y' = -y, the isoclines are the horizontal lines y = c (slope -c everywhere along them). Find isoclines first, needles come in uniform families along them. Mattuck draws these by hand in Lecture 1; mimic the gesture.",
-            "READING SOLUTIONS OFF THE FIELD: start at any initial point and follow the needles smoothly. You are executing an EXISTENCE argument visually — through every point (where f is healthy) a solution curve threads. Two curves cannot CROSS (they would need two slopes at one point) — uniqueness, seen geometrically before it is stated."
-          ] },
-          { "type": "video", "video_id": "Wr9VOum9Co0", "title": "Slope Fields — The Organic Chemistry Tutor", "note": "Drawing slope fields from tables, threading solution curves, and verifying by separation. Verified: retrieved this session." },
-          { "type": "text", "text": "OPTIONAL PYTHON CHECK (5 min): a dozen lines — meshgrid over (t, y), evaluate f, plt.quiver with angles='xy' — reproduces your hand sketch for y' = -y and then draws fields you would NOT want to hand-draw, like y' = t - y. Notice: the arrow picture answers 'what do solutions do' for equations NOBODY can solve. That is the entire point of the method. TERMINOLOGY WATCH: say 'direction field' or 'slope field' interchangeably but precisely; say 'isocline' for the constant-slope curves. Interviewers who came up through controls or power will speak this dialect natively." }
+          {
+            "type": "text",
+            "text": "THE GEOMETRIC REFRAME (Mattuck's Lecture 1, the MIT spine's opening move): the equation y' = f(t, y) does not say 'find a formula' — it says 'at every point (t, y) of the plane, the solution passing through has THIS slope.' The ODE is a terrain of arrows; solutions are the curves that flow along the arrows. Draw the field, follow the needles, and you have SEEN all solutions without computing any."
+          },
+          {
+            "type": "list",
+            "items": [
+              "SKETCH PROTOCOL (do on graph paper, it must be hand-done once): for y' = -y, evaluate at grid points. At (0, 1): slope -1. At (0, 2): slope -2 (steep down). At (1, 0): slope 0 (horizontal needle). At (0, -1): slope +1 (uphill). Plot a dozen needles — the exponential decay landscape from Lesson 02 should EMERGE from the arrows. This is the payoff of drawing: the formula you derived is the unique curve family that threads the needle-field.",
+              "ISOCLINES (the efficiency hack): curves where the slope is CONSTANT — for y' = -y, the isoclines are the horizontal lines y = c (slope -c everywhere along them). Find isoclines first, needles come in uniform families along them. Mattuck draws these by hand in Lecture 1; mimic the gesture.",
+              "READING SOLUTIONS OFF THE FIELD: start at any initial point and follow the needles smoothly. You are executing an EXISTENCE argument visually — through every point (where f is healthy) a solution curve threads. Two curves cannot CROSS (they would need two slopes at one point) — uniqueness, seen geometrically before it is stated."
+            ]
+          },
+          {
+            "type": "video",
+            "video_id": "Wr9VOum9Co0",
+            "title": "Slope Fields — The Organic Chemistry Tutor",
+            "note": "Drawing slope fields from tables, threading solution curves, and verifying by separation. Verified: retrieved this session."
+          },
+          {
+            "type": "text",
+            "text": "OPTIONAL PYTHON CHECK (5 min): a dozen lines — meshgrid over (t, y), evaluate f, plt.quiver with angles='xy' — reproduces your hand sketch for y' = -y and then draws fields you would NOT want to hand-draw, like y' = t - y. Notice: the arrow picture answers 'what do solutions do' for equations NOBODY can solve. That is the entire point of the method. TERMINOLOGY WATCH: say 'direction field' or 'slope field' interchangeably but precisely; say 'isocline' for the constant-slope curves. Interviewers who came up through controls or power will speak this dialect natively."
+          }
         ],
         "checkpoint": "Sketch the direction field for y' = t - y in the window t in [0, 3], y in [-3, 3]: identify the isocline of slope 0, sketch three solution curves, and state where solutions seem to be heading as t grows.",
         "details": "The slope-0 isocline is the line y = t. Above it slopes are negative, below it positive — solutions funnel TOWARD the line y = t from both sides.",
@@ -64,15 +90,30 @@
         "title": "Core idea B — equilibria and stability: the autonomous cheat sheet",
         "duration_minutes": 25,
         "body": [
-          { "type": "text", "text": "FOCUS CASE: AUTONOMOUS equations, y' = f(y) (no explicit t — Lesson 01's vocabulary). These have a one-dimensional superpower: the entire qualitative story fits on a single PHASE LINE. Equilibria first, stability second, phase line third — the full behavioral biography of the system in three minutes of work." },
-          { "type": "list", "items": [
-            "EQUILIBRIA: the constant solutions. Set y' = 0: every root y* of f(y) is an equilibrium — a solution that sits still forever. For RC discharge (v' = -v/RC), the only equilibrium is v = 0 — the resting state you already knew. Finding equilibria requires NO integration whatsoever: solve f(y) = 0.",
-            "STABILITY TEST (between consecutive equilibria, f has constant sign — there are no roots in between, so it cannot change sign without crossing zero): pick a test point, evaluate the SIGN of f. Positive — arrows point right/up: solutions rise toward the equilibrium ABOVE them. Negative — solutions fall toward the equilibrium BELOW. An equilibrium approached from BOTH sides is STABLE (attracting); approached from NEITHER side (repelled both ways) is UNSTABLE; approached from one side only is SEMI-STABLE.",
-            "PHASE LINE: draw a vertical y-axis, mark equilibria as dots, add arrows between them (up where f > 0, down where f < 0). The full long-run behavior of every initial condition is now readable in one glance — this tiny diagram is the ancestor of the phase-plane portraits that control theory runs on."
-          ] },
-          { "type": "text", "text": "WORKED EXAMPLE TO DO ON PAPER — the logistic equation y' = y(1 - y) (Lesson 01 drill (1) returns): equilibria at y = 0 and y = 1. Test y = 0.5: f = 0.5*0.5 > 0 — arrows up between 0 and 1. Below 0: test -0.5: f = (-0.5)(1.5) < 0 — arrows down. Above 1: test 2: f = 2*(-1) < 0 — arrows down. Verdict: y = 1 STABLE (approached from both sides — the carrying capacity), y = 0 UNSTABLE (solutions below it flee downward, above it climb away toward 1). Every population-model question about 'what happens long-run' just got answered permanently, zero integration performed." },
-          { "type": "text", "text": "HW-SEC TIE-IN (the promised genuine one): Lesson 01 sketched glitch-induced rail perturbations as RC-style recovery. Stability is the vocabulary that makes that rigorous: a rail at its operating voltage sits at a STABLE equilibrium — perturbations decay (transient, Lesson 03) because the equilibrium attracts. A glitch attack is, precisely, an attempt to push the state OUT of its basin fast enough that the transient lingers past a clock edge (Lesson 03's threshold question). Voltage-glitching effectiveness literature discusses margins in exactly these terms. The ODE course and the glitcher bench share one grammar — equilibria, basins, transient lifetimes — and you now speak it." },
-          { "type": "text", "text": "CALC BRIDGE (Calculus I): continuity and sign-changes — f can only change sign by crossing zero, which is why the between-equilibria sign test is airtight. Nothing heavier appears in this half. The breather is intentional; Lesson 06 ends the unit with real computation." }
+          {
+            "type": "text",
+            "text": "FOCUS CASE: AUTONOMOUS equations, y' = f(y) (no explicit t — Lesson 01's vocabulary). These have a one-dimensional superpower: the entire qualitative story fits on a single PHASE LINE. Equilibria first, stability second, phase line third — the full behavioral biography of the system in three minutes of work."
+          },
+          {
+            "type": "list",
+            "items": [
+              "EQUILIBRIA: the constant solutions. Set y' = 0: every root y* of f(y) is an equilibrium — a solution that sits still forever. For RC discharge (v' = -v/RC), the only equilibrium is v = 0 — the resting state you already knew. Finding equilibria requires NO integration whatsoever: solve f(y) = 0.",
+              "STABILITY TEST (between consecutive equilibria, f has constant sign — there are no roots in between, so it cannot change sign without crossing zero): pick a test point, evaluate the SIGN of f. Positive — arrows point right/up: solutions rise toward the equilibrium ABOVE them. Negative — solutions fall toward the equilibrium BELOW. An equilibrium approached from BOTH sides is STABLE (attracting); approached from NEITHER side (repelled both ways) is UNSTABLE; approached from one side only is SEMI-STABLE.",
+              "PHASE LINE: draw a vertical y-axis, mark equilibria as dots, add arrows between them (up where f > 0, down where f < 0). The full long-run behavior of every initial condition is now readable in one glance — this tiny diagram is the ancestor of the phase-plane portraits that control theory runs on."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WORKED EXAMPLE TO DO ON PAPER — the logistic equation y' = y(1 - y) (Lesson 01 drill (1) returns): equilibria at y = 0 and y = 1. Test y = 0.5: f = 0.5*0.5 > 0 — arrows up between 0 and 1. Below 0: test -0.5: f = (-0.5)(1.5) < 0 — arrows down. Above 1: test 2: f = 2*(-1) < 0 — arrows down. Verdict: y = 1 STABLE (approached from both sides — the carrying capacity), y = 0 UNSTABLE (solutions below it flee downward, above it climb away toward 1). Every population-model question about 'what happens long-run' just got answered permanently, zero integration performed."
+          },
+          {
+            "type": "text",
+            "text": "HW-SEC TIE-IN (the promised genuine one): Lesson 01 sketched glitch-induced rail perturbations as RC-style recovery. Stability is the vocabulary that makes that rigorous: a rail at its operating voltage sits at a STABLE equilibrium — perturbations decay (transient, Lesson 03) because the equilibrium attracts. A glitch attack is, precisely, an attempt to push the state OUT of its basin fast enough that the transient lingers past a clock edge (Lesson 03's threshold question). Voltage-glitching effectiveness literature discusses margins in exactly these terms. The ODE course and the glitcher bench share one grammar — equilibria, basins, transient lifetimes — and you now speak it."
+          },
+          {
+            "type": "text",
+            "text": "CALC BRIDGE (Calculus I): continuity and sign-changes — f can only change sign by crossing zero, which is why the between-equilibria sign test is airtight. Nothing heavier appears in this half. The breather is intentional; Lesson 06 ends the unit with real computation."
+          }
         ],
         "checkpoint": "Draw the phase line for y' = y^2 - 1: find equilibria, classify stability, and predict the long-run behavior of y(0) = -1/2 versus y(0) = -3/2.",
         "details": "This equation is ALSO separable — after predicting behavior, verify: y = -1 is the stable equilibrium, and y(0) = -3/2 should sink toward -1 while y(0) = -1/2 escapes upward... but check the direction carefully: between -1 and 1, y^2 - 1 < 0 means arrows DOWN. So y(0) = -1/2 falls toward -1 too. Above +1, arrows up: escape to infinity.",
@@ -85,14 +126,26 @@
         "title": "Lab — the existence-and-uniqueness theorem, stated and broken",
         "duration_minutes": 20,
         "body": [
-          { "type": "text", "text": "THE THEOREM (first-order IVP version, informal but faithful): for y' = f(t, y) with y(t0) = y0 — IF f and its partial dF/dy are CONTINUOUS on a rectangle around (t0, y0) — THEN a unique solution exists on some interval around t0. Two hypotheses, two conclusions. The check is administrative: are f and dF/dy continuous near the initial point? Ten seconds. The payoff is enormous: you are GUARANTEED exactly one solution — no duplicates, no ghosts — for as long as the rectangle's health holds." },
-          { "type": "list", "items": [
-            "BREAK HYPOTHESIS 1 — f discontinuous: y' = 1/y through y(0) = 0. f itself has a hole AT the initial condition. No solution exists (the ODE is nonsense at the start point). The theorem correctly refuses to promise one.",
-            "BREAK HYPOTHESIS 2 — dF/dy discontinuous, f fine: THE CLASSIC COUNTEREXAMPLE, y' = sqrt(y), y(0) = 0. f is continuous at 0; but dF/dy = 1/(2*sqrt(y)) blows up there. Solution by separation: sqrt(y) = t/2, so y = t^2/4 works. But y(t) = 0 for t <= c and (t - c)^2/4 for t > c works FOR EVERY c >= 0 — infinitely many solutions through ONE initial condition. Uniqueness FAILED, precisely as the theorem's fine print predicted. MEMORIZE THIS EXAMPLE — it is the standard interview/exam probe of whether someone understands theorems as conditional promises.",
-            "THE RECTANGLE, NOT THE PLANE: continuity is local. y' = y^2 passes the test near ANY point — but the solution through y(0) = 1 is y = 1/(1 - t), blowing up at t = 1 (Lesson 02 drill (1) kin). The theorem never promised GLOBAL existence, only local: it guarantees a solution SOMEWHERE around t0, says nothing about how far. Finite lifespan and local existence are fully compatible — which is why the Lesson 02 blow-ups never contradicted anything."
-          ] },
-          { "type": "text", "text": "WHY ENGINEERS CARE (beyond exam survival): uniqueness is what makes 'the response of the system' a well-defined phrase. Circuit simulation, digital twinning, filter design — all presuppose that one initial state plus one input yields ONE behavior. The theorem tells you when that presupposition is sound and hands you a ten-second checklist for when it is not. Also — Lesson 04 adjacency — dF/dy appearing in the hypothesis is no accident: Lipschitz-type continuity is exactly the condition that makes numerical methods (Lesson 06) converge nicely. The theorem is quietly pre-loading tomorrow's lesson." },
-          { "type": "text", "text": "CALC BRIDGE: 'continuity on a rectangle' is Calc I continuity plus the Calc III partial derivative from Lesson 04 — the last new-ish notation you need. Otherwise this lab is pure condition-checking, the friendliest mathematics in the unit." }
+          {
+            "type": "text",
+            "text": "THE THEOREM (first-order IVP version, informal but faithful): for y' = f(t, y) with y(t0) = y0 — IF f and its partial dF/dy are CONTINUOUS on a rectangle around (t0, y0) — THEN a unique solution exists on some interval around t0. Two hypotheses, two conclusions. The check is administrative: are f and dF/dy continuous near the initial point? Ten seconds. The payoff is enormous: you are GUARANTEED exactly one solution — no duplicates, no ghosts — for as long as the rectangle's health holds."
+          },
+          {
+            "type": "list",
+            "items": [
+              "BREAK HYPOTHESIS 1 — f discontinuous: y' = 1/y through y(0) = 0. f itself has a hole AT the initial condition. No solution exists (the ODE is nonsense at the start point). The theorem correctly refuses to promise one.",
+              "BREAK HYPOTHESIS 2 — dF/dy discontinuous, f fine: THE CLASSIC COUNTEREXAMPLE, y' = sqrt(y), y(0) = 0. f is continuous at 0; but dF/dy = 1/(2*sqrt(y)) blows up there. Solution by separation: sqrt(y) = t/2, so y = t^2/4 works. But y(t) = 0 for t <= c and (t - c)^2/4 for t > c works FOR EVERY c >= 0 — infinitely many solutions through ONE initial condition. Uniqueness FAILED, precisely as the theorem's fine print predicted. MEMORIZE THIS EXAMPLE — it is the standard interview/exam probe of whether someone understands theorems as conditional promises.",
+              "THE RECTANGLE, NOT THE PLANE: continuity is local. y' = y^2 passes the test near ANY point — but the solution through y(0) = 1 is y = 1/(1 - t), blowing up at t = 1 (Lesson 02 drill (1) kin). The theorem never promised GLOBAL existence, only local: it guarantees a solution SOMEWHERE around t0, says nothing about how far. Finite lifespan and local existence are fully compatible — which is why the Lesson 02 blow-ups never contradicted anything."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY ENGINEERS CARE (beyond exam survival): uniqueness is what makes 'the response of the system' a well-defined phrase. Circuit simulation, digital twinning, filter design — all presuppose that one initial state plus one input yields ONE behavior. The theorem tells you when that presupposition is sound and hands you a ten-second checklist for when it is not. Also — Lesson 04 adjacency — dF/dy appearing in the hypothesis is no accident: Lipschitz-type continuity is exactly the condition that makes numerical methods (Lesson 06) converge nicely. The theorem is quietly pre-loading tomorrow's lesson."
+          },
+          {
+            "type": "text",
+            "text": "CALC BRIDGE: 'continuity on a rectangle' is Calc I continuity plus the Calc III partial derivative from Lesson 04 — the last new-ish notation you need. Otherwise this lab is pure condition-checking, the friendliest mathematics in the unit."
+          }
         ],
         "checkpoint": "Apply the theorem's checklist to the three IOU equations at their problem points: (a) y' = 3*t*y^2 near t = 0.57, y huge; (b) y' = sqrt(1 - y^2) at y = 1; (c) y' = sqrt(y) at y = 0. State for each whether existence, uniqueness, or both fail.",
         "details": "(a): both f and dF/dy = 6ty are continuous everywhere — the theorem HOLDS near the initial point; the blow-up later is a finite-lifespan event, not a violation. (b) at y = 1: dF/dy = -1/sqrt(1 - y^2) blows up. (c) is the classic worked above.",
@@ -105,13 +158,22 @@
         "title": "Drill — three phase lines, no solving allowed",
         "duration_minutes": 15,
         "body": [
-          { "type": "text", "text": "Closed notebook. Equilibria, stability classification, long-run predictions for each stated initial condition — NO integration permitted. The discipline is the point: force the qualitative channel to carry the whole load." },
-          { "type": "list", "items": [
-            "(1) y' = y*(3 - y): equilibria, stability, and the fate of y(0) = 1 and y(0) = 4.",
-            "(2) y' = 1 - y^2: equilibria, stability, fate of y(0) = 0 and y(0) = -2.",
-            "(3) Newton cooling form, T' = -k*(T - 70) (k > 0): equilibria, stability, and why coffee NEVER overshoots room temperature (a Lesson 01 qualitative claim, now provable in one line)."
-          ] },
-          { "type": "text", "text": "WHY DRILL (3) MATTERS: it retroactively PROVES the intuition you used in Lesson 01's sanity check — 'the voltage coasts toward zero asymptotically and never overshoots.' Now the claim has a mechanism: the single equilibrium T = 70 is stable, the phase line's arrows all point toward it, and there is no other equilibrium to pass through en route. Overshoot would require an oscillatory (second-order) system — you cannot overshoot with one state variable and a stable equilibrium. One line of phase-line reasoning retires a whole category of intuition questions. NOTE the k > 0 stipulation: flip k negative and the equilibrium becomes UNSTABLE — a refrigerator unplugged in reverse. The sign of ONE parameter decides everything, which is why thermal engineers obsess over sign conventions." }
+          {
+            "type": "text",
+            "text": "Closed notebook. Equilibria, stability classification, long-run predictions for each stated initial condition — NO integration permitted. The discipline is the point: force the qualitative channel to carry the whole load."
+          },
+          {
+            "type": "list",
+            "items": [
+              "(1) y' = y*(3 - y): equilibria, stability, and the fate of y(0) = 1 and y(0) = 4.",
+              "(2) y' = 1 - y^2: equilibria, stability, fate of y(0) = 0 and y(0) = -2.",
+              "(3) Newton cooling form, T' = -k*(T - 70) (k > 0): equilibria, stability, and why coffee NEVER overshoots room temperature (a Lesson 01 qualitative claim, now provable in one line)."
+            ]
+          },
+          {
+            "type": "text",
+            "text": "WHY DRILL (3) MATTERS: it retroactively PROVES the intuition you used in Lesson 01's sanity check — 'the voltage coasts toward zero asymptotically and never overshoots.' Now the claim has a mechanism: the single equilibrium T = 70 is stable, the phase line's arrows all point toward it, and there is no other equilibrium to pass through en route. Overshoot would require an oscillatory (second-order) system — you cannot overshoot with one state variable and a stable equilibrium. One line of phase-line reasoning retires a whole category of intuition questions. NOTE the k > 0 stipulation: flip k negative and the equilibrium becomes UNSTABLE — a refrigerator unplugged in reverse. The sign of ONE parameter decides everything, which is why thermal engineers obsess over sign conventions."
+          }
         ],
         "checkpoint": "Phase lines for all three, each with equilibrium classification and the requested predictions. Then one sentence: why can a first-order autonomous system never oscillate?",
         "details": "The oscillation question is the conceptual payoff of the whole drill set.",
@@ -124,9 +186,18 @@
         "title": "Checkpoint — you can now see without solving",
         "duration_minutes": 10,
         "body": [
-          { "type": "text", "text": "EXIT TICKET. You should be able to: (a) hand-sketch a direction field with isoclines and thread solution curves, (b) build a phase line and classify stability for any autonomous equation, (c) predict long-run behavior and basin boundaries without integrating, (d) run the existence-uniqueness checklist and name the classic counterexample (y' = sqrt(y)) with its infinite solutions, (e) explain why first-order autonomous systems cannot oscillate. Log wobbles in the tracker." },
-          { "type": "text", "text": "NEXT LESSON PREVIEW: Lesson 06 closes Unit 1 with Euler's method — the numerical workhorse. Direction fields already showed you the visual; Euler is the same idea with arithmetic attached: follow the needle for a small step, re-evaluate, repeat. The lab approximates the Lesson 03 RL circuit YOU solved exactly, and the error comparison (halve the step, quarter the error — first-order convergence) is measured on your own baseline. Python laptop required for the first time as the PRIMARY tool, not an option. CALC WARNING: Taylor series intuition only — the lightest possible touch, flagged when it appears." },
-          { "type": "text", "text": "INTERVIEW-FRAME CLOSE: the strongest possible answer to 'tell me about a time you analyzed a system you couldn't solve in closed form' now exists in your toolkit: state the equilibria, classify their stability, note the basin boundary, cite the uniqueness guarantee, and name the finite-lifespan caveat. Four sentences, zero integrals, and it sounds like five years of systems experience. Qualitative reasoning is not the fallback when solving fails — for practicing engineers, it is the MAIN channel, and solvable cases are the bonus." }
+          {
+            "type": "text",
+            "text": "EXIT TICKET. You should be able to: (a) hand-sketch a direction field with isoclines and thread solution curves, (b) build a phase line and classify stability for any autonomous equation, (c) predict long-run behavior and basin boundaries without integrating, (d) run the existence-uniqueness checklist and name the classic counterexample (y' = sqrt(y)) with its infinite solutions, (e) explain why first-order autonomous systems cannot oscillate. Log wobbles in the tracker."
+          },
+          {
+            "type": "text",
+            "text": "NEXT LESSON PREVIEW: Lesson 06 closes Unit 1 with Euler's method — the numerical workhorse. Direction fields already showed you the visual; Euler is the same idea with arithmetic attached: follow the needle for a small step, re-evaluate, repeat. The lab approximates the Lesson 03 RL circuit YOU solved exactly, and the error comparison (halve the step, quarter the error — first-order convergence) is measured on your own baseline. Python laptop required for the first time as the PRIMARY tool, not an option. CALC WARNING: Taylor series intuition only — the lightest possible touch, flagged when it appears."
+          },
+          {
+            "type": "text",
+            "text": "INTERVIEW-FRAME CLOSE: the strongest possible answer to 'tell me about a time you analyzed a system you couldn't solve in closed form' now exists in your toolkit: state the equilibria, classify their stability, note the basin boundary, cite the uniqueness guarantee, and name the finite-lifespan caveat. Four sentences, zero integrals, and it sounds like five years of systems experience. Qualitative reasoning is not the fallback when solving fails — for practicing engineers, it is the MAIN channel, and solvable cases are the bonus."
+          }
         ],
         "checkpoint": "Take the quiz when energy allows. Ledger: Unit 1 quiz debt = les01-les05; balloon-end deploy gated on all six.",
         "details": "Deferred under Waiver #1 policy — deferred, not cancelled. One lesson and four seeds remain in the balloon.",
@@ -138,78 +209,78 @@
       {
         "q": "A direction field for y' = f(t, y) is drawn by:",
         "options": [
-          "Plotting the solution curves first, then the arrows",
           "Evaluating f at grid points and drawing a short segment with that slope at each point",
+          "Plotting the solution curves first, then the arrows",
           "Integrating f along horizontal lines",
           "Connecting the equilibria with smooth curves"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "explanation": "The field IS the equation: slope f(t,y) assigned at every point. Solutions are the curves that flow along the needles — geometry first, formulas optional."
       },
       {
         "q": "For y' = t - y, the isocline of zero slope is:",
         "options": [
-          "The t-axis",
           "The line y = t",
+          "The t-axis",
           "The line y = -t",
           "y = 0"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "explanation": "Setting y' = 0 gives t - y = 0, i.e., y = t. Above it slopes go negative, below positive — solutions funnel toward the region of that line, whose exact attracting solution (y = t - 1) algebra later confirms."
       },
       {
         "q": "Equilibrium solutions of an autonomous equation y' = f(y) are found by:",
         "options": [
           "Integrating f(y)",
-          "Solving f(y) = 0",
           "Setting y' = 1",
+          "Solving f(y) = 0",
           "Differentiating f(y)"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Equilibrium = constant solution = the derivative vanishes = a root of f. Zero integration — the fastest complete behavioral fact you can extract from any autonomous ODE."
       },
       {
         "q": "For the logistic equation y' = y(1 - y), the equilibrium y = 1 is:",
         "options": [
           "Unstable — solutions near it flee",
-          "Stable — approached from both sides",
           "Semi-stable",
+          "Stable — approached from both sides",
           "Not an equilibrium at all"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Between 0 and 1 the arrows rise; above 1 they fall — both sides point at y = 1. The carrying capacity attracts; y = 0 repels."
       },
       {
         "q": "In the phase-line test, between two consecutive equilibria the sign of f(y) is constant because:",
         "options": [
           "Autonomous equations are always monotone",
-          "A continuous function can change sign only by crossing zero — and there are no roots between consecutive equilibria",
           "The equilibria forbid sign changes",
+          "A continuous function can change sign only by crossing zero — and there are no roots between consecutive equilibria",
           "f is linear there"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "explanation": "Continuity plus 'no roots in between' pins the sign — that is the entire logical engine behind the one-test-point-per-region protocol."
       },
       {
         "q": "The classic counterexample to uniqueness, y' = sqrt(y) with y(0) = 0, fails the theorem's hypotheses because:",
         "options": [
           "f itself is discontinuous at 0",
-          "dF/dy = 1/(2*sqrt(y)) blows up at 0",
           "There is no solution at all",
-          "The initial condition is inconsistent"
+          "The initial condition is inconsistent",
+          "dF/dy = 1/(2*sqrt(y)) blows up at 0"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "f is continuous at 0; its partial derivative is not — and uniqueness collapses, yielding infinitely many solutions through one initial point. Hypotheses are load-bearing: read the fine print."
       },
       {
         "q": "The existence-and-uniqueness theorem guarantees a solution:",
         "options": [
           "For all time, unconditionally",
-          "On some interval around t0, provided f and dF/dy are continuous near the initial point",
           "Only if the equation is linear",
-          "Only for autonomous equations"
+          "Only for autonomous equations",
+          "On some interval around t0, provided f and dF/dy are continuous near the initial point"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "explanation": "LOCAL existence and uniqueness, conditional on rectangle continuity. The y' = y^2 blow-up never violated it — the guarantee was always local, never global. Fine print read literally."
       },
       {
@@ -247,11 +318,108 @@
       }
     ],
     "sources": [
-      { "label": "Boyce & DiPrima, Section 2.4-2.5 area (differences between linear and nonlinear; existence and uniqueness for first-order IVPs) and 2.2-adjacent direction-field exercises", "note": "Problem-picking authority per course contract" },
-      { "label": "Zill, A First Course in Differential Equations, Sections 2.1 (solution curves) and 2.5-adjacent (stability of equilibria)", "note": "Gentle worked examples per course contract" },
-      { "label": "Lebl, Notes on Diffy Qs, Section 1.6 area (substitution/comparison) and 2.2-adjacent (autonomous equations and stability)", "note": "Freely linkable open text per course contract" },
-      { "label": "The Organic Chemistry Tutor, Slope Fields (YouTube, verified)", "note": "Embedded above — retrieved and verified this session" },
-      { "label": "MIT OCW 18.03, Lecture 1 (The Geometrical View of y'=f(x,y): direction fields) and Lecture 5 (First-order Autonomous ODEs: qualitative methods)", "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-1-the-geometrical-view-of-y-f-x-y", "note": "The MIT spine for this lesson, both directions of it: Lecture 1 for fields (direct URL verified earlier this balloon), Lecture 5 for autonomous qualitative methods (via the verified lecture-videos index)." }
+      {
+        "label": "Boyce & DiPrima, Section 2.4-2.5 area (differences between linear and nonlinear; existence and uniqueness for first-order IVPs) and 2.2-adjacent direction-field exercises",
+        "note": "Problem-picking authority per course contract"
+      },
+      {
+        "label": "Zill, A First Course in Differential Equations, Sections 2.1 (solution curves) and 2.5-adjacent (stability of equilibria)",
+        "note": "Gentle worked examples per course contract"
+      },
+      {
+        "label": "Lebl, Notes on Diffy Qs, Section 1.6 area (substitution/comparison) and 2.2-adjacent (autonomous equations and stability)",
+        "note": "Freely linkable open text per course contract"
+      },
+      {
+        "label": "The Organic Chemistry Tutor, Slope Fields (YouTube, verified)",
+        "note": "Embedded above — retrieved and verified this session"
+      },
+      {
+        "label": "MIT OCW 18.03, Lecture 1 (The Geometrical View of y'=f(x,y): direction fields) and Lecture 5 (First-order Autonomous ODEs: qualitative methods)",
+        "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-1-the-geometrical-view-of-y-f-x-y",
+        "note": "The MIT spine for this lesson, both directions of it: Lecture 1 for fields (direct URL verified earlier this balloon), Lecture 5 for autonomous qualitative methods (via the verified lecture-videos index)."
+      }
+    ],
+    "subtitle": "Qualitative Analysis and Existence: Seeing Solutions Without Solving",
+    "est_minutes": 95,
+    "course": "differential-equations",
+    "math_dependency_flag": "LIGHT-TO-MODERATE MATH DEPENDENCY: continuity and differentiability vocabulary assumed; partial derivatives appear only in the existence-uniqueness theorem statement; the warm-up cashes the finite-lifespan IOUs from les02 with a signed-integral argument.",
+    "notes": "CITATION HONESTY LOG — video IDs retrieved live this session (2026-12-15): MIT 18.03 Lec 1 XDhJ8lVGbl8 (direction fields, integral curves) verified on the official MIT OpenCourseWare channel earlier this session; oiOwEfpihoE retrieved live THIS turn via web search — it is a CC BY-NC-SA licensed derivative of MIT OCW 18.03 Lec 5 (Mattuck, autonomous ODEs) published by the Ludium channel with full attribution, NOT the official MIT channel upload; the official OCW Lec 5 resource page (ocw.mit.edu, retrieved live this turn) is linked for the canonical version. 18.03SC autonomous-equations intro PDF URL retrieved live this turn. Textbook readings (Boyce 2.7 / Zill 2.6 / Lebl 2.5+4.10) carried over verbatim from prior-session steps — not re-retrieved. Existing 10-question quiz preserved VERBATIM per quiz-freeze policy; spread handled mechanically by the amended checker.",
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "The unit so far has armed you with four doors — separation, integrating factor, exactness, substitution. This lesson is about the fifth option, and professionally it is the one you will use MOST: walking away from solving entirely and SEEING the solutions' behavior straight from the equation's right-hand side. Two ideas do the seeing. DIRECTION FIELDS: an ODE y' = f(t,y) is, at every point in the plane, a tiny instruction about slope — plot enough of those instructions and the solutions are the curves that obey them everywhere, visible without a single integral. EQUILIBRIA AND STABILITY: for autonomous equations (no explicit t), the whole long-run story compresses into where f(y) = 0 and whether each such point attracts or repels nearby solutions — a one-dimensional phase line that answers 'does this system settle, or drift, or tear itself apart?' before you can even attempt a solve. This is not a consolation prize for equations that resist algebra; it is how professionals TRUST their algebra. When your closed-form solution and your phase line disagree, one of them is wrong — and the phase line is usually the honest one. The existence-and-uniqueness lab completes the unit's accounting: the fine print that tells you when solutions are guaranteed to exist at all, when exactly one passes through a given point, and the famous failure mode (f or its y-derivative discontinuous) where curves can split or vanish — the machinery behind every finite-lifespan blowup you cashed in the warm-up. On the bench: glitch-trigger questions ('will the rail recover or latch low?') are stability questions; datasheet tolerance stacking on a comparator circuit is an existence question wearing overalls."
+      },
+      {
+        "type": "video",
+        "video_id": "XDhJ8lVGbl8",
+        "title": "Lec 1 | MIT 18.03 — The Geometrical View of y' = f(x,y): Direction Fields, Integral Curves",
+        "note": "Spine for Core Idea A. The first fifteen minutes build the direction field concept this lesson drills; the closing separation preview you watched in les01 now reads as one door among five. Re-watching with 'qualitative-first' eyes is the assignment."
+      },
+      {
+        "type": "text",
+        "heading": "Core idea A — direction fields: the ODE as a field of tiny compass needles",
+        "text": "Take y' = f(t,y) and evaluate f on a grid of points: at each grid point, draw a short segment with slope f(t,y) there. The result is the direction field — the ODE rendered as terrain. Three readings, in escalating order of power. (1) A solution is an integral curve: a curve whose tangent at EVERY point matches the local needle — existence made visible before any formula exists. (2) Isoclines: the curves where f(t,y) = c collect all needles of one slope; sketching a few isoclines assembles the field cheaply, and in les01's example (y' = -x/y) the isoclines were circles — the field itself told you the solutions were circles before any integration. (3) The E&U guarantee (next lab): through each point passes exactly one integral curve, and curves NEVER cross — which is why the field sketch cannot lie to you about topology. Sketching discipline, because the hand does the learning here: first isoclines at 3-4 slopes, then needles along them, then freehand the curve through your initial point following the needles, checking that crossings of isoclines occur at the right slopes. That is Step 2's drill, done at graph-paper speed — five minutes of pencil work that outperforms an hour of staring at formulas. The deep habit being built: when handed an unfamiliar ODE in the wild, an engineer's FIRST act is often not solving but sketching — the field tells you what kind of solution to expect, and whether the answer is even worth computing."
+      },
+      {
+        "type": "video",
+        "video_id": "oiOwEfpihoE",
+        "title": "Autonomous Equations and Time-Translation Invariance (MIT 18.03 Lec 5, CC-licensed derivative)",
+        "note": "Spine for Core Idea B. Watch for the payoff structure: autonomous equations are always separable but often NOT worth separating — the integral may not invert, and the qualitative sketch answers the actual question faster. The time-invariance argument (shifted solutions are solutions) explains why autonomous fields are horizontal translations of one another."
+      },
+      {
+        "type": "list",
+        "heading": "Core idea B — the phase line: equilibria, stability, and the one-dimensional cheat sheet",
+        "items": [
+          "EQUILIBRIA: roots of f(y) — values where the system, placed there, stays there forever. Found by solving f(y)=0, which is ALGEBRA, not calculus.",
+          "STABILITY TEST (1-D edition): at each equilibrium, read the sign of f(y) just below and just above. Arrows toward the point from both sides = STABLE (attractor); arrows away on both sides = UNSTABLE (repeller); arrows through (one in, one out) = SEMI-STABLE (attracts from one side only). No formula needed — signs suffice.",
+          "THE PHASE LINE: a vertical copy of the y-axis with equilibria marked and arrow segments between them showing flow direction. The ENTIRE long-run behavior of every solution of the autonomous equation is on that one line: which basin you land in from any starting y(0), which equilibria are approachable, where solutions cannot go.",
+          "STABILITY IS THE CROSS-COURSE CONNECTOR: your RC discharge y' = -(1/RC)y has y=0 as a stable equilibrium — 'capacitor discharges to zero' is a stability statement. Add the forcing term from les03 and the equilibrium SHIFTS to the steady state — 'transient decays, rail settles at Vs' is the same phase-line logic. The hardware-security tie: a glitch perturbs the system state; whether the equilibrium recovers the state or a latch-up regime takes over IS a stability question, answerable from f(y) signs before any measurement.",
+          "LIMITS OF THE 1-D VIEW: phase lines cannot oscillate — a 1-D autonomous flow is monotone between equilibria. Oscillation needs at least two dimensions, which is exactly where this course's systems unit (and the pendulum, and every PLL, and every LC tank) lives later. Keep the receipt."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "The lab preview — existence and uniqueness, stated and deliberately broken",
+        "text": "Step 4's lab states the theorem honestly and then tries to break it. THE STATEMENT: if f and ∂f/∂y are continuous on a rectangle around (t0, y0), then a solution through (t0, y0) exists on SOME interval and — crucially — is UNIQUE there. THE BREAKING ATTEMPT: y' = y^(1/3) with y(0)=0. Check hypotheses: f is continuous everywhere, but ∂f/∂y = (1/3)y^(-2/3) blows up AT y=0 — the hypothesis fails exactly at your initial point. What actually happens: y=0 is a solution, but so are solutions that SIT at zero for a while and then peel away along the curve y = (2t/3)^(3/2) shifted arbitrarily — infinitely many solutions through one point. The slope field shows why visually: needles at y=0 are horizontal, but needles above squeeze tangent to the axis — curves can kiss the axis and leave. THE LESSON FROM THE BREAK: the theorem's hypotheses are not pedantry; they are the warranty terms for uniqueness. When datasheets specify operating regions, when simulations clamp state variables, when latches stick — you are living inside someone's E&U fine print. And the CASH-OUT: les02's finite-lifespan blowup (y = 2/(1-3t^2)) is not a contradiction — existence was guaranteed only on SOME interval around t=0, and that interval ended at the blowup. The theorem never promised forever; it promised a neighborhood. Knowing the radius of that neighborhood (the maximal interval of existence) is what Step 1's warm-up IOUs were denominated in."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT OCW — Lecture 5: First-order Autonomous ODEs (canonical page)",
+            "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/resources/lecture-5-first-order-autonomous-odes",
+            "note": "The official OCW resource page for the Lec 5 material the embedded derivative video covers — notes, video download, and problem sets."
+          },
+          {
+            "label": "18.03SC — Autonomous Equations intro (PDF)",
+            "url": "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/86e5f5c742b5fbfe478a1d2d5df13be5_MIT18_03SCF11_s10_0intro.pdf",
+            "note": "The scholar-session treatment this lesson's phase-line section follows: why autonomous equations are separable-but-shouldn't-be, time-translation invariance, and the phase line."
+          },
+          {
+            "label": "3Blue1Brown — Differential equations, a tourist's guide (DE1)",
+            "url": "https://www.youtube.com/watch?v=p_di4Zn4wz4",
+            "note": "The 'studying the unsolvable' thesis video — this lesson is that thesis cashed in: qualitative reasoning as first-class analysis, not fallback."
+          },
+          {
+            "label": "Cross-link: Lesson 01 — the isocline circles you already met",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "les01's y'=-x/y example is re-read here as isocline technique; the geometry you sketched then becomes method now."
+          },
+          {
+            "label": "Cross-link: Lesson 06 — Euler's method",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "Tomorrow's lesson attaches arithmetic to today's direction field: walk the needles one step-size at a time. The two lessons are one idea split in half."
+          },
+          {
+            "label": "Cross-link: hardware-security — glitch recovery vs latch-up",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Stability analysis as attack triage: perturb a rail or clock input and the phase line predicts recovery, metastability, or latch-up before you solder anything."
+          }
+        ]
+      }
     ]
   }
 }
