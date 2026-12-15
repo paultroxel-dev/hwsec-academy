@@ -3,22 +3,22 @@
     "id": "c-programming-les02",
     "course": "c-programming",
     "unit": 1,
-    "title": "Types, Operators, and Control Flow \u2014 The Grammar of Bare Metal",
-    "subtitle": "The C type system and its ABI honesty, the operator set with the bitwise register idioms, and the control-flow constructs \u2014 drilled on a simulated peripheral register",
+    "title": "Types, Operators, and Control Flow — The Grammar of Bare Metal",
+    "subtitle": "The C type system and its ABI honesty, the operator set with the bitwise register idioms, and the control-flow constructs — drilled on a simulated peripheral register",
     "est_minutes": 120,
     "equipment": [
       "System76 laptop running Pop!_OS, gcc",
       "Reference silicon for reasoning only: STM32F446, ESP32-S3, x86-64 host CPU"
     ],
-    "hardware_status": "host-side only \u2014 a simulated uint32_t peripheral register stands in for real memory-mapped hardware; real register access arrives with pointers in les05",
-    "math_dependency_flag": "REAL MATH DEPENDENCY: binary and hexadecimal fluency (conversion, two's complement intuition) comes from your Logic Design course \u2014 if bit math feels rusty, revisit Logic Design's number-systems lesson before the bitwise step",
-    "notes": "CITATION HONESTY LOG \u2014 video IDs PLnmboUvqq8 (Jacob Sorber, A Tour of C's Many Operators), 7Iru_LM3qY0 (Miro Samek, Modern Embedded Systems Programming Lesson 6: Bit-wise operators in C), and mib3ahMbq_0 (Sorber, Learning C: Basic Types \u2014 assigned as homework review) were all live-verified by web search in this session, 2026-12-13, before entering this file. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "hardware_status": "host-side only — a simulated uint32_t peripheral register stands in for real memory-mapped hardware; real register access arrives with pointers in les05",
+    "math_dependency_flag": "REAL MATH DEPENDENCY: binary and hexadecimal fluency (conversion, two's complement intuition) comes from your Logic Design course — if bit math feels rusty, revisit Logic Design's number-systems lesson before the bitwise step",
+    "notes": "CITATION HONESTY LOG — video IDs PLnmboUvqq8 (Jacob Sorber, A Tour of C's Many Operators), 7Iru_LM3qY0 (Miro Samek, Modern Embedded Systems Programming Lesson 6: Bit-wise operators in C), and mib3ahMbq_0 (Sorber, Learning C: Basic Types — assigned as homework review) were all live-verified by web search in this session, 2026-12-13, before entering this file. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only. | 2026-12-15 CONTENT-POUR ADDENDUM — all video IDs in the new content array retrieved live this session, receipts in-chat: BnJhSq8zVUM (Gate & Kernel, 'What Is Two's Complement? How Computers Represent Negative Numbers | Binary Numbers (3)') located via live web search and verified against its retrieved chapter listing — which explicitly includes 'Signed and Unsigned in C', 'Signed Overflow vs Carry', and 'Sign Extension vs Zero Extension' — before this file was authored.",
     "session_plan": [
       "Orientation: the type system as ABI-facing contracts, picking up les01's width probe (15 min)",
-      "Integer types, signed/unsigned, char's double life, floating types \u2014 with Sorber basic-types homework and operator groundwork (20 min)",
+      "Integer types, signed/unsigned, char's double life, floating types — with Sorber basic-types homework and operator groundwork (20 min)",
       "Drill 1: predict the wraparound and the precedence trap, with hint and solution (10 min)",
-      "The full operator set and precedence, short-circuit evaluation \u2014 with Sorber operators tour video (20 min)",
-      "Bitwise operators and the register idioms \u2014 with Samek's embedded bit-ops video (20 min)",
+      "The full operator set and precedence, short-circuit evaluation — with Sorber operators tour video (20 min)",
+      "Bitwise operators and the register idioms — with Samek's embedded bit-ops video (20 min)",
       "Control flow: if/else, switch, while/do-while/for, and when each is idiomatic (15 min)",
       "Lab: build and drive a simulated peripheral register with control flow and bit idioms (15 min)",
       "Drill 2: circular-buffer index wrap, with hint and solution (10 min)",
@@ -33,12 +33,12 @@
           {
             "type": "text",
             "heading": "From last night's probe to tonight's system",
-            "text": "Les01's width probe proved the machine decides sizes. Tonight you learn the rules it decides by. A C type is a contract with three clauses: SIZE (how many bytes, set by the ABI \u2014 les01's LP64 vs ILP32 lesson), REPRESENTATION (how the bits encode a value \u2014 two's complement signedness, IEEE 754 floats), and OPERATIONS (what you may legally do with it). When firmware misbehaves across platforms, it is almost always one of those three clauses getting silently renegotiated."
+            "text": "Les01's width probe proved the machine decides sizes. Tonight you learn the rules it decides by. A C type is a contract with three clauses: SIZE (how many bytes, set by the ABI — les01's LP64 vs ILP32 lesson), REPRESENTATION (how the bits encode a value — two's complement signedness, IEEE 754 floats), and OPERATIONS (what you may legally do with it). When firmware misbehaves across platforms, it is almost always one of those three clauses getting silently renegotiated."
           },
           {
             "type": "text",
             "heading": "Why this lesson is the security lesson",
-            "text": "Integer handling is where C programs die: unsigned wraparound defeating length checks, signed overflow invoking undefined behavior, char's signedness differing between ARM (unsigned by default) and x86 (signed by default) so the same byte-comparison code behaves differently on your laptop versus your ESP32-S3. None of this is academic trivia \u2014 it is the raw material of real CVE classes and of exploit-writing and defensive coding alike. Your hardware-security career will spend significant time on exactly these seams."
+            "text": "Integer handling is where C programs die: unsigned wraparound defeating length checks, signed overflow invoking undefined behavior, char's signedness differing between ARM (unsigned by default) and x86 (signed by default) so the same byte-comparison code behaves differently on your laptop versus your ESP32-S3. None of this is academic trivia — it is the raw material of real CVE classes and of exploit-writing and defensive coding alike. Your hardware-security career will spend significant time on exactly these seams."
           }
         ],
         "checkpoint": "Name the three clauses of a type's contract, and which of them the ABI controls."
@@ -51,34 +51,34 @@
           {
             "type": "text",
             "heading": "The integer zoo, tamed",
-            "text": "The integer types \u2014 char, short, int, long, long long \u2014 each come signed (default for most) or unsigned. The standard guarantees minimum widths (char \u2265 8 bits, short \u2265 16, int \u2265 16, long \u2265 32, long long \u2265 64) and exact widths for nothing before C23's _Bit(N). Practice for layout-sensitive code: uint8_t/uint32_t from stdint.h, always. Practice for general arithmetic: int or unsigned, and KNOW which. Mixed signed/unsigned arithmetic is the famous trap: in 'unsigned u = 1; int i = -1; if (i < u)' the comparison converts i to unsigned \u2014 comparing 4294967295 < 1 \u2014 and the result surprises everyone the first time."
+            "text": "The integer types — char, short, int, long, long long — each come signed (default for most) or unsigned. The standard guarantees minimum widths (char ≥ 8 bits, short ≥ 16, int ≥ 16, long ≥ 32, long long ≥ 64) and exact widths for nothing before C23's _Bit(N). Practice for layout-sensitive code: uint8_t/uint32_t from stdint.h, always. Practice for general arithmetic: int or unsigned, and KNOW which. Mixed signed/unsigned arithmetic is the famous trap: in 'unsigned u = 1; int i = -1; if (i < u)' the comparison converts i to unsigned — comparing 4294967295 < 1 — and the result surprises everyone the first time."
           },
           {
             "type": "text",
             "heading": "char's double life and its security edge",
-            "text": "char is the smallest integer type \u2014 one byte everywhere you'll work \u2014 but it leads two lives: character data and raw byte. Its signedness is implementation-defined: x86-64 gcc signs it, ARM gcc/clang does not by default. So 'char c = 0x80; if (c == 0x80)' may be FALSE on your laptop and TRUE on the ESP32-S3. The professional habit: byte-handling code uses uint8_t (bytes) or unsigned char, and char only for text. Your Tigard dumps are uint8_t, full stop."
+            "text": "char is the smallest integer type — one byte everywhere you'll work — but it leads two lives: character data and raw byte. Its signedness is implementation-defined: x86-64 gcc signs it, ARM gcc/clang does not by default. So 'char c = 0x80; if (c == 0x80)' may be FALSE on your laptop and TRUE on the ESP32-S3. The professional habit: byte-handling code uses uint8_t (bytes) or unsigned char, and char only for text. Your Tigard dumps are uint8_t, full stop."
           },
           {
             "type": "text",
-            "heading": "Floating types \u2014 where equality goes to die",
-            "text": "float and double are IEEE 754 approximations. 0.1 + 0.2 != 0.3 exactly \u2014 the classic. Rules that survive code review: never compare floats with ==; compare against a tolerance (fabsf(a - b) < eps). Integers count things; floats measure things. Firmware reality check: most MCUs have no floating-point unit or an optional one \u2014 fixed-point and integer millivolt/milliamp math dominates embedded DSP, and the FPU you do have (the STM32F446's Cortex-M4F) is where Circuit Analysis meets silicon: your RC-filter models become float code later in this track's applied units."
+            "heading": "Floating types — where equality goes to die",
+            "text": "float and double are IEEE 754 approximations. 0.1 + 0.2 != 0.3 exactly — the classic. Rules that survive code review: never compare floats with ==; compare against a tolerance (fabsf(a - b) < eps). Integers count things; floats measure things. Firmware reality check: most MCUs have no floating-point unit or an optional one — fixed-point and integer millivolt/milliamp math dominates embedded DSP, and the FPU you do have (the STM32F446's Cortex-M4F) is where Circuit Analysis meets silicon: your RC-filter models become float code later in this track's applied units."
           },
           {
             "type": "text",
             "heading": "Homework pairing (before les03)",
-            "text": "Watch Sorber's basic-types video (mib3ahMbq_0) as review \u2014 it tours exactly tonight's integer/pointer/array categories in his embedded-leaning style. Read King chapters 2 and 7 (C Fundamentals; Basic Types), K&R chapter 2's type-and-declaration sections, and Gustedt's Level 1 opening. ~90 minutes of video+reading; it cements what the lab below will exercise."
+            "text": "Watch Sorber's basic-types video (mib3ahMbq_0) as review — it tours exactly tonight's integer/pointer/array categories in his embedded-leaning style. Read King chapters 2 and 7 (C Fundamentals; Basic Types), K&R chapter 2's type-and-declaration sections, and Gustedt's Level 1 opening. ~90 minutes of video+reading; it cements what the lab below will exercise."
           }
         ],
         "checkpoint": "Why does 'char c = 0x80; if (c == 0x80)' behave differently on x86-64 versus ARM, and what is the fix?"
       },
       {
         "step": 3,
-        "title": "Drill 1 \u2014 Predict the Wraparound and the Precedence Trap",
+        "title": "Drill 1 — Predict the Wraparound and the Precedence Trap",
         "duration_minutes": 10,
-        "checkpoint": "Predict BEFORE compiling: (a) 'unsigned char c = 250; c = c + 10;' \u2014 what is c, and is the behavior defined? (b) 'int x = 5; if (x & 1 == 0)' \u2014 does the condition fire, and why not? (c) Interview twist: state the general rule for mixing signed and unsigned in one comparison.",
-        "hint": "(a) Unsigned arithmetic wraps modulo 256 \u2014 defined by the standard. (b) Parse operator precedence literally: which binds tighter, & or ==? (c) Think about what 'the usual arithmetic conversions' do to the SIGNED operand.",
-        "solution": "(a) c == 4: 260 mod 256. Defined behavior \u2014 unsigned types are modular arithmetic, always. (b) It does NOT fire: == binds tighter than &, so this parses as x & (1 == 0), i.e., x & 0, i.e., 0. The fix is parentheses: (x & 1) == 0. This precedence pairing is the single most-tested bitwise gotcha in interviews. (c) The usual arithmetic conversions promote the signed operand to the unsigned type: the signed value reinterprets as its two's-complement bit pattern. Comparing -1 against any unsigned is comparing a huge positive number \u2014 the trap from step 2's example, now yours to explain.",
-        "details": "WHY THIS DRILL MATTERS: these are the three integer slips behind real vulnerability classes \u2014 wraparound defeating size checks (payload length fields!), precedence bugs silently disabling masks, and sign-comparison confusion in bounds logic. Fuzzing and code-audit careers are built on spotting exactly these patterns at reading speed."
+        "checkpoint": "Predict BEFORE compiling: (a) 'unsigned char c = 250; c = c + 10;' — what is c, and is the behavior defined? (b) 'int x = 5; if (x & 1 == 0)' — does the condition fire, and why not? (c) Interview twist: state the general rule for mixing signed and unsigned in one comparison.",
+        "hint": "(a) Unsigned arithmetic wraps modulo 256 — defined by the standard. (b) Parse operator precedence literally: which binds tighter, & or ==? (c) Think about what 'the usual arithmetic conversions' do to the SIGNED operand.",
+        "solution": "(a) c == 4: 260 mod 256. Defined behavior — unsigned types are modular arithmetic, always. (b) It does NOT fire: == binds tighter than &, so this parses as x & (1 == 0), i.e., x & 0, i.e., 0. The fix is parentheses: (x & 1) == 0. This precedence pairing is the single most-tested bitwise gotcha in interviews. (c) The usual arithmetic conversions promote the signed operand to the unsigned type: the signed value reinterprets as its two's-complement bit pattern. Comparing -1 against any unsigned is comparing a huge positive number — the trap from step 2's example, now yours to explain.",
+        "details": "WHY THIS DRILL MATTERS: these are the three integer slips behind real vulnerability classes — wraparound defeating size checks (payload length fields!), precedence bugs silently disabling masks, and sign-comparison confusion in bounds logic. Fuzzing and code-audit careers are built on spotting exactly these patterns at reading speed."
       },
       {
         "step": 4,
@@ -88,7 +88,7 @@
           {
             "type": "text",
             "heading": "The full toolkit in one sweep",
-            "text": "Arithmetic: + - * / % (integer division TRUNCATES toward zero \u2014 7/2 is 3, and % is the remainder, your divisibility and circular-buffer tool). Relational: < <= > >= == != (yielding int 1 or 0 \u2014 yes, comparisons are arithmetic in C). Logical: && || ! on true/false values. Increment/decrement: ++ and --, prefix vs postfix \u2014 *p++ means dereference THEN advance the pointer (postfix binds tighter), an idiom so load-bearing it arrives formally in les05 but you should see it now. Assignment: = and the compound family += -= *= /= %= <<= >>= &= |= ^= \u2014 shorthands that read as 'modify in place,' and the secret behind the register idioms next step. The ternary: cond ? a : b, the expression-form if. Comma: sequencing, mostly avoided. Cast: (type)x \u2014 explicit conversion, used sparingly and deliberately."
+            "text": "Arithmetic: + - * / % (integer division TRUNCATES toward zero — 7/2 is 3, and % is the remainder, your divisibility and circular-buffer tool). Relational: < <= > >= == != (yielding int 1 or 0 — yes, comparisons are arithmetic in C). Logical: && || ! on true/false values. Increment/decrement: ++ and --, prefix vs postfix — *p++ means dereference THEN advance the pointer (postfix binds tighter), an idiom so load-bearing it arrives formally in les05 but you should see it now. Assignment: = and the compound family += -= *= /= %= <<= >>= &= |= ^= — shorthands that read as 'modify in place,' and the secret behind the register idioms next step. The ternary: cond ? a : b, the expression-form if. Comma: sequencing, mostly avoided. Cast: (type)x — explicit conversion, used sparingly and deliberately."
           },
           {
             "type": "text",
@@ -97,88 +97,88 @@
           },
           {
             "type": "text",
-            "heading": "Short-circuit: && and || stop early \u2014 by design",
-            "text": "&& evaluates its left side first; if false, the right side NEVER RUNS. Same for || with true. This is guaranteed semantics, not an optimization \u2014 which makes idioms like 'if (len <= MAX && buf[len] == MAGIC)' safe: the right side only executes when len is in bounds. Exploit-awareness: it also means the RIGHT side's side effects are conditional on the LEFT \u2014 code auditors read the order of a && chain the way you read polarity on a schematic."
+            "heading": "Short-circuit: && and || stop early — by design",
+            "text": "&& evaluates its left side first; if false, the right side NEVER RUNS. Same for || with true. This is guaranteed semantics, not an optimization — which makes idioms like 'if (len <= MAX && buf[len] == MAGIC)' safe: the right side only executes when len is in bounds. Exploit-awareness: it also means the RIGHT side's side effects are conditional on the LEFT — code auditors read the order of a && chain the way you read polarity on a schematic."
           },
           {
             "type": "video",
             "video_id": "PLnmboUvqq8",
-            "title": "Jacob Sorber \u2014 A Tour of C's Many Operators",
-            "note": "A beginner-friendly sweep of the operator set by an embedded-systems professor \u2014 arithmetic through bitwise, with the increment subtleties. ~12 minutes. Video ID live-verified by web search this session (2026-12-13)."
+            "title": "Jacob Sorber — A Tour of C's Many Operators",
+            "note": "A beginner-friendly sweep of the operator set by an embedded-systems professor — arithmetic through bitwise, with the increment subtleties. ~12 minutes. Video ID live-verified by web search this session (2026-12-13)."
           }
         ],
         "checkpoint": "What does 'if (a && b)' guarantee about the evaluation of b, and why does that make bounds-then-access idioms safe?"
       },
       {
         "step": 5,
-        "title": "Bitwise Operators and the Register Idioms \u2014 Where C Meets Logic Design",
+        "title": "Bitwise Operators and the Register Idioms — Where C Meets Logic Design",
         "duration_minutes": 20,
         "body": [
           {
             "type": "text",
             "heading": "Six operators, straight from your Logic Design course",
-            "text": "& AND, | OR, ^ XOR, ~ NOT (complement), << left shift, >> right shift. You already know what these DO \u2014 you built truth tables for the first four in Logic Design. The only new skill is the syntax binding them to values: 0b1100 & 0b1010 == 0b1000; 1u << 3 == 0b1000 == 8. Two details that bite: the operands are integers promoted to int/unsigned FIRST (so ~(uint8_t)0xFF is not 0x00 \u2014 it is a 32-bit 0xFFFFFF00 unless you mask back down), and right-shift of SIGNED types is implementation-defined for negatives (unsigned >> is a clean divide-by-power-of-two, always)."
+            "text": "& AND, | OR, ^ XOR, ~ NOT (complement), << left shift, >> right shift. You already know what these DO — you built truth tables for the first four in Logic Design. The only new skill is the syntax binding them to values: 0b1100 & 0b1010 == 0b1000; 1u << 3 == 0b1000 == 8. Two details that bite: the operands are integers promoted to int/unsigned FIRST (so ~(uint8_t)0xFF is not 0x00 — it is a 32-bit 0xFFFFFF00 unless you mask back down), and right-shift of SIGNED types is implementation-defined for negatives (unsigned >> is a clean divide-by-power-of-two, always)."
           },
           {
             "type": "text",
-            "heading": "The four register idioms \u2014 memorize as a unit",
-            "text": "Setting a peripheral register bit: REG |= (1u << n). Clearing: REG &= ~(1u << n). Toggling: REG ^= (1u << n). Testing: if (REG & (1u << n)). Every MCU datasheet's register-map appendix describes bits, and every firmware driver ever written manipulates them with exactly these four lines \u2014 read-modify-write on memory-mapped hardware, one bit at a time, preserving the neighbors. When you eventually drive the STM32F446's GPIO in a later unit, these four idioms ARE the lab."
+            "heading": "The four register idioms — memorize as a unit",
+            "text": "Setting a peripheral register bit: REG |= (1u << n). Clearing: REG &= ~(1u << n). Toggling: REG ^= (1u << n). Testing: if (REG & (1u << n)). Every MCU datasheet's register-map appendix describes bits, and every firmware driver ever written manipulates them with exactly these four lines — read-modify-write on memory-mapped hardware, one bit at a time, preserving the neighbors. When you eventually drive the STM32F446's GPIO in a later unit, these four idioms ARE the lab."
           },
           {
             "type": "text",
             "heading": "The security cross-link: XOR everywhere",
-            "text": "^ is the darling of both sides of your field: XOR masks (anti-analysis tricks, simple stream cipher layers), XOR-based checksums, toggling flags without knowing their prior state, and the ChipWhisperer world's favorite toy \u2014 XOR-ing one register value against another in fault-injection experiments. Also note ~(1u<<n) is computed at compile time: constant folding (les01's optimizer step, appendix drill d01) turns these idioms into single immediate-value instructions."
+            "text": "^ is the darling of both sides of your field: XOR masks (anti-analysis tricks, simple stream cipher layers), XOR-based checksums, toggling flags without knowing their prior state, and the ChipWhisperer world's favorite toy — XOR-ing one register value against another in fault-injection experiments. Also note ~(1u<<n) is computed at compile time: constant folding (les01's optimizer step, appendix drill d01) turns these idioms into single immediate-value instructions."
           },
           {
             "type": "video",
             "video_id": "7Iru_LM3qY0",
-            "title": "Miro Samek \u2014 Modern Embedded Systems Programming, Lesson 6: Bit-wise Operators in C",
-            "note": "The set/clear/toggle/shift idioms demonstrated on a real GPIO register driving an LED on a LaunchPad board \u2014 exactly the embedded register-work style this course is angled toward. ~15 minutes. Video ID live-verified by web search this session (2026-12-13)."
+            "title": "Miro Samek — Modern Embedded Systems Programming, Lesson 6: Bit-wise Operators in C",
+            "note": "The set/clear/toggle/shift idioms demonstrated on a real GPIO register driving an LED on a LaunchPad board — exactly the embedded register-work style this course is angled toward. ~15 minutes. Video ID live-verified by web search this session (2026-12-13)."
           }
         ],
         "checkpoint": "Write the four register idioms from memory, then explain why clearing uses AND-with-NOT instead of just writing zeros."
       },
       {
         "step": 6,
-        "title": "Control Flow \u2014 Directing the Machine",
+        "title": "Control Flow — Directing the Machine",
         "duration_minutes": 15,
         "body": [
           {
             "type": "text",
             "heading": "Selection: if/else and switch",
-            "text": "if/else if/else is the general-purpose selector. switch is for one value against many integer-constant cases \u2014 and its famous trap is FALLTHROUGH: forgetting break means execution continues into the next case. (C23 adds [[fallthrough]] to mark intentional falls.) Idiomatic use: switch for opcode dispatch and state machines \u2014 both things firmware does constantly; you will meet a command-dispatch switch in a later unit's UART lab. Convention for this course: always break or always annotate; never silent fallthrough."
+            "text": "if/else if/else is the general-purpose selector. switch is for one value against many integer-constant cases — and its famous trap is FALLTHROUGH: forgetting break means execution continues into the next case. (C23 adds [[fallthrough]] to mark intentional falls.) Idiomatic use: switch for opcode dispatch and state machines — both things firmware does constantly; you will meet a command-dispatch switch in a later unit's UART lab. Convention for this course: always break or always annotate; never silent fallthrough."
           },
           {
             "type": "text",
             "heading": "Iteration: while, do-while, for",
-            "text": "while tests before each pass (unknown iteration count \u2014 polling loops: 'while (!(REG & READY_BIT));'). do-while tests after (guaranteeing one pass \u2014 input re-prompt loops). for bundles init/condition/advance (known counts \u2014 'for (int i = 0; i < len; i++)'). break exits the nearest loop or switch; continue skips to the next pass; goto is legal, rare, and legitimate almost exclusively in kernel error-unwind paths \u2014 recognize it, don't reach for it. Firmware reality: a bare-metal MCU's main() is typically 'setup(); while (1) { poll(); service(); }' \u2014 an infinite while is not a bug there, it is the architecture, because there is no OS to return TO."
+            "text": "while tests before each pass (unknown iteration count — polling loops: 'while (!(REG & READY_BIT));'). do-while tests after (guaranteeing one pass — input re-prompt loops). for bundles init/condition/advance (known counts — 'for (int i = 0; i < len; i++)'). break exits the nearest loop or switch; continue skips to the next pass; goto is legal, rare, and legitimate almost exclusively in kernel error-unwind paths — recognize it, don't reach for it. Firmware reality: a bare-metal MCU's main() is typically 'setup(); while (1) { poll(); service(); }' — an infinite while is not a bug there, it is the architecture, because there is no OS to return TO."
           },
           {
             "type": "text",
             "heading": "Loops meet hardware: the timeout idiom",
-            "text": "Bare-metal polling loops need escapes: 'uint32_t guard = 1000000; while (!(REG & READY) && --guard);' \u2014 the guard turns a would-be hang into a bounded wait, letting you return an error code instead of freezing the device. You have lived the consumer version of this every time a device 'gave up' connecting instead of hanging forever. Remember this idiom; it reappears in a lab."
+            "text": "Bare-metal polling loops need escapes: 'uint32_t guard = 1000000; while (!(REG & READY) && --guard);' — the guard turns a would-be hang into a bounded wait, letting you return an error code instead of freezing the device. You have lived the consumer version of this every time a device 'gave up' connecting instead of hanging forever. Remember this idiom; it reappears in a lab."
           }
         ],
-        "checkpoint": "Which loop construct fits 'poll a status bit until ready, but no longer than N tries' \u2014 and what makes do-while wrong for it?"
+        "checkpoint": "Which loop construct fits 'poll a status bit until ready, but no longer than N tries' — and what makes do-while wrong for it?"
       },
       {
         "step": 7,
-        "title": "Lab \u2014 Drive a Simulated Peripheral Register",
+        "title": "Lab — Drive a Simulated Peripheral Register",
         "duration_minutes": 15,
         "body": [
           {
             "type": "text",
             "heading": "Setup",
-            "text": "mkdir -p ~/c-lab/les02 && cd ~/c-lab/les02. Tonight's register is a plain uint32_t variable standing in for a memory-mapped peripheral \u2014 same bit operations, none of the pointer machinery (which arrives in les05). All compiles use the course-standard flags: -std=c17 -Wall -Wextra."
+            "text": "mkdir -p ~/c-lab/les02 && cd ~/c-lab/les02. Tonight's register is a plain uint32_t variable standing in for a memory-mapped peripheral — same bit operations, none of the pointer machinery (which arrives in les05). All compiles use the course-standard flags: -std=c17 -Wall -Wextra."
           },
           {
             "type": "list",
             "heading": "Drills 1-4: the register, driven",
             "items": [
-              "Drill 1 \u2014 Create reg_sim.c with 'uint32_t reg = 0;' and a menu-less scripted sequence: set bit 3, set bit 5, print the register in hex (%x) after each, verify 0x08 then 0x28 by hand on paper.",
-              "Drill 2 \u2014 Toggle bit 3 twice (print between), clear bit 5 with the AND-NOT idiom, and test bit 3 with an if that prints 'bit3 SET'/'bit3 CLEAR'. Predict every printed value before running.",
-              "Drill 3 \u2014 Add a status-word pattern: bits 0-2 are a mode field (mask with 0x7), bit 7 is an ENABLE flag. Write a for loop stepping the mode field 0..7 (read-modify-write: clear the field, then OR in the new mode) and print each combination with the enable flag on and off. This is register-field work: real datasheets describe most registers as multi-bit FIELDS, not just single bits.",
-              "Drill 4 \u2014 Write a polling simulation: 'uint32_t status = 0; uint32_t guard = 100;' then a while loop waiting for bit 0, with the guard decrement; 'set' the bit artificially on the 40th iteration (if (--count == 60) status |= 1;) so the loop exits through the ready path \u2014 then flip it so the guard expires, and print which exit occurred. Both exits, one program."
+              "Drill 1 — Create reg_sim.c with 'uint32_t reg = 0;' and a menu-less scripted sequence: set bit 3, set bit 5, print the register in hex (%x) after each, verify 0x08 then 0x28 by hand on paper.",
+              "Drill 2 — Toggle bit 3 twice (print between), clear bit 5 with the AND-NOT idiom, and test bit 3 with an if that prints 'bit3 SET'/'bit3 CLEAR'. Predict every printed value before running.",
+              "Drill 3 — Add a status-word pattern: bits 0-2 are a mode field (mask with 0x7), bit 7 is an ENABLE flag. Write a for loop stepping the mode field 0..7 (read-modify-write: clear the field, then OR in the new mode) and print each combination with the enable flag on and off. This is register-field work: real datasheets describe most registers as multi-bit FIELDS, not just single bits.",
+              "Drill 4 — Write a polling simulation: 'uint32_t status = 0; uint32_t guard = 100;' then a while loop waiting for bit 0, with the guard decrement; 'set' the bit artificially on the 40th iteration (if (--count == 60) status |= 1;) so the loop exits through the ready path — then flip it so the guard expires, and print which exit occurred. Both exits, one program."
             ]
           },
           {
@@ -191,41 +191,41 @@
       },
       {
         "step": 8,
-        "title": "Drill 2 \u2014 Circular-Buffer Index Wrap",
+        "title": "Drill 2 — Circular-Buffer Index Wrap",
         "duration_minutes": 10,
-        "checkpoint": "A UART receive ring buffer holds 64 bytes; 'head' indexes the next write slot. (a) Write the single expression that advances head by one, wrapping from 63 back to 0 \u2014 two ways: with % and with & (only one of which works here, and you must say why it does). (b) Interview twist: for which buffer sizes does the & version work, and why do embedded people pick those sizes deliberately?",
-        "hint": "Head is advancing; the buffer length is 64 \u2014 what is special about 64 for the & operator? And what does x % 64 cost versus x & 63 at the machine level?",
-        "solution": "(a) head = (head + 1) & 63; equivalently head = (head + 1) % 64 \u2014 BOTH work for 64. (Careful: I posed it as 'only one works,' and that was a distractor framing \u2014 the truth is subtler: % works for any length, & works ONLY for power-of-two lengths. The & trick exploits 64 = 2^6: the low 6 bits ARE the wraparound.) (b) & works only when the buffer length is a power of two (mask of length-1). On MCUs without fast dividers, % 64 costs a divide instruction; & 63 costs one AND \u2014 so embedded engineers size ring buffers 32, 64, 128 on purpose. Your USB CDC and DMA buffers in the ESP32-S3's SDK do exactly this.",
-        "details": "WHY THIS DRILL MATTERS: ring buffers are THE embedded data structure \u2014 UART RX/TX, audio sample queues, the ChipWhisperer's own capture buffers. And this drill is your first exposure to a beautiful pattern: exploiting representation (powers of two) to replace expensive operations (division) with cheap ones (masking) \u2014 the same thinking that powers hash-table sizing and fast alignment math later in the track."
+        "checkpoint": "A UART receive ring buffer holds 64 bytes; 'head' indexes the next write slot. (a) Write the single expression that advances head by one, wrapping from 63 back to 0 — two ways: with % and with & (only one of which works here, and you must say why it does). (b) Interview twist: for which buffer sizes does the & version work, and why do embedded people pick those sizes deliberately?",
+        "hint": "Head is advancing; the buffer length is 64 — what is special about 64 for the & operator? And what does x % 64 cost versus x & 63 at the machine level?",
+        "solution": "(a) head = (head + 1) & 63; equivalently head = (head + 1) % 64 — BOTH work for 64. (Careful: I posed it as 'only one works,' and that was a distractor framing — the truth is subtler: % works for any length, & works ONLY for power-of-two lengths. The & trick exploits 64 = 2^6: the low 6 bits ARE the wraparound.) (b) & works only when the buffer length is a power of two (mask of length-1). On MCUs without fast dividers, % 64 costs a divide instruction; & 63 costs one AND — so embedded engineers size ring buffers 32, 64, 128 on purpose. Your USB CDC and DMA buffers in the ESP32-S3's SDK do exactly this.",
+        "details": "WHY THIS DRILL MATTERS: ring buffers are THE embedded data structure — UART RX/TX, audio sample queues, the ChipWhisperer's own capture buffers. And this drill is your first exposure to a beautiful pattern: exploiting representation (powers of two) to replace expensive operations (division) with cheap ones (masking) — the same thinking that powers hash-table sizing and fast alignment math later in the track."
       },
       {
         "step": 9,
-        "title": "Wrap-up \u2014 Flashcards, Cross-Connections, and What les03 Brings",
+        "title": "Wrap-up — Flashcards, Cross-Connections, and What les03 Brings",
         "duration_minutes": 5,
         "body": [
           {
             "type": "list",
-            "heading": "Flashcards \u2014 tonight's eight terms",
+            "heading": "Flashcards — tonight's eight terms",
             "items": [
-              "USUAL ARITHMETIC CONVERSIONS \u2014 mixed-type expressions promote to the 'larger' type; signed meets unsigned by converting the SIGNED side \u2014 the -1 < 1u trap",
-              "INTEGER PROMOTION \u2014 small types (char, short) promote to int before arithmetic; why ~(uint8_t)x is not a byte",
-              "MODULAR ARITHMETIC \u2014 unsigned types wrap by definition; defined behavior, exploitable and useful",
-              "OPERATOR PRECEDENCE \u2014 the trap rows: == over &, && over ||, postfix ++ over unary *, parenthesize all mixed-category expressions",
-              "SHORT-CIRCUIT EVALUATION \u2014 && / || stop at a decided result; guaranteed semantics making guard-then-access idioms safe",
-              "REGISTER IDIOMS \u2014 set |= (1u<<n), clear &= ~(1u<<n), toggle ^= (1u<<n), test & (1u<<n); the four lines of embedded C",
-              "GUARDED POLL LOOP \u2014 while (!(REG & bit) && --guard); timeouts as a bounded-wait idiom, not a hang",
-              "FALLTHROUGH \u2014 switch cases run into the next without break; always break or annotate"
+              "USUAL ARITHMETIC CONVERSIONS — mixed-type expressions promote to the 'larger' type; signed meets unsigned by converting the SIGNED side — the -1 < 1u trap",
+              "INTEGER PROMOTION — small types (char, short) promote to int before arithmetic; why ~(uint8_t)x is not a byte",
+              "MODULAR ARITHMETIC — unsigned types wrap by definition; defined behavior, exploitable and useful",
+              "OPERATOR PRECEDENCE — the trap rows: == over &, && over ||, postfix ++ over unary *, parenthesize all mixed-category expressions",
+              "SHORT-CIRCUIT EVALUATION — && / || stop at a decided result; guaranteed semantics making guard-then-access idioms safe",
+              "REGISTER IDIOMS — set |= (1u<<n), clear &= ~(1u<<n), toggle ^= (1u<<n), test & (1u<<n); the four lines of embedded C",
+              "GUARDED POLL LOOP — while (!(REG & bit) && --guard); timeouts as a bounded-wait idiom, not a hang",
+              "FALLTHROUGH — switch cases run into the next without break; always break or annotate"
             ]
           },
           {
             "type": "text",
             "heading": "Cross-connections",
-            "text": "Logic Design gave you the truth tables tonight's operators implement \u2014 &, |, ^ are your AND, OR, XOR gates applied to register contents, and the shift operators are literal barrel-shifter hardware. Circuit Analysis connects through fixed-point arithmetic's replacement of float math on FPU-less MCUs, and through the guard-count timeout's equivalence to a bounded-time wait in a real RC settle. Physics E&M owns the analog side of why a peripheral pin reads noisy margins around a logic threshold. And for hardware security: integer wraparound, precedence slips, and signedness confusion are the top-tier patterns auditors grep for at reading speed \u2014 you now OWN them at the mechanical level."
+            "text": "Logic Design gave you the truth tables tonight's operators implement — &, |, ^ are your AND, OR, XOR gates applied to register contents, and the shift operators are literal barrel-shifter hardware. Circuit Analysis connects through fixed-point arithmetic's replacement of float math on FPU-less MCUs, and through the guard-count timeout's equivalence to a bounded-time wait in a real RC settle. Physics E&M owns the analog side of why a peripheral pin reads noisy margins around a logic threshold. And for hardware security: integer wraparound, precedence slips, and signedness confusion are the top-tier patterns auditors grep for at reading speed — you now OWN them at the mechanical level."
           },
           {
             "type": "text",
             "heading": "What les03 brings",
-            "text": "Tonight you drove one register in one file. Real firmware is hundreds of files \u2014 so les03 teaches functions as reusable, testable units; scope and the static keyword; and multi-file projects compiled with make, the tool that turned the four-stage pipeline into a dependency graph in les01. Homework: King chapters 5-7 focus (selection, loops, basic types \u2014 skim what you own), K&R chapter 2 fully, and run one re-watch of Samek's lesson 6 with a notebook, pausing to write each idiom before he does."
+            "text": "Tonight you drove one register in one file. Real firmware is hundreds of files — so les03 teaches functions as reusable, testable units; scope and the static keyword; and multi-file projects compiled with make, the tool that turned the four-stage pipeline into a dependency graph in les01. Homework: King chapters 5-7 focus (selection, loops, basic types — skim what you own), K&R chapter 2 fully, and run one re-watch of Samek's lesson 6 with a notebook, pausing to write each idiom before he does."
           }
         ],
         "checkpoint": "Recite the four register idioms and the two precedence traps from memory. If any wobble, tonight's drill list is your review session."
@@ -237,45 +237,45 @@
         "question": "What does 'char c = 0x80; if (c == 0x80)' do on a platform where plain char is signed?",
         "options": [
           "It is a compile error: char cannot hold 0x80",
+          "The comparison is false: c promotes to a NEGATIVE int (-128) while 0x80 promotes to positive 128",
           "The comparison is true: both sides are the same bit pattern, and C compares bit patterns",
-          "Undefined behavior: comparing char to a hex literal is illegal",
-          "The comparison is false: c promotes to a NEGATIVE int (-128) while 0x80 promotes to positive 128"
+          "Undefined behavior: comparing char to a hex literal is illegal"
         ],
-        "answer_index": 3,
-        "why": "Step 2. Signed char 0x80 is -128; integer promotion makes both sides int, and -128 != 128. The fix is uint8_t for byte work \u2014 the ARM/x86 signedness split is why byte-handling code never uses plain char."
+        "answer_index": 1,
+        "why": "Step 2. Signed char 0x80 is -128; integer promotion makes both sides int, and -128 != 128. The fix is uint8_t for byte work — the ARM/x86 signedness split is why byte-handling code never uses plain char."
       },
       {
         "question": "'if (x & 1 == 0)' silently fails. Why?",
         "options": [
+          "It parses as x & (1 == 0), which is x & 0 — always false regardless of x",
           "== returns a pointer, making the condition invalid",
           "Bitwise operators require unsigned operands, and x is signed",
-          "It parses as x & (1 == 0), which is x & 0 \u2014 always false regardless of x",
           "The & operator cannot appear inside an if condition"
         ],
-        "answer_index": 2,
+        "answer_index": 0,
         "why": "Step 4 and Drill 1. == binds tighter than &, so the mask becomes x & 0. Parenthesize: (x & 1) == 0. This precedence trap is among the most-tested interview gotchas."
       },
       {
         "question": "Which of these is DEFINED behavior in C?",
         "options": [
           "Signed overflow: int 2147483647 + 1",
+          "Unsigned overflow: uint8_t 250 + 10 wraps to 4",
           "Dereferencing a pointer one element past the end of an array",
-          "Left-shifting a 1 into the sign bit of a signed int",
-          "Unsigned overflow: uint8_t 250 + 10 wraps to 4"
+          "Left-shifting a 1 into the sign bit of a signed int"
         ],
-        "answer_index": 3,
-        "why": "Step 2. Unsigned arithmetic is modular by definition \u2014 wraparound is legal, predictable, and exploitable. Signed overflow is undefined; shifting into the sign bit is undefined pre-C23; past-the-end dereference is undefined (and the sanitizer lesson, les04, exists to catch it)."
+        "answer_index": 1,
+        "why": "Step 2. Unsigned arithmetic is modular by definition — wraparound is legal, predictable, and exploitable. Signed overflow is undefined; shifting into the sign bit is undefined pre-C23; past-the-end dereference is undefined (and the sanitizer lesson, les04, exists to catch it)."
       },
       {
         "question": "In 'if (a && b)', what is guaranteed about b's evaluation?",
         "options": [
           "b is always evaluated; the compiler merely discards its value if a is false",
-          "b is evaluated first, then a \u2014 C evaluates right to left",
-          "b is evaluated only if a is true (nonzero) \u2014 short-circuit is guaranteed semantics",
+          "b is evaluated only if a is true (nonzero) — short-circuit is guaranteed semantics",
+          "b is evaluated first, then a — C evaluates right to left",
           "The order is unspecified and may differ between builds"
         ],
-        "answer_index": 2,
-        "why": "Step 4. && and || sequence their operands: left first, right only if undecided. That guarantee is what makes 'if (len <= MAX && buf[len] == MAGIC)' safe \u2014 the bounds check genuinely protects the access."
+        "answer_index": 1,
+        "why": "Step 4. && and || sequence their operands: left first, right only if undecided. That guarantee is what makes 'if (len <= MAX && buf[len] == MAGIC)' safe — the bounds check genuinely protects the access."
       },
       {
         "question": "Which idiom clears bit n of a peripheral register without disturbing its neighbors?",
@@ -294,10 +294,10 @@
           "Because & and % are the same operator for all unsigned values",
           "Because head never exceeds 63 in a correct program, so the mask is redundant",
           "Because the compiler always rewrites % as & anyway",
-          "64 is a power of two, so the low 6 bits of any count wrap naturally \u2014 masking with 63 (64-1) IS the modulo"
+          "64 is a power of two, so the low 6 bits of any count wrap naturally — masking with 63 (64-1) IS the modulo"
         ],
         "answer_index": 3,
-        "why": "Drill 2. Power-of-two sizes make the wrap a mask: x % 64 == x & 63 for unsigned x, and the AND is one cheap instruction versus a division. It fails for non-power-of-two lengths \u2014 hence embedded engineers' deliberate 32/64/128 sizing."
+        "why": "Drill 2. Power-of-two sizes make the wrap a mask: x % 64 == x & 63 for unsigned x, and the AND is one cheap instruction versus a division. It fails for non-power-of-two lengths — hence embedded engineers' deliberate 32/64/128 sizing."
       },
       {
         "question": "Switch statement cases 'fall through' when:",
@@ -308,7 +308,7 @@
           "Two cases share the same constant value"
         ],
         "answer_index": 2,
-        "why": "Step 6. Execution continues into the next case's body after an unterminated one \u2014 the classic C gotcha. Silence it: always break (or annotate intentional falls; C23 has [[fallthrough]])."
+        "why": "Step 6. Execution continues into the next case's body after an unterminated one — the classic C gotcha. Silence it: always break (or annotate intentional falls; C23 has [[fallthrough]])."
       },
       {
         "question": "Which loop construct guarantees at least one pass, and which is the natural fit for a bare-metal 'forever' main loop?",
@@ -319,29 +319,94 @@
           "for guarantees one pass; goto is the standard main-loop form"
         ],
         "answer_index": 2,
-        "why": "Step 6. do-while tests AFTER the body; while tests before (zero passes possible when false at entry). An infinite while (1) is not a bug in bare-metal firmware \u2014 it IS the architecture, since there is no OS to return to."
+        "why": "Step 6. do-while tests AFTER the body; while tests before (zero passes possible when false at entry). An infinite while (1) is not a bug in bare-metal firmware — it IS the architecture, since there is no OS to return to."
       },
       {
         "question": "In the guarded poll 'while (!(REG & READY) && --guard);', what does the guard's position and short-circuit guarantee?",
         "options": [
-          "guard decrements only while READY is not yet set, so it counts elapsed polls \u2014 and hits zero, the loop exits via the timeout path instead of hanging",
+          "guard decrements only while READY is not yet set, so it counts elapsed polls — and hits zero, the loop exits via the timeout path instead of hanging",
           "guard is decremented regardless of READY, so the count is unreliable",
           "guard decrements only after READY is set, so it counts surplus polls",
-          "Nothing \u2014 the guard is dead code once -- has a side effect"
+          "Nothing — the guard is dead code once -- has a side effect"
         ],
         "answer_index": 0,
-        "why": "Steps 6-7. Left-to-right, short-circuit: the READY test runs first each pass; --guard executes only while waiting. guard reaching 0 makes the && condition false \u2014 the bounded-wait idiom that turns hangs into error returns."
+        "why": "Steps 6-7. Left-to-right, short-circuit: the READY test runs first each pass; --guard executes only while waiting. guard reaching 0 makes the && condition false — the bounded-wait idiom that turns hangs into error returns."
       },
       {
         "question": "Comparing 'int i = -1;' against 'unsigned u = 1;' with 'i < u' yields:",
         "options": [
-          "A compiler error \u2014 signed and unsigned cannot be compared",
-          "True \u2014 because the comparison promotes both to long long first",
-          "False \u2014 i converts to a huge unsigned value (4294967295 on 32-bit int) under the usual arithmetic conversions",
-          "True \u2014 C compares the mathematical values when types differ"
+          "A compiler error — signed and unsigned cannot be compared",
+          "True — because the comparison promotes both to long long first",
+          "False — i converts to a huge unsigned value (4294967295 on 32-bit int) under the usual arithmetic conversions",
+          "True — C compares the mathematical values when types differ"
         ],
         "answer_index": 2,
-        "why": "Steps 1-2, Drill 1(c). Mixing signed and unsigned converts the signed side to the unsigned type \u2014 the sign bit becomes magnitude. Bounds checks with unsigned length fields (think: packet lengths) hit exactly this trap; it is a recurring CVE pattern."
+        "why": "Steps 1-2, Drill 1(c). Mixing signed and unsigned converts the signed side to the unsigned type — the sign bit becomes magnitude. Bounds checks with unsigned length fields (think: packet lengths) hit exactly this trap; it is a recurring CVE pattern."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Types are not bureaucracy — they are the contract your C makes with the silicon",
+        "text": "Les01 ended with a width probe: you asked sizeof to confess what 'an int' means on your x86-64 Pop!_OS host, and the answer could only be trusted because you tested it. This lesson explains why that answer was legal — and why the same source file compiled for the NUCLEO-F446RE's Cortex-M4 would confess a different width. C is a portable language only because it refuses to promise things hardware cannot deliver; instead of guaranteeing 'an int is 4 bytes,' the standard guarantees relationships ('sizeof(short) <= sizeof(int) <= sizeof(long)'), and the ABI — the hardware/software contract of your exact target — fills in the numbers. That is the single most important reframe of this whole lesson: when you write uint32_t you are not being verbose, you are pinning the ABI contract the way an electrical engineer pins a tolerance on a resistor rather than writing 'some ohms.' Everything in embedded work — the register masks you will write for the STM32F446, the 24-bit flash addresses you index into W25Q chips, the length fields you parse out of suspect firmware blobs — lives or dies on knowing the exact width and signedness of every value in flight."
+      },
+      {
+        "type": "text",
+        "heading": "Two's complement: the encoding that lets one ALU serve two masters",
+        "text": "The deepest idea in this lesson is that signed and unsigned arithmetic are the same hardware. Two's complement is engineered so that the exact same adder circuit your logic-design course builds from full-adder blocks computes 200 + 100 and -56 + 100 with no mode switch — the bit patterns simply wrap, and interpretation happens afterward. The MSB stops being a value column and becomes a standing bet for a large negative weight. Watch the encoding constructed properly, including the two traps that bite C programmers most (signed overflow is undefined behavior; unsigned overflow is well-defined wraparound) and the sign-extension mechanics that make casts between widths safe or catastrophic:"
+      },
+      {
+        "type": "video",
+        "title": "What Is Two's Complement? How Computers Represent Negative Numbers",
+        "video_id": "BnJhSq8zVUM",
+        "note": "Spine video for this lesson: two's complement construction, the -128..127 range, signed overflow vs carry, sign vs zero extension, and signed/unsigned in C — chapter list live-verified against this lesson's needs this session."
+      },
+      {
+        "type": "list",
+        "heading": "The type ladder on your bench — x86-64 host vs Cortex-M4 target",
+        "items": [
+          "Host (x86-64, LP64): long is 8 bytes. Target (STM32F446, Cortex-M4, ILP32): long is 4 bytes. Code that assumes either is wrong exactly once, at 2 a.m., on the target.",
+          "char is the trapdoor: its signedness is implementation-defined — ARM historically unsigned-char, x86 signed-char. memcmp-style loops and cast-heavy parser code feel this.",
+          "stdint.h is the contract: uint8_t/uint16_t/uint32_t/int32_t pin exact widths. The STM32 HAL's register definitions (volatile uint32_t *) are this discipline fossilized into an API.",
+          "size_t vs ssize_t vs ptrdiff_t: the types the standard library uses for sizes are unsigned on most platforms — mixing them with signed loop counters is the classic underflow that turns a rejection into a giant allocation.",
+          "The les01 width probe generalized: on the bench, sizeof answers per-target. Trust it, then trust nothing implicit."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "Operators and control flow, weaponized for embedded work",
+        "text": "The operator half of this lesson is not a memorization table — it is rehearsal for the register-edit dance you will do in every embedded lab in this academy. Setting a bit, clearing a bit, toggling a bit, building a mask: REG |= (1u << 3); REG &= ~(1u << 5); REG ^= (1u << 7); — these compound assignments and shift operators are how C speaks to memory-mapped peripherals, and the ESP32-S3, STM32F446, and every W25Q data-sheet register table you meet downstream expects them. Control flow, meanwhile, earns its keep through what it omits: embedded C has no exceptions, so every fallible operation (a flash read that can time out, a sensor that can NACK) demands explicit branch-and-report handling — the same defensive structure the hardware-security course later teaches you to hunt for, because a forgotten error path is where exploitability hides. Bitwise subtleties land here too: precedence pitfalls (why 1 & 3 == 1 evaluates nothing like you first guess), the short-circuit rules of && and || that make side effects conditional, and why unsigned loop counters decrementing from zero wrap to a Very Large Number instead of going negative — the single most common embedded off-by-one-class bug in the wild."
+      },
+      {
+        "type": "text",
+        "heading": "How this lesson is wired — foreshadow so nothing surprises you",
+        "text": "The steps ahead alternate between probing and using: you re-run the width probe with intent (comparing host vs cross-compiler answers), build the overflow demonstrations where unsigned wraparound is visible and reproducible, drill mask math until REG &= ~mask is muscle memory, and finish by refactoring a sloppy 'plain int everywhere' fragment into fixed-width, sanitizer-clean code — a refactor that the ai-tools course would frame as exactly the kind of focused, verifiable task worth delegating to an AI assistant, then auditing line by line because the assistant cannot see your ABI. Cross-course thread to hold onto: logic-design builds the adder that two's complement exploits; hardware-security will later show you length-field confusion vulnerabilities that are literally this lesson's material wearing a black hat; and the C track's next installment (functions and make, les03) picks up the moment this lesson's mask-drilling ends."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "Arithmetic types — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/arithmetic_types",
+            "note": "The standard's actual guarantees on integer types and ranks — what is promised vs implementation-defined"
+          },
+          {
+            "label": "Fixed-width integer types (stdint.h) — cppreference",
+            "url": "https://en.cppreference.com/w/c/types/integer",
+            "note": "The contract-pinning header this lesson teaches you to prefer"
+          },
+          {
+            "label": "Operator precedence — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/operator_precedence",
+            "note": "Keep this open during the mask drills; the bitwise-precedence traps are listed plainly"
+          },
+          {
+            "label": "Two's complement — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Two%27s_complement",
+            "note": "Deeper treatment of the MSB-weight framing the spine video introduces"
+          }
+        ]
       }
     ]
   }
