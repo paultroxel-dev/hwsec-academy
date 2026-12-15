@@ -13,7 +13,7 @@
     ],
     "hardware_status": "no bench gear required (paper + Python lesson per contract); ESD mat/wrist strap optional props for the triboelectric demo",
     "math_dependency_flag": "REAL MATH DEPENDENCY: this lesson SPENDS the les01 vector toolkit (components, unit vectors, vector addition). No new calculus — but if les01's drills felt shaky, redo them first; Coulomb problems are vector-addition problems with physics dressing.",
-    "notes": "CITATION HONESTY LOG — video x1-SibwIPM4 (8.02x Lect 1, Lewin) verified by live retrieval with transcript in-session 2026-12-13 (same session, earlier retrieval shown before this pour); video kCp5yYjo9zE (Organic Chemistry Tutor, 'Coulomb's Law - Net Electric Force & Point Charges') verified live with transcript 2026-12-13 immediately before this pour; UP2 Chapter 5 PDF (theexpertta.com mirror of OpenStax University Physics Vol 2 Ch 5) and OpenStax Ch 5 Problems page both retrieved live 2026-12-13. The canonical openstax.org section URL for 5.3 Coulomb's Law was NOT directly retrieved (only a Maricopa mirror) and is therefore intentionally omitted — hunt and verify at the resources-seed pour. OpenStax College Physics Ch 18 links surfaced in search are algebra-based, not the calc-based spine, and were rejected for that reason.",
+    "notes": "CITATION HONESTY LOG — video x1-SibwIPM4 (8.02x Lect 1, Lewin) verified by live retrieval with transcript in-session 2026-12-13 (same session, earlier retrieval shown before this pour); video kCp5yYjo9zE (Organic Chemistry Tutor, 'Coulomb's Law - Net Electric Force & Point Charges') verified live with transcript 2026-12-13 immediately before this pour; UP2 Chapter 5 PDF (theexpertta.com mirror of OpenStax University Physics Vol 2 Ch 5) and OpenStax Ch 5 Problems page both retrieved live 2026-12-13. The canonical openstax.org section URL for 5.3 Coulomb's Law was NOT directly retrieved (only a Maricopa mirror) and is therefore intentionally omitted — hunt and verify at the resources-seed pour. OpenStax College Physics Ch 18 links surfaced in search are algebra-based, not the calc-based spine, and were rejected for that reason.2026-12-15 CONTENT-POUR ADDENDUM — video IDs in the new content array retrieved live this session, receipts in-chat: x1-SibwIPM4 (Lewin 8.02x Lect 1, Coulomb's law segment, verified earlier this session via transcript) reused intentionally as this lesson's spine — Coulomb's law is derived and demonstrated there; Pd9HY8iLiCA (Lewin 8.02x Lect 2 'Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles', Lectures by Walter Lewin channel) verified via YouTube-hosted transcript THIS turn. MIT 8.02 lecture index page (web.mit.edu/smcs/8.02) retrieved live earlier this session for lecture/topic correspondence. No other new citations.",
     "session_plan": [
       "Orientation: charge as the cargo of every circuit (10 min)",
       "Anatomy of charge: quantization, conservation, conductors vs insulators + the ESD/hw-sec story (15 min)",
@@ -268,34 +268,34 @@
       {
         "question": "One ampere corresponds to how much charge passing a point per second?",
         "options": [
-          "One coulomb",
           "One electron",
           "1.602 x 10^-19 coulombs",
-          "6.2 x 10^18 coulombs"
+          "6.2 x 10^18 coulombs",
+          "One coulomb"
         ],
-        "answer_index": 0,
+        "answer_index": 3,
         "why": "Step 1. i = dq/dt: 1 A = 1 C/s, which is ~6.2 x 10^18 electrons — but the unit counts coulombs."
       },
       {
         "question": "Electric charge is quantized, meaning:",
         "options": [
           "it only exists on conductors",
-          "free charge comes in integer multiples of e = 1.602 x 10^-19 C",
           "it can be any real number of coulombs",
+          "free charge comes in integer multiples of e = 1.602 x 10^-19 C",
           "it always comes in pairs of equal magnitude"
         ],
-        "answer_index": 1,
+        "answer_index": 2,
         "why": "Step 2. No free particle carries less than one elementary charge; every object's net charge is an integer multiple of e."
       },
       {
         "question": "A plastic comb rubbed on fabric attracts neutral paper bits. The best explanation is:",
         "options": [
           "the comb steals the paper's electrons",
-          "the comb's field polarizes the paper, inducing an opposite near-surface charge",
           "gravity is stronger for light objects",
-          "the paper is already charged opposite to the comb"
+          "the paper is already charged opposite to the comb",
+          "the comb's field polarizes the paper, inducing an opposite near-surface charge"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 2 checkpoint + Lewin's demo. Induction/polarization: a charged object rearranges bound charges in a neutral body, attracting the nearer opposite surface charge."
       },
       {
@@ -374,6 +374,82 @@
         ],
         "answer_index": 1,
         "why": "Step 1 + step 8. Drift is ~0.1 mm/s; the FIELD is the signal carrier — the doorway to les03."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "Circuit Analysis told you current is charge in motion and then politely never mentioned charge again. This lesson is the missing foundation: what charge IS, how it obeys the single most precisely-measured inverse-square law in physics, and why your bench looks the way it does. Because here is the thing you already know experientially but may never have had named: ESD — electrostatic discharge — is Coulomb's law attacking your parts. The wrist strap you clip to the ESD mat before touching the Tigard or a W25Q flash chip is a Coulomb-management device: your body, shuffling across carpet in wool socks, can accumulate tens of thousands of volts of potential (charge separated across centimeters), and when your finger approaches a chip's pin, the field exceeds air's breakdown strength and the charge dumps through a part rated for a few volts absolute maximum. Every 'handle with care' note on every Hacker Warehouse invoice is a Coulomb's-law warning label. The professional stakes: gate oxide in modern ICs is nanometers thick — a static spark is a lightning bolt scaled to that geometry. So this lesson builds the actual physics: charge as quantized cargo (multiples of e = 1.602e-19 C), the Coulomb force as a vector equation you now have the toolkit (les01) to unpack, superposition as the scaling principle that makes N-charge problems tractable, and the Python lab that turns superposition from a slogan into code you run — the ancestor of every field solver and every SPICE engine's device-level heart."
+      },
+      {
+        "type": "video",
+        "video_id": "x1-SibwIPM4",
+        "title": "8.02x Lect 1 — Electric Charges and Forces, Coulomb's Law, Polarization (Walter Lewin)",
+        "note": "Spine video, watched with new eyes: skip to the Coulomb segment (~20 min in). Catch three things: (1) the constant k = 1/(4πε₀) ≈ 8.99e9 N·m²/C² and how enormous it is — a Coulomb of charge a meter away exerts two billion pounds-force, which is why the 'neutral' matter around you stays aggressively neutral; (2) Lewin's aside that superposition 'is not a matter of course — we believe it because all experiments confirm it': forces add vectorially, exactly, with no saturation and no shielding between pairwise terms; (3) the balloon demos are polarization — charge displacement inside neutral matter — the mechanism behind induction charging and, scaled up, your ESD story."
+      },
+      {
+        "type": "text",
+        "heading": "Anatomy of charge — quantization, conservation, and the ESD story your bench tells",
+        "text": "Three properties define charge operationally. QUANTIZED: all free charge comes in integer multiples of e = 1.602e-19 C — electrons and protons are the pennies of the electrical economy; 'charging' an object never creates charge, it moves an astronomical number of these pennies (a spark transfers ~microcoulombs = ~10^13 electrons; even that is a rounding error against the neutral bulk). CONSERVED: in every observed process, net charge is invariant — rubbing the glass rod does not manufacture positive charge, it transfers electrons TO the silk, leaving the rod electron-poor (labeled positive by Franklin's convention, which guessed wrong about which species moves and stuck). FORCES BOTH WAYS: like repels, unlike attracts, with identical magnitude — the symmetric statement your wrist strap exploits twice (it drains your accumulated charge AND bleeds any differential before it can build). Now the ESD numbers that make it concrete: a human body is roughly 100-200 pF of capacitance to ground; walking across carpet can develop 10-30 kV. Stored energy at 10 kV: ½CV² = ½·(150 pF)·(10^4 V)² = 7.5 millijoules — small in joules, but delivered through a device in nanoseconds, concentrated into gate oxide rated for fractions of a volt. That ratio — energy small, POWER astronomical — is why ESD ratings are in HBM (human body model) volts, not joules. Your ESD mat, wrist strap, and ESD-shielded bags (the metallic ones your hardware ships in) are all one continuous Coulomb-containment system; the bags are Faraday cages in kit form, which les06 will formally finish."
+      },
+      {
+        "type": "text",
+        "heading": "Coulomb's law — the inverse-square vector equation",
+        "text": "The law: F = k·q₁·q₂/r², directed along the line joining the charges — but that compressed form hides the vector structure, so write it the professional way: F(on 2, from 1) = k·q₁·q₂/r² · r̂₁₂, where r̂₁₂ is the unit vector FROM 1 TO 2 (les01's Fact 2 doing real work). Read the anatomy: magnitude falls as 1/r² — double the distance, quarter the force; the sign of q₁q₂ encodes attraction vs repulsion INSIDE the algebra (negative product = attractive = force antiparallel to r̂ handled automatically by the sign); and the equation is entirely pairwise — it knows nothing about any third charge, which is precisely what makes superposition the scaling law. Sanity anchors to memorize: two 1-C charges 1 m apart repel with ~9e9 N (ridiculous — charge in coulombs is huge by particulate standards; real lab charges are nC-µC); the force between electron and proton in hydrogen is ~8e-8 N, yet it outmuscles their mutual GRAVITY by a factor of ~10^39 — electricity utterly dominates gravity at every scale below stars, which is why 'neutral' is the universe's default state and why any departure from neutrality is violent, energetic, and immediately self-correcting (the ESD spark IS the correction). The inverse-square form is not an accident of geometry: a point source spreads its influence over a sphere whose area grows as r², and Coulomb's law is one member of the whole 1/r² family (gravity, light intensity, sound pressure...) that all share that spreading-out signature — Gauss's law (les06) is the deep statement of the family resemblance."
+      },
+      {
+        "type": "list",
+        "heading": "Superposition — the principle that scales Coulomb to the real world",
+        "items": [
+          "STATEMENT: the NET force on any charge is the vector sum of the forces from every other charge, computed pairwise with Coulomb's law, exactly as if the others were absent. F_net = Σᵢ k·q·qᵢ/rᵢ² · r̂ᵢ — les01's componentwise addition (Fact 3), iterated.",
+          "NON-OBVIOUS AND EXPERIMENTALLY TRUE: as Lewin stresses, superposition is not automatic — a nonlinear world could have three-body forces that appear only in groups. Nature declines: every test confirms exact pairwise additivity, with no shielding of one force by another and no saturation at high charge. This is the first of the great linearities you will exploit all career (field superposition in les03, potential superposition in les04); the course will be explicit every time a later law inherits it.",
+          "THE RIGHT-ANGLE THREE-CHARGE PROBLEM (Step 6's drill): three charges at rectangle corners; net force on one = vector sum of two pairwise forces. The professional workflow: sketch both force vectors, resolve each into components, sum per-axis, reassemble magnitude and direction. Never attempt the geometry directly — components are the industrial route.",
+          "WHY THIS MAKES COMPUTERS POSSIBLE: for N charges, brute-force superposition is O(N²) vector additions — expensive but MECHANICAL, hence simulatable. The lab's Python simulator is exactly this loop; SPICE at the device level, quantum chemistry codes at the molecular level, and E-field solvers at the geometry level are all superposition bookkeeping wearing different overalls.",
+          "PREVIEW OF THE ABSTRACTION: computing forces on a test charge gets clumsy when the SOURCES keep changing. les03's move: divide the force by the test charge first, get the FIELD — source-only information, test-charge independent — and superposition follows along. The lab simulator you build today is two edits away from being that field mapper (it happens in les03)."
+        ]
+      },
+      {
+        "type": "video",
+        "video_id": "Pd9HY8iLiCA",
+        "title": "8.02x Lect 2 — Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Walter Lewin)",
+        "note": "Watch AFTER Step 5's drill: the first third is superposition applied to fields (the exact abstraction les03 formalizes) with the Van de Graaff induction demos — charge separation by proximity, no contact required. The inductive-charging segment is your ESD story's sibling: induction is how a charged object damages parts without ever touching them, and why grounded shielding bags work even without sealing perfectly."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 8.02 lecture index (Lewin, Spring 2002)",
+            "url": "https://web.mit.edu/smcs/8.02",
+            "note": "The full lecture-by-topic correspondence for the whole series — use it to jump to any segment the steps reference by topic when you want the demo rather than the derivation."
+          },
+          {
+            "label": "Lectures by Walter Lewin — full 8.02x playlist channel",
+            "url": "https://www.youtube.com/channel/UCiEHVhv0SBMpP75JbzJShqw",
+            "note": "Lect 1 and Lect 2 are this lesson's spines; the module 'Electric Field of a Line Charge' (Module 01.02) previews the integration work les03's field mapper will generalize."
+          },
+          {
+            "label": "Cross-link: Lesson 01 — the vector toolkit this lesson runs on",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "Unit vectors carry Coulomb's direction; component sums execute superposition. If Step 6 fights you, the deficit is les01 drill material, not new physics."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — charge becomes current",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "i = dq/dt is the bridge: once charge MOVES (les05's RC circuit), the ODE you solved in diff-eq appears wearing a circuit costume."
+          },
+          {
+            "label": "Cross-link: hardware-security — ESD discipline at the bench",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Why the Tigard, flash modules, and ChipWhisperer targets get handled mat-first: gate-oxide physics in one number (nanometers) versus spark voltage (kilovolts)."
+          },
+          {
+            "label": "Cross-link: Differential Equations — the RC discharge, born here",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "les05 will assemble C = Q/V into dv/dt = -(1/RC)v — the exact equation you solved in diff-eq les02; today you meet the Q."
+          }
+        ]
       }
     ]
   }
