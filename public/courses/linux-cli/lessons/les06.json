@@ -1,0 +1,202 @@
+{
+  "lesson": {
+    "id": "linux-cli-les06",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "The Capstone: A Hardened Bench Script You Will Actually Use",
+    "subtitle": "shebang, arguments, variables, exit discipline, and pipefail armor — the flashrom session wrapper that fuses the whole course into one artifact",
+    "est_minutes": 180,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator",
+      "~/cli-lab (scratch space) and ~/bench-logs (permanent session archive, from les03)",
+      "Optional hands-on: Tigard + W25Q128 module (the script's cargo is a real flash read)"
+    ],
+    "hardware_status": "Optional and integrated: with the Tigard attached, the capstone's final run executes a real sudo flashrom read through the hardened wrapper; without it, a --dry-run mode exercises every code path except the hardware syscall. Both paths produce the same artifact: a session-logged, checksummed, exit-code-honest bench run.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: the lesson is shell scripting mechanics. Numbers appearing are exit codes (0/1), argument indices ($1, $#), and arithmetic in test contexts — categorical and structural, not computational.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-15), never banked: (1) MIT Missing Semester 2020 Lecture 2 'Shell Tools and Scripting', YouTube video_id kgII-YWo3Zw — ID verified live this turn against BOTH the official missing-semester repository lecture frontmatter (raw.githubusercontent.com/missing-semester/missing-semester/master/_2020/shell-tools.md, frontmatter id: kgII-YWo3Zw) and the YouTube lecture page (343K views, 48:56 duration); retrieved descriptions confirm its shebang, shell-function, source-vs-run, and shellcheck material mapping onto steps 1-2 and 5. Companion notes https://missing.csail.mit.edu/2020 (2020 schedule verified live earlier in thread). (2) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — Part 4 'Writing Shell Scripts' (shebang, variables, tests, if, exit) and the 'Adventures' sequel (free, linuxcommand.org/tlcl.php) noted as the scripting-course continuation candidate; pages verified live earlier in thread, re-pointed rather than re-asserted fresh. (3) Udemy pointer: Jason Cannon, 'Linux Shell Scripting: A Project-Based Approach to Learning' at https://www.udemy.com/course/linux-shell-scripting-projects — course page retrieved live earlier in thread (exit statuses, $?, getopts material confirmed); the capstone's getopts-adjacent flag handling maps to it. (4) Cross-course anchors used without external citation: every lesson in this course — les01 paths/quotations, les02 PATH/source, les03 pipelines/tee/pipefail, les04 sudo/root, les05 signals/exit codes; the hwsec bench's flashrom invocation (verified working 2026-12-11, divisor=16 on the Tigard); the session-capture pattern from les03 step 6. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — Part 4 'Writing Shell Scripts': 'Starting Small' (shebang/variables), and the if/exit/test chapters; skim 'Getting Input' for $1/@/args.",
+      "Watch: MIT Missing Semester 2020, Lecture 2 — Shell Tools and Scripting (video_id kgII-YWo3Zw); the scripting and shellcheck segments are the spine. Udemy pointer: Jason Cannon, Linux Shell Scripting Projects (https://www.udemy.com/course/linux-shell-scripting-projects), exit-status/getopts sections.",
+      "Lab: build the capstone incrementally — shebang first, then arguments, logging, exit discipline, one feature at a time, testing at every weld.",
+      "Drill: the failure-injection gauntlet — deliberately break the script's assumptions and watch the armor hold.",
+      "Drill: the production run — execute the finished script against real (or dry-run) hardware and file the session artifact.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les06 joins the deferred ledger; session ends at the step-6 checkpoint."
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Orientation: scripts are the course's final form",
+        "text": "Everything this course taught you was aimed here. A shell script is nothing more than the commands you already run, saved to a file, executed in order — but that modest definition hides what makes scripts the professional's superpower: they are REPEATABLE (the same operation, identically, forever), ARGUMENTIZED (one script, many targets), and HONEST (the exit code that reaches your && chain is a contract). The artifact this capstone builds is a hardened flashrom session wrapper: benchflash, a script that takes arguments, refuses bad ones politely, logs every run to a timestamped file, checksums its dumps, runs the real hardware command through sudo, propagates exit codes faithfully, and fails loudly rather than lying. If that sentence reads like a catalog of everything in this course, that is by design — les06 is where the course's six lessons fuse into one working tool you will keep at ~/bin for as long as you own a bench."
+      },
+      {
+        "type": "text",
+        "heading": "The anatomy: shebang, variables, arguments, tests",
+        "text": "Four mechanisms carry the whole script. The shebang — #!/usr/bin/env bash — is PATH resolution (les02) bootstrapping the interpreter itself: 'find bash via PATH and hand it this file.' Variables assign without spaces (OUT=~/bench-logs — a space after = would make OUT empty and ~ an argument, a rookie trap), and reference as $OUT or ${OUT}, with quoting rules straight from les01: double quotes expand variables, single quotes preserve everything literally. Arguments arrive as $1, $2, ...; $# counts them; $@ is all of them, quoted to preserve each as one word; $0 is the script's own name. Tests are the decision layer: [[ -f $DUMP ]] (does the file exist), [[ $# -ne 2 ]] (did the caller give exactly two arguments), with elif chains and case statements for multi-way dispatch. Notice what the syntax IS: the interactive shell you have used for six lessons, with its variable expansion, its PATH, its exit codes — frozen into a file. The learning curve from fluent command line to fluent scripting is genuinely shallow, and that is the whole point of teaching them as one course."
+      },
+      {
+        "type": "video",
+        "video_id": "kgII-YWo3Zw",
+        "title": "MIT Missing Semester (2020) — Lecture 2: Shell Tools and Scripting",
+        "note": "Spine lecture. Its shebang discussion matches step 1; its shell-function material covers the patterns step 2's argument parsing uses; its source-vs-execution distinction explains WHY scripts that modify their shell need sourcing; and its shellcheck segment is step 5's professional polish. Watch before building — the lecture's code-along style suits the incremental lab."
+      },
+      {
+        "type": "text",
+        "heading": "The armor: set -euo pipefail, traps, and the exit-code contract",
+        "text": "A naive script's worst sin is lying: a flashrom fails inside a pipeline, the last stage exits 0, and the script reports success. The armor is three flags and a trap. set -e: exit immediately if any command fails (no barrel-on-after-error). set -u: unset variables are errors, not empty strings (catches typos in variable names — a $LOGFILE/$LOGFLIE bug caught at runtime instead of silently misbehaving). set -o pipefail: a pipeline's exit status is the FIRST failure, not the last success (les03's cat | wc lie, permanently disarmed). Together the shorthand: set -euo pipefail, near the top of every serious script. The trap is cleanup insurance: trap 'rm -f $TMP' EXIT runs no matter how the script dies — signal, error, or natural death — the shell equivalent of a scope-guard in the C course. Last, the contract: your script ENDS with exit 0 or exit 1 (or richer codes), so whatever called it — a cron job, another script, your own && chain — can trust the verdict. The hardened script never says 'done' unless done is TRUE, and the bench logs you filed with les03's tee pattern become evidence that the verdict was honest."
+      },
+      {
+        "type": "text",
+        "heading": "Why THIS capstone: the bench deserves better than memory",
+        "text": "You could run the flashrom read from history expansion every time. But a wrapper earns its keep on the dimensions history cannot touch: argument validation (a mistyped programmer name fails at YOUR error message, not at flashrom's obscure one), mandatory logging (every dump permanently paired with its provenance log and checksum — les03's ritual, no longer optional discipline), consistent flags (divisor=16 always, because you verified that setting on 2026-12-11 and reproducibility is the point), and honest propagation (a failed read NEVER leaves a 'successful-looking' dump file behind — the trap removes it). This is also the professional pattern for every tool you will ever wrap: log the invocation, checksum the artifact, validate the inputs, exit honestly. Interview lens: 'how would you wrap an unreliable external tool safely?' is a systems-interview question, and the answer is this lesson's checklist — validate, log, trap, propagate. The hwsec course's future labs will invoke this script the way physicists invoke calibrated instruments: not as a convenience, but as the trusted harness around a delicate operation."
+      },
+      {
+        "type": "text",
+        "heading": "Cross-course connections and working the lesson",
+        "text": "The script is the course's keystone, and its mortar comes from every neighbor. From this course: les01's paths and quoting discipline, les02's PATH and source semantics, les03's pipelines and tee, les04's sudo and root-owned artifacts (the wrapper's chown-back step is les04's ownership trap, permanently defused), les05's exit codes and signal ladder (the trap's EXIT handler runs on SIGTERM too). From the academy: the C Programming track's error-handling discipline is the same contract in a compiled language (your C teacher's 'check the return code' is set -e in disguise); the python course will reimplement this wrapper's logic in Python when the argument parsing outgrows shell's comfort zone — and knowing WHERE that boundary sits (roughly: shell ends where data structures begin) is itself a professional judgment; the hardware-security course consumes the wrapper's output on every future extraction lab. Budget three hours: an hour across reading and video, ninety minutes for the incremental build (DO build incrementally — test after each feature), slack for the failure-injection drill, which is the fun part. The capstone's standard is professional: the finished script is versioned, committed, and used — a real tool, not a toy."
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Skeleton: Shebang, Header, and the Permission to Exist",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Every script starts with two lines of philosophy",
+            "text": "Open a file benchflash in ~/cli-lab. Line one: #!/usr/bin/env bash — the shebang, which the kernel reads before the file runs: 'invoke env, resolve bash via PATH, execute the rest of this file through it.' Compare the brittle alternative #!/bin/bash: hard-codes one location; the env form survives distros, containers, and Nix-style unconventional layouts (les02's PATH lesson, made structural). Line two is a comment block — name, purpose, usage, author — because a script you cannot recognize in six months is technical debt with your name on it. Comments start with # (the shebang is just a comment the kernel treats specially). Then the armor line, before any logic: set -euo pipefail. From this line on, the script is honest: failures stop it, typos crash it, pipeline lies are refused."
+          },
+          {
+            "type": "list",
+            "heading": "The build so far — type it, do not paste it",
+            "items": [
+              "mkdir -p ~/cli-lab ~/bench-logs — the workspace and the archive (les03's directory, reused)",
+              "nano ~/cli-lab/benchflash — create; type the shebang, header comment, set -euo pipefail",
+              "echo 'echo skeleton alive' >> ~/cli-lab/benchflash — a temporary heartbeat line",
+              "chmod u+x ~/cli-lab/benchflash — les04's 755-on-a-script moment, symbolic form: owner gains execute",
+              "./benchflash — run it BY RELATIVE PATH (the shell does not search . by default — les02's PATH rules, felt in the fingers)"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The first execution ritual",
+            "text": "That ./benchflash moment deserves ceremony: it is the exact point where a text file becomes a PROGRAM — permission bit set, interpreter resolved, file executed. Note the diagnostic chain if anything fails: 'permission denied' means the execute bit (les04: chmod u+x); 'command not found' means you forgot ./ (les02: PATH does not include here); 'bad interpreter' means the shebang path is wrong. Every failure has a one-verb fix, and you know all six verbs. Remove the heartbeat line after the ritual — the skeleton now runs, exits 0, and says nothing."
+          }
+        ],
+        "checkpoint": "benchflash exists, is executable, runs by relative path, exits 0 (echo $? says so), and carries shebang + header + armor line. Verify each claim with a command you have learned in this course."
+      },
+      {
+        "step": 2,
+        "title": "Arguments and Validation: The Script Learns to Say No",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Usage first: what the script promises",
+            "text": "Define the interface before the implementation — the same discipline as documenting a function signature before its body in the C course. benchflash's contract: exactly two arguments — $1 the OPERATION (read or probe), $2 the OUTPUT basename for read. Anything else is a usage error: print the usage message to STDERR (fd 2 — errors belong on the error channel; les03), and exit 1. This is the first professional pattern of the script: it REFUSES to guess. A tool that accepts nonsense and improvises is a tool that destroys data eventually; a tool that rejects nonsense at the door never gets the chance. Write the validation block: if [[ $# -ne 2 ]]; then usage-and-exit; fi; if [[ $1 != read && $1 != probe ]]; then usage-and-exit; fi. Two rules, both loud."
+          },
+          {
+            "type": "list",
+            "heading": "The argument vocabulary, in place",
+            "items": [
+              "usage() { echo \"usage: benchflash read <out-basename> | probe\" >&2; exit 1; } — a shell FUNCTION, defined before use (functions are commands you author — les02's four kinds of command, fourth kind)",
+              "[[ $# -ne 2 ]] && usage — argument count gate",
+              "case $1 in read) ... ;; probe) ... ;; *) usage ;; esac — multi-way dispatch, the professional alternative to long elif chains",
+              "TS=$(date +%F-%H%M) — command substitution: the timestamp from les03's capture line, now a variable",
+              "LOGFILE=${BENCHLOGS:-$HOME/bench-logs}/session-$TS.log — parameter expansion with a default: BENCHLOGS overrides, else the standard archive",
+              "readonly OUTDIR=\"$HOME/bench-logs\" — constant declarations for paths the script must not let drift mid-run"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Testing the refusal",
+            "text": "Run it wrong on purpose — every way: zero arguments, one, three, an invalid operation. Each refusal must print the usage message TO STDERR and exit 1. Then verify the channel discipline: ./benchflash 2>/dev/null should print NOTHING (because usage went to fd 2, which you just silenced — les03's channel rewiring, used as a test instrument). That redirect-as-test move is a small professional habit worth keeping: prove errors go where they belong by silencing the channel and watching nothing leak."
+          }
+        ],
+        "checkpoint": "Five deliberate misuses all refuse identically (usage on stderr, exit 1), the 2>/dev/null channel test shows silence, and one correct-but-unimplemented call (benchflash read test) reaches a stub marker without crashing. Capture the transcripts in your notes."
+      },
+      {
+        "step": 3,
+        "title": "The Body: Logging, the Command, and Exit Propagation",
+        "duration_minutes": 40,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The tee pattern, promoted from ritual to architecture",
+            "text": "Every run gets a log — not as discipline, as STRUCTURE. At the top of main work: initialize the logfile (echo header: timestamp, argv, hostname into $LOGFILE), then run every significant step through tee -a (append): both screen and record, always. The spine command, the read case: sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 -r \"$DUMPPATH\" 2>&1 | tee -a \"$LOGFILE\" — les03's session-capture line, nearly verbatim, now living inside the script. Note what the script adds that the manual ritual could not: CONSISTENCY (the flags never drift — divisor=16 is verified-good, hard-coded, documented), GUARANTEE (the log ALWAYS exists — no more 'did I tee that one?'), and CONTEXT (the header records argv, so every dump is paired with the exact invocation that produced it — provenance, the audit property that makes your bench files scientifically and forensically respectable)."
+          },
+          {
+            "type": "list",
+            "heading": "The body's build order",
+            "items": [
+              "DUMPPATH=\"$OUTDIR/$2-$TS.bin\" — the output target: caller-named basename, timestamped, in the archive",
+              "mkdir -p \"$OUTDIR\" — idempotent: create-if-absent, never fails if present",
+              "probe case: sudo flashrom -p ft2232_spi:type=2232H,port=B,divisor=16 2>&1 | tee -a \"$LOGFILE\" — identify the chip, log everything",
+              "read case: the full read command above, tee'd identically",
+              "post-read: md5sum \"$DUMPPATH\" | tee -a \"$LOGFILE\" — the checksum INTO the record, les03's pairing made permanent",
+              "echo \"session complete: $DUMPPATH\" | tee -a \"$LOGFILE\" — the closing line the log always ends with",
+              "exit 0 — the honest success verdict, explicit"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The pipefail question, answered by design",
+            "text": "Look at the spine command again: sudo flashrom ... | tee -a LOG. Flashrom is stage one, tee stage two. If flashrom fails and tee succeeds, WHAT IS THE PIPELINE'S EXIT STATUS? Without the armor: tee's 0 — success — and the script sails on, logging 'complete' over a corpse. With set -o pipefail: the pipeline fails, set -e kills the script there, and the log tells the truth. This is les03's cat|wc lie and les05's exit-code contract, fused: the armor line you typed in step 1 is why this script's 'success' is worth the disk it is printed on. When you use the && gate manually, you test $?; the script's armor tests it automatically — same contract, better enforcement."
+          }
+        ],
+        "checkpoint": "benchflash read test (no hardware — expect flashrom's failure) either succeeds completely (hardware attached) or fails COMPLETELY and HONESTLY (no 'session complete' line, exit nonzero, log contains the flashrom error) — the dishonest-middle case is impossible by design, and your transcript proves it. Then benchflash probe behaves identically."
+      },
+      {
+        "step": 4,
+        "title": "The Armor Completed: Traps, Cleanup, and the Dry-Run Branch",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "trap: the script's cleanup guarantee",
+            "text": "Add the cleanup clause: tmp_files=(); trap 'rm -f \"${tmp_files[@]}\"' EXIT. Any file the script registers in tmp_files is removed when the script dies — ANY death: normal exit, set -e failure, SIGTERM (les05's ladder: your trap's EXIT handler runs even mid-polite-termination). The killer application on the bench: a FAILED read must never leave a plausible-looking partial dump. Register DUMPPATH in tmp_files at creation; on success, remove it from the array AFTER md5sum validates — meaning the dump survives only if it is REAL, checksummed, and complete. A partial 3MB file pretending to be a 16MB dump is the worst kind of forensic corruption — technically present, subtly wrong — and the trap makes it structurally impossible. This is the scope-guard pattern from your C course, translated: resources acquired, cleanup guaranteed, exceptions (signals!) unwound safely."
+          },
+          {
+            "type": "list",
+            "heading": "The completed armor inventory",
+            "items": [
+              "set -e — no barrel-on-after-error; the first failure ends the run",
+              "set -u — typo'd variables crash loudly at birth, never silently misbehave",
+              "set -o pipefail — flashrom's failure cannot hide behind tee's success",
+              "trap ... EXIT — partial artifacts removed on ANY death path; SIGTERM honored",
+              "exit discipline — explicit 0 on success; failures exit via set -e nonzero; no ambiguous returns",
+              "stderr routing — usage and flashrom diagnostics both land on fd 2, stdout stays for payloads and summaries"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The --dry-run branch: testability as a feature",
+            "text": "One flag, huge value: benchflash --dry-run read test substitutes 'sudo true' (or echoes the command) for the real flashrom line — every OTHER code path (logging, timestamping, checksum logic, trap cleanup) exercises identically. This lets you develop and demo the script on any machine, hardware or none — which is exactly how professional tools ship testable interfaces. Implement it as the first argument check: if $1 = --dry-run, shift and set FLASHCMD='sudo true', else FLASHCMD='sudo flashrom ...'. The pattern — one seam in the hardware dependency, everything else identical — is worth naming: it is DEPENDENCY INJECTION in miniature, the same design idea you will meet formally in the python course and informally every time a senior engineer makes a tool testable before making it powerful."
+          }
+        ],
+        "checkpoint": "The failure-injection gauntlet passes: (1) interrupt a dry-run read mid-stream with Ctrl-C — the trap fires, tmp files vanish, exit code nonzero, log preserves the partial story. (2) Full dry-run success leaves log + 'complete' line + exit 0. (3) A deliberately typo'd variable (test the armor, then fix it) crashes at birth with set -u's complaint. Three transcripts, three proofs."
+      },
+      {
+        "step": 5,
+        "title": "Drill: The Production Run — Artifact, Install, and Adoption",
+        "duration_minutes": 20,
+        "checkpoint": "The script is INSTALLED (~/bin, PATH-wired, verified with type), one real or dry-run session artifact exists in ~/bench-logs (log + dump-or-none + checksum, coherent), and the adoption decision is made explicitly — in use, versioned in the repo, or shelved with a reason. Whatever you decide, write it down in the log.",
+        "hint": "Installation is les02's PATH lesson with a victory lap: mkdir -p ~/bin; mv the script there; PATH check first — echo $PATH | tr ':' '\n' | grep -c \"$HOME/bin\" — and if absent, append export PATH=\"$HOME/bin:$PATH\" to ~/.bashrc, source it, then type benchflash from ANYWHERE and watch type answer '~/bin/benchflash'. The production run with hardware is the capstone's true summit; the dry-run is a respectable altitude. Version it into ~/hwsec-tracker if you adopt: cp into a tools/ or scripts/ directory and commit — the secrets audit passes because the script contains only command templates, never outputs.",
+        "solution": "The installed state: ~/bin/benchflash, executable, PATH-resolved (type benchflash from a different directory proves it), tab-completable. The artifact set: ~/bench-logs/session-YYYYMMDD-HHMM.log containing header (argv, timestamp, host), the flashrom (or dry-run) output, md5sum line, and 'session complete' — plus the paired dump file on a real run, ABSENT on a failed one. The verification circuit: benchflash probe (dry or real) → cat the newest log (ls -lt ~/bench-logs | head -2 to find it) → confirm coherence: every claim the log makes is true of the files on disk. Adoption path, recommended: copy benchflash into ~/hwsec-tracker/tools/, chmod 755, git add + secrets audit + commit — making the wrapper a versioned organ of the academy itself, where its provenance joins the repo's history.",
+        "details": "Why installation matters more than it sounds: a tool that lives in ~/cli-lab is a project; a tool on PATH is an INFRASTRUCTURE change to your daily life. The whole arc of this course — typing commands, understanding them, composing them, armoring them — ends in the smallest possible delta: one script on PATH that makes every future bench session captured, checksummed, and honest by default. That is also the professional pattern for tool adoption generally: install it where fingers find it (PATH, dotfiles, aliases), version it where history keeps it (git), and let the habit form around the tool's convenience rather than your discipline. When the hwsec course next asks you to dump a chip, you will not assemble the command from memory — you will type benchflash read stm32-test, and the session will document itself. The capstone standard is met when using the tool is EASIER than not using it: friction engineering, the laziest-and-best kind of professionalism."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The Break-It Gauntlet — Attack Your Own Armor",
+        "duration_minutes": 20,
+        "checkpoint": "Six attack attempts, six verdicts written down (which armor layer caught each), and the fix-it decisions for the two you chose to fix. The gauntlet sheet (command, expected verdict, observed verdict, layer credited) is the drill's artifact.",
+        "hint": "Attack the assumptions: exit codes (call the script from a false condition with && and watch set -e behavior), variables (unset an expected variable — BENCHLOGS pointed at a nonexistent path), filesystem (read-only outdir — chmod a-w your bench-logs and try a session, then RESTORE permissions), channels (redirect stdout only — did usage leak?), signals (TERM mid-run — did the trap fire and clean?), and quotes (a basename with spaces — did \"$DUMPPATH\" quoting hold, or did word-splitting shred it?). Two of these six will find something to fix. Find them by TRYING, not by reading.",
+        "solution": "Expected verdicts: (1) && false gating: set -e respects it — a failing compound command kills the run; observe exit code. (2) Unset variable: set -u catches $TYPO — 'unbound variable' error, loud birth-death. (3) Read-only outdir: mkdir -p fails, tee -a fails, pipefail propagates, set -e kills — no log written claiming otherwise (though note: the LOGFILE header write fails first; the script dies early and honest — correct behavior). (4) Channel test: ./benchflash bad-op 2>/dev/null — total silence means stderr routing held. (5) TERM mid-run: trap fires, tmp_files removed, exit nonzero — les05's ladder honored, cleanup guaranteed. (6) Spaces in basename: benchflash read 'my dump test' — double-quoted \"$DUMPPATH\" and \"$LOGFILE\" hold the argument as ONE word; if any unquoted expansion lurked, the ls of $OUTDIR would show shredded filenames — quoting held or you found the leak. Likely fixes from typical runs: quoting leaks (a forgotten $ somewhere) and the trap's tmp_files interplay with SUCCESS-path removal (remove from array after md5sum, else success deletes your dump!).",
+        "details": "Attacking your own tool is the security-mindset inversion of this course: every protective mechanism you built is a CLAIM, and the gauntlet is a pentest of your own armor. Each attack maps to a lesson: exit codes to les05, variables to this lesson, filesystem to les04, channels to les03, signals to les05 again, quoting to les01. That the six attacks exhaust the course's topics is the capstone's curriculum-closure in miniature — you are literally testing whether the course's promises hold under fire, and the two fixes you ship are the course's final exam graded by reality. Write the gauntlet sheet as a table and keep it: when you harden the NEXT tool (a Bus Pirate wrapper when it arrives? An OpenOCD session manager?), the sheet is your regression test — the professional's real checklist, earned empirically rather than inherited from a blog."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": []
+  }
+}

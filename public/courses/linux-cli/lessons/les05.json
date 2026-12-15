@@ -1,0 +1,201 @@
+{
+  "lesson": {
+    "id": "linux-cli-les05",
+    "course": "linux-cli",
+    "unit": 1,
+    "title": "Processes, Signals, systemd, and journalctl: Running the Machine",
+    "subtitle": "Fork and exec, the signal ladder, unit management, and reading logs like the person who gets paged at 3 AM",
+    "est_minutes": 180,
+    "equipment": [
+      "System76 laptop running Pop!_OS 24.04",
+      "Any terminal emulator",
+      "~/hwsec-tracker with its Vite dev-server history intact (step 5 mines the real port-lock incident)"
+    ],
+    "hardware_status": "None required. All processes studied are your own: the Vite dev server, systemd units you already run (UFW), and system journals. Tigard/flashrom appear as the les06 capstone's cargo, not this session's subject.",
+    "math_dependency_flag": "NO MATH DEPENDENCY: the lesson is process models, signal semantics, and log querying. The only numbers are PIDs and exit codes, both categorical identifiers, not arithmetic.",
+    "notes": "CITATION HONESTY LOG, retrieved live in the authoring turn (2026-12-15), never banked: (1) MIT Missing Semester 2020 Lecture 5 'Command-line Environment', YouTube video_id e8BO_dYxk5c — ID retrieved live this turn from the YouTube lecture page (126,368 views); retrieved transcript confirms the lecture's topic set (job control, terminal multiplexers, signals) matching steps 2-3; companion notes https://missing.csail.mit.edu/2020 (2020 lecture schedule verified live earlier in thread). (2) William Shotts, 'The Linux Command Line', 7th Internet Edition, free PDF at https://linuxcommand.org/tlcl.php — Processes chapter (ps, jobs, kill, signals) and the system-management material; page verified live earlier in thread, re-pointed rather than re-asserted fresh. (3) Cross-course anchors used without external citation: les02's fork/exec and environment-inheritance model, les03's pipeline exit-status and tee session capture, les04's sudo/root identity, the Vite port-lock incident from the hwsec-tracker build history, UFW on Pop!_OS. QUIZ: deferred per site-wide freeze (lifts with the January term start); empty quiz array per ledger policy, in-place January patch planned.",
+    "session_plan": [
+      "Read: Shotts, The Linux Command Line (free PDF, https://linuxcommand.org/tlcl.php) — the Processes chapter (ps, top, jobs, kill, signals).",
+      "Watch: MIT Missing Semester 2020, Lecture 5 — Command-line Environment (video_id e8BO_dYxk5c); job-control and signals segments are the spine.",
+      "Lab: the process model on your own machine — ps hierarchies, your own fork/exec lineage, and what the shell actually does when you press Enter.",
+      "Drill: the signal ladder — terminate, interrupt, kill — and the Vite port-lock kill, done professionally.",
+      "Drill: the journalctl log hunt — extract a unit's failure story from the system journal with surgical queries.",
+      "Quiz: DEFERRED per the site-wide quiz freeze (lifts when the January term starts). les05 joins the deferred ledger; session ends at the step-6 checkpoint."
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Orientation: the machine as a running society",
+        "text": "Everything before this lesson treated the command line as a way to talk to files. This lesson looks UP from the filesystem and studies the machine's living layer: processes. Every running thing — your shell, your editor, the Vite dev server, the VPN daemon, systemd itself — is a process: a program in execution, with an identity (PID), an owner (UID — les04's cast returns), an environment (inherited per les02), and open streams (les03's fd 0/1/2). Professionals debug the running machine the way you debug a circuit: by asking who is drawing current, who is stuck, and who is misbehaving — and the CLI gives you the ammeter: ps, top, kill, systemctl, journalctl. This lesson also introduces the two subsystems that make a modern Linux machine cohere: systemd, the manager that supervises every service as a declared unit, and journald, its structured log. Knowing how to interrogate both is the exact skill that separates 'I rebooted and it worked' from 'I read the log, found the failing unit, and fixed the cause' — the difference that shows up in interviews as clearly as on resumes."
+      },
+      {
+        "type": "text",
+        "heading": "The model you already half-know: fork, exec, and exit codes",
+        "text": "Here is the single mechanism behind everything in this lesson: when bash runs a command, it FORKS (clones itself into a child process) and the child EXECs (replaces its program image with /usr/bin/flashrom or whatever was resolved from PATH). The child gets a copy of the environment (les02's inheritance), its own working directory, and its own file descriptors. When it finishes, it EXITS with a code — 0 for success, nonzero for failure — and $? reports it to the parent. That is the machinery your && gates have been testing all along. From this model fall the lesson's practical truths: a shell script is itself a forked process (so killing the script kills nothing it already finished), a pipeline is a row of siblings forked concurrently (les03's CONCURRENTLY capitalized for exactly this reason), and signals are how the kernel and other processes talk to a running process asynchronously. Ctrl-C is not a keystroke that deletes text — it is the TERMINAL DRIVER sending SIGINT to the foreground process group. Once you see that, every mysterious terminal behavior (why Ctrl-C kills the app but not the shell, why a backgrounded job ignores it) resolves into the model."
+      },
+      {
+        "type": "video",
+        "video_id": "e8BO_dYxk5c",
+        "title": "MIT Missing Semester (2020) — Lecture 5: Command-line Environment",
+        "note": "Spine lecture. Its job-control section (jobs, fg, bg, backgrounding with &) maps onto step 3; its signals discussion underlies step 2's ladder; the terminal-multiplexer (tmux) material is enrichment — useful for long-running bench sessions over SSH, deliberately left out of this lesson's core. Watch after reading the first two sections."
+      },
+      {
+        "type": "text",
+        "heading": "The signal ladder: terminate, interrupt, kill — in that order",
+        "text": "Signals are asynchronous notifications: small numbered messages the kernel (or another process) can inject into a running process. The professional ladder has three rungs. SIGTERM (kill PID, the default): polite termination — the process may clean up, save state, close files; well-written software catches it and exits gracefully. SIGINT (Ctrl-C): the terminal's interrupt, morally identical to SIGTERM from the keyboard. SIGKILL (kill -9 PID): the nuclear option — the KERNEL destroys the process immediately; no handler runs, no cleanup happens, half-written files stay half-written. The doctrine is politeness first, force last: SIGTERM, wait a few seconds, SIGKILL only if the process is truly wedged. Interview lens: 'what is the difference between kill and kill -9, and why does it matter?' is a perennial screening question, and the answer that mentions cleanup handlers and half-written files is the one that sounds like production experience. Tie-in from your own history: a port-locked Vite dev server that shrugs off Ctrl-C is exactly the wedged process this ladder exists for — step 5 drills that incident for real."
+      },
+      {
+        "type": "text",
+        "heading": "systemd and journald: the machine's supervisor and its memory",
+        "text": "Systemd is PID 1 — the first userspace process, the ancestor of everything, and the supervisor of every service on your machine: each service is a UNIT (a declarative file under /etc/systemd/system or /usr/lib/systemd/system) describing how to start, stop, and restart it. systemctl status NAME reads a unit's health; systemctl list-units shows the society; enable vs start is the distinction between 'at boot' and 'right now.' You already live inside a systemd unit: your UFW firewall is one, and every boot it comes up because someone enabled it. journald is systemd's logger: every unit's stdout/stderr and kernel messages flow into a structured, indexed binary journal, queried with journalctl. Unlike les03's grep-over-text-files, the journal is QUERY-AWARE: journalctl -u ufw asks by unit, --since '1 hour ago' by time, -b for the current boot, -p err by priority. This is log-reading at the professional register — the skill that answers 'why did this service fail' in ninety seconds instead of ninety minutes — and step 6's drill pulls a real failure's story out of your own machine's journal."
+      },
+      {
+        "type": "text",
+        "heading": "Cross-course connections and working the lesson",
+        "text": "This lesson is the course's pivot from USING the machine to OPERATING it, and every neighbor leans on it. les06's capstone script wraps flashrom invocations — and needs this lesson's exit codes, signal semantics, and the humility to know its child may be killed mid-write. The hardware-security bench runs services constantly: OpenOCD is a long-running process you background, and a wedged probe session is exactly the signal-ladder scenario. The C Programming track owns the other side of every signal you send — a C program can install handlers, which is what well-behaved daemons do — and your bare-metal blink.elf work already taught you the embedded twin: bare metal has no signals because there is no kernel, which is precisely why hosted Linux feels different. The python course's automation scripts graduate from one-shot commands to supervised services the moment reliability matters. Budget three hours: an hour across reading and video, ninety minutes for the lab and both drills, slack for the journal hunt — real logs rabbit-hole beautifully. As always: run the drills against REAL processes on YOUR machine, not synthetic examples; the muscle memory only sticks when the PIDs are real."
+      }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The Process Model in the Flesh: ps, PID, PPID, and Your Own Lineage",
+        "duration_minutes": 25,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Every command you have ever run was a process",
+            "text": "Run ps aux and you are looking at the entire society at once: every process, its owner, its CPU and memory share, its state, and the command line that started it. The columns that matter most for debugging: PID (its identity), PPID (its parent — who forked it), %CPU/%MEM (resource draw), STAT (state — R running, S sleeping, D uninterruptible disk wait, Z zombie), and TIME (accumulated CPU). Two queries you will run constantly: ps aux | grep vite (is it running? what PID?) and ps -ef | less for the full tree view. The fork/exec model from the content section becomes visible here: your shell's PID is the PPID of every command you launch from it, and PID 1 (systemd) sits at the root of nearly everything — including the graphical session that launched your terminal."
+          },
+          {
+            "type": "list",
+            "heading": "The interrogation repertoire",
+            "items": [
+              "ps aux | grep <name> — the existence check: is it running, what PID, how much CPU",
+              "ps -ef — forest-adjacent listing with PPID: reconstruct who-spawned-whom",
+              "ps -o pid,ppid,stat,cmd -p <PID> — surgical column view for one suspect",
+              "top — live dashboard: sort by CPU (P) or memory (M), watch a misbehaver announce itself",
+              "echo $$ — your own shell's PID: you are a process too, forked by your terminal emulator",
+              "pstree -p | less — the whole machine as one family tree; find PID 1 and follow your own branch"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "States that matter to a hardware person",
+            "text": "STAT codes are a diagnostic shorthand worth internalizing: R means runnable/running; S means sleeping (waiting for an event — most daemons live here); D means UNINTERRUPTIBLE sleep, usually disk I/O — a process stuck in D for minutes is a storage-level symptom, not an application bug; Z is a zombie: dead but unreaped because its parent never collected the exit code (harmless in small numbers, a leak in large ones). When a flashrom or dd hangs in D-state on a flaky USB link, no amount of kill -9 will help — the kernel is mid-syscall on hardware that is not answering — which is a bench reality you may already have met during Tigard sessions and now can NAME."
+          }
+        ],
+        "checkpoint": "Draw your terminal's lineage on paper: from systemd (PID 1) down to your shell (echo $$) to a sleep 300 you launch. Confirm each parent-child link with ps -o pid,ppid,cmd for each PID in the chain. Then run pstree -p and locate your branch in the real tree. Lineage verified = checkpoint met."
+      },
+      {
+        "step": 2,
+        "title": "Job Control: foreground, background, and the Ampersand",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "One terminal, many jobs",
+            "text": "The shell gives every command you launch a JOB number and manages two lanes: the FOREGROUND lane (one job at a time, owns your keyboard, receives your Ctrl-C) and the BACKGROUND lane (any number, keeps running while your prompt returns). The verbs: append & to launch in background (sleep 300 &); jobs to list them; fg %1 to bring job 1 forward; bg %1 to resume a stopped job in background; Ctrl-Z to suspend the foreground job (SIGTSTP — the suspend twin of Ctrl-C's interrupt). When a background job finishes, bash reports it at the next prompt: [1]+ Done — tidy, informative, ignorable. The professional pattern this unlocks is the long-running bench session: kick off a flash dump or an OpenOCD server in the background, keep working in the same terminal, and never open a second window out of necessity again."
+          },
+          {
+            "type": "list",
+            "heading": "The job-control moves, as muscle memory",
+            "items": [
+              "sleep 300 & — launch backgrounded; shell answers [1] 12345 (job 1, PID 12345)",
+              "jobs — list: [1]+ Running sleep 300 &",
+              "fg %1 — recall it to foreground (now Ctrl-C or Ctrl-Z apply)",
+              "Ctrl-Z — suspend the foreground job; it becomes [1]+ Stopped",
+              "bg %1 — resume it in background from suspended",
+              "disown — detach a job from the shell entirely: survives the terminal closing (the nohup idea, modern form) — enrichment, courtesy of the spine lecture"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Why backgrounded jobs die when the terminal closes — and the daemon answer",
+            "text": "Close a terminal window and its jobs receive SIGHUP (hangup — a modem-era name for a very modern problem). Interactive tools die; that is usually fine. But for anything that must SURVIVE — an OpenOCD session spanning hours, a long capture — the answer is systematic: systemd services for permanence, tmux (the spine lecture's multiplexer material) for detachable sessions, disown/nohup for quick one-offs. The deep point for an engineer: which survival mechanism you choose is an ARCHITECTURE decision — one-off hack, session attachment, or declared supervision — and les06's capstone chooses deliberately each time it wraps a bench invocation."
+          }
+        ],
+        "checkpoint": "Full job-control circuit: launch sleep 300 &, list it, fg it, Ctrl-Z it, bg it, verify with jobs, then kill it politely with its PID. Every verb exercised once, in order, and the terminal closed at the end on a clean jobs list (empty). Circuit complete = checkpoint met."
+      },
+      {
+        "step": 3,
+        "title": "Signals in Practice: kill, the Ladder, and Why kill -9 Is a Last Resort",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "kill: poorly named, precisely designed",
+            "text": "Despite its name, kill's job is to SEND SIGNALS — termination is just the default. kill PID sends SIGTERM; kill -9 PID sends SIGKILL; kill -SIGINT PID sends the Ctrl-C equivalent programmatically. The ladder doctrine from the content section, operationalized: TERM first (handler runs, cleanup happens, state gets saved), wait, KILL only if wedged — because KILL bypasses everything: no handler, no cleanup, files left inconsistent, locks left held. That last consequence is the one that matters on your bench: a flashrom interrupted by KILL mid-write can leave a dump half-written and a programmer's USB stack in a bad mood; interrupted by TERM it can at least close the device cleanly. Respect for the ladder is not politeness theater — it is data integrity."
+          },
+          {
+            "type": "list",
+            "heading": "The signal vocabulary worth memorizing",
+            "items": [
+              "SIGTERM — polite terminate; the default; catchable; 'please wrap up'",
+              "SIGINT — interrupt; what Ctrl-C sends; catchable; the same request from the keyboard",
+              "SIGKILL — kernel-level destroy; uncatchable; 'there is no please'; the -9",
+              "SIGHUP — hangup; terminal closed; historically a modem event, today a 'reload config' convention for daemons",
+              "SIGTSTP / SIGCONT — suspend (Ctrl-Z) and resume (bg); the job-control pair from step 2",
+              "kill -l — list every signal the kernel knows; skim it once, knowing the page exists is the skill"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "Signals meet the C course: handlers are yours to write",
+            "text": "The reason SIGTERM allows cleanup while SIGKILL cannot is architectural: catchable signals invoke a HANDLER — a function the program installed, which runs and chooses what to do. Your C Programming track is precisely where that becomes personal: signal(SIGTERM, handler) in a C service is a handful of lines, and les06's capstone script interacts with the same machinery from the shell side every time it decides HOW to stop something it started. An embedded note for later: bare metal has no signals because there is no kernel to deliver them — a watchdog timer is the hardware world's closest cousin, and the hwsec course will introduce you to those too. The unifying insight: systems need async interruption, and every layer (hardware, kernel, shell) invents its own version."
+          }
+        ],
+        "checkpoint": "Run a scripted demonstration: (1) start sleep 600 &, TERM it, observe instantaneous exit via jobs/ps. (2) Start another, send kill -9, observe it die equally fast — then write two sentences on WHY the identical visible behavior hides a critical difference for a process mid-write. (3) Bonus rigor: prove SIGKILL is uncatchable — try kill -0 reasoning or just state from the model. Two clean kills + honest sentences = met."
+      },
+      {
+        "step": 4,
+        "title": "systemd: Units, systemctl, and the Machine's Org Chart",
+        "duration_minutes": 30,
+        "body": [
+          {
+            "type": "text",
+            "heading": "From 'it runs' to 'it is supervised'",
+            "text": "Before systemd, services were started by scripts in a race at boot, and nobody supervised them — if they crashed at 3 AM, they stayed crashed. systemd's model is declarative supervision: each service is a UNIT FILE describing ExecStart (how to launch it), restart policy, dependencies, and user — and PID 1 enforces it. Your UFW firewall is exactly such a unit: ufw.service declares the firewall brings up at boot; systemctl status ufw shows its health, recent log lines, and the exact unit file location. This is the professional register of service management: not 'I ran a command and it seems fine' but 'the unit is active (running) since last boot, enabled, and here is its log tail.' Interview lens: 'what does enable do differently from start?' — enable makes it automatic at BOOT (creates the symlink), start runs it NOW; the distinction confuses exactly the candidates who have only ever double-clicked things."
+          },
+          {
+            "type": "list",
+            "heading": "The systemctl repertoire",
+            "items": [
+              "systemctl status ufw — the health check: active? enabled? recent log lines inline",
+              "systemctl list-units --type=service --state=running — every running service on the machine",
+              "systemctl list-unit-files --state=enabled — everything wired to start at boot",
+              "sudo systemctl start/stop NAME — now-verbs: run it / halt it; state does not survive reboot",
+              "sudo systemctl enable/disable NAME — boot-verbs: wire or unwire the autostart",
+              "systemctl cat ufw — read the actual unit file: ExecStart, WantedBy, the machine's org chart per node"
+            ]
+          },
+          {
+            "type": "text",
+            "heading": "The security tie-in you already live",
+            "text": "Walk your own boot: list enabled units, and note how much of the surface is NETWORK-FACING versus local plumbing. This is les04's attack-surface thinking at the service layer: every enabled service is a daemon that listens or acts at boot, unattended, forever. Your UFW unit is the counterweight — it exists to gate the others. When you eventually deploy services of your own (the Home Assistant work in your future plans is exactly this), the professional pattern is: enable the service, enable the firewall gate for it, verify both with systemctl status, and read the journal to confirm the first boot actually succeeded — which is step 6's drill, generalized."
+          }
+        ],
+        "checkpoint": "Produce your machine's service census: every RUNNING service, and separately every ENABLED-at-boot service, then identify one enabled service you did not know existed and write one sentence about what it does (man/systemctl cat is your friend). Census + honest one-liner = met."
+      },
+      {
+        "step": 5,
+        "title": "Drill: The Port-Lock Kill — Vite, Done Professionally",
+        "duration_minutes": 25,
+        "checkpoint": "The wedge is reproduced artificially, the culprit PID is identified by BOTH ss and ps evidence, terminated on the correct ladder rung, the port verified free, and the after-action report written in three sentences: what held the port, which signal you sent, and why that rung.",
+        "hint": "Reproduce the classic incident deliberately: launch a second Vite dev server against the occupied port, or simpler — bind any python http.server onto a port, note the first process. Find the holder WITHOUT guessing: ss -ltnp shows listening sockets with owning PIDs (needs sudo for other users' names), or fuser 5173/tcp, or lsof -i :5173 if installed. Then the ladder: TERM, verify with ss, KILL only if needed. Your real hwsec-tracker history ('another Vite dev process' port-lock conflicts) is the scenario this rehearses.",
+        "solution": "(1) Reproduce: python3 -m http.server 5173 & (or run npm run dev twice in ~/hwsec-tracker — the second invocation reports the port conflict, matching the real incident). (2) Identify: sudo ss -ltnp | grep 5173 — the -p flag is the payoff: PID and process name printed for every LISTEN socket; note it. Cross-check: ps -o pid,ppid,stat,cmd -p <PID> confirms identity and state. (3) Terminate politely: kill <PID>; wait two seconds; verify: sudo ss -ltnp | grep 5173 — silence means graceful exit. (4) Escalation path (only if wedged): kill -9 <PID>, then re-verify the port freed AND note what KILL skipped. (5) Report: e.g. 'python http.server (PID 49152) held TCP 5173 in LISTEN state; sent SIGTERM; handler exited cleanly within 1s; port confirmed free by re-query — SIGKILL unnecessary.'",
+        "details": "This drill converts a real recurring annoyance from your build history into a repeatable professional procedure: FIND the holder with evidence (ss -ltnp — never kill by guessed name), verify identity before terminating (mistaken identity kills the wrong daemon — on a shared server that is someone else's database), terminate at the lowest effective rung, and CONFIRM the outcome with the same query that found the problem. The ss tool deserves its billing: -l (listening), -t (TCP), -n (numeric ports), -p (owning process) is the one-flag-per-meaning pattern you met with ls -la in les01 — composable diagnostics, not incantations. Note the sudo requirement on -p for other users' processes (les04's /dev-node logic generalizes: process ownership is also a permission boundary). The habit being built: reproduction before remedy, evidence before force, verification after action — the debugging doctrine that applies identically to wedged JTAG probes, hung flashes, and jammed CI runners."
+      },
+      {
+        "step": 6,
+        "title": "Drill: The journalctl Hunt — Pull a Failure Story From the Journal",
+        "duration_minutes": 35,
+        "checkpoint": "A saved transcript of your query session exists in ~/cli-lab, containing: a boot-restricted query, a unit-restricted query for a service you actually run, a time-window query, and a priority-filtered query — plus a three-sentence story of one real event your journal told you, and the answer to the 'last boot vs since' question.",
+        "hint": "Start wide and narrow down: journalctl -b to see THIS boot's story, then constrain by unit (-u), time (--since/--until), and priority (-p). Ordinary units you legitimately run: ufw, NetworkManager, systemd-timesyncd. Failures are easy to find: journalctl -b -p warning surfaces what the system complained about at this boot. Save everything with tee — this drill IS les03's session-capture pattern applied to your own machine's memory.",
+        "solution": "The transcript: mkdir -p ~/cli-lab; journalctl -b | head -n 20 (boot's opening lines — kernel and systemd init sequence); journalctl -u ufw -b (your firewall unit's entire boot history); journalctl --since '2 hours ago' | tail -n 40 (recent window); journalctl -b -p err (this boot's errors only). Expected findings on a healthy Pop!_OS box: ufw brings up early in boot with a few rules-loaded lines; NetworkManager logs carrier/DHCP events for wlan0/eth0; a handful of priority-err lines (firmware warnings are common and usually benign — but WRITE DOWN what yours says, because 'benign' is a verdict, not an assumption). Story example: 'At boot, ufw activated before NetworkManager brought up wlan0, meaning the firewall was enforcing before the interface existed — default-deny held the perimeter during the gap.' Last-boot question: journalctl -b means 'since the most recent boot began'; --since '2 hours ago' is wall-clock across boots; combine -b --since '1 hour ago' to intersect them.",
+        "details": "The journal is the machine's own lab notebook — structured, indexed, and queryable, and this drill builds the four query axes you will use forever: WHICH UNIT (-u), WHEN (--since/--until/-b), HOW SEVERE (-p), and FULL-vs-FOLLOW (plain output vs journalctl -f, the live tail). The -u flag is the workhorse: 'journalctl -u openvpn' over SSH is half of all remote debugging you will ever do. Two professional notes worth writing down: the journal is binary and per-host (grep works through the pager, but the QUERY FLAGS are the idiomatic tool — this is a deliberate contrast with les03's grep-over-text-files: choose the query language that matches the storage), and logs are evidence with an expiry (journals rotate by size; old boots age out — hence les03's habit of teeing IMPORTANT sessions into permanent files rather than trusting the journal's memory). For your security bent: the journal is also an AUDIT trail — tampering with services leaves traces in it, and its integrity properties (forward-sealing in some configurations) come up in hardening literature you will enjoy later."
+      }
+    ],
+    "pass_threshold": 0.7,
+    "quiz": []
+  }
+}
