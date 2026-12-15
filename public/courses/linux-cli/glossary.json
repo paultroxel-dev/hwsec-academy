@@ -1,0 +1,240 @@
+{
+  "course": "linux-cli",
+  "terms": [
+    {
+      "term": "alias",
+      "definition": "A name substitution configured by the user or distribution, applied by the shell before command resolution — Pop!_OS ships ls aliased by default. Distinguished from binaries and builtins with type; enumerated with the bare alias command. Caught red-handed rewriting your own ls in les02 step 1.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "apropos",
+      "definition": "Searches the one-line descriptions of ALL man pages when you cannot remember a command's name (apropos serial); equivalent to man -k. The inverse lookup of man: man answers 'what does this command do', apropos answers 'which command does this'. Drilled in les02 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "awk",
+      "definition": "A column-oriented text processor and a full C-flavored programming language; the breadwinning everyday form is awk '{print $2}' (emit field 2 of each line) with -F: setting the field separator. Full treatment deferred to a later unit deliberately; one-liner usage taught in les03 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "background job",
+      "definition": "A command launched with & that keeps running while the prompt returns; listed with jobs, recalled with fg %N, resumed with bg %N, detached with disown. Receives SIGHUP when the terminal closes unless detached or supervised. Taught in les05 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "brace expansion",
+      "definition": "The shell-level expansion ls {a,b} into multiple words before the command runs — technically not globbing, but performed by the same expansion pass. Related to (and easily confused with) glob patterns; the distinction matters for quoting. Covered in les01 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "chgrp",
+      "definition": "Changes a file's group ownership; permitted without sudo only when you own the file and belong to the target group. The group-only sibling of chown. Taught in les04 step 5.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "chmod",
+      "definition": "Changes permission modes: octal form (chmod 644) SETS the complete state, symbolic form (chmod u+x) EDITS it — professionals use octal when they know the target state and symbolic when adjusting. Taught with prediction-before-verification discipline in les04 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "chown",
+      "definition": "Changes file ownership (user and/or group); guarded by sudo because ownership transfer is a privilege boundary. The fix for the classic root-owned-artifact-in-your-tree trap (sudo chown $USER: file) diagnosed in les04 steps 5-6.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "command substitution",
+      "definition": "$(cmd) captures a command's output into a variable: TS=$(date +%F-%H%M). The shell runs the inner command first, then the outer line proceeds with the result substituted in. Load-bearing in the session-capture pattern and les06's benchflash.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "device node",
+      "definition": "A file under /dev through which the kernel exposes hardware access (USB adapters, disks, ttys); owned by root, so bare user tools cannot open them — the entire reason sudo flashrom exists. The permission model's junction with physical hardware; dissected in les04 step 3.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "exit status ($?)",
+      "definition": "The integer verdict every process leaves for its parent: 0 success, nonzero failure; read via $?. The quantity && chains test, scripts propagate, and hwacademy_check.py gates on. A pipeline reports the LAST stage's status unless pipefail intervenes — les03 step 2's lie and les06's armor.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "fd (file descriptor)",
+      "definition": "A numbered channel every process is born with: fd 0 stdin, fd 1 stdout, fd 2 stderr. Redirection operators rewire them (>, >>, 2>, 2>&1) and pipes connect fd 1 of one process to fd 0 of another. The C course's printf/perror pair rides the same model; full theory in les03 step 1.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "foreground job",
+      "definition": "The single job that owns the keyboard and receives Ctrl-C/Ctrl-Z; one at a time per shell. The counterpart lane to background jobs in job control. Taught in les05 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "globbing",
+      "definition": "Filename pattern expansion performed BY THE SHELL before the command runs (* any string, ? one char, [abc] one-of-set). The command never sees the pattern — echo it to prove it. Distinct from grep's regular expressions, a different pattern language with a different expander; les01 step 4 is the canonical treatment.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "grep",
+      "definition": "Line filter matching regular expressions; flags that matter: -n line numbers, -v invert, -c count, -l filenames only, -r recurse. Stage two of the secrets-audit pipeline you run before every commit. Taught in les03 step 3 with the glob-vs-regex distinction attached.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "hard link",
+      "definition": "A second directory entry pointing at the SAME inode — the same storage under two names; survives deletion of the original, increments the inode's link count, and diverges from symlinks in every way that matters. Witnessed experimentally in les01 step 6, not memorized.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "inode",
+      "definition": "The filesystem's actual record of a file: storage blocks, timestamps, permissions, link count. Filenames are just pointers to inodes — the model that explains hard links, symlinks, and why deletion is not destruction while a name still references the storage. The les01 step 6 experiment's centerpiece.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "job control",
+      "definition": "The shell's two-lane management of launched commands: foreground (one, owns keyboard) and background (many, via &), with jobs/fg/bg/Ctrl-Z as the verbs and SIGHUP as the terminal-close hazard. Taught in les05 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "journalctl",
+      "definition": "Query front-end for journald's structured, indexed binary log: -u restricts by unit, -b by boot, --since/--until by time, -p by priority, -f follows live. The professional's 'why did it fail' instrument, replacing grep-over-text with query-aware retrieval; drilled in les05 step 6.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "kernel",
+      "definition": "The operating system core: memory, processes, hardware — distinct from the shell (the interpreter reading your commands) and the terminal (the window drawing them). The three-noun distinction is les02's opening interview lens; conflating them is a reliable rookie tell.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "kill",
+      "definition": "Poorly named for its true job: SENDS signals, termination being only the default. kill PID = SIGTERM, kill -9 = SIGKILL. The ladder doctrine: TERM first (cleanup runs), KILL last (nothing runs — files left inconsistent). les05 step 3 is the full treatment.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "man page",
+      "definition": "The on-system manual, organized into sections that are part of a command's true name (printf(1) vs printf(3)); navigated with slash-search, read through the SYNOPSIS grammar (brackets optional, | choice). The professional's first stop before the web, because YOUR man page matches YOUR installed version. les02 step 3-4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "octal mode",
+      "definition": "The three-digit compression of nine permission switches: each bundle scores r=4, w=2, x=1 (7=rwx, 6=rw-, 5=r-x), digits ordered owner-group-world — 644, 755, 600. Pure three-bit binary underneath; drilled to reflex in les04 step 4's gauntlet.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "PATH",
+      "definition": "The colon-separated directory list the shell searches, in order, to resolve a bare command name — first match wins, silently. Governs which flashrom runs when two exist, how venvs shadow python3, and why ~/bin needs export PATH in ~/.bashrc. les02 step 2 is the canonical dissection.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "PID",
+      "definition": "Process identity number. PID 1 is systemd, ancestor of nearly everything. Target of kill, column of ps, evidence in the port-lock drill's before-you-terminate verification (identify before destroying; mistaken identity kills the wrong daemon). les05 step 1.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "pipe (|)",
+      "definition": "Connects fd 1 of the left program to fd 0 of the right, both running concurrently — no intermediate file. Your pre-commit secrets audit IS one. The exit-status subtlety (last stage wins, unless pipefail) is the professional's recurring gotcha; les03 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "pipefail",
+      "definition": "set -o pipefail makes a pipeline's exit status that of its FIRST failed stage rather than the last successful one — disarming the cat-missing-file | wc -l class of silent lie. Third leg of set -euo pipefail armor in every serious script including les06's benchflash.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "PPID",
+      "definition": "Parent PID — who forked this process. Reading PPID chains reconstructs lineage from systemd down to your shell to your commands, the family tree made visible by ps -ef and pstree. les05 step 1's lineage drill.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "relative path",
+      "definition": "A path resolved from the current working directory (public/courses vs /home/you/hwsec-tracker/public/courses) — meaningful only in context, which is why the same command can mean different things in two windows. The working-directory mental model of les01 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "root (UID 0)",
+      "definition": "The administrative identity that bypasses the permission model entirely; disabled for standing logins on modern systems in favor of sudo's per-command, logged escalation. The prize every attacker plays for and every defender starves. les04 step 3.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "sed",
+      "definition": "Stream editor; the breadwinning form is sed 's/old/new/' substitution (g flag: all occurrences), with -i editing files in place — a flag to earn trust with: preview first, then commit. The Missing Semester rustup cleanup pipeline's key stage. les03 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "set -euo pipefail",
+      "definition": "The hardened-script armor: -e exits on first failure, -u crashes on unset variables, -o pipefail refuses pipeline lies. Typed near the top of every serious script; each leg independently justified in les06 step 4's inventory and attacked in step 6's gauntlet.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "shebang (#!)",
+      "definition": "The first line of a script — #!/usr/bin/env bash — that tells the kernel which interpreter to run the file through; the env form resolves via PATH (les02's machinery, bootstrapping itself). A comment the kernel treats specially; les06 step 1's philosophy line.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "shell (bash)",
+      "definition": "The program that reads your typed commands, expands patterns and variables, resolves names via PATH, forks/execs processes, and reports exit codes. Distinct from the kernel (which it asks to act) and the terminal (which merely displays it). The course's entire subject, defined in les02 step 1.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "shell builtin",
+      "definition": "A command implemented INSIDE the shell (cd, export, type, source, alias) — necessarily so, because a child process can never modify its parent's state (working directory, environment). 'Why is cd a builtin?' is the classic process-model interview probe; les02 step 1.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "signal",
+      "definition": "An asynchronous numbered notification injected into a running process: SIGTERM (polite terminate, catchable), SIGINT (Ctrl-C), SIGKILL (uncatchable kernel destroy — kill -9), SIGHUP (terminal closed / daemon reload convention), SIGTSTP/SIGCONT (suspend/resume). Catchable signals invoke handlers your C programs can install. les05 step 3.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "sudo",
+      "definition": "The escalation broker: grants per-command root privilege to authorized users, per sudoers policy (edited via visudo), logged and temporary. The doctrine you already live: unprivileged by default, escalate per-command, drop back immediately. Why flashrom demands it: les04 step 3's root-owned /dev nodes.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "SUID",
+      "definition": "Set User ID: the fourth permission bit (shown as s in the owner-x position) that makes a binary run with its OWNER's effective UID — usually root — regardless of who launched it. Indispensable (passwd must edit /etc/shadow) and a standing privilege-escalation attack surface; censused with find / -perm -4000 in les04 step 6.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "symbolic link (symlink)",
+      "definition": "A small file whose CONTENT is a path string — points at a NAME, not storage, and dangles if the target vanishes (contrast hard link). Carries load-bearing routing in your Node toolchain (npx) and the /usr merge. Witnessed experimentally in les01 step 6.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "systemd",
+      "definition": "PID 1 and the machine's supervisor: every service is a declarative UNIT file; systemctl start/stop runs it now, enable/disable wires boot. The distinction start-now vs enable-at-boot is a standard interview probe and a frequent confusion. les05 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "systemd unit",
+      "definition": "The declarative file describing how systemd manages a service: ExecStart, restart policy, dependencies, user. Read with systemctl cat; health-checked with systemctl status. Your ufw firewall is one you already operate. les05 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "tee",
+      "definition": "The T-junction: stream continues to your screen AND lands in a file (tee -a appends). Foundation of the session-capture ritual — every bench run leaves a timestamped, checksummed record — promoted from les03 step 6's memorized line to les06's scripted architecture.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "terminal emulator",
+      "definition": "The GUI window that draws the shell and shuttles keystrokes (GNOME Terminal) — display hardware for the shell's interaction, distinct from shell and kernel. The third noun of les02 step 1's definitional trio.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "trap",
+      "definition": "Registers a cleanup handler for script death paths: trap 'rm -f $TMP' EXIT runs on natural exit, error exit, and SIGTERM alike — the shell's scope-guard. Guarantees a failed flashrom read never leaves a plausible-looking partial dump. les06 step 4.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "umask",
+      "definition": "The per-shell mask subtracted from default maximums (files 666, dirs 777) at creation: 002 gives group-writable 664/775, 022 gives 644/755, 077 gives fully private 600/700 — the privacy-hardened choice for scratch dirs with dumps and key material. les04 step 5.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "working directory",
+      "definition": "The one location per shell session from which relative paths resolve — printed by pwd, changed by cd, bounced with cd -. The reason identical commands can mean different things in two windows, and the root of many 'it worked yesterday' mysteries. les01 step 2.",
+      "course": "linux-cli"
+    },
+    {
+      "term": "zombie process",
+      "definition": "A dead process whose exit status was never collected by its parent — STAT Z: harmless in ones, a leak in dozens. One of the ps STAT codes worth reading at a glance (R running, S sleeping, D uninterruptible disk wait, Z zombie). les05 step 1.",
+      "course": "linux-cli"
+    }
+  ]
+}

@@ -1,0 +1,228 @@
+{
+  "course": "linux-cli",
+  "page_intro_addendum": "Every command here was taught through YOUR pipeline: the pour gates, the secrets audit, flashrom on the Tigard, journalctl on your own Pop!_OS box. Each entry carries its lesson reference so the cheatsheet doubles as a course index. Run them, don't just read them — the muscle memory is the certification.",
+  "sections": [
+    {
+      "name": "Navigation and inspection",
+      "commands": [
+        {
+          "cmd": "pwd",
+          "comment": "print working directory — where am I",
+          "why": "The single most underrated diagnostic; half of 'it worked yesterday' mysteries are working-directory mysteries.",
+          "reference": "les01 step 2"
+        },
+        {
+          "cmd": "cd -",
+          "comment": "bounce to previous directory",
+          "why": "Professionals lean on this constantly for two-location toggling.",
+          "reference": "les01 step 2"
+        },
+        {
+          "cmd": "ls -la",
+          "comment": "long listing incl. hidden files, decoded: type/perms/links/owner/group/size/mtime/name",
+          "why": "The diagnostic line format of Linux; reading it fast is reading a datasheet fast.",
+          "reference": "les01 step 3"
+        },
+        {
+          "cmd": "tree -L 2 public/courses",
+          "comment": "two-level directory diagram of the academy",
+          "why": "One screen, whole structure — the audit instrument for multi-course pours.",
+          "reference": "les01 step 3"
+        },
+        {
+          "cmd": "echo public/courses/*/lessons/les01.json",
+          "comment": "reveal what the glob expands to BEFORE any command sees it",
+          "why": "The shell expands patterns, not the command — proof in one command, and the habit that prevents glob silent-failures.",
+          "reference": "les01 step 4"
+        },
+        {
+          "cmd": "ls -li",
+          "comment": "listing with inode numbers — hard links share an inode, symlinks do not",
+          "why": "The one flag that makes the hard-link/symlink distinction visible instead of memorized.",
+          "reference": "les01 step 6"
+        }
+      ]
+    },
+    {
+      "name": "Commands, documentation, and environment",
+      "commands": [
+        {
+          "cmd": "type <cmd> / type -a <cmd>",
+          "comment": "classify: binary, builtin, alias, function; -a shows ALL PATH matches in order",
+          "why": "First diagnostic on any oddly behaving tool; -a reveals shadowed binaries when two copies exist.",
+          "reference": "les02 steps 1-2, 6"
+        },
+        {
+          "cmd": "man <cmd>",
+          "comment": "enter manual; slash + term searches, n repeats, q quits; sections are part of the name",
+          "why": "Your man page documents YOUR installed version — on-machine truth before web search.",
+          "reference": "les02 steps 3-4"
+        },
+        {
+          "cmd": "apropos <keyword>",
+          "comment": "search all man page descriptions when the command name is forgotten",
+          "why": "The inverse lookup; also man -k.",
+          "reference": "les02 step 4"
+        },
+        {
+          "cmd": "echo $PATH | tr ':' '\\n'",
+          "comment": "read PATH as a list instead of a blob",
+          "why": "Resolution order IS behavior; first match silently wins.",
+          "reference": "les02 step 2"
+        },
+        {
+          "cmd": "sudo !!",
+          "comment": "rerun last command with root privileges",
+          "why": "The canonical flashrom permission-denied rescue; !! is shell history expansion, not a command.",
+          "reference": "les02 step 5"
+        },
+        {
+          "cmd": "env VAR=x <cmd>",
+          "comment": "launch ONE command with a modified environment",
+          "why": "Test whether an environment dependency is real before editing configs.",
+          "reference": "les02 step 5"
+        }
+      ]
+    },
+    {
+      "name": "Pipelines, text triage, and session capture",
+      "commands": [
+        {
+          "cmd": "cmd > file 2>&1 | tee -a log.txt",
+          "comment": "capture both channels into the record while keeping the screen live",
+          "why": "The session-capture pattern: append (tee -a), both fds (2>&1), screen visibility (tee).",
+          "reference": "les03 steps 1-2, 6"
+        },
+        {
+          "cmd": "git log --pretty=format:%ad --date=short | sort | uniq -c | sort -rn | head -n 5",
+          "comment": "histogram idiom: rank the things (busiest commit days)",
+          "why": "sort | uniq -c | sort -rn is a question SHAPE — rank anything line-shaped.",
+          "reference": "les03 steps 3, 5"
+        },
+        {
+          "cmd": "grep -l video_id public/courses/*/lessons/*.json",
+          "comment": "list only FILES containing the match",
+          "why": "-l turns grep from a line-printer into a file-discovery tool — audit workflows unlock.",
+          "reference": "les03 step 5"
+        },
+        {
+          "cmd": "awk '{print $1, $NF}' / cut -d/ -f3",
+          "comment": "field extraction: awk splits on whitespace, cut on an explicit delimiter",
+          "why": "Column triage over paths, listings, logs — the daily driver of text analysis.",
+          "reference": "les03 steps 4-5"
+        },
+        {
+          "cmd": "sed 's/-x86.*//' / sed -i",
+          "comment": "substitute patterns in streams; -i edits files IN PLACE (preview first!)",
+          "why": "The rustup-cleanup form; -i burns every engineer once — earn trust with preview-then-commit.",
+          "reference": "les03 step 4"
+        }
+      ]
+    },
+    {
+      "name": "Permissions and privilege",
+      "commands": [
+        {
+          "cmd": "chmod 644/600/755/700 <file>",
+          "comment": "set modes octal: 644 share-read, 600 private, 755 shared-executable/dir, 700 owner-only",
+          "why": "Octal SETS complete state — use when you know the target; symbolic EDITS.",
+          "reference": "les04 step 2"
+        },
+        {
+          "cmd": "ls -l /usr/bin/passwd",
+          "comment": "view the SUID bit: s in the owner-x position",
+          "why": "The canonical SUID specimen; decode it aloud before interviews.",
+          "reference": "les04 step 3"
+        },
+        {
+          "cmd": "sudo find / -perm -4000 -type f 2>/dev/null | sort",
+          "comment": "SUID census: sweep every setuid binary on the system",
+          "why": "Sixty-second host-integrity baseline; attackers enumerate it, defenders audit it — be the defender.",
+          "reference": "les04 step 6"
+        },
+        {
+          "cmd": "umask",
+          "comment": "read (or set) the creation mask: 022->644/755, 077->600/700 private",
+          "why": "Why files are BORN 644; 077 is the privacy mode for dumps and key material.",
+          "reference": "les04 step 5"
+        },
+        {
+          "cmd": "sudo chown $USER: <file>",
+          "comment": "reclaim a root-created artifact in your own tree",
+          "why": "The fix for the classic sudo-script-created-root-owned-file trap; diagnose with ls -la's owner column first.",
+          "reference": "les04 steps 5-6"
+        }
+      ]
+    },
+    {
+      "name": "Processes, services, and logs",
+      "commands": [
+        {
+          "cmd": "ps aux | grep -i <name>",
+          "comment": "existence check: PID, owner, CPU, state",
+          "why": "First question of any debugging session: is it even running?",
+          "reference": "les05 step 1"
+        },
+        {
+          "cmd": "sudo ss -ltnp | grep :<port>",
+          "comment": "find WHICH PROCESS holds the port — PID printed by -p",
+          "why": "Evidence before force: never kill by guessed name; the port-lock killer's instrument.",
+          "reference": "les05 step 5"
+        },
+        {
+          "cmd": "kill <PID> ... wait ... kill -9 <PID>",
+          "comment": "the signal ladder: TERM (cleanup runs) before KILL (nothing runs)",
+          "why": "Politeness is data integrity — KILL leaves half-written files and held locks.",
+          "reference": "les05 step 3"
+        },
+        {
+          "cmd": "systemctl status <unit> / systemctl cat <unit>",
+          "comment": "health check + read the actual unit file",
+          "why": "start runs it now, enable wires boot — the distinction interviewers probe.",
+          "reference": "les05 step 4"
+        },
+        {
+          "cmd": "journalctl -u <unit> -b --since '1 hour ago' -p err",
+          "comment": "structured log query: by unit, boot, time window, severity",
+          "why": "The four query axes of professional log-reading; -f follows live.",
+          "reference": "les05 step 6"
+        }
+      ]
+    },
+    {
+      "name": "Bench scripting (benchflash capstone patterns)",
+      "commands": [
+        {
+          "cmd": "#!/usr/bin/env bash",
+          "comment": "the shebang: resolve bash via PATH — portable across distros and layouts",
+          "why": "PATH resolution bootstrapping the interpreter itself; the brittle form is #!/bin/bash.",
+          "reference": "les06 steps 1, 3"
+        },
+        {
+          "cmd": "set -euo pipefail",
+          "comment": "script armor: die on error, crash on typos, refuse pipeline lies",
+          "why": "The three-line honesty contract; the reason a hardened script's 'success' is worth the disk it's printed on.",
+          "reference": "les06 steps 1, 3-4"
+        },
+        {
+          "cmd": "trap 'rm -f \"${tmp_files[@]}\"' EXIT",
+          "comment": "cleanup guaranteed on every death path — error, signal, natural exit",
+          "why": "Failed flashrom reads must never leave plausible-looking partial dumps.",
+          "reference": "les06 step 4"
+        },
+        {
+          "cmd": "TS=$(date +%F-%H%M); LOGFILE=$HOME/bench-logs/session-$TS.log",
+          "comment": "timestamped session filename via command substitution",
+          "why": "Every bench session documented by default; provenance is an audit property.",
+          "reference": "les06 steps 2-3"
+        },
+        {
+          "cmd": "benchflash read <basename>",
+          "comment": "the capstone artifact itself: argumentized, logged, checksummed, exit-honest flashrom wrapper",
+          "why": "Install at ~/bin on PATH; using the tool becomes easier than not using it — friction engineering.",
+          "reference": "les06 steps 5-6"
+        }
+      ]
+    }
+  ]
+}
