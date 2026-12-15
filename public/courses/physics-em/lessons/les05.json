@@ -18,7 +18,7 @@
     ],
     "hardware_status": "BENCH LAB (owned gear, tracked in public/data/hardware.json): bench PSU + DMM + breadboard + 10k resistor + electrolytic capacitor from the Make: Electronics kit. If your kit's largest electrolytic is smaller than 470 microF, the lab still works but timings shrink below comfortable stopwatch range — say so in the checkpoint paste and we adapt (parallel two caps). Paper/Python steps cover the field-energy and derivation side.",
     "math_dependency_flag": "REAL MATH DEPENDENCY: the RC charging curve is a first-order ordinary differential equation, dq/dt = (V_s - q/C)/R — the EXACT y' = -y/tau family from the Differential Equations balloon, with charge q standing in for y and tau = RC. No new calculus machinery today: the solution is quoted, understood, and measured at the bench, and re-derived by Euler integration in Python. Exponentials and logarithms are the working tools (DE cross-link).",
-    "notes": "CITATION HONESTY LOG — video qyP1xZCB62E (8.02x Lect 7, Lewin, 'Capacitance, Electric Field Energy') verified by live page extraction WITH TRANSCRIPT in-session 2026-12-13 immediately before this pour, resolving an ID ambiguity: the candidate GAtAG938AQc turned out to be Lect 8 ('Polarization, Dielectrics, Van de Graaff, More on Capacitors') — ALSO extracted live with transcript and embedded here for the dielectrics step, so the ambiguity resolved into TWO verified videos, not a guess. Video PLQrPqYlPmI (OCT, 'RC Circuits Physics Problems, Time Constant Explained, Capacitor Charging and Discharging') verified live with transcript 2026-12-13. OpenStax pages retrieved live 2026-12-13: 8-1-capacitors-and-capacitance (canonical openstax.org URL with contents), 8-problems, 8-summary, chapter-8 answer key, and the complete UP2 WEB PDF at assets.openstax.org. Canonical URLs for 8.3 (Energy Stored) and 8.4 (Dielectric) were NOT individually retrieved and are omitted in favor of the retrieved set — verify at the resources-seed pour.",
+    "notes": "CITATION HONESTY LOG — video qyP1xZCB62E (8.02x Lect 7, Lewin, 'Capacitance, Electric Field Energy') verified by live page extraction WITH TRANSCRIPT in-session 2026-12-13 immediately before this pour, resolving an ID ambiguity: the candidate GAtAG938AQc turned out to be Lect 8 ('Polarization, Dielectrics, Van de Graaff, More on Capacitors') — ALSO extracted live with transcript and embedded here for the dielectrics step, so the ambiguity resolved into TWO verified videos, not a guess. Video PLQrPqYlPmI (OCT, 'RC Circuits Physics Problems, Time Constant Explained, Capacitor Charging and Discharging') verified live with transcript 2026-12-13. OpenStax pages retrieved live 2026-12-13: 8-1-capacitors-and-capacitance (canonical openstax.org URL with contents), 8-problems, 8-summary, chapter-8 answer key, and the complete UP2 WEB PDF at assets.openstax.org. Canonical URLs for 8.3 (Energy Stored) and 8.4 (Dielectric) were NOT individually retrieved and are omitted in favor of the retrieved set — verify at the resources-seed pour.2026-12-15 CONTENT-POUR ADDENDUM — video IDs in the new content array retrieved live THIS turn with receipts in-chat: qyP1xZCB62E (Lewin 8.02x Lect 7 'Capacitance, Electric Field Energy', Lectures by Walter Lewin channel, pub. 2015-02-13, 406K views) and GAtAG938AQc (Lewin 8.02x Lect 8 'Polarization, Dielectrics, Van de Graaff Generator, Capacitors', same channel, pub. 2015-02-13) both verified via YouTube-hosted transcripts in a single live retrieval this turn — Lect 7's includes the ½ε₀E² energy-density derivation and explosive demo; Lect 8's includes the Q-fixed vs V-fixed dielectric-insertion experiments. MIT 8.02 lecture index page (web.mit.edu/smcs/8.02) retrieved live earlier this session for lecture/topic correspondence. No other new citations.",
     "session_plan": [
       "Orientation: what CA swept under the rug — the capacitor grows a field (10 min)",
       "C = Q/V defined; why geometry decides it; parallel-plate derivation (20 min)",
@@ -357,23 +357,23 @@
       {
         "question": "For a parallel-plate capacitor, C equals:",
         "options": [
-          "epsilon-0*A*d",
           "epsilon-0*A/d",
+          "epsilon-0*A*d",
           "kappa*d/A",
           "Q*V"
         ],
-        "answer_index": 1,
+        "answer_index": 0,
         "why": "Step 2. Assembled from E = sigma/epsilon-0 and V = Ed: bigger area up, smaller gap up. Every practical capacitor hacks these two knobs plus kappa."
       },
       {
         "question": "Doubling plate area AND halving the gap changes C by a factor of:",
         "options": [
           "2",
-          "4",
           "1/2",
-          "8"
+          "8",
+          "4"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 2 checkpoint. Area x2 doubles C; gap halved doubles it again: x4 total — independent design dials multiplying."
       },
       {
@@ -391,11 +391,11 @@
         "question": "The energy stored in a charged capacitor is:",
         "options": [
           "CV",
-          "(1/2)*C*V^2, residing in the field between the conductors",
           "Q*V^2, stored on the plates",
-          "(1/2)*epsilon-0*A/d"
+          "(1/2)*epsilon-0*A/d",
+          "(1/2)*C*V^2, residing in the field between the conductors"
         ],
-        "answer_index": 1,
+        "answer_index": 3,
         "why": "Step 4. U = (1/2)CV^2 with energy density (1/2)*epsilon-0*E^2 in the field itself — space is the storage medium, the plates are the handle."
       },
       {
@@ -452,6 +452,82 @@
         ],
         "answer_index": 1,
         "why": "Step 4. U = (1/2)CV^2: (300/5)^2 = 3600x — 1.25 mJ becomes 4.5 J. Quadratic danger scaling is why mains-side electrolytics get the bleed-resistor ritual."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this lesson exists",
+        "text": "Circuit Analysis handed you the capacitor as a symbol, a rule (i = C·dv/dt), and a warning (don't reverse-bias electrolytics, mind the voltage rating) — and then moved on fast, because CA is about USING components, not interrogating them. This lesson is the interrogation. What IS capacitance, physically? It is geometry wearing a component footprint: the ratio C = Q/V, in farads — one coulomb stored per volt of potential cost. The Q depends on the V and vice versa, but their RATIO depends only on the conductor arrangement: plate area, separation, and whatever dielectric sits between (its κ multiplies everything). That is why a datasheet's '10 µF 0805 X7R 25V' is a claim about MICROSCOPIC GEOMETRY — the 10 µF lives in nanometers of ceramic sandwich — and why the same 10 µF comes in packages from grain-of-rice to soup-can sized depending on voltage rating: more voltage standoff demands thicker dielectric (bigger d), and thicker d means less capacitance unless area balloons (Lect 8's µF-per-voltage trade makes this visceral). This lesson also settles where the energy physically LIVES: not 'in the capacitor' but IN THE FIELD between its plates, at density ½εE² — the answer that makes every subsequent field-energy question decidable, from decoupling design to the Sun's fusion reserve. Your bench connects directly: the W25Q flash chips you dump via CH341A each contain billions of floating-gate capacitors (C = Q/V at the nanoscale — a memory bit IS stored charge on a microscopic capacitor); your ESP32-S3 board's decoupling network exists because transistors switching in nanoseconds yank charge from the nearest ½εE² reservoir; and the ChipWhisperer's VCC-glitch attacks work by starving exactly those reservoirs at exactly the right microsecond. This is the component lesson where physics, circuits, and attack surface all converge."
+      },
+      {
+        "type": "video",
+        "video_id": "qyP1xZCB62E",
+        "title": "8.02x Lect 7 — Capacitance, Electric Field Energy (Walter Lewin)",
+        "note": "Spine video. Watch for: the parallel-plate derivation W = ½ε₀E²Ax (his plate-separation work argument — 'the new volume in which I have created electric field'); the 'it can be shown that, in general...' universality claim for energy density; the spherical-capacitor and Earth-capacitance numbers (a 1-F isolated sphere needs a radius of 9×10⁹ m — capacitance is small unless geometry is extreme); and the explosive demo ending. The spherical-conductor capacitance result C = 4πε₀R appears in Step 2's drill."
+      },
+      {
+        "type": "text",
+        "heading": "C = Q/V — the ratio, and why geometry decides it",
+        "text": "Definition: capacitance is how much charge a pair of conductors hoards per volt applied between them — C = Q/V. For parallel plates: the field between charged plates is E = σ/ε₀ (uniform — this is les06's Gauss result previewed honestly), the potential difference is V = E·d (les04's uniform-field shortcut), so V = (σ/ε₀)d = Qd/(Aε₀), and dividing: C = ε₀A/d. Read the anatomy: capacitance grows with AREA (more room to store σ), shrinks with SEPARATION (each coulomb works against a bigger d), and depends on NOTHING ELSE — not Q, not V, not the charge's sign: pure geometry. With a dielectric filling the gap, every field between the plates weakens by the dielectric constant κ, so C scales up: C = κε₀A/d. That single factor κ is why '10 µF ceramic' exists at all (ceramic: κ in the thousands for Class II dielectrics — X7R's µF-per-grain-of-rice density is a κ story, with the trade-off that Class II capacitance drifts with voltage and temperature: same κ, less innocence). Numbers to calibrate intuition (Lect 7's): 1 farad is ASTRONOMICAL for free-space geometry — the Earth, as an isolated sphere, manages about 0.7 mF total (C = 4πε₀R; R ≈ 6.4×10⁶ m gives ~7×10⁻⁴ F). Every microfarad on your bench is bought with either κ (dielectrics) or microscopic d (thin films, ceramics, oxides) — usually both. Interview-grade subtlety: capacitors in SERIES REDUCE capacitance (1/C_series = 1/C₁ + 1/C₂ — the gaps effectively add) while resistors in series add; the inversion trips people under pressure, and the physical reason is the gaps literally stack."
+      },
+      {
+        "type": "list",
+        "heading": "Energy in the field — ½CV² and where it lives",
+        "items": [
+          "ENERGY STORED: W = ½CV² — the ½ is because the voltage RISES linearly as charge accumulates (each new coulomb enters at a higher potential than the last: integrating V·dq from 0 to Q gives ½QV = ½CV²). Equivalent forms: ½QV and Q²/2C — the third form explains the ancient exam trap: DISCONNECT the supply and the charge is stuck, so energy ∝ 1/C — insert a dielectric (C up) and stored energy DROPS; the field pulls the slab IN, doing mechanical work. Physics grades forces off energy bookkeeping.",
+          "WHERE IT LIVES: in the field. W = ½εE² × (volume between plates) — and this generalizes: field energy density u = ½εE² holds for ANY field configuration, not just parallel plates (Lect 7 derives it for plates, asserts generality, and the assertion is honest — the general proof belongs to later field theory). 'The energy is stored in the capacitor' is shorthand; the energy occupies the REGION, which is why the ½CV² reservoir responds at the speed of field propagation, not at the speed of 'the component'.",
+          "WHY THIS MATTERS FOR DECOUPLING: a microcontroller's transistors draw current in nanosecond bursts; the regulator kilometers away (comparatively) cannot respond in time. The local decoupling capacitor is a ½εE² tank AT the chip — the circuit's own microsecond-scale energy density does the job regulators can't. Your ESP32-S3 dev board's surrounded-by-ceramics layout is this physics drawn in copper.",
+          "WHY THIS MATTERS FOR ATTACKS: voltage-glitch attacks (the ChipWhisperer Husky's fault-injection lane) are decoupling starvation: a precisely-timed shunt or EM pulse drops the local reservoir right when the target's CPU needs it to hold state. Understanding WHERE the charge lives (between the plates, at ½εE²) tells you WHICH capacitors matter (the ones nearest the core) and WHICH glitches the target survives (those shorter than the local RC's ability to backfill). Defense engineering is the same physics run protectively.",
+          "FLOATING GATES: the W25Q flash chips you dump are capacitance at maximum density — each bit is charge parked on an isolated gate node surrounded by oxide, read by sensing its effect on a neighboring transistor's channel. 'Flash retention' IS an energy bookkeeping question: how slowly the stored field leaks. When you clip the CH341A's SOIC8 to one and read it out, you are querying billions of microscopic capacitors."
+        ]
+      },
+      {
+        "type": "video",
+        "video_id": "GAtAG938AQc",
+        "title": "8.02x Lect 8 — Polarization, Dielectrics, Van de Graaff Generator, Capacitors (Walter Lewin)",
+        "note": "Dielectric spine. Watch for: the induced-dipole mechanism (bound charges cannot migrate in an insulator; applied field stretches molecules into dipoles — les01's 'polarization' returning with mechanism); the two-experiment fork (battery connected: V fixed, increasing d forces E and C down together; battery REMOVED: Q fixed, E unchanged, V rises with d — the two stories must reconcile to C = ε₀A/d either way, and he runs both live); and the water-κ≈80 discussion — why distilled water is a dielectric superstar while also being conductive-when-impure, the practical tension in every liquid-immersed high-voltage design."
+      },
+      {
+        "type": "text",
+        "heading": "The RC story — the course's first law of circuits",
+        "text": "THE DIELECTRIC ARGUMENT, MECHANISM FIRST: an insulator's bound charges cannot migrate, but an applied field stretches or re-orients its molecules into dipoles — polarization (the word from les01's balloon demos, now with mechanism). Those induced dipoles create an opposing field, weakening the net field inside by κ; weakened E means weakened V for the same Q, means C = Q/V up by κ. Same conclusion from either experiment of Lect 8's fork — the battery story and the disconnected story are one physics wearing two wiring diagrams. NOW THE HANDOFF, stated as the unit's capstone: charge a capacitor C through a resistor R and KCL forces the node equation C·dv/dt = -v/R, i.e., dv/dt = -(1/RC)·v — THE equation. You classified it in diff-eq les01, solved it by separation in les02 (v = V₀e^(-t/RC)), watched its transient/steady-state split under forcing in les03, sketched its phase line in les05-DE, and stepped through it numerically with Euler in les06-DE. Today it walks in wearing a component costume: τ = RC is not an abstract constant but a measurable bench quantity, and Step 8's lab times it on your actual hardware — a real capacitor discharging through a real resistor while your Digilent WaveForms or DMM watches. The two courses have now fully joined: every time constant you have ever eyeballed on a scope, every glitch-recovery curve, every decoupling calc — all of it is this lesson's C feeding that lesson's ODE. The wrap-up step's interview framing: 'tell me about decoupling' answered at field-density level (½εE² reservoirs sized to bridging nanosecond demand), not folklore level ('caps smooth things')."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "MIT 8.02 lecture index (Lewin, Spring 2002)",
+            "url": "https://web.mit.edu/smcs/8.02",
+            "note": "Lect 7 and Lect 8 are this lesson's spines; Lect 9 (currents, resistivity) opens the next arc."
+          },
+          {
+            "label": "Lectures by Walter Lewin — full 8.02x channel",
+            "url": "https://www.youtube.com/channel/UCiEHVhv0SBMpP75JbzJShqw",
+            "note": "The demonstration spine for the whole course; the Lect 7 ending demo is the memorable one — watch the safety distance."
+          },
+          {
+            "label": "Cross-link: Lesson 04 — potential and the uniform-field shortcut",
+            "url": "https://hwsec-academy.netlify.app/#/courses/physics-em",
+            "note": "V = E·d between plates and E = -dV/dx are the two levers this lesson's derivation pulls; revisit les04's terrain picture if C = ε₀A/d feels like it arrived too fast."
+          },
+          {
+            "label": "Cross-link: Differential Equations — the RC discharge, born here",
+            "url": "https://hwsec-academy.netlify.app/#/courses/differential-equations",
+            "note": "dv/dt = -(1/RC)v is diff-eq les01's model equation and les02's solved example; today it stops being borrowed and becomes owned."
+          },
+          {
+            "label": "Cross-link: Circuit Analysis — the capacitor as circuit element",
+            "url": "https://hwsec-academy.netlify.app/#/courses/circuit-analysis",
+            "note": "i = C·dv/dt, impedance, and transient response live there; this lesson is the 'why' under that course's 'how'."
+          },
+          {
+            "label": "Cross-link: hardware-security — flash cells and VCC glitching",
+            "url": "https://hwsec-academy.netlify.app/#/",
+            "note": "Floating-gate retention and decoupling-starvation attacks are this lesson's C = Q/V and ½εE² applied adversarially."
+          }
+        ]
       }
     ]
   }
