@@ -11,7 +11,7 @@
     ],
     "hardware_status": "host-side only — the packet-parsing lab works on a synthetic byte array sized like a real flash-dump fragment; Tigard dumps plug in naturally once you have them",
     "math_dependency_flag": "LIGHT MATH DEPENDENCY: les02's bitwise idioms and hex fluency carry the packet-parsing lab; nothing new beyond them",
-    "notes": "CITATION HONESTY LOG — video ID 4vU4aEFmTSo (CS50x 2024, Lecture 2: Arrays, CS50 verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; its published chapters include Arrays (57:39) and Strings (1:13:59), matching this lesson's scope. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only.",
+    "notes": "CITATION HONESTY LOG — video ID 4vU4aEFmTSo (CS50x 2024, Lecture 2: Arrays, CS50 verified channel) was live-verified by web search in this session, 2026-12-13, before entering this file; its published chapters include Arrays (57:39) and Strings (1:13:59), matching this lesson's scope. No other video IDs or URLs appear in this lesson. Textbook assignments by title/chapter only. | 2026-12-15 CONTENT-POUR ADDENDUM — all video IDs in the new content array retrieved live this session, receipts in-chat: KPGRQ37W9Io ('Memory Bugs and the Tools That Catch Them | C Programming for Low-Level Developers E08') located via live web search and verified against its retrieved transcript — which demonstrates a strcpy overflow into an 8-byte buffer, GCC's -Wstringop-overflow warning, a raw segfault, then a clean AddressSanitizer stack-buffer-overflow report after rebuilding with -fsanitize=address, plus a heap-use-after-free catch — before this file was authored.",
     "session_plan": [
       "Orientation: arrays as C's memory model, and why no bounds checking is a design stance (10 min)",
       "Arrays: declaration, contiguity, indexing, initialization — with CS50 Lecture 2's Arrays chapter (25 min)",
@@ -199,12 +199,12 @@
       {
         "question": "What does 'int arr[4] = {1};' initialize arr to?",
         "options": [
+          "{1, 0, 0, 0} — unspecified elements are zero-filled",
           "{1, 1, 1, 1} — the value replicates",
           "{1, 4, 4, 4} — remaining elements get the length",
-          "{1, 0, 0, 0} — unspecified elements are zero-filled",
           "{1} followed by three uninitialized elements"
         ],
-        "answer_index": 2,
+        "answer_index": 0,
         "why": "Step 2. Under-specified initializers zero-fill the remainder — a deliberate C guarantee that doubles as a buffer-zeroing idiom."
       },
       {
@@ -305,6 +305,77 @@
         ],
         "answer_index": 2,
         "why": "Steps 1-2. One design decision: no per-access checks bought speed that built UNIX — and the same absence created the overflow vulnerability class. Understanding it as a TRADE, not an oversight, is the interview-grade answer."
+      }
+    ],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Arrays are C's memory model laid bare — contiguous, unchecked, and honest about it",
+        "text": "Everything C believes about memory fits in this lesson. An array is not an object with a length attached; it is a promise that N elements sit contiguously in memory and nothing more. There is no bounds checking — not because C is careless, but because it was born as a systems language for machines where a per-access check would cost real cycles, and because the check is impossible anyway once an array decays to a pointer inside a function call: the callee receives an address and zero information about how much memory legitimately follows it. That single design stance — the language trusts you, hardware enforces nothing — is the root of both C's enduring dominance in embedded work and the entire buffer-overflow half of the vulnerability catalog you'll study in hardware-security. When you read a W25Q128 dump off the Tigard, you are holding a giant byte array. When an ESP32-S3 ring buffer shuffles DMA samples, it is array indexing with interrupt-safe bookkeeping. This lesson makes the model explicit so nothing downstream surprises you."
+      },
+      {
+        "type": "text",
+        "heading": "The terminator: one byte that separates a string from a stack of garbage",
+        "text": "C strings are arrays plus a convention: a valid string is chars in contiguous memory ending in the byte 0x00. Every str*-family function — strlen, strcpy, printf %s — walks forward from the given address until it trips over that zero byte. The convention is elegant, O(1) to store, and lethal when violated: forget the terminator (or forget to reserve room for it) and strlen happily strolls past the end of your array into whatever memory follows, which is a buffer overread (CWE-125); write past the end and you have the classic buffer overflow (CWE-120/787), the bug class behind more CVEs than any other in history and the literal ancestor of modern exploit technique. sizeof and strlen answering different questions (bytes reserved vs chars before the terminator), 'abc' taking 4 bytes not 3, char buf[3] = \"abc\" being a legal array but not a string — these are the trapdoors. Watch the failure and the diagnosis performed properly, with the tooling that catches what the silent corruption hides:"
+      },
+      {
+        "type": "video",
+        "title": "Memory Bugs and the Tools That Catch Them",
+        "video_id": "KPGRQ37W9Io",
+        "note": "Spine video for this lesson: a strcpy overflow GCC warns about, segfaults raw, then yields a clean AddressSanitizer report after a -fsanitize=address rebuild — the sanitizer pact demonstrated end to end. Live-verified this session via retrieved transcript."
+      },
+      {
+        "type": "list",
+        "heading": "The sanitizer pact — the deal you make with your tools",
+        "items": [
+          "AddressSanitizer (ASan, -fsanitize=address): instruments every memory access with shadow-memory checks; catches stack and heap overflows, use-after-free, and overreads at the exact faulting line instead of crashing three functions later.",
+          "UndefinedBehaviorSanitizer (UBSan, -fsanitize=undefined): catches what ASan can't see — signed overflow, misaligned access, shifts past width: undefined behavior that often silently works until the day it doesn't.",
+          "The pact's terms: sanitizer builds are for the host and for testing. They cost ~2x speed and ~3x memory, so production firmware ships without them, compiled -O2 plain. You pay for the watchdog when developing, then release the dog.",
+          "GCC works too: both sanitizers ship with gcc as well as clang — this lesson's benches stay on the gcc toolchain les01 installed.",
+          "Warnings are part of the pact: -Wall -Wextra -Wstringop-overflow catch a surprising fraction of these bugs statically. A clean warning wall is not optional polish; it is the cheapest security control you own.",
+          "Why this matters academically: CWE-125 and CWE-787 sit in the OWASP/CWE top ranks year after year. When hardware-security later shows you exploit technique, the vulnerable primitive was built in a lesson exactly like this one."
+        ]
+      },
+      {
+        "type": "text",
+        "heading": "The cross-course threads — where this lesson connects",
+        "text": "This is the most security-forward lesson in the unit, and it bolts into the siblings deliberately. Toward hardware-security: when you later fuzz or triage firmware, ASan on a host build of the parser is your first instrument — it converts silent corruption into a line-numbered report, the same forensic discipline you apply to W25Q dumps. Toward logic-design: an array index is literally an address computation — an adder and a mux in hardware terms — and the W25Q's internal address counter walking 24-bit addresses is the same arithmetic this lesson does in C; when the logic-design course builds that datapath on the Tang Nano 20K, you will recognize it. Toward circuit-analysis: no strong tie, and that is fine — units are not obligated to cross-link everywhere, and forcing it would dilute the ones that matter. Within this course: les05's pointers are the mechanism this lesson's decay quietly used — buf passed to a function became an address — and les06 completes the duality formally."
+      },
+      {
+        "type": "text",
+        "heading": "How this lesson is wired — foreshadow so nothing surprises you",
+        "text": "The steps ahead are deliberately destructive before they are constructive: you will first build a small program that overflows on purpose and crash it ugly — no sanitizers, raw segfault, the experience every C programmer earns — then rebuild it with ASan and read the clean report together, learning the shadow-memory grammar (stack-buffer-overflow, heap-use-after-free) that turns panic into diagnosis. From there the constructive arc: computing strlen by hand over a drawn memory map, sizeof-vs-strlen drilled until instant, the bounded-string API (snprintf, strnlen, strncpy's quirks) replacing the banned trio (gets, strcpy, sprintf), and a final checkpoint where you audit a toy parser for overread potential — a miniature version of the firmware-parser audit the hardware-security course will assign for real. Budget note: the video plus the crash-then-ASan pair of steps is a coherent half-session; the bounded-string API work stands alone cleanly if your session splits."
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "AddressSanitizer — official documentation",
+            "url": "https://github.com/google/sanitizers/wiki/AddressSanitizer",
+            "note": "Shadow memory, supported checks, and report grammar straight from the source"
+          },
+          {
+            "label": "UndefinedBehaviorSanitizer — official documentation",
+            "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+            "note": "The UB checks this lesson's pact layers on top of ASan"
+          },
+          {
+            "label": "CWE-120: Buffer Copy without Checking Size of Input",
+            "url": "https://cwe.mitre.org/data/definitions/120.html",
+            "note": "The formal catalog entry for the bug class this lesson builds and then catches"
+          },
+          {
+            "label": "CWE-125: Out-of-bounds Read",
+            "url": "https://cwe.mitre.org/data/definitions/125.html",
+            "note": "The overread half of the pair — what a missing terminator actually is"
+          },
+          {
+            "label": "Arrays — cppreference",
+            "url": "https://en.cppreference.com/w/c/language/array",
+            "note": "The standard's exact guarantees: contiguity, decay, and what is NOT promised"
+          }
+        ]
       }
     ]
   }
