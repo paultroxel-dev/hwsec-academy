@@ -265,32 +265,32 @@
               {
                 "label": "8.02x Lect 4: Electrostatic Potential, Electric Energy, Equipotential Surfaces (Walter Lewin) — spine video",
                 "url": "https://www.youtube.com/watch?v=QpVxj3XrLgk",
-                "why": "The work integral done live, potential definition, eV, conservative field, equipotential demos. ID verified live with transcript 2026-12-13."
+                "note": "The work integral done live, potential definition, eV, conservative field, equipotential demos. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "Lec 05: E = -grad V, Conductors, Electrostatic Shielding (Walter Lewin) — conductors/ground segment",
                 "url": "https://www.youtube.com/watch?v=79xMsqRp6dE",
-                "why": "Conductors as equipotentials, E = 0 inside, perpendicular field at surfaces, Faraday cage argument. Retrieved live with transcript in-session 2026-12-13."
+                "note": "Conductors as equipotentials, E = 0 inside, perpendicular field at surfaces, Faraday cage argument. Retrieved live with transcript in-session 2026-12-13."
               },
               {
                 "label": "What Is Electric Potential Difference? (The Organic Chemistry Tutor) — walkthrough video",
                 "url": "https://www.youtube.com/watch?v=0Ckmt2QyeqQ",
-                "why": "Voltage from node potentials, current direction from potential values, negative-node examples (Drill 2's method). ID verified live with transcript 2026-12-13."
+                "note": "Voltage from node potentials, current direction from potential values, negative-node examples (Drill 2's method). ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, 7.1: Electric Potential Energy — spine reading",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/7-1-electric-potential-energy",
-                "why": "Calc-based spine section: work, conservative force bookkeeping, electrical potential energy with worked examples. Retrieved live 2026-12-13."
+                "note": "Calc-based spine section: work, conservative force bookkeeping, electrical potential energy with worked examples. Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, Chapter 7 Introduction: Electric Potential — chapter map",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/7-introduction",
-                "why": "Chapter outline confirming sections 7.1-7.6 (7.2 potential difference, 7.4 field-from-potential, 7.5 equipotentials and conductors). Retrieved live 2026-12-13; canonical 7.2/7.5 URLs to be verified at the resources pour."
+                "note": "Chapter outline confirming sections 7.1-7.6 (7.2 potential difference, 7.4 field-from-potential, 7.5 equipotentials and conductors). Retrieved live 2026-12-13; canonical 7.2/7.5 URLs to be verified at the resources pour."
               },
               {
                 "label": "OpenStax University Physics Vol 2 — Chapter 7 Problems",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/7-problems",
-                "why": "Problem sets for 7.1/7.2 including electron/proton acceleration problems — homework reps. Retrieved live 2026-12-13."
+                "note": "Problem sets for 7.1/7.2 including electron/proton acceleration problems — homework reps. Retrieved live 2026-12-13."
               }
             ]
           },

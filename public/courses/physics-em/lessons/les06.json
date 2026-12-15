@@ -291,47 +291,47 @@
               {
                 "label": "8.02x Lect 3: Electric Flux, Gauss' Law, Examples (Walter Lewin) — spine video",
                 "url": "https://www.youtube.com/watch?v=Zu2gomaDqnM",
-                "why": "Closed-surface flux, Gauss's law, the canonical symmetries, Faraday-cage probe demos. ID verified by live extraction with transcript 2026-12-13."
+                "note": "Closed-surface flux, Gauss's law, the canonical symmetries, Faraday-cage probe demos. ID verified by live extraction with transcript 2026-12-13."
               },
               {
                 "label": "Electric Flux, Gauss's Law & Electric Fields, Through a Cube, Sphere, & Disk, Physics Problems (The Organic Chemistry Tutor) — flux walkthrough",
                 "url": "https://www.youtube.com/watch?v=q1eor6oIuUo",
-                "why": "Flux through patches and cubes — the step-2 multiplication made concrete. ID verified live with transcript 2026-12-13."
+                "note": "Flux through patches and cubes — the step-2 multiplication made concrete. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "Gauss's Law Problems - Conducting Sphere, Spherical Conductor, Electric Flux & Field (The Organic Chemistry Tutor) — sphere walkthrough",
                 "url": "https://www.youtube.com/watch?v=o0bcXCo2KFk",
-                "why": "Spherical-symmetry worked problems, conducting-sphere interior/exterior logic. ID verified live with transcript 2026-12-13."
+                "note": "Spherical-symmetry worked problems, conducting-sphere interior/exterior logic. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "Gauss Law Cylinder, Infinite Line of Charge, Electric Flux & Field, Physics Problems (The Organic Chemistry Tutor) — cylinder walkthrough",
                 "url": "https://www.youtube.com/watch?v=3u7m4M-FvOQ",
-                "why": "The coaxial-cylinder construction used in Drill 2. ID verified live with transcript 2026-12-13."
+                "note": "The coaxial-cylinder construction used in Drill 2. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "Gauss Law Problems - Infinite Sheet of Charge and Parallel Plate Capacitor - Physics (The Organic Chemistry Tutor) — sheet/capacitor walkthrough",
                 "url": "https://www.youtube.com/watch?v=r-j0vE8rHYE",
-                "why": "Pillbox construction and the two-sheet superposition that derives les05's capacitor fields. ID verified live with transcript 2026-12-13."
+                "note": "Pillbox construction and the two-sheet superposition that derives les05's capacitor fields. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, 6.2: Explaining Gauss's Law — spine reading",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/6-2-explaining-gausss-law",
-                "why": "Canonical section: field-line picture, statement of the law, worked Example 6.5 (flux through Gaussian surfaces). Retrieved live 2026-12-13."
+                "note": "Canonical section: field-line picture, statement of the law, worked Example 6.5 (flux through Gaussian surfaces). Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, Chapter 6: Gauss's Law (full chapter PDF) — sections 6.1, 6.3, 6.4",
                 "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch6.%20Gauss%27s%20Law.pdf",
-                "why": "Carries the sections whose canonical URLs weren't individually retrieved: 6.1 flux, 6.3 applying the law (the three symmetries), 6.4 conductors in equilibrium. Retrieved live 2026-12-13."
+                "note": "Carries the sections whose canonical URLs weren't individually retrieved: 6.1 flux, 6.3 applying the law (the three symmetries), 6.4 conductors in equilibrium. Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2 — Chapter 6 Problems",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/6-problems",
-                "why": "Problem sets for 6.1-6.2 including the enclosed-flux bookkeeping problems (Drill 1's species). Retrieved live 2026-12-13."
+                "note": "Problem sets for 6.1-6.2 including the enclosed-flux bookkeeping problems (Drill 1's species). Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2 — Chapter 6 Conceptual Questions",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/6-conceptual-questions",
-                "why": "Includes the zero-flux-vs-zero-field question (7) and the 1/r^3 counterfactual (8) — the interview-filter confusion, formally posed. Retrieved live 2026-12-13."
+                "note": "Includes the zero-flux-vs-zero-field question (7) and the 1/r^3 counterfactual (8) — the interview-filter confusion, formally posed. Retrieved live 2026-12-13."
               }
             ]
           },

@@ -235,32 +235,32 @@
               {
                 "label": "8.02x Lect 2: Electric Field Lines, Superposition, Inductive Charging, Induced Dipoles (Walter Lewin) — spine video",
                 "url": "https://www.youtube.com/watch?v=Pd9HY8iLiCA",
-                "why": "Field definition, superposition, the E=0 continuity argument, field lines, induction demos. ID verified live with transcript 2026-12-13."
+                "note": "Field definition, superposition, the E=0 continuity argument, field lines, induction demos. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "Lec 02: Electric Field and Dipoles (8.02 Spring 2002, OCW-archive rehost of the same lecture) — fallback if the Lect 2 upload moves",
                 "url": "https://www.youtube.com/watch?v=JSa7_pEVdpA",
-                "why": "Same Lewin lecture, alternate host; retrieved live with transcript 2026-12-13."
+                "note": "Same Lewin lecture, alternate host; retrieved live with transcript 2026-12-13."
               },
               {
                 "label": "Electric Field Due To Point Charges - Physics Problems (The Organic Chemistry Tutor) — walkthrough video",
                 "url": "https://www.youtube.com/watch?v=V9RLc9EX1so",
-                "why": "E = F/q, point-charge fields, worked multi-charge net-field problems matching Drill 1's method. ID verified live with transcript 2026-12-13."
+                "note": "E = F/q, point-charge fields, worked multi-charge net-field problems matching Drill 1's method. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "How To Draw Electric Field Lines of Point Charges (The Organic Chemistry Tutor) — field-line drawing short",
                 "url": "https://www.youtube.com/watch?v=AtbaYUYTawg",
-                "why": "Drawing conventions and inferring charge sign/relative magnitude from line counts (Drill 2's method). ID verified live with transcript 2026-12-13."
+                "note": "Drawing conventions and inferring charge sign/relative magnitude from line counts (Drill 2's method). ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, 5.4: Electric Field — spine reading",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/5-4-electric-field",
-                "why": "Calc-based spine section: defining a field, superposition expression, field direction; 5.6 (field lines) is in the Ch 5 PDF until its canonical URL is verified at the resources pour. Page retrieved live in-session 2026-12-13."
+                "note": "Calc-based spine section: defining a field, superposition expression, field direction; 5.6 (field lines) is in the Ch 5 PDF until its canonical URL is verified at the resources pour. Page retrieved live in-session 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, Chapter 5: Electric Charges and Fields (full chapter PDF) — field lines and dipoles sections",
                 "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf",
-                "why": "Sections 5.5-5.7 (distributions, field lines, dipoles) for this lesson's reading; verified live 2026-12-13 in the les02 retrieval."
+                "note": "Sections 5.5-5.7 (distributions, field lines, dipoles) for this lesson's reading; verified live 2026-12-13 in the les02 retrieval."
               }
             ]
           },

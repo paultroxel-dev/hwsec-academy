@@ -230,22 +230,22 @@
               {
                 "label": "8.02x Lect 1: Electric Charges and Forces - Coulomb's Law - Polarization (Walter Lewin) — spine video",
                 "url": "https://www.youtube.com/watch?v=x1-SibwIPM4",
-                "why": "Charge history, conservation, Coulomb's law with live demos. ID verified live with transcript in-session 2026-12-13."
+                "note": "Charge history, conservation, Coulomb's law with live demos. ID verified live with transcript in-session 2026-12-13."
               },
               {
                 "label": "Coulomb's Law - Net Electric Force & Point Charges (Organic Chemistry Tutor) — walkthrough video",
                 "url": "https://www.youtube.com/watch?v=kCp5yYjo9zE",
-                "why": "Fully worked 2D net-force problems matching Drill 2's method. ID verified live with transcript 2026-12-13."
+                "note": "Fully worked 2D net-force problems matching Drill 2's method. ID verified live with transcript 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2, Chapter 5: Electric Charges and Fields (full chapter PDF) — spine reading",
                 "url": "https://www.theexpertta.com/book-files/OpenStaxUniversityPhysicsVol2/UP2_Ch5.%20Electric%20Charges%20and%20Fields.pdf",
-                "why": "Calc-based spine text: 5.1 charge, 5.2 conductors/insulators, 5.3 Coulomb's law, 5.4 field (les03's pre-read). Retrieved live 2026-12-13."
+                "note": "Calc-based spine text: 5.1 charge, 5.2 conductors/insulators, 5.3 Coulomb's law, 5.4 field (les03's pre-read). Retrieved live 2026-12-13."
               },
               {
                 "label": "OpenStax University Physics Vol 2 — Chapter 5 Problems (worked/problem sets)",
                 "url": "https://openstax.org/books/university-physics-volume-2/pages/5-problems",
-                "why": "Official problem set for 5.3 Coulomb's law — pick problems 5.3.x for homework reps; includes the square-of-charges and hanging-ball archetypes. Retrieved live 2026-12-13."
+                "note": "Official problem set for 5.3 Coulomb's law — pick problems 5.3.x for homework reps; includes the square-of-charges and hanging-ball archetypes. Retrieved live 2026-12-13."
               }
             ]
           },
