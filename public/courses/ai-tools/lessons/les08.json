@@ -1,0 +1,202 @@
+{
+  "lesson": {
+    "id": "ai-tools-les08",
+    "course": "ai-tools",
+    "unit": 2,
+    "title": "The Venice API and the OpenAI-Compatible Contract: One Client, Any Backend",
+    "subtitle": "Hosted inference with secrets-handling discipline — the .env/gitignore contract done right",
+    "est_minutes": 90,
+    "equipment": [
+      "System76 Serval WS on Pop!_OS (any of your machines works; this is network-bound, not GPU-bound)",
+      "Python 3 virtual environment (python3 -m venv ~/venvs/ai-tools) for a clean client install",
+      "A text editor (nano) for .env and the client script",
+      "Venice API credentials (created in your Venice account dashboard) — stored ONLY in .env, never in any file Git tracks",
+      "The local Ollama bench from les07, for the backend-comparison step"
+    ],
+    "hardware_status": "IN HAND — laptop and local bench ready; Venice account/key provisioning is the only external dependency",
+    "math_dependency_flag": "none",
+    "pass_threshold": 0.8,
+    "notes": "CITATION HONESTY LOG — video ID Xbc-W6-x2qw ('How to use OpenAI API key in python with GPT-4o mini using Chat Completions API') was located via live web search and verified against its retrieved transcript this session (2026-12-15): the transcript explicitly covers .env loading to avoid hardcoding, client initialization, chat completions with message roles, and requesting JSON-format responses — before this file was authored. SECRETS RULE: this lesson file and every artifact downstream of it reference the Venice credential exclusively by its environment-variable name; the key value itself is never written to any tracked file, and this lesson's own Step 2 builds the enforcement (gitignore plus staged-diff grep) that would catch it if it ever were.",
+    "session_plan": [
+      "The contract: why OpenAI-compatibility became the lingua franca (10 min)",
+      "Secrets hygiene: .env, .gitignore, and the staged-diff grep that enforces the rule (15 min)",
+      "First call: venv, client, base URL, and a live completion from Venice (20 min)",
+      "Backend comparison: the same client against localhost vs Venice — latency, capability, privacy (15 min)",
+      "Structured output over the wire: JSON responses tie back to Unit 1 les02 (15 min)",
+      "Checkpoint: a working chat_cli.py plus a redaction test that must fail (15 min)",
+      "Quiz deferred to January term start (site-wide quiz freeze — no quiz authoring in this unit)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "The contract: one request shape, every backend",
+        "duration_minutes": 10,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Why a 2024-era accident became the industry's most useful standard",
+            "text": "When OpenAI published its chat-completions request format, dozens of competitors responded by implementing the exact same shape — same URL paths, same JSON fields, same message roles — differing only in a base URL and an API key. The result is that OpenAI-compatibility functions as a de facto port standard for LLM services, the way USB-C is for power delivery: any client works with any compliant backend, and switching backends is a configuration change, not a rewrite. Venice exposes exactly this contract at https://api.venice.ai/api/v1, which means the official openai Python client — or curl, or any framework built for the shape — speaks to it with two overrides: base_url and api_key. This lesson hard-codes that mental model: base URL chooses the provider, the model name chooses the capability, and the key is the credential — and everything else is identical."
+          },
+          {
+            "type": "list",
+            "heading": "The anatomy of a chat-completions request",
+            "items": [
+              "model: the capability selector (e.g. Venice's GLM 5.2 model or an uncensored variant; localhost's llama3.1:8b).",
+              "messages: an ordered list of {role, content} turns — system (behavior contract), user (requests), assistant (prior replies), tool (results, in les09).",
+              "temperature / max_tokens: the dials Unit 1's prompt lesson taught you to set deliberately, not by habit.",
+              "response_format: the structured-output lever, revisited in Step 5 of this lesson."
+            ]
+          }
+        ],
+        "checkpoint": "Without looking: name the two fields that differ between a client call to Venice and the same call to your les07 localhost bench. If your answer has more than two, re-read."
+      },
+      {
+        "step": 2,
+        "title": "Secrets hygiene: the .env contract, enforced by tooling",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The rule is simple; the enforcement is what makes it real",
+            "text": "The rule: the Venice key lives in exactly one place — a .env file — and is read at runtime through an environment variable. It is never pasted into a script, a notebook, a lesson file, or a commit message. The enforcement is what separates a habit from a control, and you already own the pattern: .gitignore already excludes .env (verify it: grep '^\\.env' .gitignore in any repo you build in), and every commit gets a staged-diff grep for credential patterns before it lands. In this academy's own repo that grep checks for the specific key names that would indicate a leak; in your projects it should too — the habit generalizes to every credential you will ever hold (Stripe keys, GitHub tokens, database URLs). Build the enforcement before the first key exists, not after the first scare: a control that exists before the asset is deployed has never yet been too late."
+          },
+          {
+            "type": "list",
+            "heading": "The .env contract, in full",
+            "items": [
+              "One file, repo root, named .env: VENICE_API_KEY=<the key from your Venice dashboard> and VENICE_BASE_URL=https://api.venice.ai/api/v1.",
+              "Loaded at runtime with python-dotenv (from dotenv import load_dotenv; load_dotenv()) — the .env becomes process environment, and code reads os.environ['VENICE_API_KEY'].",
+              ".gitignore carries .env before the key is ever written — the order matters.",
+              "The staged-diff grep runs before every commit that could plausibly touch credentials: git diff --cached | grep -nE 'VENICE_API_KEY=|api_key\\s*=\\s*[\"'\\''A-Za-z0-9]' (extend the pattern per credential family).",
+              "Rotation is part of the contract: any suspicion the key escaped (a pasted log, a shared screenshot, a repo near-miss) triggers a revoke-and-reissue in the Venice dashboard, on the same logic as rotating a YubiKey-adjacent credential after exposure."
+            ]
+          }
+        ],
+        "checkpoint": "Write your .env, confirm .gitignore covers it, and run git check-ignore -v .env in the practice repo. If that command does not print a matching rule, stop and fix before the key goes in."
+      },
+      {
+        "step": 3,
+        "title": "First call: venv, client, and a live completion",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The fifteen-line client that everything else in Unit 2 builds on",
+            "text": "Create a clean environment (python3 -m venv ~/venvs/ai-tools && source ~/venvs/ai-tools/bin/activate) and install the two packages (pip install openai python-dotenv). Then the client, in full: import os; from dotenv import load_dotenv; from openai import OpenAI; load_dotenv(); client = OpenAI(base_url=os.environ['VENICE_BASE_URL'], api_key=os.environ['VENICE_API_KEY']); response = client.chat.completions.create(model='<your-chosen-venice-model>', messages=[{'role':'user','content':'Reply with exactly: BACKEND ONLINE'}) — then print response.choices[0].message.content. Run it. That is the entire integration: the same class the spine video demonstrates against OpenAI's own endpoint, repointed at Venice with two constructor arguments. When the reply prints, you have a vetted hosted backend under your fingers with zero secrets in source — and the discipline to keep it that way."
+          },
+          {
+            "type": "video",
+            "title": "How to use OpenAI API key in python with GPT-4o mini using Chat Completions API",
+            "video_id": "Xbc-W6-x2qw",
+            "note": "Spine video: .env loading, client initialization, and chat-completions calls with message roles — the identical client pattern this lesson repoints at Venice. Live-verified this session via retrieved transcript."
+          },
+          {
+            "type": "text",
+            "heading": "Choose the model deliberately",
+            "text": "Venice's model list is the capability aisle: pick a current strong general model as your default (the GLM 5.2 class your workflow standardized on), and note the uncensored variants for tasks where alignment-layer refusals interfere with legitimate security analysis. The model name is a per-call field — you can hold two constants at the top of your script and switch by task, the same way les07's bench switches by sensitivity."
+          }
+        ],
+        "checkpoint": "Paste your client's full output (sans any secret) into your notes. Then change one word of the prompt and rerun — confirm you understand which fields you own versus which the service owns."
+      },
+      {
+        "step": 4,
+        "title": "Backend comparison: the same client, two very different sockets",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Now the lesson's payoff: measure, don't vibes-detect",
+            "text": "With les07's bench running, instantiate a second client against your local base URL (OpenAI(base_url='http://localhost:11434/v1', api_key='unused-local-needs-none')) and send the identical prompt to both backends. Measure three axes and write them down: latency to first token, tokens-per-second once streaming, and the qualitative capability on a task that strains an 8B model (ask both to refactor a gnarly C snippet from the c-programming course, or to critique a diff). The expected result is the honest trade: the local backend wins on privacy and marginal cost and loses on peak capability; Venice wins on capability and costs you the network hop plus the trust decision you made in les06. This measured table — not a brand loyalty — is what your per-task routing policy gets built from, and les09's agent will encode exactly this routing in code."
+          }
+        ],
+        "checkpoint": "Your table has three axes × two backends, with real numbers? Decide and write your default routing rule: which prompt classes go local, which go Venice, and why."
+      },
+      {
+        "step": 5,
+        "title": "Structured output over the wire: JSON from a hosted backend",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Unit 1 les02, now over a network boundary",
+            "text": "Unit 1 taught structured output as the difference between a model that produces prose you must parse and a component that produces data you can call. Over an API it matters more, because the consumer is now a program you wrote, running unattended. Revisit the pattern against Venice: request JSON in the prompt, validate with python's json.loads in a try/except, and reject-and-retry on parse failure rather than crashing — the defensive parsing posture is the hosted-API version of les05's verifier discipline. If the backend supports a native response_format parameter for JSON mode, use it — prompt-begging for JSON is the fallback, and knowing which you are using (and why) is the difference between hoping for structure and specifying it."
+          }
+        ],
+        "checkpoint": "Extract one real field out of a JSON-mode response programmatically (no printing the whole blob and eyeballing). If your script survives a deliberately malformed retry, it passes."
+      },
+      {
+        "step": 6,
+        "title": "Checkpoint lab: the client, hardened and redacted",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Ship a chat_cli.py you would show an employer",
+            "text": "Assemble the lesson into one artifact: a chat_cli.py that loads .env, builds the Venice client, takes a prompt as argv, and prints the response — with the key present nowhere in the file, a helpful error if the env vars are unset, and a README line documenting which env vars the tool expects (documentation of a secret names the variable, never the value). Then the negative test, which is the point of the whole checkpoint: temporarily paste a dummy key literal into the file, stage it, and run your Step 2 grep — it must light up. Remove the literal, rerun, confirm silence. A control you have never seen fire is a control you cannot trust; today you watched it fire on a synthetic leak in a sandbox of your own making. Cross-course threads: this is the c-programming course's compiler-warning discipline wearing a Python jacket, the hardware-security course's verify-the-property ethic applied to your own supply chain, and the direct foundation for les09's agent, which inherits this exact client as its brain's telephone line."
+          }
+        ],
+        "checkpoint": "chat_cli.py works, contains zero key literals, errors gracefully with unset env vars, and your grep demonstrably catches a planted dummy. Log all four facts; that log entry is the deliverable."
+      }
+    ],
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "The second pillar of Unit 2: a vetted external backend you can actually build on",
+        "text": "Les07 gave you privacy by physics — prompts that never leave the machine. This lesson gives you reach: a hosted backend with frontier-class capability that you integrate through the industry-standard OpenAI-compatible contract, wrapped in the secrets-handling discipline that makes the integration safe to own. The pairing is deliberate and mirrors how you already live in your digital life: local-first where the material is sensitive, vetted hosted services where the task justifies the trust, and never a blurred middle. By the end of this lesson the middle is not blurred but engineered: a routing table you measured yourself, backed by a client whose hygiene you have tested by watching your own detection tooling fire on a planted leak."
+      },
+      {
+        "type": "text",
+        "heading": "Why the OpenAI-compatible contract is the load-bearing idea",
+        "text": "Port standards win because they convert switching costs into configuration files. The chat-completions shape — base URL, key, model, message list — is spoken today by every serious backend from your localhost Ollama to Venice to the major labs, which means the client you build here is not a Venice client: it is a universal client with a Venice configuration. When a better model lands on Venice next quarter, you change a constant. When a sensitive task demands localhost, you change the constant back. The lesson's deeper point is that architecture, not brand loyalty, is what keeps you free to choose — the same lesson the hardware-security course teaches about vendor-agnostic protocols and the same lesson your phone life already embodies with sandboxed services and per-task isolation."
+      },
+      {
+        "type": "video",
+        "title": "How to use OpenAI API key in python with GPT-4o mini using Chat Completions API",
+        "video_id": "Xbc-W6-x2qw",
+        "note": "Spine video: the canonical client pattern — .env loading, OpenAI client construction, chat-completions calls with message roles and JSON formatting — identical to what this lesson repoints at api.venice.ai. Live-verified this session via retrieved transcript."
+      },
+      {
+        "type": "list",
+        "heading": "What this lesson locks in — and where it connects",
+        "items": [
+          "One client, any backend: base_url and api_key are the only deltas; everything else transfers — the unit's central portability thesis.",
+          "Secrets are environmental, never textual: .env holds them, .gitignore shields them, a staged-diff grep catches them, rotation disposes of them — four layers, each independently sufficient.",
+          "Measured routing beats vibes: latency, throughput, and capability numbers per backend become the routing policy les09's agent will encode.",
+          "Cross-course threads: Unit 1 les02's structured-output discipline resurfaces over the wire; les06's service-vetting verdict is what makes Venice an approved backend at all; the c-programming course's read-your-toolchain habit becomes read-your-installer and read-your-dependency-tree."
+        ]
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "Venice API documentation",
+            "url": "https://docs.venice.ai/",
+            "note": "The authoritative reference for endpoints, models, and auth headers — read before extending the client"
+          },
+          {
+            "label": "OpenAI Python SDK (official repository)",
+            "url": "https://github.com/openai/openai-python",
+            "note": "The client library used here, applicable to any compatible base URL"
+          },
+          {
+            "label": "OpenAI API reference — chat completions",
+            "url": "https://platform.openai.com/docs/api-reference/chat",
+            "note": "The request/response contract that compatibility reimplements"
+          },
+          {
+            "label": "python-dotenv (PyPI)",
+            "url": "https://pypi.org/project/python-dotenv/",
+            "note": "The .env loader this lesson's hygiene contract is built on"
+          },
+          {
+            "label": "OWASP Secrets Management Cheat Sheet",
+            "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+            "note": "Industry-standard hardening guidance for the discipline Step 2 builds"
+          }
+        ]
+      }
+    ]
+  }
+}
