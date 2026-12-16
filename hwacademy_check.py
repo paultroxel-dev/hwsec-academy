@@ -238,7 +238,11 @@ def check_resources(path, data):
         if set(sec.keys()) != {'name', 'items'}:
             return bad(f'section bad keys: {set(sec.keys())}')
         for it in sec['items']:
-            if set(it.keys()) != {'label', 'url'}:
+            # 2026-12-15 AMENDMENT: accept the note-annotated item dialect
+            # ({label,url,note}) that the diff-eq pour established; the renderer
+            # consumes label+url and carries note as data. Subset idiom mirrors
+            # the links-body gate above. Unknown extras still fail.
+            if not {'label', 'url'} <= set(it.keys()) <= {'label', 'url', 'note'}:
                 return bad(f'item bad keys: {set(it.keys())}')
             if not it['url'].startswith('http'):
                 return bad(f'url not http: {it["url"][:50]}')
