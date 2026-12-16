@@ -1,0 +1,203 @@
+{
+  "lesson": {
+    "id": "ai-tools-les07",
+    "course": "ai-tools",
+    "unit": 2,
+    "title": "Local AI on the Serval WS: Install, Configure, and Run Your Own Model Server",
+    "subtitle": "Ollama on the RTX 5070 Ti — privacy-preserving inference where nothing leaves the NIC",
+    "est_minutes": 100,
+    "equipment": [
+      "System76 Serval WS (serw14) with NVIDIA RTX 5070 Ti Laptop GPU (12 GB VRAM) and 32 GB RAM",
+      "Pop!_OS 24.04 with proprietary NVIDIA driver (verify with nvidia-smi before starting)",
+      "Terminal, curl, and sudo (the Ollama installer creates a systemd service)",
+      "About 6-10 GB of free disk for model weights (1.6 TB free on / — no constraint)"
+    ],
+    "hardware_status": "IN HAND — every piece of equipment for this lesson is owned and on the bench",
+    "math_dependency_flag": "none",
+    "pass_threshold": 0.8,
+    "notes": "CITATION HONESTY LOG — video ID EQCXDgarLeg ('Install Ollama on an Ubuntu GPU server in 6 steps', RTX 4070 Ti SUPER host) was located via live web search and verified against its retrieved transcript this session (2026-12-15) before entering this file; its six-step arc (nvidia-smi check, install script, systemctl service, pull, ollama ps GPU verification, API curl) is this lesson's spine. Hardware ground truth (RTX 5070 Ti Laptop 12 GB, driver 595.104.02, 32 GB RAM, 1.6 TB free) was read directly from the target machine via nvidia-smi/free/df in this same session. The 4070 Ti SUPER in the spine video is the same Ada/Blackwell-adjacent 12 GB class as this bench's 5070 Ti, so the VRAM-budget reasoning transfers one-to-one.",
+    "session_plan": [
+      "Threat-model warm-up: what changes when the model runs on your own silicon (15 min)",
+      "Ground truth the hardware: nvidia-smi, VRAM budget math, quantization in one sitting (15 min)",
+      "Install Ollama: script, systemd service, what the installer actually did (20 min)",
+      "Pull and run: first model, GPU verification with ollama ps and live nvidia-smi (20 min)",
+      "The local API: curl your own endpoint, tokens-per-second measurement (15 min)",
+      "Checkpoint: the stays-local audit — prove nothing leaves the machine (15 min)",
+      "Quiz deferred to January term start (site-wide quiz freeze — no quiz authoring in this unit)"
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Threat-model warm-up: why local inference is a different security category",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Unit 2 opens where Unit 1's vetting lesson left off",
+            "text": "Les06 taught you to interrogate a hosted AI service before trusting it: who retains the prompts, for how long, under what jurisdiction. This unit takes the interrogation to its logical extreme by removing the question entirely — when the model runs on your own GPU, prompts about crash logs, health questions, or unreleased coursework never cross your network interface at all. That is not paranoia as a lifestyle; it is threat-modeling as architecture: for the classes of prompt you already treat as sensitive (PII-laden logs, personal health context, private project details), local inference converts a trust decision into a physics fact. The trade is real too — a 12 GB laptop GPU runs 7B-14B class models, not frontier models — and this lesson is honest about that trade instead of pretending it away."
+          },
+          {
+            "type": "list",
+            "heading": "The three-way split this unit installs in your head",
+            "items": [
+              "Local (this lesson): maximum privacy, finite capability, zero marginal cost, works offline — the default for sensitive material.",
+              "Hosted privacy-conscious (Venice, next lesson): larger capability, good-faith privacy posture that still requires vetting — the default for non-sensitive heavy lifting.",
+              "Hosted big-tech: largest capability, strongest logging incentives — opt-in per-task after a les06-style vet, never the default."
+            ]
+          }
+        ],
+        "checkpoint": "Write one sentence per category: a prompt class you would send local-only, Venice-only-then-local-if-capable, and anywhere. If you cannot name a local-only class, re-read les06's retention section."
+      },
+      {
+        "step": 2,
+        "title": "Ground truth the hardware: VRAM budgets before downloads",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Read the silicon, then do the arithmetic",
+            "text": "Run nvidia-smi and confirm what the bench probe established: an RTX 5070 Ti Laptop with 12,227 MiB of VRAM and a current driver. Now the budget math that governs every model choice you will make: a model's weights must fit in VRAM alongside the KV cache (the conversation state held during generation), and quantization is the dial that trades accuracy for size. A 7-8B model at Q4_K_M quantization (4-bit-ish, the popular sweet spot) occupies roughly 4-5 GB of weights — comfortable on 12 GB with room for a healthy context window. A 13-14B at Q4 needs roughly 8-9 GB — workable but tighter, shrinking the context you can hold. A 32B at Q4 is out of reach for full-GPU residency and will spill to CPU/RAM, cratering tokens-per-second. This is the same resource-budgeting instinct as sizing decoupling capacitors: the datasheet number is the ceiling, and you design against the ceiling minus margin."
+          },
+          {
+            "type": "list",
+            "heading": "The 12 GB ladder, as a rule of thumb",
+            "items": [
+              "~4-6 GB weights: 7B-8B models at Q4 — fast, roomy context, the daily-driver tier on this machine.",
+              "~8-9 GB weights: 13-14B at Q4 — sharper reasoning, moderate context; watch the VRAM meter during long conversations.",
+              "~18 GB+ weights: 32B-class — do not attempt full GPU residency on 12 GB; partial offload means CPU-speed token generation."
+            ]
+          }
+        ],
+        "checkpoint": "Before pulling anything: estimate the GB of a 9B model at Q4_K_M and say whether it leaves room for a 16k-token context on 12 GB. Write the number down; you will check it against the real download in Step 4."
+      },
+      {
+        "step": 3,
+        "title": "Install Ollama: run the script, then read what it did to your system",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Curl | sh, inspected — you are the administrator here",
+            "text": "The official install is one command (curl -fsSL https://ollama.com/install.sh | sh), and this course refuses to let you pipe a script to a root shell without reading it first — that habit is the software twin of verifying a hot wire before touching it. Fetch the script to a file and skim it first (curl -fsSL https://ollama.com/install.sh -o /tmp/ollama-install.sh, then less /tmp/ollama-install.sh). You are looking for three actions the installer takes: it drops a static binary, it creates an unprivileged ollama system user, and it installs a systemd service unit that starts the server at boot. After the install, inspect the service (systemctl status ollama) and confirm the listener: the server binds to 127.0.0.1:11434 — localhost only, which is the load-bearing security property of this whole setup. A service that listens on localhost is reachable only by processes on this machine; your prompts physically cannot leak to the LAN, let alone the internet, unless something later forwards the port."
+          },
+          {
+            "type": "video",
+            "title": "Install Ollama on an Ubuntu GPU server in 6 steps (RTX 4070 Ti SUPER)",
+            "video_id": "EQCXDgarLeg",
+            "note": "Spine video: the same six-step arc this lesson walks on near-identical hardware — nvidia-smi check, install, systemctl, pull, ollama ps GPU verification, first API curl. Live-verified this session via retrieved transcript."
+          },
+          {
+            "type": "text",
+            "heading": "Driver prerequisite, checked not assumed",
+            "text": "Ollama needs a current NVIDIA driver and ships its own CUDA runtime, so you do not install the CUDA toolkit itself — the driver you already have (the bench probe read 595.104.02 from nvidia-smi) is the only GPU-side prerequisite. If the installer warns about no GPU, stop and fix the driver before proceeding: a CPU-only fallback works but turns a fast lab into a slow one."
+          }
+        ],
+        "checkpoint": "State, from the script or the service file (not from memory): which user the service runs as, and the address it binds. If it is not localhost-only, that is a finding — write it down."
+      },
+      {
+        "step": 4,
+        "title": "Pull and run: first model on the GPU, verified twice",
+        "duration_minutes": 20,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Pull, run, and make the GPU prove it is working",
+            "text": "Pull a daily-driver-class model (ollama pull llama3.1:8b, roughly 4.9 GB — check it against your Step 2 estimate), then enter the interactive shell (ollama run llama3.1:8b) and ask it something real — have it explain a pointer-arithmetic edge case from the c-programming course, so the assistant earns its keep on coursework. Now the verification habit, twice: first ollama ps, which prints the loaded model and its GPU residency; second, watch nvidia-smi in another terminal during generation (nvidia-smi -l 1) and observe VRAM and GPU-utilization climb when a token stream is flowing and idle between prompts. Seeing the meter move is the difference between assuming acceleration and knowing it — the same discipline as probing a circuit instead of trusting the schematic."
+          },
+          {
+            "type": "list",
+            "heading": "Pull commands worth knowing beyond the first",
+            "items": [
+              "ollama pull <model> — download without running; ollama ls lists what you have, ollama rm cleans up.",
+              "ollama run <model> --verbose — prints load time, prompt-eval, generation time, and tokens-per-second at exit.",
+              "ollama ps — resident models and whether each is fully on GPU or partially spilled.",
+              "Modelfile (ollama show, ollama create) — system prompts baked into a named model, which Unit 3 will use to package your EE-assistant persona."
+            ]
+          }
+        ],
+        "checkpoint": "Record the tokens-per-second your bench actually produces on the 8B model, and compare the on-disk size to your Step 2 estimate. If the two differ by more than ~20%, say why before moving on."
+      },
+      {
+        "step": 5,
+        "title": "The local API: your model server speaks HTTP",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "The endpoint that makes this a platform instead of a toy",
+            "text": "Ollama is not just a chat shell — it is a local REST server on port 11434, and the same HTTP surface that serves the shell serves any program you write. Curl it once to see the shape (curl http://localhost:11434/api/generate -d '{\"model\":\"llama3.1:8b\",\"prompt\":\"Hello\",\"stream\":false}'), and note two things: streaming defaults to on (stream:false makes one clean JSON object), and the response is ordinary JSON with fields you can parse. Even better: recent Ollama exposes an OpenAI-compatible /v1 route — the same client pattern you will use against Venice in the next lesson works unchanged against localhost. That symmetry is the quiet thesis of this unit: the OpenAI-compatible contract means local and hosted backends are interchangeable plugs, and your code chooses the backend per task — sensitive material to localhost, heavyweight lift to Venice — with a one-line base-URL change."
+          }
+        ],
+        "checkpoint": "Capture your curl response to a file and extract the token count from it with python3 -c. You just wrote the first line of your own inference harness; keep the file."
+      },
+      {
+        "step": 6,
+        "title": "Checkpoint lab: the stays-local audit",
+        "duration_minutes": 15,
+        "body": [
+          {
+            "type": "text",
+            "heading": "Prove the privacy property the way you would prove a security claim",
+            "text": "Claims get audited in this academy, and local means local. Run three probes: first, sudo ss -tlnp | grep 11434 — confirm the listener is bound to 127.0.0.1, not 0.0.0.0; second, disconnect the machine's network (or turn off Wi-Fi) and confirm generation keeps working — offline operation is the definitive test that inference is truly on-device; third, with networking restored, watch a tracer of your choice during a long generation and confirm no packets to model-related hosts. This is the same evidence standard you applied when vetting hosted services in les06, now pointed at your own infrastructure — and the difference is that here you can verify everything from the socket upward because you own every layer. Cross-course note: the hardware-security course's threat-modeling discipline (asset, adversary, surface) is the template for this audit; the c-programming course's Makefile habit will reappear when Unit 3 wraps this server into scripted workflows."
+          }
+        ],
+        "checkpoint": "All three probes pass? Write a two-line verdict suitable for your notes: what this machine can now do that it could not before, and what it deliberately still cannot."
+      }
+    ],
+    "quiz": [],
+    "content": [
+      {
+        "type": "text",
+        "heading": "Why this unit exists: your machine as a private inference bench",
+        "text": "Unit 1 taught you to work with AI as a disciplined craftsman — precise prompts, structured outputs, verified results, vetted services. Unit 2 gives that craftsmanship a physical home: the Serval WS and its RTX 5070 Ti become a private model server, and the Venice API becomes your vetted external lift. The opening lesson is deliberately unglamorous plumbing — install a runtime, respect a VRAM budget, verify a socket — because in this academy the plumbing is the security: a model server that binds localhost and runs offline is a privacy property you can demonstrate with packet captures, not a marketing claim you take on faith. Everything downstream (the Venice client pattern in les08, the EE agent in les09) assumes the local bench this lesson builds, exactly the way the c-programming course's Makefile assumes gcc."
+      },
+      {
+        "type": "text",
+        "heading": "The VRAM budget is the whole game",
+        "text": "Every decision in local AI on a 12 GB card reduces to one arithmetic problem: weights plus KV cache must fit, or tokens-per-second collapses when the runtime spills layers to system RAM. Quantization is the compression knob — Q4-class encodings shrink a model to roughly a quarter of its fp16 size with modest quality loss, which is why the 7B-8B tier is this machine's daily driver and 13-14B is its ceiling. When you evaluate any new open-weights model, the evaluation order is: does the Q4 fit in ~9 GB with context margin, then does its quality justify the residency, then is it worth the download. Treat VRAM the way circuit analysis taught you to treat power budget — a fixed envelope that every consumer negotiates against, not an infinite well."
+      },
+      {
+        "type": "video",
+        "title": "Install Ollama on an Ubuntu GPU server in 6 steps (RTX 4070 Ti SUPER)",
+        "video_id": "EQCXDgarLeg",
+        "note": "Spine video: near-identical hardware (12 GB NVIDIA card, Ubuntu-family Linux) walked through install, service management, pull, GPU verification, and the first API call. Live-verified this session via retrieved transcript."
+      },
+      {
+        "type": "list",
+        "heading": "The contracts this lesson establishes — and where they connect",
+        "items": [
+          "Local-first for sensitive prompts: crash logs, health context, unreleased coursework — the categories you already handle with care get a default home that never leaves the machine.",
+          "The OpenAI-compatible contract cuts both ways: the same client code that speaks to Venice in les08 speaks to localhost — backend choice becomes a one-line configuration, not a rewrite.",
+          "Verification over assumption: ollama ps and live nvidia-smi prove GPU residency; ss proves the bind address; offline generation proves the privacy property. Instrument everything.",
+          "Cross-course threads: hardware-security's threat-model template governs Step 1 and Step 6; c-programming's read-the-script-before-you-pipe-it discipline governs Step 3."
+        ]
+      },
+      {
+        "type": "links",
+        "heading": "Sources and further reading",
+        "items": [
+          {
+            "label": "Ollama — official site and Linux install",
+            "url": "https://ollama.com/",
+            "note": "The install script this lesson has you read before running"
+          },
+          {
+            "label": "Ollama GitHub repository (ollama/ollama)",
+            "url": "https://github.com/ollama/ollama",
+            "note": "Source, issue tracker, and the OpenAI-compatibility documentation"
+          },
+          {
+            "label": "GGUF and quantization formats overview",
+            "url": "https://github.com/ggerganov/llama.cpp",
+            "note": "The inference core Ollama builds on; its README is the primary source on quant levels"
+          },
+          {
+            "label": "NVIDIA-smi documentation",
+            "url": "https://developer.nvidia.com/nvidia-system-management-interface",
+            "note": "The instrumentation you used to prove residency, officially documented"
+          }
+        ]
+      }
+    ]
+  }
+}
