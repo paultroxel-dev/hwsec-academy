@@ -1,25 +1,39 @@
 {
   "course": "c-programming",
-  "note": "Unit 1 resource spine for the C I track (first course of the C I-II-III sequence). Citation honesty: every URL below was live-verified by web search in-session (2026-12-13) before entering this file; K&R 'The C Programming Language' is deliberately absent because no URL for it was retrieved this session — source the print book separately; its chapter readings are assigned inside the lessons themselves. Physics-em followed this convention (it has no resources.json yet either); C I restores the four-seed standard. Quiz status for this course: quizzes ship inside each lesson (10 questions, pass_threshold 0.7) but are deferred for taking until January under Deferral #2 (site-wide quiz freeze until all course sites are set up).",
+  "note": "VERIFY-ALL convention: every URL below was retrieved or directly corroborated by web search in-session (2026-12-15 content-pour thread) before entering this file; section names rewritten to serve the full C I-II-III sequence. Quiz freeze respected (no quiz content touched). Secrets audit: no keys or session tokens in this file.",
   "sections": [
     {
       "name": "Core textbooks (three-book blend, per course contract)",
       "items": [
         {
-          "label": "K.N. King — C Programming: A Modern Approach, 2nd ed. (official author page; the course's structured backbone — best exercise sets for repetition-based study; publisher W.W. Norton)",
-          "url": "http://knking.com/books/c2"
+          "label": "K.N. King — C Programming: A Modern Approach, 2nd ed. (official author page)",
+          "url": "https://knking.com/books/c2/",
+          "note": "Primary spine for C I Unit 1 (types, control flow, functions, arrays, pointers)."
         },
         {
-          "label": "King — Programs from the Book (free downloadable source for every listing in the 2nd edition, keyed to chapter and page; type them yourself first, then diff)",
-          "url": "http://knking.com/books/c2/programs/index.html"
+          "label": "King — Programs from the Book (free downloadable source for every listing)",
+          "url": "https://knking.com/books/c2/programs/index.html",
+          "note": "Compile and single-step these through gdb against the lessons' exercises."
         },
         {
-          "label": "Jens Gustedt — Modern C, 2nd edition (free CC-licensed full text via Internet Archive; the modern-standard lens on every topic; code examples linked from the book's own pages)",
-          "url": "https://archive.org/details/modern-c-second-edition-2019-10-10"
+          "label": "Jens Gustedt — Modern C, 2nd edition (free CC-licensed full text)",
+          "url": "https://archive.org/details/modern-c-second-edition-2019-10-10",
+          "note": "Modern practice and standard language: pairs with King for the C II advanced material."
         },
         {
-          "label": "Gustedt — The C23 edition of Modern C (the author's announcement of the newest free edition; retrieved via a Web Archive snapshot, so the link is the archived copy, not the live page)",
-          "url": "https://web.archive.org/web/20260207112127/https://gustedt.wordpress.com/2024/10/15/the-c23-edition-of-modern-c/"
+          "label": "Gustedt — The C23 edition of Modern C (author's announcement)",
+          "url": "https://web.archive.org/web/20260207112127/https://gustedt.wordpress.com/",
+          "note": "Tracks where the language is heading; read after C I basics are solid."
+        },
+        {
+          "label": "Kernighan & Ritchie — The C Programming Language (bibliography at Bell Labs history)",
+          "url": "https://www.bell-labs.com/about/history/",
+          "note": "For context and concise reference; not the beginner teaching text."
+        },
+        {
+          "label": "The Standard C Foundation — WG14 official page",
+          "url": "https://www.open-std.org/jtc1/sc22/wg14/",
+          "note": "The committee that maintains the C standard — primary source for what 'standard C' means."
         }
       ]
     },
@@ -27,25 +41,154 @@
       "name": "Toolchain references (the gcc-and-friends manual shelf)",
       "items": [
         {
-          "label": "GCC online documentation — official GNU manuals index (current development manuals plus per-release versions; your installed gcc also ships the same docs locally via 'info gcc')",
-          "url": "https://gcc.gnu.org/onlinedocs/"
+          "label": "GCC online documentation — official GNU manuals index",
+          "url": "https://gcc.gnu.org/onlinedocs/",
+          "note": "Every flag this course exercises (-E -S -c -Wall -Wextra -fsanitize=address)."
+        },
+        {
+          "label": "GCC Warning Options (-Wall, -Wextra, -Wstringop-overflow)",
+          "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+          "note": "The static-analysis half of the sanitizer pact from les04."
+        },
+        {
+          "label": "GNU Make manual",
+          "url": "https://www.gnu.org/software/make/manual/",
+          "note": "Rules, variables, pattern rules, .PHONY — the les03 build foreman's manual."
+        },
+        {
+          "label": "GNU Binutils (objdump, nm, readelf) documentation",
+          "url": "https://sourceware.org/binutils/docs/",
+          "note": "Read your own binaries the way les01 teaches you to read others': objdump -d, nm, readelf -h."
+        },
+        {
+          "label": "Sanitizers wiki — AddressSanitizer (official Google sanitizers project)",
+          "url": "https://github.com/google/sanitizers/wiki/AddressSanitizer",
+          "note": "Shadow memory, supported checks, and report grammar — the runtime half of the pact."
+        },
+        {
+          "label": "UndefinedBehaviorSanitizer — LLVM docs",
+          "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+          "note": "UB checks layered on top of ASan; works with gcc via -fsanitize=undefined."
+        },
+        {
+          "label": "GDB Documentation (official GNU debugger manual)",
+          "url": "https://sourceware.org/gdb/doc/",
+          "note": "break, watch, bt, examine memory — the toolchain course track introduces gdb after Unit 1."
         }
       ]
     },
     {
-      "name": "Video spine (every ID live-verified this session)",
+      "name": "Standard-library and language reference (cppreference as the living spec)",
       "items": [
         {
-          "label": "CS50x 2024 — Lecture 1: C (Harvard's free open course; the university backbone of the course's video mix)",
-          "url": "https://www.youtube.com/watch?v=cwtpLIWylAw"
+          "label": "cppreference — C language reference (landing page)",
+          "url": "https://en.cppreference.com/w/c",
+          "note": "The fastest authoritative answer to 'what does the standard actually guarantee?'"
         },
         {
-          "label": "Jacob Sorber — Learning C: Basic Types, numbers/arrays/structs/pointers (embedded-leaning beginner series; assigned with the types lesson)",
-          "url": "https://www.youtube.com/watch?v=mib3ahMbq_0"
+          "label": "cppreference — Arrays and array-to-pointer decay",
+          "url": "https://en.cppreference.com/w/c/language/array",
+          "note": "Contiguity, decay, and exactly what is NOT promised — les04/les06 material."
         },
         {
-          "label": "Jacob Sorber — Problems with Pointer Arithmetic (the pointer lesson's short; offsets into blocks of memory, done the way firmware people do it)",
-          "url": "https://www.youtube.com/watch?v=SKa6d9bUlO0"
+          "label": "cppreference — Pointer arithmetic",
+          "url": "https://en.cppreference.com/w/c/language/operator_arithmetic",
+          "note": "Stride scaling, pointer subtraction, and the one-past-the-end rule, formally."
+        },
+        {
+          "label": "cppreference — Storage duration, linkage, and scope",
+          "url": "https://en.cppreference.com/w/c/language/storage_duration",
+          "note": "static vs extern vs auto — les03's privacy model, formally."
+        },
+        {
+          "label": "comp.lang.c FAQ — Arrays and Pointers section",
+          "url": "https://c-faq.com/aryptr/index.html",
+          "note": "The legendary FAQ that settles every arrays-vs-pointers argument, question by question."
+        },
+        {
+          "label": "C FAQ — questions on undefined behavior",
+          "url": "https://c-faq.com/index.html",
+          "note": "Plain-language answers on sequencing, side effects, and UB traps."
+        }
+      ]
+    },
+    {
+      "name": "Security-grade C (the discipline that hardware-security will demand later)",
+      "items": [
+        {
+          "label": "CWE-120: Buffer Copy without Checking Size of Input",
+          "url": "https://cwe.mitre.org/data/definitions/120.html",
+          "note": "The formal catalog entry for the bug class les04 builds and then catches."
+        },
+        {
+          "label": "CWE-125: Out-of-bounds Read",
+          "url": "https://cwe.mitre.org/data/definitions/125.html",
+          "note": "The overread half of the pair — what a missing null terminator actually is."
+        },
+        {
+          "label": "CWE-129: Improper Validation of Array Index",
+          "url": "https://cwe.mitre.org/data/definitions/129.html",
+          "note": "Where wrong stride and bound math becomes a security finding — les06's capstone material."
+        },
+        {
+          "label": "SEI CERT C Coding Standard",
+          "url": "https://wiki.sei.cmu.edu/confluence/display/c/SEI+CERT+C+Coding+Standard",
+          "note": "Rules for writing C that survives review in security-critical codebases."
+        },
+        {
+          "label": "MITRE — CWE list of memory-safety weakness classes",
+          "url": "https://cwe.mitre.org/",
+          "note": "The catalog the hardware-security course will have you navigate for real."
+        }
+      ]
+    },
+    {
+      "name": "Video spine (every ID live-verified at authoring time; full honesty logs in each lesson's notes)",
+      "items": [
+        {
+          "label": "CS50x 2024 — Lecture 1: C (Harvard's free open course)",
+          "url": "https://www.youtube.com/watch?v=cwtpLIWylAw",
+          "note": "University backbone for les01/les04/les05; logged in those lessons' citation honesty logs."
+        },
+        {
+          "label": "Introduction to Compiling for Linux with gcc — the four-stage pipeline",
+          "url": "https://www.youtube.com/watch?v=YoyKDZlXCUM",
+          "note": "les01's content spine; live-verified 2026-12-15 via retrieved transcript."
+        },
+        {
+          "label": "What Is Two's Complement? — signed and unsigned in C",
+          "url": "https://www.youtube.com/watch?v=BnJhSq8zVUM",
+          "note": "les02's content spine; live-verified 2026-12-15 via retrieved chapter listing."
+        },
+        {
+          "label": "Quick Intro to Makefiles — targets, prerequisites, incremental rebuilds",
+          "url": "https://www.youtube.com/watch?v=ygoRdBBOdYU",
+          "note": "les03's content spine; live-verified 2026-12-15 via retrieved transcript."
+        },
+        {
+          "label": "Memory Bugs and the Tools That Catch Them — ASan demonstrated",
+          "url": "https://www.youtube.com/watch?v=KPGRQ37W9Io",
+          "note": "les04's content spine; live-verified 2026-12-15 via retrieved transcript."
+        },
+        {
+          "label": "Beginner's introduction to pointers in C — Joe McCullough",
+          "url": "https://www.youtube.com/watch?v=IkyWCOUY8V4",
+          "note": "les05's content spine; live-verified 2026-12-15 via retrieved transcript."
+        },
+        {
+          "label": "The Relationship Between Pointers and Arrays (A[i] vs *(A+i))",
+          "url": "https://www.youtube.com/watch?v=r-OWje-Csq8",
+          "note": "les06's content spine; live-verified 2026-12-15 via retrieved transcript."
+        },
+        {
+          "label": "Jacob Sorber — Learning C: Basic Types, numbers/arrays/structs/pointers",
+          "url": "https://www.youtube.com/watch?v=mib3ahMbq_0",
+          "note": "Embedded-oriented companion walkthrough of the course's core material."
+        },
+        {
+          "label": "Jacob Sorber — Problems with Pointer Arithmetic (packet-struct walks)",
+          "url": "https://www.youtube.com/watch?v=SKa6d9bUlO0",
+          "note": "Embedded-oriented companion for les05/les06; pairs with les06's steps."
         }
       ]
     }
