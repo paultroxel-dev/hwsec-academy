@@ -152,7 +152,7 @@
         2
       ],
       "image_path": "nrf52840.jpg",
-      "notes": "Debug-interface and later wireless work."
+      "notes": "Debug-interface and later wireless work. Access-port protection (verified 2026-12-17, registry #13): APPROTECT is OFF by default for revision Dxx and earlier chips, ON by default for Fxx and later - check the chip marking/reversion on this board before assuming one way. Recovery/erase changes device state, which puts it outside a pure observation lab protocol."
     },
     {
       "name": "Raspberry Pi 4 Model B+",
@@ -198,7 +198,7 @@
         2
       ],
       "image_path": "bus_pirate_5.jpg",
-      "notes": "ON ORDER - vendor reports high demand. Becomes the friendlier interactive-_SPI teaching tool on arrival; the Tigard covers its duties meanwhile."
+      "notes": "ON ORDER - vendor reports high demand. Becomes the friendlier interactive-SPI teaching tool on arrival; the Tigard covers its duties meanwhile. Hardware revision (verified 2026-12-17, registry #2): REV10 is the production unit, REV8 was a preview with different buffer parts and a periodic I/O glitch fixed in REV10 - confirm which REV this unit is on arrival and record it here before teaching from it."
     },
     {
       "name": "CH341A USB programmer (black PCB version)",
@@ -216,18 +216,18 @@
     {
       "name": "CatSniffer v3",
       "category": "SDR / wireless sniffer",
-      "status": "shipping",
+      "status": "in_hand",
       "used_in_units": [],
       "image_path": "catsniffer.jpg",
-      "notes": "ON ORDER - Bluetooth/LoRa spectrum work, later unit candidate."
+      "notes": "Front-end (verified 2026-12-17, registry #13): RP2040 (main), CC1352P7 (Sub-1GHz + 2.4GHz multi-protocol radio), SX1262 (LoRa), plus RF switch - NO NFC front-end on this board. Pull CC1352P7 and SX1262 datasheets into the Sherlock queue. Software gates: firmware GNU AGPL v3.0; hardware CERN OHL v1.2; CatSniffer Wireshark dissectors need Wireshark >= 4.4 (stock Ubuntu 24.04 ships 4.2.2 - upgrade required before BLE observation labs). ARRIVED 2026-12-17, status confirmed by Paul. Bluetooth/LoRa/nRF24 spectrum sniffer - CatSniffer labs (incl. the nRF24L01+ pair) are now unblocked."
     },
     {
       "name": "Hunter Cat",
       "category": "NFC tool",
-      "status": "shipping",
+      "status": "in_hand",
       "used_in_units": [],
       "image_path": "hunter_cat.jpg",
-      "notes": "ON ORDER - NFC/RFID exploration, later unit candidate."
+      "notes": "ARRIVED 2026-12-17, status confirmed by Paul. NFC/RFID exploration unlocked - pairs with HunterCat firmware study and later NFC attack labs."
     },
     {
       "name": "Bench power supply",
@@ -251,7 +251,7 @@
         4
       ],
       "image_path": "tang_nano_20k.jpg",
-      "notes": "ON ORDER - FPGA experiments; stands in for the unbought Basys 3 in Unit 3/4.",
+      "notes": "ON ORDER - FPGA experiments; stands in for the unbought Basys 3 in Unit 3/4. Toolchain (verified 2026-12-17, registry #10): part GW2AR-LV18QN88C8/I7 is explicitly supported by Gowin V1.9.11.03 Education (RN100, 2025-07-10) - use Education release, NOT V1.9.12.04 (that is Standard). Apicula open flow command-complete for this board: yosys synth_gowin -> nextpnr-himbaechel --device GW2AR-LV18QN88C8/I7 --vopt family=GW2A-18C -> gowin_pack -c -d GW2A-18C; known errata: BSRAM X28Y9 byte-enable quirk, placement-dependent ALU bug (Apicula #541), ioreg_in_iob fixed by PR #690 (2026-12-17).",
       "used_in_courses": [
         "logic-design"
       ]
