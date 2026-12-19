@@ -59,6 +59,12 @@ within tiers; tiers still obey the hardening->Sneak-Thief->pours queue.
 15. Embedded / Bare-Metal Programming [Lumo proposal, Paul-open; NUCLEO/
     RP2040/nRF52840/ESP32 bench already stocked]
 16. Numerical Methods [Dec-13 stretch: why simulators converge or lie]
+17. Verilog (primary HDL; VHDL as comparative units inside, not a parallel
+    course) [Paul 2026-12-17, reconfirmed 2026-12-19; feeds the FPGA-security
+    wedge, Tier 2 #4; per 2026-12-17 NEW COURSE RULINGS below]
+18. VLSI survey (chip-design fundamentals, physical-attack + supply-chain
+    tie-ins; NOT full-custom layout depth) [Paul 2026-12-17 ruling, added to
+    tier 2026-12-19]
 
 ### Tier 2 — Security specialization (the Foundry differentiators)
 Signal chain & measurements, radio & wireless security, RE progression,
