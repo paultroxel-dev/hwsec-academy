@@ -5,7 +5,7 @@ patches lesson answer spreads (idempotent, checker-driven), mechanically
 alphabetizes glossaries, and registers lessons in their course manifest.
 
 Usage (run from the repo root, ~/hwsec-tracker):
-    python3 ~/Downloads/hwacademy_check.py <file.json> [<file.json> ...]
+    python3 hwacademy_check.py <file.json> [<file.json> ...]
 
     AMENDMENT 2026-12-15 (Option A, user-approved, flesh-out thread): accepts the
     legacy five-course dialect - teaching steps may carry id/hint/solution/details
