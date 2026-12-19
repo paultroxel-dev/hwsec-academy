@@ -65,6 +65,11 @@ within tiers; tiers still obey the hardening->Sneak-Thief->pours queue.
 18. VLSI survey (chip-design fundamentals, physical-attack + supply-chain
     tie-ins; NOT full-custom layout depth) [Paul 2026-12-17 ruling, added to
     tier 2026-12-19]
+19. Circuit Analysis I, pure (EE Core track on the site, alongside Logic
+    Design; twin to the Integrations course "Circuit Analysis for Attackers",
+    which keeps its applied shelf slot) [Paul 2026-12-19, prompted by the
+    /learn tile rename; closes the pure-course gap behind the existing
+    /foundations/electrical library]
 
 ### Tier 2 — Security specialization (the Foundry differentiators)
 Signal chain & measurements, radio & wireless security, RE progression,
